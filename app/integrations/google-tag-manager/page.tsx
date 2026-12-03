@@ -553,10 +553,6 @@ export default function GTMIntegrationPage() {
                           <Tag className="h-4 w-4 text-foreground mt-0.5 shrink-0" />
                           <span><strong className="text-foreground">analytics_storage:</strong> Controls analytics cookies (GA4)</span>
                         </li>
-                        <li className="flex items-start gap-2">
-                          <Tag className="h-4 w-4 text-foreground mt-0.5 shrink-0" />
-                          <span><strong className="text-foreground">functionality_storage:</strong> Controls functional cookies</span>
-                        </li>
                       </ul>
                     </CardContent>
                   </Card>
@@ -573,24 +569,34 @@ export default function GTMIntegrationPage() {
                   <CardContent>
                     <CodeBlock language="javascript">{`// 1. On page load, our script sets default consent (denied)
 gtag('consent', 'default', {
+  'analytics_storage': 'denied',
   'ad_storage': 'denied',
   'ad_user_data': 'denied',
   'ad_personalization': 'denied',
-  'analytics_storage': 'denied',
-  'functionality_storage': 'denied',
-  'security_storage': 'granted'
+  'wait_for_update': 500
 });
 
-// 2. When user clicks "Accept All" or grants specific categories:
+// 2. Returning visitor? Their saved choice is applied right away:
+gtag('consent', 'update', { /* their saved choices */ });
+
+// 3. Info event with the starting defaults from step 1.
+//    It changes nothing. Don't use it to check the visitor's choice.
+window.dataLayer.push({
+  'event': 'cookie_consent_default',
+  'analytics_storage': 'denied',
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied'
+});
+
+// 4. When the visitor makes a choice (and on each page load once
+//    they have one), we update consent and push their choices:
 gtag('consent', 'update', {
+  'analytics_storage': 'granted',
   'ad_storage': 'granted',
   'ad_user_data': 'granted',
-  'ad_personalization': 'granted',
-  'analytics_storage': 'granted',
-  'functionality_storage': 'granted'
+  'ad_personalization': 'granted'
 });
-
-// 3. Pushes a consent event to the dataLayer for non-Google tags:
 window.dataLayer.push({
   'event': 'cookie_consent_update',
   'analytics_storage': 'granted',
@@ -601,7 +607,13 @@ window.dataLayer.push({
   'consent_marketing': true,
   'consent_preferences': true
 });`}</CodeBlock>
-                    <div className="bg-muted border border-border rounded-lg p-4 mt-4">
+                    <div className="bg-muted border border-border rounded-lg p-4 mt-4 space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        <strong className="text-foreground">Which event should my tags use?</strong> Use <code className="font-mono text-xs">cookie_consent_update</code> with <code className="font-mono text-xs">consent_analytics</code> or <code className="font-mono text-xs">consent_marketing</code>. It carries the visitor&apos;s real choice. <code className="font-mono text-xs">cookie_consent_default</code> only reports the starting defaults, so it can say &quot;denied&quot; for someone who already accepted.
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        If you set a geo rule that allows implied consent (for example, Canada outside Quebec), the defaults start as granted for those visitors. Ad signals stay denied when the browser sends Global Privacy Control.
+                      </p>
                       <p className="text-sm text-muted-foreground">
                         <strong className="text-foreground">You do not need to write any of this code.</strong> Our cookie banner script handles all consent default/update calls and dataLayer pushes automatically. This is shown for transparency so you can verify the implementation in GTM Preview mode.
                       </p>

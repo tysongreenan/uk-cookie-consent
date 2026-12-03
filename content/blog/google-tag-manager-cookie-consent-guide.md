@@ -217,6 +217,7 @@ Without v2 signals in the EEA/UK you lose remarketing lists, modelled conversion
 2. Template reads `cookie_consent` for returning visitors and updates immediately
 3. Banner loads → UI for new visitors
 4. User chooses → banner updates `gtag`, pushes `cookie_consent_update`, notifies the GTM template callback
+   - You'll also see a `cookie_consent_default` event in GTM Preview. It only reports the starting defaults and changes nothing, so build triggers on `cookie_consent_update`.
 5. Google tags follow Consent Mode. Other tags follow the consent setting from step 3.
 
 Full install reference: [/integrations/google-tag-manager](/integrations/google-tag-manager).

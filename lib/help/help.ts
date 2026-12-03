@@ -33,7 +33,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     title: 'Using your banner',
     description: 'Customize how your banner looks and behaves for visitors.',
     icon: 'sliders',
-    sections: ['Visitor experience'],
+    sections: ['Visitor experience', 'Google Tag Manager'],
   },
   {
     slug: 'troubleshooting',
