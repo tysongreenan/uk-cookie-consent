@@ -756,6 +756,7 @@ select:-webkit-autofill:focus {
   scroll-margin-top: 6rem;
 }
 .help-article p { margin: 0.875rem 0; }
+.help-article img { display: block; width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid hsl(var(--border)); border-radius: 0.75rem; }
 .help-article ul, .help-article ol { margin: 0.875rem 0; padding-left: 1.5rem; }
 .help-article ul { list-style: disc; }
 .help-article ol { list-style: decimal; }

@@ -4,12 +4,18 @@ description: "The two events your banner sends to Google Tag Manager, what each 
 category: using-your-banner
 section: Google Tag Manager
 order: 1
-updated: 2026-12-02
+updated: 2026-12-03
 keywords: "gtm, google tag manager, datalayer, data layer, cookie_consent_default, cookie_consent_update, consent mode, trigger, custom event, preview"
 popular: false
 ---
 
-If you open GTM Preview on your site, you'll see two events from your banner: `cookie_consent_default` and `cookie_consent_update`. You don't need to set either of them up. Here's what they do.
+If you open GTM Preview on your site, you'll see two events from your banner: `cookie_consent_default` and `cookie_consent_update`. You don't need to set either of them up.
+
+[![GTM Preview event list: cookie_consent_default is info only, cookie_consent_update carries the visitor's choice and is the one to use for triggers](/images/help/gtm-preview-consent-events.webp)](/images/help/gtm-preview-consent-events.webp)
+
+_Tap the image to see it full size._
+
+**Short version:** ignore `cookie_consent_default`. Build your triggers on `cookie_consent_update`.
 
 ## cookie_consent_default
 
