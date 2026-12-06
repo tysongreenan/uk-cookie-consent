@@ -161,3 +161,26 @@ export function getPostHogRequestHeaders(): Record<string, string> {
     return {}
   }
 }
+
+/**
+ * Format a stored 'YYYY-MM-DD' (UTC) date. Formatting in UTC keeps the day the
+ * same for viewers west of UTC, where local formatting shows the day before.
+ */
+export function formatStatDate(
+  date: string,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
+): string {
+  const d = new Date(date)
+  if (isNaN(d.getTime())) return String(date)
+  return d.toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
+}
+
+/** Country code from the visitor's IP -> readable name; 'unknown' -> 'Unknown'. */
+export function countryLabel(code: string): string {
+  if (!code || code.toLowerCase() === 'unknown') return 'Unknown'
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code
+  } catch {
+    return code
+  }
+}

@@ -47,6 +47,7 @@ const config = {
 } as unknown as BannerConfig
 
 const js = generateBannerJS(config)
+const LOAD_SCRIPTS = /function loadScripts\(consent[^)]*\) \{[\s\S]*?\n\}\n/
 
 // Run the generated loadScripts in the page and record what it would load.
 function load(pageHtml = '') {
@@ -54,7 +55,7 @@ function load(pageHtml = '') {
   w.dataLayer = undefined
   w.document.head.innerHTML = pageHtml
   for (const el of w.document.head.querySelectorAll('script:not([src])')) w.eval(el.textContent)
-  const fn = js.match(/function loadScripts\(consent\) \{[\s\S]*?\n\}\n/)![0]
+  const fn = js.match(LOAD_SCRIPTS)![0]
   w.eval(`var calls = [], CB_RAN = {};
     function injectInlineScript(enc, name) { calls.push([name, decodeURIComponent(escape(atob(enc)))]); }
     function loadExternalScript(src, name, onLoaded) { calls.push([name, 'EXTERNAL ' + src]); if (onLoaded) onLoaded(); }
@@ -99,7 +100,7 @@ describe('pasted script loaders', () => {
   it('keeps snippet order: setup before the tag runs first, init after it runs after the file loads', () => {
     const vendor = `<script>window._v = { id: 1 };</script><script src="https://cdn.example.com/v.js"></script><script>Vendor.init(window._v);</script>`
     const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('Vendor', vendor)] } } as unknown as BannerConfig)
-    const fn = js2.match(/function loadScripts\(consent\) \{[\s\S]*?\n\}\n/)![0]
+    const fn = js2.match(LOAD_SCRIPTS)![0]
     const w = (globalThis as any).jsdom.window
     w.eval(`var calls = [], CB_RAN = {};
       function injectInlineScript(enc, name) { calls.push(decodeURIComponent(escape(atob(enc)))); }
@@ -113,7 +114,7 @@ describe('pasted script loaders', () => {
   it('loads every file of a multi-file snippet, each after the one before it', () => {
     const multi = `<script src="https://cdn.example.com/core.js"></script><script src="https://cdn.example.com/plugin.js"></script><script>Plugin.init();</script>`
     const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('Multi', multi)] } } as unknown as BannerConfig)
-    const fn = js2.match(/function loadScripts\(consent\) \{[\s\S]*?\n\}\n/)![0]
+    const fn = js2.match(LOAD_SCRIPTS)![0]
     const w = (globalThis as any).jsdom.window
     w.eval(`var calls = [], CB_RAN = {};
       function injectInlineScript(enc, name) { calls.push(decodeURIComponent(escape(atob(enc)))); }
@@ -151,6 +152,75 @@ describe('pasted script loaders', () => {
       `<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-FULL123');</script>`,
     )
     expect(calls['GA4 full']).toBeUndefined()
+  })
+})
+
+// Run loadScripts for one pasted snippet and return what it injects, in order.
+function loadOne(code: string) {
+  const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('One', code)] } } as unknown as BannerConfig)
+  const fn = js2.match(LOAD_SCRIPTS)![0]
+  const w = (globalThis as any).jsdom.window
+  w.eval(`var calls = [], CB_RAN = {};
+    function injectInlineScript(enc, name) { calls.push(decodeURIComponent(escape(atob(enc)))); }
+    function loadExternalScript(src, name, onLoaded, attrs) { calls.push('EXTERNAL ' + src + (attrs ? ' ' + JSON.stringify(attrs) : '')); if (onLoaded) onLoaded(); }
+    function scheduleTask(fn) { fn(); }
+    ${fn}
+    loadScripts({ essential: true, functionality: true, analytics: true, marketing: true });`)
+  return w.calls as string[]
+}
+
+describe('external script tags', () => {
+  it('keeps the tag attributes (data-*, defer, type="module", integrity…)', () => {
+    expect(loadOne(`<script defer data-domain="x.com" src="https://plausible.io/js/script.js"></script>`)).toEqual([
+      'EXTERNAL https://plausible.io/js/script.js {"defer":"","data-domain":"x.com"}',
+    ])
+    expect(loadOne(`<script type="module" integrity="sha384-abc" crossorigin="anonymous" id="m" src='https://cdn.example.com/m.js'></script>`)).toEqual([
+      'EXTERNAL https://cdn.example.com/m.js {"type":"module","integrity":"sha384-abc","crossorigin":"anonymous","id":"m"}',
+    ])
+  })
+
+  it('finds the tag however src is written (SRC = //host/file.js)', () => {
+    expect(loadOne(`<script SRC = //cdn.example.com/vendor.js></script>`)).toEqual(['EXTERNAL //cdn.example.com/vendor.js'])
+  })
+
+  it('keeps the code after a file intact when earlier code has letters that change length in lowercase', () => {
+    const first = `var s = "${'\u0130'.repeat(20)}";`
+    expect(loadOne(`<script>${first}</script><script src="https://cdn.example.com/w.js"></script><script>if (a > b) go();</script>`)).toEqual([
+      first,
+      'EXTERNAL https://cdn.example.com/w.js',
+      'if (a > b) go();',
+    ])
+  })
+
+  it('decodes HTML entities in attribute values and never writes a literal </script> into the code', () => {
+    const tag = `<script data-config="{&quot;site&quot;:1}" data-n="{&#34;a&#x22;:2}" data-x="</script><b>" src="https://cdn.example.com/c.js"></script>`
+    expect(loadOne(tag)).toEqual(['EXTERNAL https://cdn.example.com/c.js {"data-config":"{\\"site\\":1}","data-n":"{\\"a\\":2}","data-x":"</script><b>"}'])
+    const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('One', tag)] } } as unknown as BannerConfig)
+    expect(js2).not.toContain('</script><b>')
+  })
+
+  it('loads an unquoted src and a self-closing tag without swallowing the next script', () => {
+    expect(loadOne(`<script async src=https://cdn.example.com/u.js></script>`)).toEqual(['EXTERNAL https://cdn.example.com/u.js'])
+    expect(loadOne(`<script src="https://cdn.example.com/s.js"/><script>S.init();</script>`)).toEqual([
+      'EXTERNAL https://cdn.example.com/s.js',
+      'S.init();',
+    ])
+  })
+
+  it('sets the attributes on the injected tag, still one tag per src', () => {
+    const w = (globalThis as any).jsdom.window
+    const loader = js.match(/var externalScriptState[\s\S]*?\nfunction injectInlineScript/)![0].replace(/\nfunction injectInlineScript$/, '')
+    w.eval(`var injectedExternalScripts = {};
+      window.__cookieBannerExternalWaiters = {}; window.__cookieBannerExternalState = {};
+      ${loader}
+      loadExternalScript('https://plausible.io/js/script.js', 'P', null, { defer: '', 'data-domain': 'x.com', onload: 'bad()', src: 'https://evil.example/x.js' });
+      loadExternalScript('https://plausible.io/js/script.js', 'P again', null, { 'data-domain': 'y.com' });`)
+    const tags = w.document.querySelectorAll('script[data-cookie-banner-src="https://plausible.io/js/script.js"]')
+    expect(tags.length).toBe(1)
+    expect(tags[0].getAttribute('data-domain')).toBe('x.com')
+    expect(tags[0].hasAttribute('defer')).toBe(true)
+    expect(tags[0].getAttribute('onload')).toBeNull()
+    expect(tags[0].getAttribute('src')).toBe('https://plausible.io/js/script.js')
   })
 })
 

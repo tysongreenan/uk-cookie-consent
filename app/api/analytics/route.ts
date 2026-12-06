@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import { getEffectivePlanTier } from '@/lib/effective-plan'
 
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
@@ -19,13 +20,8 @@ export async function GET(request: NextRequest) {
     const userId = session.user.id
 
     // Query planTier fresh from DB so upgrades take effect immediately
-    const { data: user } = await supabase
-      .from('User')
-      .select('planTier')
-      .eq('id', userId)
-      .single()
-
-    const planTier = user?.planTier || 'free'
+    // Team members use the team owner's plan (same rule as banner.js / track)
+    const planTier = await getEffectivePlanTier(supabase, userId)
     const analyticsEnabled = planTier !== 'free'
 
     if (!analyticsEnabled) {
@@ -36,13 +32,17 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const bannerId = searchParams.get('bannerId')
 
+    // Last 30 days (UTC date strings, same as /track writes them)
+    const since = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0]
+
     // Fetch stats and banner list in parallel
     let statsQuery = supabase
       .from('banner_stats')
       .select('*')
       .eq('user_id', userId)
-      .order('date', { ascending: true })
-      .limit(90)
+      .gte('date', since)
+      .order('date', { ascending: false }) // newest first so any row cap drops the OLDEST rows
+      .limit(1000)
 
     if (bannerId && bannerId !== 'all') {
       statsQuery = statsQuery.eq('banner_id', bannerId)
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
     })
 
     return NextResponse.json({
-      stats: statsResult.data || [],
+      stats: [...(statsResult.data || [])].reverse(), // back to ascending by date
       banners,
       analyticsEnabled
     })

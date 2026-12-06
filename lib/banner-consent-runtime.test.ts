@@ -23,7 +23,7 @@ const allOff = { essential: true, functionality: false, analytics: false, market
 
 // Run the real generated banner in a fresh page. `reloads` counts location.reload() calls,
 // which jsdom reports as an unimplemented navigation.
-async function visit(over: any = {}, opts: { gpc?: boolean; cookie?: object } = {}) {
+async function visit(over: any = {}, opts: { gpc?: boolean; cookie?: object; track?: string[] } = {}) {
   const config: any = { ...structuredClone(base), ...over }
   const reloads: string[] = []
   const virtualConsole = new VirtualConsole()
@@ -33,13 +33,71 @@ async function visit(over: any = {}, opts: { gpc?: boolean; cookie?: object } = 
   window.scrollTo = () => {}
   if (opts.gpc) Object.defineProperty(window.navigator, 'globalPrivacyControl', { value: true })
   if (opts.cookie) window.document.cookie = 'cookie_consent=' + encodeURIComponent(JSON.stringify(opts.cookie)) + '; path=/'
+  // banner.js's stats hook (defined by the route); records each action the banner reports.
+  if (opts.track) window._cbInternalTrack = (action: string) => opts.track!.push(action)
   window.eval(generateConsentInitScript(config).replace(/<\/?script>/g, ''))
   window.eval(generateBannerJS(config))
   if (window.document.readyState === 'loading') await new Promise((done) => window.addEventListener('DOMContentLoaded', done))
-  return { w: window, el: (id: string) => window.document.getElementById(id), reloads }
+  // A page builder wipes the banner and banner.js runs its code again (route's bannerJSInit).
+  const reinject = () => {
+    for (const id of ['cookie-consent-container', 'cookie-consent-banner', 'cookie-preferences-modal', 'cookie-settings-float']) window.document.getElementById(id)?.remove()
+    window.document.body.insertAdjacentHTML('beforeend', generateBannerHTML(structuredClone(config), { showBranding: false }))
+    window.eval(generateBannerJS(structuredClone(config)))
+  }
+  return { w: window, el: (id: string) => window.document.getElementById(id), reloads, reinject }
 }
 const settle = () => new Promise((done) => setTimeout(done, 700))
 const lastUpdate = (w: any) => Array.from(w.dataLayer as any[]).filter((a: any) => a[0] === 'consent' && a[1] === 'update').pop()?.[2]
+
+const ga4 = { integrations: { googleAnalytics: { enabled: true, measurementId: 'G-TEST1' } } }
+const ga4Configs = (w: any) => Array.from(w.dataLayer as any[]).filter((e: any) => e[0] === 'config' && e[1] === 'G-TEST1')
+
+describe('GA4 integration', () => {
+  it('sends config once at page load and once more when the visitor accepts, not three times', async () => {
+    const { w, el } = await visit(ga4)
+    expect(ga4Configs(w)).toHaveLength(1)
+    el('cookie-accept-btn').click()
+    expect(ga4Configs(w)).toHaveLength(2)
+  })
+
+  it('sends config once for a returning visitor with analytics on, also when they save again', async () => {
+    const { w, el } = await visit(ga4, { cookie: { essential: true, functionality: true, analytics: true, marketing: true } })
+    expect(ga4Configs(w)).toHaveLength(1)
+    w.showCookiePreferences()
+    el('cookie-confirm-choices-btn').click()
+    expect(ga4Configs(w)).toHaveLength(1)
+  })
+})
+
+describe('banner re-injected after a page builder removes it', () => {
+  const gtmEvents = (w: any) => Array.from(w.dataLayer as any[]).filter((e: any) => e.event === 'cookie_consent_update')
+
+  it('counts one impression and still works', async () => {
+    const track: string[] = []
+    const { el, reinject } = await visit({}, { track })
+    reinject()
+    expect(track.filter((a) => a === 'impression')).toHaveLength(1)
+    expect(el('cookie-consent-banner').style.display).toBe('block')
+    el('cookie-accept-btn').click()
+    expect(track).toContain('accept')
+  })
+
+  it('does not push the returning visitor’s consent to GTM twice, and withdrawal still reloads', async () => {
+    const all = { essential: true, functionality: true, analytics: true, marketing: true }
+    const { w, el, reloads, reinject } = await visit({ ...withPixel, ...ga4 }, { cookie: all })
+    expect(gtmEvents(w)).toHaveLength(1)
+    reinject()
+    expect(gtmEvents(w)).toHaveLength(1)
+    expect(ga4Configs(w)).toHaveLength(1)
+    expect(w.__pixelRan).toBe(1)
+    w.showCookiePreferences()
+    el('cookie-targeting-toggle-modal').click()
+    el('cookie-confirm-choices-btn').click()
+    expect(gtmEvents(w)).toHaveLength(2)
+    await settle()
+    expect(reloads).toHaveLength(1)
+  })
+})
 
 describe('closing the banner with the X', () => {
   it('shows the floating Cookie Settings button so the visitor can still choose', async () => {
