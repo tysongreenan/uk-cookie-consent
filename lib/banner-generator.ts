@@ -13,7 +13,8 @@ const VOID_TAG_RE = /^(area|base|br|col|embed|hr|img|input|link|meta|param|sourc
 
 // Keep only what runs as JavaScript: <script> bodies and bare text between tags. Other markup a
 // snippet carries (a widget <div>, an <img>/<iframe> pixel, a <link>) and anything inside it is dropped.
-const stripMarkup = (html: string): string => {
+// keepScripts: leave each <script> element whole (tags included), for splitting into loader steps.
+const stripMarkup = (html: string, keepScripts = false): string => {
   const open: string[] = [] // non-script elements we are inside
   let out = ''
   let pos = 0
@@ -27,12 +28,17 @@ const stripMarkup = (html: string): string => {
     const name = scriptOpen ? 'script' : m[2].toLowerCase()
     const selfClosing = scriptOpen ? /\/\s*>$/.test(m[0]) : m[4] === '/'
     if (name === 'script') {
-      if (closing || selfClosing) continue
+      if (closing) continue
+      if (selfClosing) {
+        if (keepScripts) out += m[0]
+        continue
+      }
       // Body runs verbatim up to </script>, wherever the script sits.
       const end = html.toLowerCase().indexOf('</script', pos)
-      out += end === -1 ? html.slice(pos) : html.slice(pos, end)
       const gt = end === -1 ? -1 : html.indexOf('>', end)
-      pos = gt === -1 ? html.length : gt + 1
+      const next = gt === -1 ? html.length : gt + 1
+      out += keepScripts ? m[0] + html.slice(pos, next) : html.slice(pos, end === -1 ? html.length : end)
+      pos = next
       HTML_TAG_RE.lastIndex = pos
       continue
     }
@@ -217,10 +223,17 @@ const alreadyOnPageCheck = (code: string): string | null => {
 
 type SnippetPart = { code: string } | { src: string; attrs: Record<string, string> }
 
+// A pasted attribute value is HTML: data-config="{&quot;site&quot;:1}" means {"site":1}.
+const ATTR_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", '#39': "'", '#x27': "'", lt: '<', gt: '>' }
+const decodeAttr = (value: string): string =>
+  value.replace(/&(amp|quot|apos|#39|#x27|lt|gt);/gi, (_m, name: string) => ATTR_ENTITIES[name.toLowerCase()])
+
 // Split a snippet into inline code and <script src> tags, in order. Handles quoted and unquoted src
 // and self-closing tags. Returns null when the snippet loads no file.
 const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
-  const html = snippet.replace(/<!--[\s\S]*?-->/g, '')
+  // Drop markup across the whole snippet first: a wrapper around a <script src> would otherwise be
+  // cut in half, and its text would run as code.
+  const html = stripMarkup(snippet.replace(/<!--[\s\S]*?-->/g, '').replace(/<noscript[\s\S]*?<\/noscript>/gi, ''), true)
   const openTag = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
   const parts: SnippetPart[] = []
   let cut = 0
@@ -248,7 +261,7 @@ const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
       if (k === 'src' || k === 'async' || /^on/.test(k)) continue
       // Only a module type changes how the file runs; text/plain etc. from other CMPs would stop it running.
       if (k === 'type' && v.trim().toLowerCase() !== 'module') continue
-      kept[k] = v
+      kept[k] = decodeAttr(v)
     }
     parts.push({ src: attrs.src, attrs: kept })
     cut = end
@@ -274,7 +287,7 @@ const generateScriptLoaders = (
     const varName = `${category}_${script.id.replace(/[^a-zA-Z0-9]/g, '_')}`
     
     // Check if it's an external script URL
-    const isExternalScript = script.scriptCode.includes('src=') || script.scriptCode.includes('http')
+    const isExternalScript = /src\s*=/i.test(script.scriptCode)
     
     if (isExternalScript) {
       // Handle external scripts. Only a <script src> attribute counts: a src= inside inline JS
@@ -295,7 +308,8 @@ const generateScriptLoaders = (
         for (let i = parts.length - 2; i > 0; i -= 2) {
           const file = parts[i] as { src: string; attrs: Record<string, string> }
           const src = JSON.stringify(file.src)
-          const attrs = Object.keys(file.attrs).length ? `, ${JSON.stringify(file.attrs)}` : ''
+          // \u003c: a pasted "</script>" must not end an inline <script> this code is embedded in
+          const attrs = Object.keys(file.attrs).length ? `, ${JSON.stringify(file.attrs).replace(/</g, '\\u003c')}` : ''
           load = load
             ? `loadExternalScript(${src}, ${nameLiteral}, function() { ${load}}${attrs}); `
             : `loadExternalScript(${src}, ${nameLiteral}${attrs ? ', null' + attrs : ''}); `

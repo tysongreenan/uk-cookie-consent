@@ -208,6 +208,24 @@ describe('external script tags', () => {
     ])
   })
 
+  it('finds the tag however src is written (SRC = //host/file.js)', () => {
+    expect(loadOne(`<script SRC = //cdn.example.com/vendor.js></script>`)).toEqual(['EXTERNAL //cdn.example.com/vendor.js'])
+  })
+
+  it('drops a wrapper and its text around a file instead of running the text as code', () => {
+    expect(loadOne(`<div>Fallback<script src="/widget.js"></script>Enable cookies</div><script>Widget.init();</script>`)).toEqual([
+      'EXTERNAL /widget.js',
+      'Widget.init();',
+    ])
+  })
+
+  it('decodes HTML entities in attribute values and never writes a literal </script> into the code', () => {
+    const tag = `<script data-config="{&quot;site&quot;:1}" data-x="</script><b>" src="https://cdn.example.com/c.js"></script>`
+    expect(loadOne(tag)).toEqual(['EXTERNAL https://cdn.example.com/c.js {"data-config":"{\\"site\\":1}","data-x":"</script><b>"}'])
+    const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('One', tag)] } } as unknown as BannerConfig)
+    expect(js2).not.toContain('</script><b>')
+  })
+
   it('loads an unquoted src and a self-closing tag without swallowing the next script', () => {
     expect(loadOne(`<script async src=https://cdn.example.com/u.js></script>`)).toEqual(['EXTERNAL https://cdn.example.com/u.js'])
     expect(loadOne(`<script src="https://cdn.example.com/s.js"/><script>S.init();</script>`)).toEqual([
