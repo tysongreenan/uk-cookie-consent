@@ -4,19 +4,64 @@ import { BannerConfig, BannerConfigWithGeoOverrides, TrackingScript } from '@/ty
 import { hardenBannerConfig } from '@/lib/banner-config-security'
 import { cookieDomainRuntimeJs, serializeCookieDomainConfig } from '@/lib/cookie-domain'
 import { resolveButtonPlacement } from '@/lib/banner-placement'
+import { translations } from '@/lib/translations'
+
+// An HTML tag. <script …> is matched loosely, like a browser does, so an odd attribute never leaves the
+// tag in the code. Other tags need well-formed attributes: `a<b && c>d` in raw JS is not a tag.
+const HTML_TAG_RE = /<script\b(?:[^>"']|"[^"]*"|'[^']*')*>|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z_:@][\w:.@-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/gi
+const VOID_TAG_RE = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i
+
+// Keep only what runs as JavaScript: <script> bodies and bare text between tags. Other markup a
+// snippet carries (a widget <div>, an <img>/<iframe> pixel, a <link>) and anything inside it is dropped.
+const stripMarkup = (html: string): string => {
+  const open: string[] = [] // non-script elements we are inside
+  let out = ''
+  let pos = 0
+  HTML_TAG_RE.lastIndex = 0
+  let m: RegExpExecArray | null
+  while ((m = HTML_TAG_RE.exec(html))) {
+    if (open.length === 0) out += html.slice(pos, m.index)
+    pos = HTML_TAG_RE.lastIndex
+    const scriptOpen = m[2] === undefined // the loose <script …> branch
+    const closing = m[1] === '/'
+    const name = scriptOpen ? 'script' : m[2].toLowerCase()
+    const selfClosing = scriptOpen ? /\/\s*>$/.test(m[0]) : m[4] === '/'
+    if (name === 'script') {
+      if (closing || selfClosing) continue
+      // Body runs verbatim up to </script>, wherever the script sits.
+      const end = html.toLowerCase().indexOf('</script', pos)
+      out += end === -1 ? html.slice(pos) : html.slice(pos, end)
+      const gt = end === -1 ? -1 : html.indexOf('>', end)
+      pos = gt === -1 ? html.length : gt + 1
+      HTML_TAG_RE.lastIndex = pos
+      continue
+    }
+    if (closing) {
+      const i = open.lastIndexOf(name)
+      if (i !== -1) open.length = i
+      continue
+    }
+    if (selfClosing || VOID_TAG_RE.test(name)) continue
+    // Only a container if it is closed later; an unclosed <p> must not swallow the rest.
+    if (new RegExp('</' + name + '\\s*>', 'i').test(html.slice(pos))) open.push(name)
+  }
+  if (open.length === 0) out += html.slice(pos)
+  return out
+}
 
 // Helper function to safely encode script code for embedding
 const encodeScriptCode = (scriptCode: string): string => {
   if (!scriptCode || !scriptCode.trim()) return ''
   
-  // Remove HTML comments, <noscript> fallbacks (HTML, not JS) and script tags
+  // Remove HTML comments and <noscript> fallbacks (HTML, not JS)
   let clean = scriptCode
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
-    .replace(/<script[^>]*>/gi, '')
-    .replace(/<\/script>/gi, '')
     .trim()
   
+  // Raw JS pasted without tags is kept as is; otherwise keep only the JS parts
+  if (/<script\b/i.test(clean) || /^<[a-zA-Z]/.test(clean)) clean = stripMarkup(clean).trim()
+
   // Base64 encode to avoid any parsing issues
   return btoa(unescape(encodeURIComponent(clean)))
 }
@@ -170,6 +215,49 @@ const alreadyOnPageCheck = (code: string): string | null => {
   return null
 }
 
+type SnippetPart = { code: string } | { src: string; attrs: Record<string, string> }
+
+// Split a snippet into inline code and <script src> tags, in order. Handles quoted and unquoted src
+// and self-closing tags. Returns null when the snippet loads no file.
+const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
+  const html = snippet.replace(/<!--[\s\S]*?-->/g, '')
+  const openTag = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
+  const parts: SnippetPart[] = []
+  let cut = 0
+  let found = false
+  let m: RegExpExecArray | null
+  while ((m = openTag.exec(html))) {
+    let attrText = m[1]
+    const selfClosing = /\/\s*$/.test(attrText)
+    if (selfClosing) attrText = attrText.replace(/\/\s*$/, '')
+    const attrs: Record<string, string> = {}
+    const attrRe = /([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g
+    let a: RegExpExecArray | null
+    while ((a = attrRe.exec(attrText))) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? ''
+    const tagEnd = openTag.lastIndex
+    const close = selfClosing ? -1 : html.toLowerCase().indexOf('</script', tagEnd)
+    const gt = close === -1 ? -1 : html.indexOf('>', close)
+    const end = selfClosing || gt === -1 ? tagEnd : gt + 1
+    openTag.lastIndex = end
+    if (!attrs.src) continue // inline script: stays in the code around it
+    found = true
+    parts.push({ code: html.slice(cut, m.index) })
+    const kept: Record<string, string> = {}
+    for (const [k, v] of Object.entries(attrs)) {
+      // src is passed on its own; async is always set; on* handlers would replace the load tracking.
+      if (k === 'src' || k === 'async' || /^on/.test(k)) continue
+      // Only a module type changes how the file runs; text/plain etc. from other CMPs would stop it running.
+      if (k === 'type' && v.trim().toLowerCase() !== 'module') continue
+      kept[k] = v
+    }
+    parts.push({ src: attrs.src, attrs: kept })
+    cut = end
+  }
+  if (!found) return null
+  parts.push({ code: html.slice(cut) })
+  return parts
+}
+
 // Helper function to generate script loading code
 const generateScriptLoaders = (
   scripts: TrackingScript[],
@@ -191,25 +279,26 @@ const generateScriptLoaders = (
     if (isExternalScript) {
       // Handle external scripts. Only a <script src> attribute counts: a src= inside inline JS
       // (GTM's j.src='…gtm.js?id='+i, Clarity's t.src="…/tag/"+i) or a <noscript><img src> is not a file.
-      const srcMatch = script.scriptCode.match(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/i)
-      if (srcMatch) {
+      const parts = splitExternalScripts(script.scriptCode)
+      if (parts) {
         const nameLiteral = JSON.stringify(script.name)
         // Snippets like GA4/Google Ads pair the <script src> with inline setup (gtag('config', …)).
         // Without that inline part the library loads but never sends anything, so run it too, in the
         // snippet's order: each inline part runs after the files before it have loaded
         // (Vendor.init(…) needs its library), and each file loads after the code before it.
-        // split() with a capture group gives [code, src, code, src, …, code].
-        const parts = script.scriptCode.split(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["'][^>]*>[\s\S]*?<\/script>/i)
-        const inject = (code: string, i: number) => {
-          const enc = encodeScriptCode(code)
+        // parts is [code, file, code, file, …, code].
+        const inject = (part: SnippetPart, i: number) => {
+          const enc = 'code' in part ? encodeScriptCode(part.code) : ''
           return enc ? `injectInlineScript(${JSON.stringify(enc)}, ${nameLiteral}, ${JSON.stringify(`${varName}_${i}`)}); ` : ''
         }
         let load = inject(parts[parts.length - 1], parts.length - 1)
         for (let i = parts.length - 2; i > 0; i -= 2) {
-          const src = JSON.stringify(parts[i])
+          const file = parts[i] as { src: string; attrs: Record<string, string> }
+          const src = JSON.stringify(file.src)
+          const attrs = Object.keys(file.attrs).length ? `, ${JSON.stringify(file.attrs)}` : ''
           load = load
-            ? `loadExternalScript(${src}, ${nameLiteral}, function() { ${load}}); `
-            : `loadExternalScript(${src}, ${nameLiteral}); `
+            ? `loadExternalScript(${src}, ${nameLiteral}, function() { ${load}}${attrs}); `
+            : `loadExternalScript(${src}, ${nameLiteral}${attrs ? ', null' + attrs : ''}); `
           load = inject(parts[i - 1], i - 1) + load
         }
         load = load.trim()
@@ -1745,7 +1834,7 @@ function initGA4Default() {
   gtag('js', new Date());
 }
 
-function initGA4() {
+function initGA4(granted) {
   if (!GA_MEASUREMENT_ID) return;
   
   if (!window.gtag) {
@@ -1767,6 +1856,11 @@ function initGA4() {
     document.head.appendChild(gaScript);
   }
 
+  // Each config sends a page_view. Send one per page (also across banner re-injection), plus one
+  // more only when analytics is first granted on this page, as before.
+  var gaState = granted ? 'granted' : 'initial';
+  if (window.__cbGa4Configured === 'granted' || window.__cbGa4Configured === gaState) return;
+  window.__cbGa4Configured = gaState;
   try {
     gtag('config', GA_MEASUREMENT_ID, {
       ${config.integrations.googleAnalytics.anonymizeIp ? "'anonymize_ip': true," : ''}
@@ -1846,6 +1940,12 @@ function trackConsentEvent(action, consentCategories) {
   const cookieAcceptedIconSerialized = JSON.stringify(acceptedIconMarkup)
   const cookieRejectedIconSerialized = JSON.stringify(rejectedIconMarkup)
   const cookieDomain = serializeCookieDomainConfig(config.behavior)
+  // The owner's text is English unless their language is one of the other built-in languages; then
+  // English visitors (e.g. via a geo rule) get the built-in English copy, like every other language does.
+  // An unknown stored language falls back to this row, so it keeps the owner's text.
+  const ownerLanguage = config.language as string | undefined
+  const ownerTextIsEnglish = !ownerLanguage || ownerLanguage === 'en' || !Object.prototype.hasOwnProperty.call(translations, ownerLanguage)
+  const enText = (own: string | undefined, fallback: string) => JSON.stringify(ownerTextIsEnglish ? own : fallback)
 
   return `(function() {
 'use strict';
@@ -2023,7 +2123,8 @@ function scheduleTask(fn) {
 var externalScriptState = window.__cookieBannerExternalState || (window.__cookieBannerExternalState = {});
 var externalScriptWaiters = window.__cookieBannerExternalWaiters || (window.__cookieBannerExternalWaiters = {});
 
-function loadExternalScript(src, name, onLoaded) {
+// attrs: the pasted tag's other attributes (data-*, type="module", integrity, …).
+function loadExternalScript(src, name, onLoaded, attrs) {
   if (externalScriptState[src] === 'loaded') {
     if (onLoaded) onLoaded();
     return;
@@ -2034,6 +2135,13 @@ function loadExternalScript(src, name, onLoaded) {
   }
 
   var scriptEl = document.createElement('script');
+  if (attrs) {
+    for (var key in attrs) {
+      // Never src or on* handlers: those would replace the tracking below.
+      if (!Object.prototype.hasOwnProperty.call(attrs, key) || key === 'src' || key.toLowerCase().indexOf('on') === 0) continue;
+      try { scriptEl.setAttribute(key, attrs[key]); } catch (e) {}
+    }
+  }
   scriptEl.async = true;
   scriptEl.src = src;
   scriptEl.setAttribute('data-cookie-banner-src', src);
@@ -2090,12 +2198,12 @@ function injectInlineScript(encoded, name, cacheKey) {
 // Language translations
 var TRANSLATIONS = {
   en: {
-    title: ${JSON.stringify(config.text.title)},
-    message: ${JSON.stringify(config.text.message)},
-    acceptButton: ${JSON.stringify(config.text.acceptButton)},
-    rejectButton: ${JSON.stringify(config.text.rejectButton)},
-    preferencesButton: ${JSON.stringify(config.text.preferencesButton)},
-    footerLink: ${JSON.stringify(config.branding.footerLink.text)},
+    title: ${enText(config.text.title, translations.en.title)},
+    message: ${enText(config.text.message, translations.en.message)},
+    acceptButton: ${enText(config.text.acceptButton, translations.en.acceptButton)},
+    rejectButton: ${enText(config.text.rejectButton, translations.en.rejectButton)},
+    preferencesButton: ${enText(config.text.preferencesButton, translations.en.preferencesButton)},
+    footerLink: ${enText(config.branding.footerLink.text, translations.en.footerLink)},
     preferencesTitle: "Privacy Center",
     preferencesDescription: "By clicking 'Accept', you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts.",
     acceptAll: "Accept All",
@@ -2114,7 +2222,7 @@ var TRANSLATIONS = {
     saveButton: "Save",
     cancelButton: "Cancel",
     cookieSettings: "Cookie Settings",
-    privacyPolicy: ${JSON.stringify(config.branding.privacyPolicy.text || 'Privacy Policy')}
+    privacyPolicy: ${enText(config.branding.privacyPolicy.text || 'Privacy Policy', translations.en.privacyPolicy)}
   },
   fr: {
     title: ${config.language === 'fr' ? JSON.stringify(config.text.title) : '"Nous utilisons des cookies"'},
@@ -2869,7 +2977,7 @@ function saveConsent(consent, tcfPurposes) {
   showFloatingButton();
   updateFloatingButtonIcon(consent);
   if (consent.analytics) {
-    initGA4();
+    initGA4(true);
   }
 
   // TCF: save purpose consents to euconsent-v2 cookie and fire __tcfapi events
@@ -3192,7 +3300,9 @@ function updateFloatingButtonIcon(consent) {
 // these off reloads the page (see saveConsent).
 var CB_RAN = {};
 
-function loadScripts(consent) {
+// replay: banner.js re-ran after the banner was removed from the page. Scripts are re-checked
+// (each runs once per page anyway) but the consent signals were already sent, so they are not repeated.
+function loadScripts(consent, replay) {
   console.log('Loading scripts with consent:', consent);
   
   // Strictly necessary (always loaded)
@@ -3213,6 +3323,8 @@ ${analyticsLoaders ? '      CB_RAN.analytics = true;\n' : ''}${analyticsLoaders 
 ${marketingLoaders ? '      CB_RAN.marketing = true;\n' : ''}${marketingLoaders || '      // No marketing scripts configured'}
   }
   
+  if (replay) return;
+
   // Google Consent Mode v2 - ALWAYS update consent (required for GDPR compliance)
   // This ensures trackers respect user's consent choices
   if (typeof gtag !== 'undefined') {
@@ -3339,6 +3451,11 @@ function init() {
   var cancelPrefsBtn = document.getElementById('cookie-cancel-prefs-btn');
   
   if (!banner) return;
+
+  // A page builder removed the banner and banner.js ran this code again: rebuild and re-bind the
+  // banner, but don't count another impression or send the consent signals a second time.
+  var CB_RERUN = !!window.__cbBannerInitRan;
+  window.__cbBannerInitRan = true;
 
   ${config.position === 'bottom' ? `
   var syncBottomBannerToViewport = function() {
@@ -3609,12 +3726,14 @@ function init() {
   // If consent already exists, restore it and show floating button (but don't show banner)
   // All handlers are now set up above, so banner will work when reopened
   if (existingConsent) {
-    loadScripts(existingConsent);
+    loadScripts(existingConsent, CB_RERUN);
     ${config.behavior?.cookieCleanup ? 'cbCleanupDeclinedCookies(existingConsent);' : ''}
 
     // Initialize GA4 if analytics was accepted
     if (existingConsent.analytics) {
       initGA4();
+      // The page-load config already went out with this saved choice applied.
+      if (typeof GA_MEASUREMENT_ID !== 'undefined' && GA_MEASUREMENT_ID) window.__cbGa4Configured = 'granted';
     }
 
     // Show floating button if consent already exists
@@ -3622,7 +3741,7 @@ function init() {
     updateFloatingButtonIcon(existingConsent);
 
     // Dispatch initial consent state for framework integrations (React, Vue, etc.)
-    dispatchConsentUpdate(existingConsent);
+    if (!CB_RERUN) dispatchConsentUpdate(existingConsent);
 
     // Show GPC acknowledgment bar only on the first visit where GPC is newly detected
     if (GPC_ACTIVE && gpcChanged) {
@@ -3637,9 +3756,11 @@ function init() {
   // but don't save a cookie so the visitor can still accept/reject from the banner.
   if (GEO_IMPLIED_CONSENT) {
     var implied = impliedConsent();
-    loadScripts(implied);
+    loadScripts(implied, CB_RERUN);
     initGA4();
-    dispatchConsentUpdate(implied);
+    // Implied consent starts with analytics granted, so the page-load config already counts.
+    if (typeof GA_MEASUREMENT_ID !== 'undefined' && GA_MEASUREMENT_ID) window.__cbGa4Configured = 'granted';
+    if (!CB_RERUN) dispatchConsentUpdate(implied);
   }
 
   // No existing consent - show banner
@@ -3649,7 +3770,7 @@ function init() {
   ${config.behavior.autoShow ? `
   banner.style.display = 'block';
   ${config.position === 'bottom' ? 'scheduleBottomBannerSync();' : ''}
-  trackConsentEvent('impression'); // Track banner impression
+  if (!CB_RERUN) trackConsentEvent('impression'); // Track banner impression
   // TCF: update display status and notify listeners
   if (TCF_ENABLED) {
     tcfData.displayStatus = 'visible';

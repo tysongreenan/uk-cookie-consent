@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { RateLimit } from '@/lib/rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
+import { getEffectivePlanTier } from '@/lib/effective-plan'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -63,18 +64,9 @@ export async function POST(request: NextRequest) {
 
     const supabase = getSupabase()
 
-    // Validate user is on a plan that includes analytics (pro/enterprise)
-    const { data: user, error: userError } = await supabase
-      .from('User')
-      .select('planTier')
-      .eq('id', userId)
-      .single()
-
-    if (userError) {
-      console.error('[TRACK] User lookup failed:', { userId, error: userError.message })
-    }
-
-    const tier = user?.planTier || 'free'
+    // Validate the user is on a plan that includes analytics (pro/enterprise).
+    // Team-aware, same rule as banner.js: a member uses the team owner's plan.
+    const tier = await getEffectivePlanTier(supabase, userId)
     if (tier === 'free') {
       return NextResponse.json(
         { success: false, reason: 'plan_required' },
@@ -83,6 +75,10 @@ export async function POST(request: NextRequest) {
     }
 
     const today = new Date().toISOString().split('T')[0]
+
+    // Country comes from this request's own IP header; the client value is baked
+    // into a cached script, so it is only a fallback.
+    const headerCountry = request.headers.get('x-vercel-ip-country')
 
     // Validate bannerId format if provided
     const safeBannerId = bannerId && isValidUuid(bannerId) ? bannerId : null
@@ -123,8 +119,10 @@ export async function POST(request: NextRequest) {
         ? event.source.toLowerCase() : 'direct'
       const safeDevice = (typeof event.device === 'string' && VALID_DEVICES.has(event.device))
         ? event.device : 'desktop'
-      const safeCountry = (typeof event.country === 'string' && /^[A-Z]{2}$/.test(event.country))
-        ? event.country : 'unknown'
+      const safeCountry = (headerCountry && /^[A-Z]{2}$/.test(headerCountry))
+        ? headerCountry
+        : (typeof event.country === 'string' && /^[A-Z]{2}$/.test(event.country))
+          ? event.country : 'unknown'
       const safePagePath = (typeof event.pagePath === 'string')
         ? event.pagePath.replace(/[<>"']/g, '').slice(0, 200) : '/'
 

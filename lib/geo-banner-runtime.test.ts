@@ -52,6 +52,24 @@ describe('geo rules at runtime', () => {
     expect([targeting.checked, social.checked]).toEqual([false, false])
   })
 
+  it('a French-copy banner shows English visitors English, not the owner’s French text', async () => {
+    const french = { language: 'fr', text: { title: 'Nous utilisons des cookies', message: 'Ce site utilise des cookies.', acceptButton: 'Accepter', rejectButton: 'Refuser', preferencesButton: 'Préférences' } }
+    const w = await visit({ ...french, _geoLanguage: 'en' } as any)
+    const text = (id: string) => w.document.getElementById(id).textContent.trim()
+    expect(text('cookie-title')).toBe('We use cookies')
+    expect(text('cookie-accept-btn')).toBe('Accept All')
+    expect(text('cookie-reject-btn')).not.toBe('Refuser')
+  })
+
+  it('an English-copy banner on auto still shows the owner’s own text to English visitors', async () => {
+    const w = await visit({ _geoLanguage: 'en' } as any)
+    expect(w.document.getElementById('cookie-title').textContent.trim()).toBe('We use cookies')
+    expect(w.document.getElementById('cookie-reject-btn').textContent.trim()).toBe('Decline')
+    // A stored language with no built-in copy also falls back to this row: keep the owner's text.
+    const odd = await visit({ language: 'pl' } as any)
+    expect(odd.document.getElementById('cookie-reject-btn').textContent.trim()).toBe('Decline')
+  })
+
   it('strict opt-in hides the X with !important so the mobile stylesheet cannot show it', async () => {
     const x = (await visit({ _geoRequiresOptIn: true })).document.getElementById('cookie-close-btn')
     expect(x.style.getPropertyValue('display')).toBe('none')

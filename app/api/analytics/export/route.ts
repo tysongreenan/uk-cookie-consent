@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import { getEffectivePlanTier } from '@/lib/effective-plan'
 
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
@@ -22,13 +23,9 @@ export async function GET(request: NextRequest) {
     const bannerId = searchParams.get('bannerId')
 
     // Verify pro/enterprise plan
-    const { data: user } = await supabase
-      .from('User')
-      .select('planTier')
-      .eq('id', userId)
-      .single()
+    const planTier = await getEffectivePlanTier(supabase, userId)
 
-    if (!user || user.planTier === 'free') {
+    if (planTier === 'free') {
       return NextResponse.json({ error: 'Pro plan required' }, { status: 403 })
     }
 
@@ -37,13 +34,15 @@ export async function GET(request: NextRequest) {
       .from('banner_stats')
       .select('date, banner_id, impressions, accepts, rejects, dismisses, total_decision_time_ms, decision_count, returning_visitor_impressions, gpc_impressions, a11y_opens, a11y_toggles, a11y_resets, a11y_profiles')
       .eq('user_id', userId)
-      .order('date', { ascending: true })
+      .order('date', { ascending: false }) // newest first so a row cap drops the OLDEST rows
+      .limit(5000)
 
     let visitorsQuery = supabase
       .from('banner_visitors')
       .select('date, banner_id, source, device, country, page_path, impressions, accepts, rejects, dismisses, gpc')
       .eq('user_id', userId)
-      .order('date', { ascending: true })
+      .order('date', { ascending: false })
+      .limit(5000)
 
     if (bannerId && bannerId !== 'all') {
       statsQuery = statsQuery.eq('banner_id', bannerId)
@@ -63,7 +62,7 @@ export async function GET(request: NextRequest) {
       (bannersResult.data || []).map((b: { id: string; name: string }) => [b.id, b.name])
     )
 
-    const dailyStats = (statsResult.data || []).map((row: any) => ({
+    const dailyStats = [...(statsResult.data || [])].reverse().map((row: any) => ({
       date: row.date,
       banner: bannerNames.get(row.banner_id) || row.banner_id || 'Unknown',
       impressions: row.impressions,
@@ -82,7 +81,7 @@ export async function GET(request: NextRequest) {
       a11y_profiles: row.a11y_profiles || 0,
     }))
 
-    const visitorBreakdown = (visitorsResult.data || []).map((row: any) => ({
+    const visitorBreakdown = [...(visitorsResult.data || [])].reverse().map((row: any) => ({
       date: row.date,
       banner: bannerNames.get(row.banner_id) || row.banner_id || 'Unknown',
       source: row.source,

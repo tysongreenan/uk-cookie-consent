@@ -50,6 +50,7 @@ import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { UpgradePrompt } from '@/components/dashboard/upgrade-prompt'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import Link from 'next/link'
+import { formatStatDate, countryLabel } from '@/lib/analytics'
 
 interface BannerStats {
   id: string
@@ -166,7 +167,7 @@ function ChartTooltip({ active, payload, label, formatter }: any) {
       {label && (
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">
           {typeof label === 'string' && label.includes('-')
-            ? new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+            ? formatStatDate(label, { day: 'numeric', month: 'short', year: 'numeric' })
             : label}
         </p>
       )}
@@ -829,7 +830,7 @@ export default function AnalyticsPage() {
                         />
                         <XAxis
                           dataKey="date"
-                          tickFormatter={(date) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                          tickFormatter={(date) => formatStatDate(date)}
                           axisLine={false}
                           tickLine={false}
                           tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
@@ -1095,16 +1096,16 @@ export default function AnalyticsPage() {
                   {/* Top Countries */}
                   <Card className="overflow-hidden">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-sm flex items-center gap-1.5">Top Countries <InfoTooltip text="Approximated from the visitor's browser language setting (e.g. en-GB = GB). This is privacy-friendly but not exact — a visitor with en-US set while abroad will show as US." /></CardTitle>
-                      <CardDescription className="text-xs">Approximate location by browser language</CardDescription>
+                      <CardTitle className="text-sm flex items-center gap-1.5">Top Countries <InfoTooltip text="Based on the visitor's IP address. Visitors on a VPN may show the wrong country." /></CardTitle>
+                      <CardDescription className="text-xs">Where your visitors are, by IP address</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-2">
                       {(dimensions.country?.length ?? 0) > 0 ? (
                         <ResponsiveContainer width="100%" height={220}>
-                          <BarChart data={dimensions.country?.slice(0, 8)} layout="vertical" margin={{ left: 4, right: 16, top: 4, bottom: 4 }}>
+                          <BarChart data={dimensions.country?.slice(0, 8).map(d => ({ ...d, value: countryLabel(d.value) }))} layout="vertical" margin={{ left: 4, right: 16, top: 4, bottom: 4 }}>
                             <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
                             <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-                            <YAxis type="category" dataKey="value" width={60} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }} />
+                            <YAxis type="category" dataKey="value" width={110} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }} />
                             <RechartsTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))', opacity: 0.4 }} />
                             <Bar dataKey="impressions" fill={chartColors.tertiary} radius={[0, 6, 6, 0]} maxBarSize={24} name="Impressions" />
                           </BarChart>

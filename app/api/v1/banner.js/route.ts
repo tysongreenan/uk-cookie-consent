@@ -252,6 +252,11 @@ export async function GET(request: NextRequest) {
     // workspace owner's plan (same signal as lib/auth.ts).
     let ownerPlanTier = 'free'
     let ownerFeatureFreezeDate: string | null = null
+    // A failed lookup falls back to free (no geo rules, branding on). Don't let the CDN or
+    // browser keep that degraded script. A missing row (PGRST116) is a real answer, not a failure:
+    // caching it keeps an orphaned banner from hitting the database on every page view.
+    let planLookupFailed = false
+    const lookupFailed = (e: { code?: string } | null) => Boolean(e && e.code !== 'PGRST116')
     const bannerUserId = banner.userId || null
     if (bannerUserId) {
       const { data: bannerOwner, error: ownerError } = await supabase
@@ -261,24 +266,27 @@ export async function GET(request: NextRequest) {
         .single()
 
       if (ownerError) {
+        if (lookupFailed(ownerError)) planLookupFailed = true
         console.error('[BANNER.JS] Failed to load banner owner plan:', ownerError)
       } else if (bannerOwner) {
         ownerPlanTier = bannerOwner.planTier || 'free'
         ownerFeatureFreezeDate = bannerOwner.featureFreezeDate || null
 
         if (bannerOwner.currentTeamId) {
-          const { data: team } = await supabase
+          const { data: team, error: teamError } = await supabase
             .from('Team')
             .select('owner_id')
             .eq('id', bannerOwner.currentTeamId)
             .single()
+          if (lookupFailed(teamError)) planLookupFailed = true
 
           if (team?.owner_id && team.owner_id !== bannerUserId) {
-            const { data: teamOwner } = await supabase
+            const { data: teamOwner, error: teamOwnerError } = await supabase
               .from('User')
               .select('planTier, featureFreezeDate')
               .eq('id', team.owner_id)
               .single()
+            if (lookupFailed(teamOwnerError)) planLookupFailed = true
             if (teamOwner?.planTier) {
               ownerPlanTier = teamOwner.planTier
               ownerFeatureFreezeDate = teamOwner.featureFreezeDate || null
@@ -611,7 +619,13 @@ export async function GET(request: NextRequest) {
       _cbQueueEvent('impression', { isReturning: isReturning });
     } else if (action === 'accept' || action === 'reject' || action === 'dismiss' || action === 'custom') {
       var decisionTime = _cbBannerShownAt > 0 ? Date.now() - _cbBannerShownAt : null;
-      _cbQueueEvent(action, { decisionTime: decisionTime });
+      // Stats store custom as accept, so Confirm with every optional category off counts as a reject.
+      var statsAction = action;
+      if (action === 'custom') {
+        var chosen = consentCategories || {};
+        if (!chosen.functionality && !chosen.analytics && !chosen.marketing) statsAction = 'reject';
+      }
+      _cbQueueEvent(statsAction, { decisionTime: decisionTime });
 
       // Consent logging (only for accept/reject/custom, not dismiss)
       if (action !== 'dismiss' && typeof _cbSendConsentLog === 'function') {
@@ -699,7 +713,7 @@ ${a11yLoaderJs}
         status: 304,
         headers: {
           'ETag': finalEtag,
-          'Cache-Control': browserCacheControl,
+          'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,
           'Vary': CACHE_VARY,
           'X-Cache': 'HIT',
           ...SECURITY_HEADERS,
@@ -715,8 +729,8 @@ ${a11yLoaderJs}
         // never forwarded downstream, so third-party CDNs stay bounded to 5 min.
         // The cache tag lets banner writes purge all variants instantly
         // (lib/banner-cache.ts).
-        'Cache-Control': browserCacheControl,
-        'Vercel-CDN-Cache-Control': cdnCacheControl,
+        'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,
+        ...(planLookupFailed ? {} : { 'Vercel-CDN-Cache-Control': cdnCacheControl }),
         'Vercel-Cache-Tag': `banner-${bannerId}`,
         'Vary': CACHE_VARY,
         'ETag': finalEtag,
