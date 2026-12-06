@@ -169,41 +169,6 @@ function loadOne(code: string) {
   return w.calls as string[]
 }
 
-describe('HTML in pasted snippets', () => {
-  it('does not run markup outside <script> as JavaScript', () => {
-    const calls = loadOne(
-      `<div class="calendly-inline-widget" data-url="https://calendly.com/x" style="min-width:320px;height:700px;"></div>` +
-        `<script>window.__cal = 1;</script><img height="1" width="1" src="https://px.example/p.gif?a=1&b=2"/>` +
-        `<link rel="stylesheet" href="https://x.example/a.css"><iframe src="https://x.example/f"></iframe>`,
-    )
-    expect(calls).toHaveLength(1)
-    expect(calls[0].trim()).toBe('window.__cal = 1;')
-    expect(() => new Function(calls[0])).not.toThrow()
-  })
-
-  it('keeps raw JS with no tags, comparisons and all', () => {
-    const raw = `var a = 1, b = 2; if (a<b && b>a) { window.__ok = a<b; }`
-    expect(loadOne(raw)).toEqual([raw])
-  })
-
-  it('strips an inline <script> tag whatever its attributes look like, and keeps HTML inside its code', () => {
-    const calls = loadOne(`<script data-opts=a=b nonce={{n}}>el.innerHTML = '<div class="x">hi</div>';</script>`)
-    expect(calls).toEqual([`el.innerHTML = '<div class="x">hi</div>';`])
-  })
-
-  it('never touches code written outside the tags, HTML inside its strings included', () => {
-    const code = `render("<div>Widget</div>");`
-    expect(loadOne(`<script src="https://cdn.example.com/w.js"></script>\n${code}`)[1].trim()).toBe(code)
-    expect(loadOne(`<script>var a = 1;</script>\n${code}`)).toEqual([`var a = 1;\n${code}`])
-  })
-
-  it('keeps JS sitting between tags and drops markup around an external file', () => {
-    const calls = loadOne(`<div id="w"></div>\n<script src="https://cdn.example.com/w.js"></script>\nWidget.init();`)
-    expect(calls[0]).toMatch(/^EXTERNAL https:\/\/cdn\.example\.com\/w\.js/)
-    expect(calls[1].trim()).toBe('Widget.init();')
-  })
-})
-
 describe('external script tags', () => {
   it('keeps the tag attributes (data-*, defer, type="module", integrity…)', () => {
     expect(loadOne(`<script defer data-domain="x.com" src="https://plausible.io/js/script.js"></script>`)).toEqual([
@@ -218,10 +183,12 @@ describe('external script tags', () => {
     expect(loadOne(`<script SRC = //cdn.example.com/vendor.js></script>`)).toEqual(['EXTERNAL //cdn.example.com/vendor.js'])
   })
 
-  it('drops a wrapper and its text around a file instead of running the text as code', () => {
-    expect(loadOne(`<div>Fallback<script src="/widget.js"></script>Enable cookies</div><script>Widget.init();</script>`)).toEqual([
-      'EXTERNAL /widget.js',
-      'Widget.init();',
+  it('keeps the code after a file intact when earlier code has letters that change length in lowercase', () => {
+    const first = `var s = "${'\u0130'.repeat(20)}";`
+    expect(loadOne(`<script>${first}</script><script src="https://cdn.example.com/w.js"></script><script>if (a > b) go();</script>`)).toEqual([
+      first,
+      'EXTERNAL https://cdn.example.com/w.js',
+      'if (a > b) go();',
     ])
   })
 

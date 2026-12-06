@@ -6,80 +6,18 @@ import { cookieDomainRuntimeJs, serializeCookieDomainConfig } from '@/lib/cookie
 import { resolveButtonPlacement } from '@/lib/banner-placement'
 import { translations } from '@/lib/translations'
 
-// <script …> is matched loosely, like a browser does, so an odd attribute never leaves the tag in the code.
-const SCRIPT_OPEN_RE = /<script\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
-// Any other tag needs well-formed attributes: `a<b && c>d` in raw JS is not a tag.
-const HTML_TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z_:@][\w:.@-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g
-const VOID_TAG_RE = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i
-
-// Keep only what runs as JavaScript: <script> bodies and bare code between them. Markup a snippet
-// carries (a widget <div>, an <img>/<iframe> pixel, a <link>) and anything inside it is dropped.
-// keepScripts: leave each <script> element whole (tags included), for splitting into loader steps.
-const stripMarkup = (html: string, keepScripts = false): string => {
-  const open: string[] = [] // non-script elements we are inside
-  let out = ''
-  // Text outside <script>. It is markup only if it starts with a tag or sits inside a wrapper opened
-  // earlier. Anything else is code and stays untouched, HTML inside its strings included.
-  const bare = (text: string, rest: string) => {
-    if (open.length === 0 && !/^\s*<[a-zA-Z\/]/.test(text)) {
-      out += text
-      return
-    }
-    let at = 0
-    let m: RegExpExecArray | null
-    HTML_TAG_RE.lastIndex = 0
-    while ((m = HTML_TAG_RE.exec(text))) {
-      if (open.length === 0) out += text.slice(at, m.index)
-      at = HTML_TAG_RE.lastIndex
-      const name = m[2].toLowerCase()
-      if (m[1] === '/') {
-        const i = open.lastIndexOf(name)
-        if (i !== -1) open.length = i
-        continue
-      }
-      if (m[4] === '/' || VOID_TAG_RE.test(name)) continue
-      // Only a container if it is closed later; an unclosed <p> must not swallow the rest.
-      if (new RegExp('</' + name + '\\s*>', 'i').test(text.slice(at) + rest)) open.push(name)
-    }
-    if (open.length === 0) out += text.slice(at)
-  }
-  const lower = html.toLowerCase()
-  let pos = 0
-  let s: RegExpExecArray | null
-  SCRIPT_OPEN_RE.lastIndex = 0
-  while ((s = SCRIPT_OPEN_RE.exec(html))) {
-    bare(html.slice(pos, s.index), html.slice(s.index))
-    pos = SCRIPT_OPEN_RE.lastIndex
-    if (/\/\s*>$/.test(s[0])) {
-      // Self-closing: no body
-      if (keepScripts) out += s[0]
-      continue
-    }
-    // The body runs verbatim up to </script>, wherever the script sits.
-    const end = lower.indexOf('</script', pos)
-    const gt = end === -1 ? -1 : html.indexOf('>', end)
-    const next = gt === -1 ? html.length : gt + 1
-    out += keepScripts ? s[0] + html.slice(pos, next) : html.slice(pos, end === -1 ? html.length : end)
-    pos = next
-    SCRIPT_OPEN_RE.lastIndex = pos
-  }
-  bare(html.slice(pos), '')
-  return out
-}
-
 // Helper function to safely encode script code for embedding
 const encodeScriptCode = (scriptCode: string): string => {
   if (!scriptCode || !scriptCode.trim()) return ''
   
-  // Remove HTML comments and <noscript> fallbacks (HTML, not JS)
+  // Remove HTML comments, <noscript> fallbacks (HTML, not JS) and script tags
   let clean = scriptCode
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+    .replace(/<script[^>]*>/gi, '')
+    .replace(/<\/script>/gi, '')
     .trim()
   
-  // Raw JS pasted without tags is kept as is; otherwise keep only the JS parts
-  if (/<script\b/i.test(clean) || /^<[a-zA-Z]/.test(clean)) clean = stripMarkup(clean).trim()
-
   // Base64 encode to avoid any parsing issues
   return btoa(unescape(encodeURIComponent(clean)))
 }
@@ -247,9 +185,7 @@ const decodeAttr = (value: string): string =>
 // Split a snippet into inline code and <script src> tags, in order. Handles quoted and unquoted src
 // and self-closing tags. Returns null when the snippet loads no file.
 const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
-  // Drop markup across the whole snippet first: a wrapper around a <script src> would otherwise be
-  // cut in half, and its text would run as code.
-  const html = stripMarkup(snippet.replace(/<!--[\s\S]*?-->/g, '').replace(/<noscript[\s\S]*?<\/noscript>/gi, ''), true)
+  const html = snippet.replace(/<!--[\s\S]*?-->/g, '')
   const openTag = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
   const parts: SnippetPart[] = []
   let cut = 0
@@ -264,8 +200,9 @@ const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
     let a: RegExpExecArray | null
     while ((a = attrRe.exec(attrText))) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? ''
     const tagEnd = openTag.lastIndex
-    const close = selfClosing ? -1 : html.toLowerCase().indexOf('</script', tagEnd)
-    const gt = close === -1 ? -1 : html.indexOf('>', close)
+    // Searched on the text itself: a lowercased copy can be a different length (İ becomes two characters).
+    const rel = selfClosing ? -1 : html.slice(tagEnd).search(/<\/script/i)
+    const gt = rel === -1 ? -1 : html.indexOf('>', tagEnd + rel)
     const end = selfClosing || gt === -1 ? tagEnd : gt + 1
     openTag.lastIndex = end
     if (!attrs.src) continue // inline script: stays in the code around it
