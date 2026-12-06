@@ -191,6 +191,12 @@ describe('HTML in pasted snippets', () => {
     expect(calls).toEqual([`el.innerHTML = '<div class="x">hi</div>';`])
   })
 
+  it('never touches code written outside the tags, HTML inside its strings included', () => {
+    const code = `render("<div>Widget</div>");`
+    expect(loadOne(`<script src="https://cdn.example.com/w.js"></script>\n${code}`)[1].trim()).toBe(code)
+    expect(loadOne(`<script>var a = 1;</script>\n${code}`)).toEqual([`var a = 1;\n${code}`])
+  })
+
   it('keeps JS sitting between tags and drops markup around an external file', () => {
     const calls = loadOne(`<div id="w"></div>\n<script src="https://cdn.example.com/w.js"></script>\nWidget.init();`)
     expect(calls[0]).toMatch(/^EXTERNAL https:\/\/cdn\.example\.com\/w\.js/)
@@ -220,8 +226,8 @@ describe('external script tags', () => {
   })
 
   it('decodes HTML entities in attribute values and never writes a literal </script> into the code', () => {
-    const tag = `<script data-config="{&quot;site&quot;:1}" data-x="</script><b>" src="https://cdn.example.com/c.js"></script>`
-    expect(loadOne(tag)).toEqual(['EXTERNAL https://cdn.example.com/c.js {"data-config":"{\\"site\\":1}","data-x":"</script><b>"}'])
+    const tag = `<script data-config="{&quot;site&quot;:1}" data-n="{&#34;a&#x22;:2}" data-x="</script><b>" src="https://cdn.example.com/c.js"></script>`
+    expect(loadOne(tag)).toEqual(['EXTERNAL https://cdn.example.com/c.js {"data-config":"{\\"site\\":1}","data-n":"{\\"a\\":2}","data-x":"</script><b>"}'])
     const js2 = generateBannerJS({ ...config, scripts: { ...config.scripts, trackingPerformance: [script('One', tag)] } } as unknown as BannerConfig)
     expect(js2).not.toContain('</script><b>')
   })
