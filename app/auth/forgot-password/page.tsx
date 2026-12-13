@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
               Back to sign in
             </Link>
 
-            <h1 className="text-3xl font-semibold text-foreground tracking-[-0.025em]">
+            <h1 className="text-[32px] font-medium leading-tight tracking-[-0.015em] text-foreground">
               Reset your password
             </h1>
             <p className="mt-2 text-muted-foreground">

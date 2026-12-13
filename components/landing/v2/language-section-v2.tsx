@@ -29,7 +29,7 @@ const POINTS = [
 export function LanguageSectionV2() {
   return (
     <section id="languages" className="bg-background py-10 lg:py-14">
-      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <div className="rounded-3xl wash-pastel p-6 sm:p-10 lg:p-14">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
             <div>
@@ -37,7 +37,7 @@ export function LanguageSectionV2() {
                 align="left"
                 className="!mb-6 lg:!mb-6"
                 title={<>One banner,<br />16 languages.</>}
-                lede="Your cookie banner automatically detects your visitor's browser language and displays in their native tongue. No configuration needed — it just works."
+                lede="The banner reads each visitor's browser language and shows the matching translation. There is nothing to set up."
               />
               <ul className="space-y-3">
                 {POINTS.map((t) => (
@@ -60,7 +60,7 @@ export function LanguageSectionV2() {
                   <span className="font-mono text-[11px] tracking-wide text-muted-foreground">{lang.code}</span>
                   <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{lang.name}</span>
                   <span
-                    className="text-[12.5px] leading-snug text-muted-foreground"
+                    className="text-[12.5px] leading-snug text-muted-foreground [word-break:keep-all] [text-wrap:balance]"
                     dir={'rtl' in lang && lang.rtl ? 'rtl' : undefined}
                   >
                     {lang.sample}

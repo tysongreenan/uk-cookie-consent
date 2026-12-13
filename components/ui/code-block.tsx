@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils'
 import { Check, Copy } from 'lucide-react'
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 type TokenType = 'comment' | 'string' | 'keyword' | 'tag' | 'attr' | 'fn' | null
 
@@ -10,10 +10,10 @@ type Token = { type: TokenType; content: string }
 
 const tokenStyles: Record<Exclude<TokenType, null>, string> = {
   comment: 'text-muted-foreground',
-  string: 'text-emerald-700 dark:text-emerald-400',
-  keyword: 'text-sky-800 dark:text-sky-300',
-  tag: 'text-rose-700 dark:text-rose-300',
-  attr: 'text-amber-800 dark:text-amber-300',
+  string: 'text-foreground',
+  keyword: 'text-primary dark:text-[#8fd6e0]',
+  tag: 'text-primary dark:text-[#8fd6e0]',
+  attr: 'text-muted-foreground',
   fn: 'text-foreground',
 }
 
@@ -92,6 +92,8 @@ export interface CodeBlockProps {
   showLineNumbers?: boolean
   showCopyButton?: boolean
   showHeader?: boolean
+  /** Adds macOS-style window dots to the header. */
+  windowChrome?: boolean
 }
 
 export const CodeBlock = memo(function CodeBlock({
@@ -101,8 +103,11 @@ export const CodeBlock = memo(function CodeBlock({
   showLineNumbers = true,
   showCopyButton = true,
   showHeader = true,
+  windowChrome = false,
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   const lines = useMemo(() => splitLines(children), [children])
   const tokenized = useMemo(
     () => lines.map((line) => tokenizeLine(line, language)),
@@ -111,35 +116,49 @@ export const CodeBlock = memo(function CodeBlock({
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(lines.join('\n'))
-    if (!ok) return
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1500)
+    setStatus(ok ? 'copied' : 'failed')
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setStatus('idle'), 2000)
   }
 
   return (
     <div className={cn('my-0 overflow-hidden rounded-lg border border-border bg-muted/40', className)}>
       {showHeader && (
-        <div className="flex items-center justify-between border-b border-border/60 bg-muted px-3 py-2">
-          <span className="font-mono text-xs text-muted-foreground">{language}</span>
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted px-3 py-2">
+          <div className="flex items-center gap-2">
+            {windowChrome && (
+              <span className="mr-1 flex gap-1.5" aria-hidden="true">
+                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+              </span>
+            )}
+            <span className="font-mono text-xs text-muted-foreground">{language}</span>
+          </div>
           {showCopyButton && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-background hover:text-foreground"
-              aria-label="Copy code"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
+            <div className="relative flex items-center">
+              <span
+                role="status"
+                className={cn(
+                  'pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md border border-border bg-background px-2 py-0.5 text-xs text-foreground shadow-sm transition-opacity duration-150 motion-reduce:transition-none',
+                  status === 'idle' ? 'opacity-0' : 'opacity-100',
+                )}
+              >
+                {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-[background-color,color,box-shadow,transform] duration-150 hover:bg-background hover:text-foreground hover:shadow-sm active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:active:scale-100"
+                aria-label="Copy code"
+              >
+                {status === 'copied' ? (
+                  <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           )}
         </div>
       )}

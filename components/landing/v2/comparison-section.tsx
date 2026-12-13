@@ -88,7 +88,7 @@ const DIFFERENT_RIGHT = [
 export function ComparisonSection() {
   return (
     <section id="compare" className="bg-background py-20 lg:py-24">
-      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
           title={<>$99 once.<br />They bill every month.</>}
           lede="They charge every month, per website. We charge $99 once."

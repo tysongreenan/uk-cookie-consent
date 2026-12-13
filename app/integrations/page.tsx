@@ -2,7 +2,10 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { Pill } from '@/components/integrations/pill'
+import { BrandTile, type BrandKey } from '@/components/integrations/brand-logos'
+import { InnerHero } from '@/components/integrations/inner-hero'
+import { IntegrationFinalCta } from '@/components/integrations/final-cta'
 import {
   Globe,
   Code,
@@ -22,32 +25,16 @@ import {
 } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
-import { motion } from 'framer-motion'
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 1,
-      delay: 0.3 + i * 0.15,
-      ease: [0.25, 0.4, 0.25, 1],
-    },
-  }),
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      delay: i * 0.1,
-      ease: [0.25, 0.4, 0.25, 1],
-    },
-  }),
+const BRAND_BY_SLUG: Record<string, BrandKey> = {
+  wordpress: 'wordpress',
+  shopify: 'shopify',
+  squarespace: 'squarespace',
+  wix: 'wix',
+  brizy: 'brizy',
+  ai: 'claude',
+  react: 'react',
+  'google-tag-manager': 'googletagmanager',
 }
 
 const websiteBuilders = [
@@ -55,8 +42,7 @@ const websiteBuilders = [
     slug: 'wordpress',
     name: 'WordPress',
     description: 'Paste a single snippet into your theme header. No plugins needed.',
-    icon: Globe,
-    badge: 'Most Popular',
+    badge: 'Most popular',
     difficulty: 'Easy',
     time: '2 min',
   },
@@ -64,7 +50,6 @@ const websiteBuilders = [
     slug: 'shopify',
     name: 'Shopify',
     description: 'Add via the theme editor. Works with all Shopify themes.',
-    icon: ShoppingCart,
     badge: null,
     difficulty: 'Easy',
     time: '3 min',
@@ -73,7 +58,6 @@ const websiteBuilders = [
     slug: 'squarespace',
     name: 'Squarespace',
     description: 'Use the built-in Code Injection feature. No developer needed.',
-    icon: Layout,
     badge: null,
     difficulty: 'Easy',
     time: '2 min',
@@ -82,7 +66,6 @@ const websiteBuilders = [
     slug: 'wix',
     name: 'Wix',
     description: 'Embed via the Velo custom code editor or HTML embed block.',
-    icon: Blocks,
     badge: null,
     difficulty: 'Easy',
     time: '5 min',
@@ -91,7 +74,6 @@ const websiteBuilders = [
     slug: 'brizy',
     name: 'Brizy',
     description: 'Add cookie consent to your Brizy-powered WordPress site. Works with the page builder.',
-    icon: Palette,
     badge: 'WordPress',
     difficulty: 'Easy',
     time: '3 min',
@@ -103,7 +85,6 @@ const developerTools = [
     slug: 'ai',
     name: 'Set up with AI',
     description: 'Connect Cursor, Claude Code, or Windsurf. The agent creates the banner, attaches scripts, and pastes the snippet.',
-    icon: Sparkles,
     badge: 'New',
     difficulty: 'Easy',
     time: '2 min',
@@ -112,8 +93,7 @@ const developerTools = [
     slug: 'react',
     name: 'React & Next.js',
     description: 'Add a script tag to your app. Works with App Router, Vite, and CRA.',
-    icon: Code,
-    badge: 'For Developers',
+    badge: 'For developers',
     difficulty: 'Easy',
     time: '2 min',
   },
@@ -121,7 +101,6 @@ const developerTools = [
     slug: 'google-tag-manager',
     name: 'Google Tag Manager',
     description: 'Deploy via GTM with Consent Mode V2. Fire tags based on consent.',
-    icon: Tag,
     badge: null,
     difficulty: 'Moderate',
     time: '5 min',
@@ -144,67 +123,41 @@ const steps = [
   {
     number: '03',
     title: 'Paste & Go Live',
-    description: 'Add it to your site using the guide for your platform. You are compliant in minutes.',
+    description: 'Add it to your site using the guide for your platform. You are live in minutes.',
     icon: CheckCircle2,
   },
 ]
 
-function PlatformCard({
-  integration,
-  index,
-}: {
-  integration: (typeof websiteBuilders)[0]
-  index: number
-}) {
-  const Icon = integration.icon
-
+function PlatformCard({ integration }: { integration: (typeof websiteBuilders)[0] }) {
   return (
-    <motion.div custom={index} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }}>
-      <Link href={`/integrations/${integration.slug}`} className="group block">
-        <div className="relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/[0.04]">
-          {/* Top row: icon, name, badges */}
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                <Icon className="h-5 w-5 text-foreground" />
-              </div>
-              <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground">
-                  {integration.name}
-                </h3>
-              </div>
-            </div>
-            {integration.badge && (
-              <Badge variant="outline" className="text-xs shrink-0">
-                {integration.badge}
-              </Badge>
-            )}
-          </div>
-
-          {/* Description */}
-          <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-            {integration.description}
-          </p>
-
-          {/* Bottom row: metadata + link */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3 w-3" />
-                {integration.time}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Zap className="h-3 w-3" />
-                {integration.difficulty}
-              </span>
-            </div>
-            <span className="inline-flex items-center text-sm font-medium text-primary opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-              View Guide <ArrowRight className="ml-1 h-3.5 w-3.5" />
-            </span>
-          </div>
+    <Link
+      href={`/integrations/${integration.slug}`}
+      className="group flex h-full flex-col rounded-lg border border-border bg-card p-6 shadow-sm transition-[box-shadow,transform] duration-150 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:active:scale-[0.99]"
+    >
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BrandTile brand={BRAND_BY_SLUG[integration.slug]} size="md" />
+          <h3 className="text-lg font-medium text-foreground">{integration.name}</h3>
         </div>
-      </Link>
-    </motion.div>
+        {integration.badge && <Pill className="shrink-0">{integration.badge}</Pill>}
+      </div>
+      <p className="mb-5 flex-1 text-sm leading-relaxed text-muted-foreground">{integration.description}</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-3 w-3" />
+            {integration.time}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Zap className="h-3 w-3" />
+            {integration.difficulty}
+          </span>
+        </div>
+        <span className="inline-flex items-center text-sm font-medium text-primary [@media(hover:hover)]:opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+          View Guide <ArrowRight className="ml-1 h-3.5 w-3.5" />
+        </span>
+      </div>
+    </Link>
   )
 }
 
@@ -213,257 +166,101 @@ export default function IntegrationsPage() {
     <div className="min-h-screen bg-background">
       <Header />
       <main>
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-background py-16 sm:py-20 md:py-28">
-          {/* Background grid */}
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
+        <InnerHero
+          eyebrow="Works on every platform"
+          title="Add Cookie Consent to Any Website"
+          sub="One script tag. Works on WordPress, Shopify, React, and more. Follow a step-by-step guide for your platform."
+          primary={{ label: 'Build Your Banner Free', href: '/builder', icon: <ArrowRight className="ml-2 h-4 w-4" /> }}
+          secondary={{ label: 'Set up with AI', href: '/integrations/ai', icon: <Sparkles className="ml-2 h-4 w-4" /> }}
+        />
 
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto relative z-10">
-            <div className="flex flex-col items-center gap-8 relative z-10">
-              {/* Badge */}
-              <motion.div
-                custom={0}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/50 border border-border">
-                  <Circle className="h-2 w-2 fill-foreground/60" />
-                  <span className="text-sm text-muted-foreground tracking-wide">
-                    Works on every platform
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Title */}
-              <motion.div
-                custom={1}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="text-center max-w-4xl space-y-4"
-              >
-                <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/80">
-                    Add Cookie Consent
-                  </span>
-                  <br />
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    to Any Website
-                  </span>
-                </h1>
-
-                <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  One script tag. Works on WordPress, Shopify, React, and more.
-                  Follow a step-by-step guide for your platform.
-                </p>
-              </motion.div>
-
-              {/* CTA */}
-              <motion.div
-                custom={2}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex flex-col sm:flex-row items-center gap-3"
-              >
-                <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
-                  <Link href="/builder">
-                    Build Your Banner Free
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
-                  <Link href="/integrations/ai">
-                    Set up with AI
-                    <Sparkles className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </motion.div>
+        <section className="bg-background py-20 md:py-28">
+          <div className="mx-auto max-w-6xl px-5 md:px-8">
+            <div className="mb-12 text-center">
+              <h2 className="mb-3 text-3xl font-medium text-foreground md:text-4xl">Three Steps to Go Live</h2>
+              <p className="mx-auto max-w-xl text-muted-foreground">The same process works for every platform.</p>
             </div>
-          </div>
-        </section>
-
-        {/* How it Works */}
-        <section className="py-16 border-t border-border bg-muted/30">
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-center mb-12"
-            >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
-                Three Steps to Compliance
-              </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">
-                The same process works for every platform.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <ol className="grid gap-4 md:grid-cols-3">
               {steps.map((step, i) => {
                 const StepIcon = step.icon
                 return (
-                  <motion.div
-                    key={step.number}
-                    custom={i}
-                    variants={cardVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="relative text-center"
-                  >
-                    <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-background border border-border">
-                      <StepIcon className="h-5 w-5 text-foreground" />
+                  <li key={step.number} className="rounded-lg border border-border bg-card p-6 shadow-sm">
+                    <div className="mb-4 flex items-center gap-3">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <StepIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="text-sm font-medium text-muted-foreground">Step {i + 1}</span>
                     </div>
-                    <div className="text-xs font-mono text-muted-foreground mb-2 tracking-widest">
-                      {step.number}
-                    </div>
-                    <h3 className="font-heading text-lg font-semibold text-foreground mb-2">
-                      {step.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {step.description}
-                    </p>
-                  </motion.div>
+                    <h3 className="mb-2 text-lg font-medium text-foreground">{step.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+                  </li>
                 )
               })}
-            </div>
+            </ol>
           </div>
         </section>
 
-        {/* Platforms Grid */}
-        <section id="platforms" className="py-16 sm:py-20 bg-background">
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto">
-            {/* Website Builders */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="mb-8"
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
-                  Website Builders
-                </h2>
-                <Badge variant="outline" className="text-xs">
-                  Copy &amp; paste
-                </Badge>
+        <section id="platforms" className="border-t border-border bg-muted/30 py-20 md:py-28">
+          <div className="mx-auto max-w-6xl px-5 md:px-8">
+            <div className="mb-8">
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <h2 className="text-3xl font-medium text-foreground md:text-4xl">Website Builders</h2>
+                <Pill>Copy &amp; paste</Pill>
               </div>
-              <p className="text-muted-foreground max-w-2xl">
+              <p className="max-w-2xl text-muted-foreground">
                 No coding required. Paste a script tag using your platform&apos;s built-in code editor.
               </p>
-            </motion.div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
-              {websiteBuilders.map((integration, i) => (
-                <PlatformCard key={integration.slug} integration={integration} index={i} />
+            </div>
+            <div className="mb-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {websiteBuilders.map((integration) => (
+                <PlatformCard key={integration.slug} integration={integration} />
               ))}
             </div>
 
-            {/* Developer Tools */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="mb-8"
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
-                  Developer Tools
-                </h2>
-                <Badge variant="outline" className="text-xs">
-                  Script tag
-                </Badge>
+            <div className="mb-8">
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <h2 className="text-3xl font-medium text-foreground md:text-4xl">Developer Tools</h2>
+                <Pill>Script tag</Pill>
               </div>
-              <p className="text-muted-foreground max-w-2xl">
+              <p className="max-w-2xl text-muted-foreground">
                 Add a script tag to your app or deploy through Google Tag Manager with Consent Mode V2.
               </p>
-            </motion.div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {developerTools.map((integration, i) => (
-                <PlatformCard key={integration.slug} integration={integration} index={i} />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {developerTools.map((integration) => (
+                <PlatformCard key={integration.slug} integration={integration} />
               ))}
             </div>
           </div>
         </section>
 
-        {/* Trust / Stats Section */}
-        <section className="py-16 border-t border-border bg-muted/30">
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto">
-            <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Clock,
-                  title: 'Quick Setup',
-                  desc: 'Copy and paste a single script tag',
-                },
-                {
-                  icon: Shield,
-                  title: 'GDPR, CCPA & PIPEDA',
-                  desc: 'Compliant with major privacy laws',
-                },
-                {
-                  icon: Zap,
-                  title: 'About 28 KB gzipped',
-                  desc: 'No impact on page load speed',
-                },
-              ].map((item, i) => {
-                const ItemIcon = item.icon
-                return (
-                  <motion.div
-                    key={item.title}
-                    custom={i}
-                    variants={cardVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="flex flex-col items-center gap-3 text-center"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background border border-border">
-                      <ItemIcon className="h-5 w-5 text-foreground" />
-                    </div>
-                    <p className="font-heading font-semibold text-foreground">{item.title}</p>
-                    <p className="text-sm text-muted-foreground">{item.desc}</p>
-                  </motion.div>
-                )
-              })}
-            </div>
+        <section className="bg-background py-20 md:py-28">
+          <div className="mx-auto grid max-w-6xl gap-4 px-5 sm:grid-cols-3 md:px-8">
+            {[
+              { icon: Clock, title: 'Quick Setup', desc: 'Copy and paste a single script tag' },
+              { icon: Shield, title: 'GDPR, CCPA & PIPEDA', desc: 'Consent choices for major privacy laws' },
+              { icon: Zap, title: 'About 28 KB gzipped', desc: 'No impact on page load speed' },
+            ].map((item) => {
+              const ItemIcon = item.icon
+              return (
+                <div key={item.title} className="wash-pastel rounded-lg border border-border p-6">
+                  <span className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <ItemIcon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="font-medium text-foreground">{item.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              )
+            })}
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="relative overflow-hidden bg-muted border-t border-border px-4 py-16 sm:px-6 sm:py-20">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
-          <div className="container relative z-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>Same script works everywhere</span>
-              </div>
-
-              <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Ready to Get Compliant?
-              </h2>
-
-              <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Create your cookie banner in the visual builder, then follow the guide for your platform to go live.
-              </p>
-
-              <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
-                <Link href="/builder">
-                  Build Your Cookie Banner
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
+        <IntegrationFinalCta
+          note="Same script works everywhere"
+          title="Ready to Add Consent Choices?"
+          body="Create your cookie banner in the visual builder, then follow the guide for your platform to go live."
+          primary={{ label: 'Build Your Cookie Banner', href: '/builder', icon: <ArrowRight className="ml-2 h-5 w-5" /> }}
+        />
       </main>
       <Footer />
     </div>

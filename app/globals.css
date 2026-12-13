@@ -228,25 +228,25 @@
   }
 
   .dark {
-    --background: 218 60% 8%;
+    --background: 200 18% 7%;
     --foreground: 0 0% 98%;
-    --card: 218 55% 11%;
+    --card: 200 16% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 218 55% 11%;
+    --popover: 200 16% 10%;
     --popover-foreground: 0 0% 98%;
     --primary: var(--registry);
     --primary-foreground: 0 0% 100%;
     --primary-hover: 191 70% 40%;
-    --secondary: 218 45% 15%;
+    --secondary: 200 14% 14%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 218 45% 15%;
-    --muted-foreground: 218 15% 70%;
-    --accent: 218 45% 15%;
+    --muted: 200 14% 14%;
+    --muted-foreground: 200 8% 70%;
+    --accent: 200 14% 14%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 98%;
-    --border: 218 35% 20%;
-    --input: 218 35% 24%;
+    --border: 200 12% 19%;
+    --input: 200 12% 24%;
     --ring: 195 100% 88%;
     --accent-warm: var(--registry);
     --accent-warm-foreground: 0 0% 100%;
@@ -759,4 +759,18 @@ dialog::backdrop {
 }
 .dark .wash-pastel {
   background: linear-gradient(120deg, #0f2a31 0%, #0f2629 50%, #1a211e 100%);
+}
+
+/* Scroll-in reveal (scroll-entry-exit-effects): decorative, native only, no fallback. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-in {
+      from { opacity: 0; translate: 0 24px; }
+    }
+    .reveal {
+      animation: reveal-in auto ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
 }

@@ -2,15 +2,15 @@ export function BuilderHeader() {
   return (
     <section
       id="builder"
-      className="bg-background pt-20 lg:pt-24"
+      className="bg-background pt-12 lg:pt-16"
       aria-label="Banner builder introduction"
     >
-      <div className="container mx-auto max-w-[1320px] px-6 pb-10 text-center">
+      <div className="container mx-auto max-w-[1200px] px-6 pb-10 text-center">
         <h2 className="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
-          Build your first cookie banner in 60 seconds.
+          Build your first cookie banner here.
         </h2>
         <p className="mx-auto mt-4 max-w-[520px] text-base leading-relaxed text-muted-foreground">
-          Pick a layout, type your company name, drop in brand colours. The preview is the real banner — what you see is what gets installed.
+          Pick a layout, add your company name and brand colours. The preview is the real banner, so what you see is what goes on your site.
         </p>
       </div>
     </section>
@@ -59,7 +59,7 @@ export function BuilderFooter() {
         <div className="mt-8 rounded-2xl border border-border bg-muted/60 p-6 lg:px-8">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
             <span className="text-lg font-semibold tracking-[-0.01em] text-foreground">
-              Five steps. About five minutes.
+              Five steps, about five minutes.
             </span>
             <span className="text-sm text-muted-foreground">~5 min, no code</span>
           </div>

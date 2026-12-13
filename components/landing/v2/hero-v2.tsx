@@ -210,7 +210,7 @@ function BuilderWindow() {
         <span className="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
         <span className="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true" />
         <span className="mx-auto hidden rounded-md bg-background px-3 py-0.5 text-xs text-muted-foreground sm:block">cookie-banner.ca/builder</span>
-        <span className="ml-auto rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground sm:ml-0">
+        <span className="ml-auto rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
           Example
         </span>
       </div>

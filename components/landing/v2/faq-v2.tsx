@@ -19,7 +19,7 @@ const FAQ_DATA = [
   {
     question: "Will it match my site's design?",
     answer:
-      'Absolutely. You control colours, fonts, placement, button styles, and corner radius — and the in-page builder shows the real banner as you tweak. No surprises after install.',
+      'Yes. You control colours, fonts, placement, button styles and corner radius. The builder shows the real banner as you change it.',
   },
   {
     question: 'How do I install the cookie banner?',
@@ -49,7 +49,7 @@ const FAQ_DATA = [
   {
     question: 'Can I manage my tracking scripts through the banner?',
     answer:
-      'Yes. Our tool lets you add and manage tracking scripts like Google Analytics, Facebook Pixel, and other third-party tools. The banner automatically blocks these scripts until the user gives consent.',
+      'Yes. You can add tracking scripts such as Google Analytics or the Meta Pixel in the builder. Scripts you add there stay off until the visitor opts in.',
   },
   {
     question: 'Does the tool block non-essential cookies until consent is given?',
@@ -79,7 +79,7 @@ const FAQ_DATA = [
   {
     question: 'How long does it take to set up?',
     answer:
-      'Setup takes approximately 5 minutes: pick a template, customize colours and copy, paste the snippet into your site. No coding knowledge required.',
+      'About 5 minutes. Pick a template, change the colours and copy, then paste the snippet into your site. You don’t need to know how to code.',
   },
 ]
 
@@ -89,7 +89,7 @@ export function FaqV2() {
   return (
     <section id="faq" className="bg-background py-20 lg:py-28">
       <StructuredData type="faq" data={FAQ_DATA} />
-      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <h2 className="text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">

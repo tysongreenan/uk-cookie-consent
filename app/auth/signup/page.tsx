@@ -194,8 +194,8 @@ function SignUpContent() {
       }
     >
       <div className="space-y-5 sm:space-y-8">
-          <div className="text-center lg:text-left">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-[-0.025em]">Create an account</h1>
+          <div className="">
+            <h1 className="text-2xl sm:text-[32px] font-medium leading-tight tracking-[-0.015em] text-foreground">Create an account</h1>
             <p className="mt-2 text-muted-foreground">
               {product === 'privacy'
                 ? 'You\'ll return to your privacy policy so you can copy it, then create a cookie banner.'
@@ -242,8 +242,8 @@ function SignUpContent() {
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border" />
               </div>
-              <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-card px-2 text-muted-foreground">Or use email</span>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-background px-3 text-muted-foreground">or sign up with email</span>
               </div>
             </div>
 
@@ -269,7 +269,7 @@ function SignUpContent() {
                     }}
                     autoComplete="name"
                     autoFocus
-                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.name ? 'border-destructive' : ''}`}
+                    className={`pl-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.name ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.name}
@@ -292,7 +292,7 @@ function SignUpContent() {
                       if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
                     }}
                     autoComplete="email"
-                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.email ? 'border-destructive' : ''}`}
+                    className={`pl-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.email ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.email}
@@ -315,7 +315,7 @@ function SignUpContent() {
                       if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                     }}
                     autoComplete="new-password"
-                    className={`pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.password ? 'border-destructive' : ''}`}
+                    className={`pl-10 pr-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.password ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-describedby="password-requirements"
@@ -391,7 +391,7 @@ function SignUpContent() {
 
               <Button
                 type="submit"
-                className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground transition-colors mt-2 disabled:opacity-50"
+                className="h-11 w-full mt-2 disabled:opacity-50"
                 disabled={isLoading || isGoogleLoading}
               >
                 {isLoading ? (

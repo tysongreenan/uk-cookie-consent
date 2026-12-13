@@ -38,7 +38,7 @@ const CARDS: PriceCard[] = [
     tier: 'Pro · One-time',
     price: '$99',
     unit: 'USD once',
-    desc: "Lock in today's features forever. Security patches, no new features.",
+    desc: "Pro as it is today, with security patches. New features are not included.",
     features: [
       { text: '14 layouts' },
       { text: 'Unlimited banners & domains' },
@@ -57,7 +57,7 @@ const CARDS: PriceCard[] = [
     tier: 'Pro · Annual',
     price: '$99',
     unit: 'USD / year',
-    desc: 'Pro + every new feature we ship. Cancel anytime.',
+    desc: 'Pro plus every feature we add later. Cancel anytime.',
     features: [
       { text: 'Everything in Pro', emphasized: true },
       { text: 'Consent logs (audit trail)' },
@@ -89,9 +89,9 @@ const CARDS: PriceCard[] = [
 export function PricingSection() {
   return (
     <section id="pricing" className="bg-background py-20 lg:py-24">
-      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
-          title={<>Free forever.<br />Pro is $99 — your call how.</>}
+          title={<>Free for one banner.<br />Pro is $99, once or yearly.</>}
           lede="No per-domain fees. Free is one banner. Pro removes that limit and includes team members."
         />
 

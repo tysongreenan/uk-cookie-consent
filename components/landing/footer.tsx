@@ -276,30 +276,16 @@ export function Footer() {
 
         {/* Bottom Section */}
         
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="mb-4 md:mb-0">
-            <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Cookie Banner Generator. Made with ❤️ in Canada.
-            </p>
-            <div className="mt-2 flex items-center space-x-2">
-              <span className="text-xs text-muted-foreground">Your Privacy Choices</span>
-              <div className="flex items-center space-x-1">
-                <div className="w-4 h-4 bg-muted rounded-sm flex items-center justify-center">
-                  <span className="text-foreground text-xs">✓</span>
-                </div>
-                <span className="text-xs text-muted-foreground">✓</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-            <Link href="/sitemap.xml" className="hover:text-foreground transition-colors">Sitemap</Link>
-            <span>|</span>
-            <Link href="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-            <span>|</span>
-            <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Use</Link>
-            <span>|</span>
-            <Link href="/support" className="hover:text-foreground transition-colors">Accessibility</Link>
-          </div>
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <p className="text-sm text-muted-foreground">
+            © {new Date().getFullYear()} Cookie Banner Generator. Made in Canada.
+          </p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <Link href="/sitemap.xml" className="transition-colors hover:text-foreground">Sitemap</Link>
+            <Link href="/privacy-policy" className="transition-colors hover:text-foreground">Privacy Policy</Link>
+            <Link href="/terms" className="transition-colors hover:text-foreground">Terms of Use</Link>
+            <Link href="/support" className="transition-colors hover:text-foreground">Accessibility</Link>
+          </nav>
         </div>
       </div>
     </footer>

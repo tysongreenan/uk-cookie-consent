@@ -53,16 +53,16 @@ function Card({
 export function FeaturesBentoV2() {
   return (
     <section id="features" className="bg-background py-20 lg:py-28">
-      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
-          title="The boring stuff, handled."
+          title="What the banner handles for you"
           lede="Consent modes, one hosted script, 16 languages, and an accessibility menu. Consent logs are on Pro Annual and Enterprise."
         />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
           <Card
             className="md:col-span-3"
-            title="Four privacy laws. One toggle each."
+            title="A consent mode for each region"
             visual={
               <dl className="w-full max-w-[380px] rounded-xl bg-background p-1.5 text-left shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
                 {MODES.map((m, i) => (
@@ -87,7 +87,7 @@ export function FeaturesBentoV2() {
 
           <Card
             className="md:col-span-3"
-            title="Paste one line. Done."
+            title="Install with one line of code"
             visual={
               <pre
                 aria-label="Install snippet"
@@ -102,7 +102,7 @@ export function FeaturesBentoV2() {
 
           <Card
             className="md:col-span-3"
-            title="See what's working."
+            title="Accept and reject rates"
             visual={
               <div className="w-full max-w-[420px]">
                 <dl className="grid grid-cols-3 gap-2">
@@ -113,7 +113,7 @@ export function FeaturesBentoV2() {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-2 text-right font-mono text-[10px] uppercase tracking-wide text-muted-foreground">Example</p>
+                <p className="mt-2 text-right"><span className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Example</span></p>
               </div>
             }
           >
@@ -122,7 +122,7 @@ export function FeaturesBentoV2() {
 
           <Card
             className="md:col-span-3"
-            title="Right banner, right region."
+            title="A different banner by region"
             visual={
               <ul className="w-full max-w-[380px] space-y-2 text-left text-sm">
                 {['Quebec → Law 25, French', 'EU → GDPR opt-in', 'California → CCPA'].map((r) => (

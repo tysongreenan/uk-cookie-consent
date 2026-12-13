@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import {
   Code,
   CheckCircle,
@@ -25,6 +24,11 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { BrandTile } from '@/components/integrations/brand-logos'
+import { InnerHero } from '@/components/integrations/inner-hero'
+import { IntegrationFinalCta } from '@/components/integrations/final-cta'
+import { CodeWindow } from '@/components/integrations/code-window'
+import { Pill } from '@/components/integrations/pill'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
@@ -136,10 +140,10 @@ function FAQItem({ question, answer, index }: { question: string; answer: string
     >
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left border border-border rounded-xl bg-background p-6 transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/[0.04]"
+        className="w-full text-left border border-border rounded-lg bg-background p-6 transition-shadow duration-150 hover:shadow-md"
       >
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-heading text-base sm:text-lg font-semibold text-foreground pr-4">
+          <h3 className="font-heading text-base sm:text-lg font-medium text-foreground pr-4">
             {question}
           </h3>
           <ChevronDown
@@ -168,95 +172,20 @@ export default function WordPressIntegrationPage() {
       />
       <main>
         {/* ───────────── Hero ───────────── */}
-        <section className="relative overflow-hidden bg-background py-16 sm:py-20 md:py-28">
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
-
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto relative z-10">
-            <div className="flex flex-col items-center gap-8 relative z-10">
-              {/* Badge */}
-              <motion.div
-                custom={0}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/50 border border-border">
-                  <Circle className="h-2 w-2 fill-foreground/60" />
-                  <span className="text-sm text-muted-foreground tracking-wide">
-                    WordPress Integration
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Title */}
-              <motion.div
-                custom={1}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="text-center max-w-4xl space-y-4"
-              >
-                <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/80">
-                    WordPress Cookie Banner
-                  </span>
-                  <br />
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    No Plugin Required
-                  </span>
-                </h1>
-
-                <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Most WordPress cookie plugins add 200+ KB and slow every page load.
-                  Ours is 1 script tag, about 28 KB gzipped, and takes 5 minutes to install.
-                </p>
-              </motion.div>
-
-              {/* CTA */}
-              <motion.div
-                custom={2}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex flex-col sm:flex-row items-center gap-3"
-              >
-                <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
-                  <Link href="/builder">
-                    Create My WordPress Banner
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
-                  <Link href="#how-to-add">
-                    View Installation Guide
-                  </Link>
-                </Button>
-              </motion.div>
-
-              {/* Trust signals */}
-              <motion.div
-                custom={3}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground"
-              >
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-foreground" />
-                  About 28 KB gzipped
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-foreground" />
-                  GDPR + PIPEDA + CCPA
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-foreground" />
-                  $99 one-time
-                </span>
-              </motion.div>
-            </div>
-          </div>
-        </section>
+        <InnerHero
+          eyebrow="WordPress Integration"
+          logo={<BrandTile brand="wordpress" size="lg" />}
+          title={<>WordPress Cookie Banner<br />No Plugin Required</>}
+          sub="Most WordPress cookie plugins add 200+ KB and slow every page load. Ours is 1 script tag, about 28 KB gzipped, and takes 5 minutes to install."
+          primary={{ label: "Create My WordPress Banner", href: "/builder" }}
+          secondary={{ label: "View Installation Guide", href: "#how-to-add" }}
+        >
+          <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />About 28 KB gzipped</li>
+            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />GDPR + PIPEDA + CCPA</li>
+            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />$99 one-time</li>
+          </ul>
+        </InnerHero>
 
         {/* ───────────── Why WordPress Needs a Cookie Banner ───────────── */}
         <section className="py-16 border-t border-border bg-muted/30">
@@ -268,7 +197,7 @@ export default function WordPressIntegrationPage() {
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl font-medium text-foreground mb-3">
                 Why Does Your WordPress Site Need a Cookie Banner?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -289,13 +218,13 @@ export default function WordPressIntegrationPage() {
                     whileInView="visible"
                     viewport={{ once: true, margin: '-50px' }}
                   >
-                    <Card className="h-full border border-border bg-background transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/[0.04]">
+                    <Card className="h-full border border-border bg-background transition-shadow duration-150 hover:shadow-md">
                       <CardHeader>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                            <Icon className="h-5 w-5 text-foreground" />
+                          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                            <Icon className="h-5 w-5 text-primary" />
                           </div>
-                          <CardTitle className="font-heading text-lg font-semibold text-foreground">
+                          <CardTitle className="font-heading text-lg font-medium text-foreground">
                             {point.title}
                           </CardTitle>
                         </div>
@@ -323,7 +252,7 @@ export default function WordPressIntegrationPage() {
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl font-medium text-foreground mb-3">
                 How to Add a Cookie Banner to WordPress
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -334,20 +263,20 @@ export default function WordPressIntegrationPage() {
             <div className="max-w-4xl mx-auto space-y-6">
               {/* Method 1: WPCode Plugin (Easiest) */}
               <motion.div custom={0} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                <div className="relative overflow-hidden rounded-xl border-2 border-primary/30 bg-background p-6 sm:p-8">
+                <div className="relative overflow-hidden rounded-lg border-2 border-primary/30 bg-background p-6 sm:p-8">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
                         <FileText className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <div className="text-xs font-mono text-muted-foreground tracking-widest mb-0.5">01</div>
-                        <h3 className="font-heading text-lg font-semibold text-foreground">
+                        <div className="text-xs font-medium text-muted-foreground mb-0.5">Option 1</div>
+                        <h3 className="font-heading text-lg font-medium text-foreground">
                           Use WPCode Plugin
                         </h3>
                       </div>
                     </div>
-                    <Badge className="text-xs w-fit bg-primary text-primary-foreground">Recommended</Badge>
+                    <Pill variant="primary" className="w-fit">Recommended</Pill>
                   </div>
 
                   <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-2xl">
@@ -361,10 +290,8 @@ export default function WordPressIntegrationPage() {
                     <li>Paste your banner script into the <strong>&quot;Header&quot;</strong> section:</li>
                   </ol>
 
-                  <div className="rounded-lg bg-foreground/95 text-background p-4 overflow-x-auto mb-6">
-                    <pre className="text-sm font-mono whitespace-pre">{`<!-- Paste into the "Header" field in WPCode -->
-<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`}</pre>
-                  </div>
+                  <CodeWindow code={`<!-- Paste into the "Header" field in WPCode -->
+<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`} />
 
                   <p className="text-xs text-muted-foreground mb-6">
                     Replace <code className="bg-muted px-1 rounded font-mono">YOUR_BANNER_ID</code> with the ID from your dashboard&apos;s <strong>Code</strong> tab. Then click <strong>Save Changes</strong>.
@@ -397,20 +324,20 @@ export default function WordPressIntegrationPage() {
 
               {/* Method 2: Block Editor */}
               <motion.div custom={1} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                <div className="relative overflow-hidden rounded-xl border border-border bg-background p-6 sm:p-8">
+                <div className="relative overflow-hidden rounded-lg border border-border bg-background p-6 sm:p-8">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                        <Globe className="h-5 w-5 text-foreground" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                        <Globe className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <div className="text-xs font-mono text-muted-foreground tracking-widest mb-0.5">02</div>
-                        <h3 className="font-heading text-lg font-semibold text-foreground">
+                        <div className="text-xs font-medium text-muted-foreground mb-0.5">Option 2</div>
+                        <h3 className="font-heading text-lg font-medium text-foreground">
                           Full Site Editor (Block Themes)
                         </h3>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-xs w-fit">No Plugins Needed</Badge>
+                    <Pill className="text-xs w-fit">No plugins needed</Pill>
                   </div>
 
                   <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-2xl">
@@ -424,14 +351,12 @@ export default function WordPressIntegrationPage() {
                     <li>Paste your banner script:</li>
                   </ol>
 
-                  <div className="rounded-lg bg-foreground/95 text-background p-4 overflow-x-auto mb-6">
-                    <pre className="text-sm font-mono whitespace-pre">{`<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`}</pre>
-                  </div>
+                  <CodeWindow code={`<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`} />
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <ul className="space-y-2">
                       <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <CheckCircle className="h-4 w-4 text-foreground mt-0.5 shrink-0" />
+                        <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                         <span>Native WordPress, no plugins</span>
                       </li>
                     </ul>
@@ -447,20 +372,20 @@ export default function WordPressIntegrationPage() {
 
               {/* Method 3: functions.php (Advanced) */}
               <motion.div custom={2} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                <div className="relative overflow-hidden rounded-xl border border-border bg-background p-6 sm:p-8">
+                <div className="relative overflow-hidden rounded-lg border border-border bg-background p-6 sm:p-8">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                        <Code className="h-5 w-5 text-foreground" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                        <Code className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <div className="text-xs font-mono text-muted-foreground tracking-widest mb-0.5">03</div>
-                        <h3 className="font-heading text-lg font-semibold text-foreground">
+                        <div className="text-xs font-medium text-muted-foreground mb-0.5">Option 3</div>
+                        <h3 className="font-heading text-lg font-medium text-foreground">
                           Add to functions.php
                         </h3>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-xs w-fit">Developers Only</Badge>
+                    <Pill className="text-xs w-fit">Developers only</Pill>
                   </div>
 
                   <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-2xl">
@@ -468,18 +393,16 @@ export default function WordPressIntegrationPage() {
                     <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">functions.php</code>.
                   </p>
 
-                  <div className="rounded-lg bg-foreground/95 text-background p-4 overflow-x-auto mb-6">
-                    <pre className="text-sm font-mono whitespace-pre">{`// Add to your child theme's functions.php
+                  <CodeWindow code={`// Add to your child theme's functions.php
 function add_cookie_banner_script() {
     echo '<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>';
 }
-add_action('wp_head', 'add_cookie_banner_script');`}</pre>
-                  </div>
+add_action('wp_head', 'add_cookie_banner_script');`} />
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <ul className="space-y-2">
                       <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <CheckCircle className="h-4 w-4 text-foreground mt-0.5 shrink-0" />
+                        <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                         <span>Zero plugin overhead</span>
                       </li>
                     </ul>
@@ -495,13 +418,13 @@ add_action('wp_head', 'add_cookie_banner_script');`}</pre>
 
               {/* Troubleshooting: CSP */}
               <motion.div custom={3} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                <div className="relative overflow-hidden rounded-xl border border-yellow-200 dark:border-yellow-800 bg-yellow-50/50 dark:bg-yellow-950/20 p-6 sm:p-8">
+                <div className="relative overflow-hidden rounded-lg border border-border bg-muted/40 p-6 sm:p-8">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
-                      <Shield className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                      <Shield className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-heading text-lg font-semibold text-foreground">
+                      <h3 className="font-heading text-lg font-medium text-foreground">
                         Banner not showing? Check your Content Security Policy
                       </h3>
                     </div>
@@ -511,11 +434,9 @@ add_action('wp_head', 'add_cookie_banner_script');`}</pre>
                     If your WordPress site has a security plugin (Sucuri, Wordfence, Headers Security, etc.) that sets a <strong>Content Security Policy (CSP)</strong>, you may need to whitelist our domain. Add these to your CSP:
                   </p>
 
-                  <div className="rounded-lg bg-foreground/95 text-background p-4 overflow-x-auto mb-4">
-                    <pre className="text-sm font-mono whitespace-pre">{`script-src: https://www.cookie-banner.ca
+                  <CodeWindow code={`script-src: https://www.cookie-banner.ca
 connect-src: https://www.cookie-banner.ca
-style-src: https://fonts.googleapis.com`}</pre>
-                  </div>
+style-src: https://fonts.googleapis.com`} />
 
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     <strong>How to check:</strong> Open your browser&apos;s DevTools (F12) &rarr; Console tab. If you see a message like{' '}
@@ -538,7 +459,7 @@ style-src: https://fonts.googleapis.com`}</pre>
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl font-medium text-foreground mb-3">
                 Does It Work with My WordPress Theme?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -561,10 +482,10 @@ style-src: https://fonts.googleapis.com`}</pre>
                   >
                     <Card className="text-center border border-border bg-background h-full">
                       <CardContent className="p-6">
-                        <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center mx-auto mb-4">
-                          <ThemeIcon className="h-5 w-5 text-foreground" />
+                        <div className="w-10 h-10 bg-primary/10 rounded-md flex items-center justify-center mx-auto mb-4">
+                          <ThemeIcon className="h-5 w-5 text-primary" />
                         </div>
-                        <h3 className="font-heading font-semibold text-foreground mb-1">{theme.name}</h3>
+                        <h3 className="font-heading font-medium text-foreground mb-1">{theme.name}</h3>
                         <p className="text-sm text-muted-foreground">{theme.description}</p>
                       </CardContent>
                     </Card>
@@ -594,7 +515,7 @@ style-src: https://fonts.googleapis.com`}</pre>
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl font-medium text-foreground mb-3">
                 How Does This Compare to WordPress Cookie Plugins?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -609,18 +530,18 @@ style-src: https://fonts.googleapis.com`}</pre>
               transition={{ duration: 0.6 }}
               className="max-w-4xl mx-auto"
             >
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left font-heading font-semibold text-foreground p-4" />
-                      <th className="text-center font-heading font-semibold text-foreground p-4">
+                      <th className="text-left font-heading font-medium text-foreground p-4" />
+                      <th className="text-center font-heading font-medium text-foreground p-4">
                         Cookie Banner
                       </th>
-                      <th className="text-center font-heading font-semibold text-muted-foreground p-4">
+                      <th className="text-center font-heading font-medium text-muted-foreground p-4">
                         CookieYes
                       </th>
-                      <th className="text-center font-heading font-semibold text-muted-foreground p-4">
+                      <th className="text-center font-heading font-medium text-muted-foreground p-4">
                         Complianz
                       </th>
                     </tr>
@@ -658,7 +579,7 @@ style-src: https://fonts.googleapis.com`}</pre>
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl font-medium text-foreground mb-3">
                 WordPress Cookie Banner FAQ
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -675,40 +596,13 @@ style-src: https://fonts.googleapis.com`}</pre>
         </section>
 
         {/* ───────────── Final CTA ───────────── */}
-        <section className="relative overflow-hidden bg-muted border-t border-border px-4 py-16 sm:px-6 sm:py-20">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
-          <div className="container relative z-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>5-minute setup, no plugin needed</span>
-              </div>
-
-              <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Stop Overpaying for Cookie Compliance
-              </h2>
-
-              <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                One script tag. About 28 KB gzipped. Works with every WordPress theme, caching plugin, and CDN.
-                Build your banner in the visual editor and paste it into your site.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
-                  <Link href="/builder">
-                    Build Your WordPress Banner
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base">
-                  <Link href="/pricing">
-                    View Pricing
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <IntegrationFinalCta
+          note="5-minute setup, no plugin needed"
+          title="Stop Overpaying for Cookie Compliance"
+          body="One script tag. About 28 KB gzipped. Works with every WordPress theme, caching plugin, and CDN. Build your banner in the visual editor and paste it into your site."
+          primary={{ label: "Build Your WordPress Banner", href: "/builder" }}
+          secondary={{ label: "View Pricing", href: "/pricing" }}
+        />
       </main>
       <Footer />
     </div>
