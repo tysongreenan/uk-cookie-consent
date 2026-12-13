@@ -8,6 +8,7 @@ import { HeroV2 } from '@/components/landing/v2/hero-v2'
 import { BuilderHeader } from '@/components/landing/v2/builder-wrap'
 import { FeaturesBentoV2 } from '@/components/landing/v2/features-bento-v2'
 import { LanguageSectionV2 } from '@/components/landing/v2/language-section-v2'
+import { AccessibilitySectionV2 } from '@/components/landing/v2/accessibility-section-v2'
 import { ComparisonSection } from '@/components/landing/v2/comparison-section'
 import { PricingSection } from '@/components/landing/v2/pricing-section'
 import { FaqV2 } from '@/components/landing/v2/faq-v2'
@@ -67,6 +68,7 @@ export default function HomePage() {
         <InteractiveBannerDemo />
         <FeaturesBentoV2 />
         <LanguageSectionV2 />
+        <AccessibilitySectionV2 />
         <ComparisonSection />
         <PricingSection />
         <FaqV2 />

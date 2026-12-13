@@ -80,6 +80,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/features/accessibility-menu`,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/features/what-you-get`,
       changeFrequency: 'monthly',
       priority: 0.9,
