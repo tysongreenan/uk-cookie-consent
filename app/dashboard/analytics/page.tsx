@@ -613,7 +613,7 @@ export default function AnalyticsPage() {
                           <Lightbulb className="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div>
-                          <CardTitle className="text-base">Unlock Full Session Tracking with GA4</CardTitle>
+                          <CardTitle className="text-base">Track full sessions with GA4</CardTitle>
                           <CardDescription className="text-xs">See every visitor in Google Analytics, not just those who accept cookies</CardDescription>
                         </div>
                       </div>

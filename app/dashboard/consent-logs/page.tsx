@@ -216,9 +216,9 @@ export default function ConsentLogsPage() {
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Shield className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h2 className="mb-2 text-xl font-medium">Consent Logs requires Pro Annual</h2>
+              <h2 className="mb-2 text-xl font-medium">Consent logs are on Pro Annual</h2>
               <p className="mb-6 max-w-md text-sm text-muted-foreground">
-                Individual consent records for proof-of-consent and DSAR compliance are available on the Pro Annual plan. Upgrade to unlock consent logging, audit trails, and more.
+                Pro Annual keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
               <Button asChild>
                 <a href="/upgrade">Upgrade to Pro Annual</a>

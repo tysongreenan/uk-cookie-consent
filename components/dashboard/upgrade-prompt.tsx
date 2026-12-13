@@ -37,9 +37,9 @@ export function UpgradePrompt({
               <Crown className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground">Unlock {feature} with Pro</h3>
+              <h3 className="font-medium text-foreground">{feature} is a Pro feature</h3>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {description || 'Get access to advanced features and team collaboration'}
+                {description || 'Pro adds unlimited banners, team members and analytics.'}
               </p>
             </div>
           </div>
