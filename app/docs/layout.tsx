@@ -1,4 +1,6 @@
 import { Metadata } from 'next'
+import { Header } from '@/components/landing/header'
+import { Footer } from '@/components/landing/footer'
 
 export const metadata: Metadata = {
   title: 'Documentation - Cookie Banner Generator',
@@ -16,5 +18,11 @@ export default function DocsLayout({
 }: {
   children: React.ReactNode
 }) {
-  return children
+  return (
+    <>
+      <Header />
+      {children}
+      <Footer />
+    </>
+  )
 }

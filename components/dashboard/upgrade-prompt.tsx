@@ -30,22 +30,22 @@ export function UpgradePrompt({
 
   if (variant === 'banner') {
     return (
-      <div className={`bg-gradient-to-r from-blue-50 to-indigo-50 border border-sky rounded-lg p-4 ${className}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="h-10 w-10 bg-sky/50 rounded-full flex items-center justify-center">
-              <Crown className="h-5 w-5 text-registry" />
+      <div className={`rounded-lg border border-border bg-card p-4 shadow-sm sm:p-5 ${className}`}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Crown className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Unlock {feature} with Pro</h3>
-              <p className="text-sm text-registry">
+              <h3 className="font-medium text-foreground">Unlock {feature} with Pro</h3>
+              <p className="mt-0.5 text-sm text-muted-foreground">
                 {description || 'Get access to advanced features and team collaboration'}
               </p>
             </div>
           </div>
-          <Button asChild className="bg-blue-600 hover:bg-blue-700">
+          <Button asChild className="shrink-0">
             <Link href="/upgrade">
-              <Zap className="h-4 w-4 mr-2" />
+              <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
               Upgrade to Pro - $99 USD
             </Link>
           </Button>
@@ -56,10 +56,10 @@ export function UpgradePrompt({
 
   if (variant === 'card') {
     return (
-      <Card className={`border-dashed border-2 border-border ${className}`}>
+      <Card className={`border-dashed shadow-sm ${className}`}>
         <CardHeader className="text-center">
-          <div className="mx-auto h-12 w-12 bg-muted rounded-full flex items-center justify-center mb-4">
-            <Crown className="h-6 w-6 text-muted-foreground" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <Crown className="h-6 w-6" />
           </div>
           <CardTitle className="text-lg">Pro Feature</CardTitle>
           <CardDescription>
@@ -70,14 +70,14 @@ export function UpgradePrompt({
           <div className="space-y-2">
             {proFeatures.map((item, index) => (
               <div key={index} className="flex items-center space-x-2 text-sm">
-                <div className="text-green-600">{item.icon}</div>
+                <div className="text-primary">{item.icon}</div>
                 <span>{item.text}</span>
               </div>
             ))}
           </div>
           <div className="pt-4 border-t">
             <div className="text-center mb-4">
-              <div className="text-2xl font-bold">$99 <span className="text-base font-medium text-muted-foreground">USD</span></div>
+              <div className="text-2xl font-medium">$99 <span className="text-base font-medium text-muted-foreground">USD</span></div>
               <div className="text-sm text-muted-foreground">One-time payment</div>
             </div>
             <Button asChild className="w-full">
@@ -95,7 +95,7 @@ export function UpgradePrompt({
   if (variant === 'inline') {
     return (
       <div className={`inline-flex items-center space-x-2 ${className}`}>
-        <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+        <Badge variant="secondary" className="font-sans normal-case tracking-normal">
           Pro
         </Badge>
         <span className="text-sm text-muted-foreground">

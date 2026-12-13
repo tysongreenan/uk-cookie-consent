@@ -9,6 +9,8 @@ import { StepBusinessInfo } from '@/components/privacy-policy/wizard-steps/step-
 import { StepDataCollection } from '@/components/privacy-policy/wizard-steps/step-data-collection'
 import { StepCookies } from '@/components/privacy-policy/wizard-steps/step-cookies'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import type { PrivacyPolicyInputs, PolicyOutput } from '@/types'
 import { ArrowLeft, ArrowRight, Loader2, Check } from 'lucide-react'
@@ -199,8 +201,13 @@ export default function NewPrivacyPolicyPage() {
   if (status === 'loading') {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-72 max-w-full" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-80 w-full" />
         </div>
       </DashboardLayout>
     )
@@ -210,7 +217,7 @@ export default function NewPrivacyPolicyPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 max-w-4xl mx-auto">
+      <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs
           items={[
             { label: 'Dashboard', href: '/dashboard' },
@@ -219,22 +226,22 @@ export default function NewPrivacyPolicyPage() {
           ]}
         />
 
-        <div className="mb-8 mt-4">
-          <h1 className="text-2xl font-bold">
-            {fromPolicyId ? 'Regenerate Privacy Policy' : 'Create New Privacy Policy'}
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            {fromPolicyId
-              ? 'Review and update your details. Regenerating creates a new version of this policy. Language is on step 1 (English or Français).'
-              : 'Fill in your business details to generate and save a privacy policy. Choose English or Français on step 1.'}
-          </p>
-          <p className="text-xs text-muted-foreground mt-2 max-w-2xl">
+        <div className="space-y-2">
+          <PageHeader
+            title={fromPolicyId ? 'Regenerate Privacy Policy' : 'Create New Privacy Policy'}
+            description={
+              fromPolicyId
+                ? 'Review and update your details. Regenerating creates a new version of this policy. Language is on step 1 (English or Français).'
+                : 'Fill in your business details to generate and save a privacy policy. Choose English or Français on step 1.'
+            }
+          />
+          <p className="max-w-2xl text-xs text-muted-foreground">
             Generated content is a template based on your answers—not legal advice. Review (and consult counsel when needed) before publishing.
           </p>
         </div>
 
         {/* Policy name — required by the dashboard save endpoint. */}
-        <Card className="mb-4">
+        <Card className="shadow-sm">
           <CardContent className="pt-6">
             <div className="space-y-2">
               <Label htmlFor="policyName">
@@ -256,12 +263,12 @@ export default function NewPrivacyPolicyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             {/* Step indicator */}
-            <div className="flex items-center justify-between mb-2">
+            <ol className="mb-2 flex items-center justify-between" aria-label="Steps">
               {STEPS.map((step, index) => (
-                <div key={step.id} className="flex items-center flex-1">
+                <li key={step.id} aria-current={index === currentStep ? 'step' : undefined} className="flex flex-1 items-center">
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-colors ${
@@ -285,9 +292,9 @@ export default function NewPrivacyPolicyPage() {
                       index < currentStep ? 'bg-primary' : 'bg-border'
                     }`} />
                   )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </CardHeader>
           <CardContent>
             <div className="min-h-[320px]">
@@ -334,7 +341,7 @@ export default function NewPrivacyPolicyPage() {
                 >
                   {isSaving ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" />
                       {fromPolicyId ? 'Regenerating…' : 'Generating & Saving…'}
                     </>
                   ) : (

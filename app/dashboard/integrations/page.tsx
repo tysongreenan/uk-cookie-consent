@@ -21,6 +21,9 @@ import {
 import { toast } from 'react-hot-toast'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
+import Link from 'next/link'
 import { BannerConfig } from '@/types'
 
 interface BannerWithGA4 {
@@ -173,11 +176,23 @@ export default function IntegrationsPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-muted-foreground">Loading integrations...</p>
+        <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading integrations">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4 w-96 max-w-full" />
           </div>
+          {[0, 1].map((i) => (
+            <div key={i} className="space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-10 w-10" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-56" />
+                </div>
+              </div>
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ))}
         </div>
       </DashboardLayout>
     )
@@ -185,7 +200,7 @@ export default function IntegrationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 max-w-4xl mx-auto space-y-6">
+      <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
         {/* Breadcrumbs */}
         <Breadcrumbs items={[
           { label: 'Cookie Banner' },
@@ -193,38 +208,41 @@ export default function IntegrationsPage() {
         ]} />
 
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold">Integrations</h1>
-          <p className="text-muted-foreground mt-1">
-            Connect Google Analytics to each banner individually for targeted tracking
-          </p>
-        </div>
+        <PageHeader
+          title="Integrations"
+          description="Connect Google Analytics to each banner individually for targeted tracking"
+        />
 
         {/* Per-Banner GA4 Configuration */}
         <div className="space-y-6">
           {banners.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center">
-                <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No Banners Found</h3>
-                <p className="text-muted-foreground">
+            <Card className="shadow-sm">
+              <CardContent className="flex flex-col items-center p-10 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <BarChart3 className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h3 className="mb-2 text-lg font-medium">No Banners Found</h3>
+                <p className="mb-5 text-muted-foreground">
                   Create a banner first to configure Google Analytics integration.
                 </p>
+                <Button asChild>
+                  <Link href="/dashboard/builder">Create a banner</Link>
+                </Button>
               </CardContent>
             </Card>
           ) : (
             banners.map((banner) => (
-              <Card key={banner.id}>
+              <Card key={banner.id} className="shadow-sm">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-sky/50 rounded-lg">
-                        <BarChart3 className="w-6 h-6 text-registry" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <BarChart3 className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div>
                         <CardTitle className="flex items-center gap-2">
                           {banner.name}
-                          <Badge variant="outline">Banner</Badge>
+                          <Badge variant="outline" className="font-sans text-xs normal-case tracking-normal">Banner</Badge>
                         </CardTitle>
                         <CardDescription>
                           Configure GA4 tracking for this specific banner
@@ -246,7 +264,7 @@ export default function IntegrationsPage() {
                       <div className="space-y-2">
                         <Label htmlFor={`measurementId-${banner.id}`} className="flex items-center gap-2">
                           Measurement ID
-                          <span className="text-red-500">*</span>
+                          <span className="text-destructive">*</span>
                         </Label>
                         <div className="flex gap-2">
                           <Input
@@ -273,7 +291,7 @@ export default function IntegrationsPage() {
 
                       {/* Advanced Settings */}
                       <div className="space-y-4">
-                        <h3 className="font-semibold">Advanced Settings</h3>
+                        <h3 className="font-medium">Advanced Settings</h3>
                         
                         <div className="flex items-center justify-between">
                           <div>
@@ -310,7 +328,7 @@ export default function IntegrationsPage() {
                       <Alert>
                         <Shield className="h-4 w-4" />
                         <AlertDescription>
-                          <div className="font-semibold mb-1">Privacy Compliant</div>
+                          <div className="mb-1 font-medium">Loads only after consent</div>
                           GA4 tracking only activates when users accept cookies. No data is collected without consent.
                         </AlertDescription>
                       </Alert>
@@ -325,7 +343,7 @@ export default function IntegrationsPage() {
                     >
                       {saving === banner.id ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                          <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-current motion-reduce:animate-none" />
                           Saving...
                         </>
                       ) : (
@@ -343,7 +361,7 @@ export default function IntegrationsPage() {
         </div>
 
         {/* Help Section */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Zap className="w-5 h-5" />
@@ -353,14 +371,14 @@ export default function IntegrationsPage() {
           <CardContent className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-semibold mb-2">Automatic Injection</h3>
+                <h3 className="mb-2 font-medium">Automatic Injection</h3>
                 <p className="text-sm text-muted-foreground">
                   When users accept cookies, GA4 tracking code is automatically injected into their browser.
                   No manual setup required on your website.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">Consent Events</h3>
+                <h3 className="mb-2 font-medium">Consent Events</h3>
                 <p className="text-sm text-muted-foreground">
                   Track user consent decisions as custom events in GA4, helping you understand 
                   your banner's effectiveness and user behavior.

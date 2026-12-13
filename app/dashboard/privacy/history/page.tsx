@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button'
 import { Search, ChevronDown, History, FileText } from 'lucide-react'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
+import Link from 'next/link'
 
 interface ConsentEntry {
   id: number
@@ -20,8 +23,8 @@ interface ConsentEntry {
 }
 
 const ACTION_BADGES: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-  auto_reject: { label: 'Rejected', variant: 'destructive' },
-  auto_accept: { label: 'Accepted', variant: 'default' },
+  auto_reject: { label: 'Rejected', variant: 'default' },
+  auto_accept: { label: 'Accepted', variant: 'outline' },
   auto_custom: { label: 'Custom', variant: 'secondary' },
   manual: { label: 'Manual', variant: 'outline' },
   skipped: { label: 'Skipped', variant: 'outline' },
@@ -100,10 +103,20 @@ export default function HistoryPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="relative mx-auto h-10 w-10">
-            <div className="absolute inset-0 rounded-full border-2 border-muted" />
-            <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
+        <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading consent history">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          <Skeleton className="h-10 w-72 max-w-full" />
+          <div className="divide-y divide-border rounded-lg border border-border bg-card shadow-sm">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-6 px-4 py-4">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="ml-auto h-3 w-20" />
+              </div>
+            ))}
           </div>
         </div>
       </DashboardLayout>
@@ -112,13 +125,10 @@ export default function HistoryPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[{ label: 'My Privacy' }, { label: 'History' }]} />
 
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Consent History</h1>
-          <p className="text-muted-foreground text-sm mt-1">Every cookie banner the extension has handled for you.</p>
-        </div>
+        <PageHeader title="Consent History" description="Every cookie banner the extension has handled for you." />
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
@@ -146,17 +156,17 @@ export default function HistoryPage() {
         </div>
 
         {/* Table */}
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden shadow-sm">
           <CardContent className="p-0">
             {items.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-border">
-                      <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider py-3 px-4">Domain</th>
-                      <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider py-3 px-4">Action</th>
-                      <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider py-3 px-4 hidden md:table-cell">Categories</th>
-                      <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-3 px-4 hidden sm:table-cell">When</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-4">Domain</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-4">Action</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-4 hidden md:table-cell">Categories</th>
+                      <th className="text-right text-xs font-medium text-muted-foreground py-3 px-4 hidden sm:table-cell">When</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -166,7 +176,7 @@ export default function HistoryPage() {
                         ? Object.entries(entry.categories_applied).filter(([, v]) => v).map(([k]) => k).join(', ')
                         : ''
                       return (
-                        <tr key={entry.id} className="border-b border-border/50 last:border-b-0 hover:bg-muted/30 transition-colors">
+                        <tr key={entry.id} className="border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/50">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -180,7 +190,7 @@ export default function HistoryPage() {
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <Badge variant={badge.variant} className="text-xs">{badge.label}</Badge>
+                            <Badge variant={badge.variant} className="font-sans text-xs normal-case tracking-normal">{badge.label}</Badge>
                           </td>
                           <td className="py-3 px-4 hidden md:table-cell">
                             <span className="text-xs text-muted-foreground">{categories || '—'}</span>
@@ -197,10 +207,15 @@ export default function HistoryPage() {
                 </table>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <History className="h-10 w-10 mb-3 opacity-30" />
-                <p className="text-sm font-medium">No consent history yet</p>
-                <p className="text-xs mt-1">Install the extension and browse the web to start building your history.</p>
+              <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <History className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="text-base font-medium">No consent history yet</p>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">Install the extension and browse the web to start building your history.</p>
+                <Button asChild className="mt-5">
+                  <Link href="/dashboard/privacy/settings">Set up the extension</Link>
+                </Button>
               </div>
             )}
           </CardContent>
@@ -216,7 +231,7 @@ export default function HistoryPage() {
           >
             {loadingMore ? (
               <span className="flex items-center gap-2">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-transparent border-t-current" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-transparent border-t-current motion-reduce:animate-none" />
                 Loading...
               </span>
             ) : (

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import {
   Loader2,
@@ -282,8 +283,13 @@ export default function PolicyDetailPage() {
   if (status === 'loading' || (status === 'authenticated' && isLoading)) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading policy">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-80 max-w-full" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-96 w-full" />
         </div>
       </DashboardLayout>
     )
@@ -293,7 +299,7 @@ export default function PolicyDetailPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 max-w-5xl mx-auto">
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs
           items={[
             { label: 'Dashboard', href: '/dashboard' },
@@ -303,17 +309,17 @@ export default function PolicyDetailPage() {
         />
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-6 mt-4 flex-wrap gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1 flex-wrap">
-              <h1 className="text-2xl font-bold">{policy.title || `Privacy Policy - ${policy.businessName}`}</h1>
-              <Badge variant={
-                policy.status === 'published' ? 'default' :
-                policy.status === 'archived' ? 'secondary' : 'outline'
-              }>
+              <h1 className="text-2xl font-medium">{policy.title || `Privacy Policy - ${policy.businessName}`}</h1>
+              <Badge
+                variant={policy.status === 'published' ? 'default' : policy.status === 'archived' ? 'secondary' : 'outline'}
+                className={`font-sans text-xs capitalize tracking-normal ${policy.status === 'published' ? 'border-primary/20 bg-primary/10 text-primary' : ''}`}
+              >
                 {policy.status}
               </Badge>
-              <Badge variant="outline">
+              <Badge variant="outline" className="font-sans text-xs tracking-normal">
                 {(policy.metadata?.language || policy.inputs?.language) === 'fr' ? 'Français' : 'English'}
               </Badge>
             </div>
@@ -364,7 +370,7 @@ export default function PolicyDetailPage() {
                 disabled={isPublishing || isEditing}
               >
                 {isPublishing ? (
-                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                  <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" />
                 ) : (
                   <Globe className="h-4 w-4 mr-1" />
                 )}
@@ -376,10 +382,8 @@ export default function PolicyDetailPage() {
 
         {/* Hosted URL — customizable professional slug */}
         <Card
-          className={`mb-6 ${
-            policy.status === 'published'
-              ? 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/30'
-              : ''
+          className={`shadow-sm ${
+            policy.status === 'published' ? 'border-primary/30 bg-primary/5' : ''
           }`}
         >
           <CardContent className="p-4 sm:p-5 space-y-3">
@@ -387,7 +391,7 @@ export default function PolicyDetailPage() {
               <div className="flex items-start gap-2">
                 <Globe
                   className={`h-5 w-5 mt-0.5 shrink-0 ${
-                    policy.status === 'published' ? 'text-green-600' : 'text-muted-foreground'
+                    policy.status === 'published' ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 />
                 <div>
@@ -453,7 +457,7 @@ export default function PolicyDetailPage() {
                     }
                   >
                     {isSavingSlug ? (
-                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" />
                     ) : (
                       <Save className="h-4 w-4 mr-1" />
                     )}
@@ -466,7 +470,7 @@ export default function PolicyDetailPage() {
                       disabled={isPublishing || isEditing || isSavingSlug}
                     >
                       {isPublishing ? (
-                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                        <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" />
                       ) : (
                         <Globe className="h-4 w-4 mr-1" />
                       )}
@@ -531,7 +535,7 @@ export default function PolicyDetailPage() {
 
         {/* Policy Content — read-only by default, switches to a contentEditable
             canvas when the user clicks "Edit Content". */}
-        <Card className="mb-6">
+        <Card className="shadow-sm">
           <CardContent className="p-6">
             {isEditing && draftHtml !== null ? (
               <PolicyCanvasEditor
@@ -547,9 +551,9 @@ export default function PolicyDetailPage() {
         </Card>
 
         {/* Danger zone */}
-        <Card className="border-red-200 dark:border-red-800">
+        <Card className="border-destructive/30 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg text-red-600 dark:text-red-400">Danger Zone</CardTitle>
+            <CardTitle className="text-lg text-destructive">Danger Zone</CardTitle>
           </CardHeader>
           <CardContent>
             {showDeleteConfirm ? (
@@ -572,7 +576,7 @@ export default function PolicyDetailPage() {
                   disabled={isDeleting}
                 >
                   {isDeleting ? (
-                    <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                    <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" />
                   ) : (
                     <Trash2 className="h-4 w-4 mr-1" />
                   )}
@@ -651,8 +655,8 @@ function PolicyCanvasEditor({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40 px-3 py-2 text-sm">
-        <span className="text-amber-900 dark:text-amber-200">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/50 px-3 py-2 text-sm">
+        <span className="text-foreground">
           You&apos;re editing the policy. Click into the document below to change text.
         </span>
         <div className="flex items-center gap-2">
@@ -661,7 +665,7 @@ function PolicyCanvasEditor({
             Cancel
           </Button>
           <Button size="sm" onClick={triggerSave} disabled={isSaving}>
-            {isSaving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
+            {isSaving ? <Loader2 className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Save className="h-4 w-4 mr-1" />}
             Save Changes
           </Button>
         </div>

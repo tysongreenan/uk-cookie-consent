@@ -12,6 +12,8 @@ import Link from 'next/link'
 import { toast } from 'react-hot-toast'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { BannerCard } from '@/components/dashboard/banner-card'
 import { captureEvent } from '@/lib/analytics'
 import { copyToClipboard } from '@/lib/utils'
@@ -307,11 +309,11 @@ export function DashboardClient() {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'owner':
-        return <Crown className="h-4 w-4 text-purple-600" />
+        return <Crown className="h-4 w-4 text-primary" />
       case 'admin':
-        return <Shield className="h-4 w-4 text-registry" />
+        return <Shield className="h-4 w-4 text-primary" />
       case 'editor':
-        return <Edit className="h-4 w-4 text-green-600" />
+        return <Edit className="h-4 w-4 text-muted-foreground" />
       case 'viewer':
         return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
@@ -322,11 +324,11 @@ export function DashboardClient() {
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
       case 'owner':
-        return 'bg-purple-100 text-purple-800'
+        return 'bg-primary/10 text-primary'
       case 'admin':
-        return 'bg-sky/50 text-foreground'
+        return 'bg-primary/5 text-foreground'
       case 'editor':
-        return 'bg-green-100 text-green-800'
+        return 'bg-muted text-foreground'
       case 'viewer':
         return 'bg-muted text-foreground'
       default:
@@ -341,8 +343,15 @@ export function DashboardClient() {
   if (status === 'loading') {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading banners">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <Skeleton className="h-10 w-full" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 w-full" />)}
+          </div>
         </div>
       </DashboardLayout>
     )
@@ -372,8 +381,15 @@ export function DashboardClient() {
   if (redirectZeroBanner) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading banners">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <Skeleton className="h-10 w-full" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 w-full" />)}
+          </div>
         </div>
       </DashboardLayout>
     )
@@ -382,14 +398,14 @@ export function DashboardClient() {
   if (showZeroBannerEmpty) {
     return (
       <DashboardLayout>
-        <div className="p-6">
-          <Card className="p-0 overflow-hidden">
+        <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+          <Card className="overflow-hidden p-0 shadow-sm">
             <CardContent className="p-0">
-              <div className="bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 p-10 text-center min-h-[60vh] flex flex-col items-center justify-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Sparkles className="w-8 h-8 text-primary" />
+              <div className="flex min-h-[60vh] flex-col items-center justify-center bg-card p-10 text-center">
+                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <Sparkles className="h-7 w-7" aria-hidden="true" />
                 </div>
-                <h1 className="text-3xl font-bold mb-2">Create a new banner</h1>
+                <h1 className="mb-2 text-3xl font-medium">Create a new banner</h1>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   You do not have a cookie banner yet. Start here — you can open Analytics, Team, and Docs after this one is saved.
                 </p>
@@ -402,7 +418,7 @@ export function DashboardClient() {
                 {shouldShowUpgradeCta(session.user?.planTier) && (
                   <p className="mt-4 text-sm text-muted-foreground">
                     Need Law 25 geo-targeting, GPC controls, and no branding?{' '}
-                    <Link href="/upgrade" className="text-primary font-medium hover:underline">
+                    <Link href="/upgrade" className="rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       Upgrade to Pro — $99/year
                     </Link>
                   </p>
@@ -418,20 +434,20 @@ export function DashboardClient() {
   return (
     <DashboardLayout>
       <InstallHelpDialog />
-      <div className="p-6 space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         {/* Breadcrumbs */}
         <Breadcrumbs items={[{ label: 'Cookie Banner' }]} />
 
         {showInstallNudge && banners[0] && (
-          <Card className="border border-primary/40 bg-primary/[0.03]">
+          <Card className="border-primary/40 bg-primary/[0.03] shadow-sm">
             <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1">
-                <h2 className="font-semibold">Last step: install your banner</h2>
+                <h2 className="font-medium">Last step: install your banner</h2>
                 <p className="text-sm text-muted-foreground mt-0.5">
                   Copy the snippet and paste it in your site&apos;s &lt;head&gt;. Until you do, visitors won&apos;t see the banner.
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Button onClick={() => copyEmbedCode(banners[0].id)}>
                   <Copy className="h-4 w-4 mr-2" />
                   Copy install snippet
@@ -458,15 +474,15 @@ export function DashboardClient() {
         )}
 
         {teamInfo && (
-          <Card className="border border-border bg-card">
+          <Card className="shadow-sm">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
                     <Users className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">{teamInfo.name}</h3>
+                    <h3 className="font-medium text-foreground">{teamInfo.name}</h3>
                     <p className="text-sm text-muted-foreground">
                       {teamInfo.memberCount} {teamInfo.memberCount === 1 ? 'member' : 'members'}
                     </p>
@@ -474,7 +490,7 @@ export function DashboardClient() {
                 </div>
                 <div className="flex items-center space-x-2">
                   {getRoleIcon(teamInfo.userRole || '')}
-                  <Badge className={getRoleBadgeColor(teamInfo.userRole || '')}>
+                  <Badge className={`font-sans text-xs normal-case tracking-normal capitalize ${getRoleBadgeColor(teamInfo.userRole || '')}`}>
                     {teamInfo.userRole || 'member'}
                   </Badge>
                 </div>
@@ -483,25 +499,21 @@ export function DashboardClient() {
           </Card>
         )}
 
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Cookie Banners</h1>
-            <p className="text-muted-foreground">
-              {filteredBanners.length} {filteredBanners.length === 1 ? 'banner' : 'banners'} in your team
-            </p>
-          </div>
-          <Button asChild size="lg">
-            <Link href={CREATE_NEW_BANNER_HREF}>
-              <Plus className="w-5 h-5 mr-2" />
-              Create New Banner
-            </Link>
-          </Button>
-        </div>
-
+        <PageHeader
+          title="Cookie Banners"
+          description={`${filteredBanners.length} ${filteredBanners.length === 1 ? 'banner' : 'banners'} in your team`}
+          actions={
+            <Button asChild>
+              <Link href={CREATE_NEW_BANNER_HREF}>
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                Create New Banner
+              </Link>
+            </Button>
+          }
+        />
 
         {/* Filters and Search */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -516,6 +528,8 @@ export function DashboardClient() {
               variant={viewMode === 'grid' ? 'secondary' : 'outline'}
               size="sm"
               onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              aria-label="Grid view"
               title="Grid View"
             >
               <Grid className="h-4 w-4" />
@@ -524,6 +538,8 @@ export function DashboardClient() {
               variant={viewMode === 'list' ? 'secondary' : 'outline'}
               size="sm"
               onClick={() => setViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              aria-label="List view"
               title="List View"
             >
               <List className="h-4 w-4" />
@@ -535,22 +551,22 @@ export function DashboardClient() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <Card key={i}>
+              <Card key={i} className="shadow-sm" role="status" aria-label="Loading banner">
                 <CardHeader>
-                  <div className="h-6 bg-muted rounded w-3/4"></div>
-                  <div className="h-4 bg-muted rounded w-1/2 mt-2"></div>
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="mt-2 h-4 w-1/2" />
                 </CardHeader>
                 <CardContent>
-                  <div className="h-32 bg-muted rounded"></div>
+                  <Skeleton className="h-32 w-full" />
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : showSearchEmpty ? (
-          <Card>
+          <Card className="shadow-sm">
             <CardContent className="p-8 text-center">
-              <p className="text-muted-foreground mb-3">No banners match “{searchTerm}”.</p>
-              <Button variant="link" onClick={() => setSearchTerm('')}>
+              <p className="mb-3 text-muted-foreground">No banners match “{searchTerm}”.</p>
+              <Button variant="outline" onClick={() => setSearchTerm('')}>
                 Clear Search
               </Button>
             </CardContent>
