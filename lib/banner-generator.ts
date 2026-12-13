@@ -649,7 +649,7 @@ export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options
 
   const brandingHtml = showBranding
     ? `<div class="cb-powered" style="margin-top: 8px;">
-          <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="noopener" style="font-size: 11px; color: ${getSecondaryTextColor()}; text-decoration: none; opacity: 0.65;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.65'">Powered by cookie-banner.ca</a>
+          <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-size: 11px; color: ${getSecondaryTextColor()}; text-decoration: none; opacity: 0.65;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.65'">Powered by cookie-banner.ca</a>
         </div>`
     : ''
 
@@ -976,7 +976,7 @@ export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options
       ${showBranding ? `<!-- Powered by -->
       <div style="text-align: center;">
         <p style="font-size: 11px; color: ${secondaryTextColor}; margin: 0;">
-          Powered by <a href="https://cookie-banner.ca/" target="_blank" rel="noopener noreferrer" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
+          Powered by <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
         </p>
       </div>` : ''}
     </div>
@@ -1011,14 +1011,15 @@ export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options
 ${generateInlineFooterLinkHTML(config.branding.footerLink, config)}
 -->` : ''
 
-  // Persistent backlink — always visible in DOM for SEO, not inside display:none elements
+  // Attribution link, always visible (not inside display:none elements).
+  // rel="nofollow": Google treats followed links spread across many sites by a widget as link spam.
   // Position opposite to the floating button to avoid overlap
   const floatingButtonRendered = config.branding.footerLink.enabled && ((config as any).branding.footerLink.style === 'floating' || (config as any).branding.footerLink.style === 'both')
   const floatingIsLeft = floatingButtonRendered && config.branding?.footerLink?.floatingPosition === 'bottom-left'
   const backlinkPosition = floatingIsLeft ? 'right: 0;' : 'left: 0;'
   const persistentBacklink = showBranding ? `
 <div id="cookie-banner-attribution" style="position: fixed; bottom: env(safe-area-inset-bottom, 0px); ${backlinkPosition} z-index: 9999; pointer-events: auto; padding: 2px 8px;">
-  <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="noopener" style="font-size: 10px; color: rgba(128,128,128,0.5); text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onmouseover="this.style.color='rgba(128,128,128,0.8)'" onmouseout="this.style.color='rgba(128,128,128,0.5)'">Cookie consent by cookie-banner.ca</a>
+  <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-size: 10px; color: rgba(128,128,128,0.5); text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onmouseover="this.style.color='rgba(128,128,128,0.8)'" onmouseout="this.style.color='rgba(128,128,128,0.5)'">Cookie consent by cookie-banner.ca</a>
 </div>` : ''
 
   // Return all components separately

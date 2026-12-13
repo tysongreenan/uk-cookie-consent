@@ -255,7 +255,7 @@ export function mountUi(ctx: Ctx): Ui {
     const fine = h('p', { class: 'cb-a11y-fine', text: s.disclaimer })
     if (cfg.poweredBy) {
       fine.appendChild(document.createTextNode(' '))
-      fine.appendChild(h('a', { href: 'https://www.cookie-banner.ca/?ref=a11y', target: '_blank', rel: 'noopener', text: s.poweredBy }))
+      fine.appendChild(h('a', { href: 'https://www.cookie-banner.ca/?ref=a11y', target: '_blank', rel: 'nofollow noopener', text: s.poweredBy }))
     }
     footer.appendChild(fine)
   }

@@ -181,6 +181,8 @@ describe('menu content', () => {
     expect(links[1]).toMatch(/^mailto:access@example.com/)
     expect(root.querySelector('.cb-a11y-fine')!.textContent).toContain('does not make the site accessible')
     expect(root.querySelector('.cb-a11y-fine')!.textContent).toContain('Accessibility menu by cookie-banner.ca')
+    // Shown on customer sites: a followed link from a widget counts as link spam to Google.
+    expect(root.querySelector('.cb-a11y-fine a')!.getAttribute('rel')!.split(' ')).toContain('nofollow')
   })
 
   it('honours the feature allowlist and hides branding for Pro', () => {
