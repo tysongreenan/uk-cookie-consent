@@ -129,7 +129,7 @@ Understanding the difference between CCPA and CPRA is critical for cookie compli
 | **"Sharing" definition** | Not defined | Sharing personal information for **cross-context behavioral advertising**, including through cookies and pixels |
 | **Sensitive personal information** | Not a separate category | New category with additional opt-out rights (precise geolocation, race, health data, etc.) |
 | **Enforcement body** | California Attorney General only | New **California Privacy Protection Agency (CPPA)** plus the Attorney General |
-| **Penalties** | $2,849/$8,547 per violation (2027) | Same caps, with the **$8,547 tier extended to violations involving consumers known to be under 16** and a **dedicated enforcement agency** |
+| **Penalties** | $2,500/$7,500 per violation (original amounts) | Same caps, with the **higher tier extended to violations involving consumers known to be under 16** and a **dedicated enforcement agency**. Caps are now inflation-adjusted: see [current amounts](#penalty-structure) below |
 | **Consent for minors** | Opt-in required for under-16 | Extended to include opt-in for **known children under 16**; businesses must wait **12 months** before asking again after opt-out |
 | **Global Privacy Control** | Not addressed | Businesses **must honor** GPC signals as valid opt-out requests |
 | **Data minimization** | Not required | Businesses must limit data collection to what is **reasonably necessary** |
@@ -388,7 +388,7 @@ The California Privacy Protection Agency has stated publicly that it is investig
 | Violations involving consumers the business knows are under 16 (CPRA) | **$8,547** per violation | $7,988 |
 | Consumer private right of action (qualifying breaches of certain personal information, § 1798.150) | **$114 — $855** per consumer per incident | $107 — $799 |
 
-Amounts are the California Privacy Protection Agency's inflation-adjusted figures: the [2027 amounts take effect January 1, 2027](https://privacy.ca.gov/2026/12/california-privacy-protection-agency-announces-2027-increases-for-ccpa-fines-and-penalties/), replacing the [2025 amounts](https://cppa.ca.gov/announcements/2024/20241217.html). They are maximums per violation, not automatic fines. Each affected consumer can count as a separate violation, so exposure grows with the number of California visitors.
+Amounts are the California Privacy Protection Agency's inflation-adjusted figures: the [2027 amounts take effect January 1, 2027](https://privacy.ca.gov/2026/12/california-privacy-protection-agency-announces-2027-increases-for-ccpa-fines-and-penalties/), replacing the [2025 amounts](https://cppa.ca.gov/announcements/2024/20241217.html). Fines are maximums per violation, not automatic. Breach damages are the statutory range per consumer per incident, or actual damages if greater. Each affected consumer can count as a separate violation, so exposure grows with the number of California visitors.
 
 ---
 
