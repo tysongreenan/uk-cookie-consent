@@ -196,7 +196,7 @@ const comparisonData = [
   },
   {
     feature: 'Max Penalties',
-    ccpa: '$7,988 per intentional violation',
+    ccpa: '$8,547 per intentional violation (from 2027)',
     gdpr: '€20M or 4% of global revenue',
     pipeda: 'Up to $100,000 per violation',
   },
@@ -228,7 +228,7 @@ const faqData = [
   {
     question: 'Does CCPA apply to my business?',
     answer:
-      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $26,625,000, (2) buy, sell, or share personal information of 100,000 or more consumers, households, or devices, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
+      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $28,488,750 in the preceding calendar year (the threshold from January 1, 2027; $26,625,000 before), (2) annually buy, sell, or share the personal information of 100,000 or more consumers or households, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
   },
   {
     question: 'Do advertising cookies count as "selling" personal information?',
@@ -243,7 +243,7 @@ const faqData = [
   {
     question: 'What are the fines for CCPA cookie violations?',
     answer:
-      'CCPA penalties are $2,663 per unintentional violation and $7,988 per intentional violation. Since each individual consumer interaction can be a separate violation, fines add up quickly. The California Privacy Protection Agency (CPPA) and the California Attorney General both have enforcement authority. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, for $107 to $799 per consumer per incident.',
+      'From January 1, 2027, CCPA penalties are $2,849 per unintentional violation and $8,547 per intentional violation ($2,663 and $7,988 before). Since each individual consumer interaction can be a separate violation, fines add up quickly. The California Privacy Protection Agency (CPPA) and the California Attorney General both have enforcement authority. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, for $114 to $855 per consumer per incident from 2027 ($107 to $799 before).',
   },
   {
     question: 'How is CCPA different from GDPR for cookies?',
@@ -253,12 +253,12 @@ const faqData = [
   {
     question: 'What CCPA cookie requirements apply to small businesses?',
     answer:
-      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $26,625,000 in annual gross revenue, processing data of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
+      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $28,488,750 in annual gross revenue in the preceding calendar year (from January 1, 2027; $26,625,000 before), annually buying, selling, or sharing the personal information of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
   },
   {
     question: 'How do I detect California visitors for CCPA cookie compliance?',
     answer:
-      'You can detect California visitors using IP-based geolocation. When a visitor\'s IP address maps to a California location, your cookie banner should display the CCPA opt-out model. Most commercial geolocation databases, including MaxMind and IP2Location, provide state-level accuracy. Our banner handles this automatically using server-side geolocation, so California visitors see the "Do Not Sell or Share" opt-out link while visitors from other jurisdictions see the appropriate consent model.',
+      'You can detect California visitors using IP-based geolocation. When a visitor\'s IP address maps to a California location, your cookie banner should display the CCPA opt-out model. Most commercial geolocation databases, including MaxMind and IP2Location, provide state-level accuracy. With geo rules (Pro), our banner uses server-side geolocation, so California visitors see the "Do Not Sell or Share" opt-out link while visitors from other regions see the mode you set for them.',
   },
   {
     question: 'Do CCPA cookie rules apply to mobile apps?',
@@ -268,7 +268,7 @@ const faqData = [
   {
     question: 'Can I use a single cookie banner for CCPA, GDPR, and PIPEDA?',
     answer:
-      'Yes, and this is the recommended approach for websites with international visitors. A geo-aware cookie banner detects each visitor\'s location and applies the correct consent model automatically. California visitors see the CCPA opt-out model with a "Do Not Sell or Share" link. EU visitors see the GDPR opt-in model. Canadian visitors see a meaningful consent prompt under PIPEDA. Our banner does this with a single script installation.',
+      'Yes, and this is the recommended approach for websites with international visitors. A geo-aware cookie banner uses each visitor\'s location to pick the consent model you set. California visitors see the CCPA opt-out model with a "Do Not Sell or Share" link. EU visitors see the GDPR opt-in model. Canadian visitors see a meaningful consent prompt under PIPEDA. With our banner, that is one script and Pro geo rules.',
   },
 ]
 
@@ -357,7 +357,7 @@ export default function CCPACompliancePage() {
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Complete Requirements Guide (2026)
+                    Complete Requirements Guide (2027)
                   </span>
                 </h1>
 
@@ -407,7 +407,7 @@ export default function CCPACompliancePage() {
                     The California Consumer Privacy Act (CCPA) is a state privacy law that gives California residents control over their personal information. It took effect on <strong className="text-foreground">January 1, 2020</strong>, and was significantly amended by the California Privacy Rights Act (CPRA), which voters approved in November 2020. The CPRA amendments became enforceable on <strong className="text-foreground">January 1, 2023</strong>.
                   </p>
                   <p>
-                    CCPA applies to for-profit businesses that collect personal information from California residents and meet at least one of three thresholds: annual gross revenue exceeding $26,625,000, buying, selling, or sharing the personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information.
+                    CCPA applies to for-profit businesses that collect personal information from California residents and meet at least one of three thresholds: annual gross revenue exceeding $28,488,750 (from January 1, 2027; $26,625,000 before), buying, selling, or sharing the personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information.
                   </p>
                   <p>
                     For websites, CCPA is primarily relevant because cookies and tracking technologies collect personal information as defined by the law. Unlike <Link href="/compliance/gdpr" className="underline hover:text-foreground">GDPR</Link>, CCPA does not require opt-in consent before cookies load. Instead, it mandates that businesses provide consumers the right to opt out of the sale and sharing of their data — which has direct implications for how you configure advertising and analytics cookies on your site.
@@ -623,7 +623,7 @@ export default function CCPACompliancePage() {
                     CCPA does not require a traditional cookie consent banner like <Link href="/compliance/gdpr" className="underline hover:text-foreground">GDPR does</Link>. Cookies can load by default. However, if any of your cookies involve selling or sharing personal information with third parties (which advertising and remarketing cookies almost always do), you must provide opt-out controls. A cookie banner with a &ldquo;Do Not Sell or Share&rdquo; option is the most straightforward way to do this.
                   </p>
                   <p className="text-muted-foreground leading-relaxed">
-                    Since many websites serve both EU and California visitors, a single cookie banner that handles both GDPR (opt-in) and CCPA (opt-out) is the practical approach. Our banner detects visitor location and applies the correct consent model automatically.
+                    Since many websites serve both EU and California visitors, a single cookie banner that handles both GDPR (opt-in) and CCPA (opt-out) is the practical approach. With geo rules (Pro), our banner can apply the consent model you set for each region.
                   </p>
                 </div>
 
@@ -635,7 +635,7 @@ export default function CCPACompliancePage() {
                   <ul className="space-y-2.5">
                     {[
                       'You are a for-profit business that collects California residents\' personal information',
-                      'Your annual gross revenue exceeds $26,625,000',
+                      'Your annual gross revenue exceeds $28,488,750 ($26,625,000 before 2027)',
                       'You buy, sell, or share personal information of 100,000+ consumers or devices annually',
                       'You derive 50% or more of annual revenue from selling or sharing personal information',
                     ].map((item) => (
@@ -792,7 +792,7 @@ export default function CCPACompliancePage() {
                     Penalty calculations escalate quickly
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Fines are capped at $7,988 per intentional violation, and regulators can count each affected consumer separately, so exposure grows with traffic. Actual settlements are negotiated below the maximums. Private individuals can also sue under CCPA Section 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $107 to $799 per consumer per incident.
+                    From January 1, 2027, fines are capped at $8,547 per intentional violation ($7,988 before), and regulators can count each affected consumer separately, so exposure grows with traffic. Actual settlements are negotiated below the maximums. Private individuals can also sue under CCPA Section 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $114 to $855 per consumer per incident from 2027 ($107 to $799 before).
                   </p>
                 </div>
               </motion.div>
@@ -846,26 +846,26 @@ export default function CCPACompliancePage() {
                 How Our Banner Handles CCPA Cookie Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Our banner automatically applies the correct consent model for California visitors.
+                Our banner has a CCPA mode for California visitors.
               </p>
             </motion.div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
               {[
                 {
-                  title: '"Do Not Sell" opt-out built in',
+                  title: '"Do Not Sell" opt-out',
                   description:
-                    'California visitors see a clear opt-out option for the sale and sharing of their personal information, satisfying the core CCPA requirement.',
+                    'California visitors see a clear opt-out option for the sale and sharing of their personal information, which is the core CCPA requirement.',
                 },
                 {
                   title: 'GPC signal detection',
                   description:
-                    'Our banner detects Global Privacy Control signals from the browser and automatically treats them as valid opt-out requests.',
+                    'Our banner reads Global Privacy Control signals from the browser and treats them as opt-out requests.',
                 },
                 {
                   title: 'Geo-aware consent model',
                   description:
-                    'California visitors get the CCPA opt-out model. EU visitors get GDPR opt-in. Canadian visitors get PIPEDA meaningful consent. One banner, correct behavior everywhere.',
+                    'California visitors get the CCPA opt-out model. EU visitors get GDPR opt-in. Canadian visitors get PIPEDA meaningful consent. One banner, with a mode for each region.',
                 },
                 {
                   title: 'Immediate opt-out enforcement',
@@ -942,7 +942,7 @@ export default function CCPACompliancePage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
                 <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>CCPA cookie compliance handled automatically</span>
+                <span>CCPA mode for California visitors</span>
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
@@ -950,7 +950,7 @@ export default function CCPACompliancePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner handles CCPA cookie requirements automatically — &ldquo;Do Not Sell&rdquo; link, GPC support, geo-aware consent, and audit-ready consent logs. <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your compliant banner in minutes.
+                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs (Pro Annual and Enterprise). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

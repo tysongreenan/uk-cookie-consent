@@ -4,6 +4,9 @@ import { useEffect, useState, useMemo, useCallback, lazy, Suspense } from 'react
 import { useSession } from 'next-auth/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/dashboard/page-header'
 import {
   XAxis,
   YAxis,
@@ -121,24 +124,24 @@ interface BenchmarkData {
   insights: { metric: string; direction: 'above' | 'below'; diff: number }[]
 }
 
-// Brand-aligned chart colors — light/dark pairs
+// One teal hue in different lightness steps (plus a neutral), light/dark pairs
 const CHART_COLORS_LIGHT = {
   accept: '#0E768C',     // brand teal
-  reject: '#d97757',     // brand orange accent
-  dismiss: '#b0aea5',    // brand mid gray
+  reject: '#0A4A59',     // deep teal
+  dismiss: '#9CB0B5',    // muted teal-gray
   primary: '#0E768C',
-  secondary: '#6a9bcc',  // brand blue accent
-  tertiary: '#788c5d',   // brand green accent
-  gpc: '#8b5cf6',        // purple for GPC
+  secondary: '#5BB2C4',  // light teal
+  tertiary: '#3E97AB',   // mid teal
+  gpc: '#7CC4D3',        // pale teal
 }
 const CHART_COLORS_DARK = {
   accept: '#3AAFCA',
-  reject: '#E89A82',
-  dismiss: '#c4c2ba',
+  reject: '#A8E0EA',
+  dismiss: '#6F8388',
   primary: '#3AAFCA',
-  secondary: '#8DB8E0',
-  tertiary: '#9BB377',
-  gpc: '#A78BFA',
+  secondary: '#7CC4D3',
+  tertiary: '#5FC0D6',
+  gpc: '#1F7F96',
 }
 
 function useChartColors() {
@@ -178,7 +181,7 @@ function ChartTooltip({ active, payload, label, formatter }: any) {
             style={{ backgroundColor: entry.color || entry.fill }}
           />
           <span className="text-muted-foreground">{entry.name}:</span>
-          <span className="font-semibold text-foreground">
+          <span className="font-medium text-foreground">
             {formatter ? formatter(entry.value, entry.name) : entry.value.toLocaleString()}
           </span>
         </div>
@@ -407,13 +410,28 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center space-y-3">
-            <div className="relative mx-auto h-10 w-10">
-              <div className="absolute inset-0 rounded-full border-2 border-muted" />
-              <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading analytics">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="rounded-lg border border-border bg-card p-5 shadow-sm">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="mt-3 h-7 w-16" />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="rounded-lg border border-border bg-card p-5 shadow-sm lg:col-span-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="mt-4 h-[240px] w-full" />
             </div>
-            <p className="text-sm text-muted-foreground">Loading analytics...</p>
+            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="mt-4 h-[240px] w-full" />
+            </div>
           </div>
         </div>
       </DashboardLayout>
@@ -423,76 +441,62 @@ export default function AnalyticsPage() {
   return (
     <DashboardLayout>
       <TooltipProvider delayDuration={200}>
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         {/* Breadcrumbs */}
         <Breadcrumbs items={[
           { label: 'Cookie Banner' },
           { label: 'Analytics' }
         ]} />
 
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-heading font-bold tracking-tight">Analytics</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Banner performance and visitor consent patterns
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {analyticsEnabled && lastUpdated && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            {analyticsEnabled && (
-              <div className="relative">
-                <button
-                  onClick={() => setExportOpen(!exportOpen)}
-                  className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm transition-colors hover:text-foreground hover:border-primary/40"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Export
-                </button>
-                {exportOpen && (
-                  <>
-                    <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
-                    <div className="absolute right-0 top-full mt-1 z-20 rounded-md border border-border bg-card shadow-lg py-1 min-w-[120px]">
-                      <a
-                        href={`/api/analytics/export?format=csv${selectedBanner !== 'all' ? `&bannerId=${selectedBanner}` : ''}`}
-                        className="block px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                        onClick={() => setExportOpen(false)}
-                      >
-                        Download CSV
-                      </a>
-                      <a
-                        href={`/api/analytics/export?format=json${selectedBanner !== 'all' ? `&bannerId=${selectedBanner}` : ''}`}
-                        className="block px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                        onClick={() => setExportOpen(false)}
-                      >
-                        Download JSON
-                      </a>
-                    </div>
-                  </>
+        <PageHeader
+          title="Analytics"
+          description="Banner performance and visitor consent patterns"
+          actions={
+            analyticsEnabled ? (
+              <>
+                {lastUpdated && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
                 )}
-              </div>
-            )}
-            {analyticsEnabled && (
-              <button
-                onClick={() => fetchAnalyticsData(true)}
-                disabled={refreshing}
-                className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm transition-colors hover:text-foreground hover:border-primary/40 disabled:opacity-50"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                {refreshing ? 'Refreshing...' : 'Refresh'}
-              </button>
-            )}
-            {analyticsEnabled && (
-              <Badge className="bg-primary/10 text-primary border-primary/20 font-medium">
-                Pro
-              </Badge>
-            )}
-          </div>
-        </div>
+                <div className="relative">
+                  <Button variant="outline" size="sm" onClick={() => setExportOpen(!exportOpen)} aria-expanded={exportOpen} aria-haspopup="menu">
+                    <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    Export
+                  </Button>
+                  {exportOpen && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
+                      <div className="absolute right-0 top-full z-20 mt-1 min-w-[140px] rounded-md border border-border bg-card py-1 shadow-md">
+                        <a
+                          href={`/api/analytics/export?format=csv${selectedBanner !== 'all' ? `&bannerId=${selectedBanner}` : ''}`}
+                          className="block px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
+                          onClick={() => setExportOpen(false)}
+                        >
+                          Download CSV
+                        </a>
+                        <a
+                          href={`/api/analytics/export?format=json${selectedBanner !== 'all' ? `&bannerId=${selectedBanner}` : ''}`}
+                          className="block px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
+                          onClick={() => setExportOpen(false)}
+                        >
+                          Download JSON
+                        </a>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <Button variant="outline" size="sm" onClick={() => fetchAnalyticsData(true)} disabled={refreshing}>
+                  <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+                  {refreshing ? 'Refreshing...' : 'Refresh'}
+                </Button>
+                <Badge className="border-primary/20 bg-primary/10 font-sans text-xs font-medium normal-case tracking-normal text-primary">
+                  Pro
+                </Badge>
+              </>
+            ) : undefined
+          }
+        />
 
         {!analyticsEnabled ? (
           <UpgradePrompt
@@ -521,7 +525,7 @@ export default function AnalyticsPage() {
                       All Banners
                     </button>
                     <span className="text-border">/</span>
-                    <span className="text-sm font-semibold text-foreground">{selectedBannerName}</span>
+                    <span className="text-sm font-medium text-foreground">{selectedBannerName}</span>
                   </div>
                 </motion.div>
               )}
@@ -533,7 +537,6 @@ export default function AnalyticsPage() {
                 title="Total Impressions"
                 value={summary?.impressions.toLocaleString() || '0'}
                 icon={<Eye className="h-5 w-5" />}
-                color="teal"
                 tooltip="The number of times your cookie banner was shown to visitors. Each page load where the banner appears counts as one impression."
               />
               <StatCard
@@ -541,7 +544,6 @@ export default function AnalyticsPage() {
                 value={`${summary?.acceptRate || 0}%`}
                 subtitle={`${summary?.accepts.toLocaleString() || 0} accepts`}
                 icon={<CheckCircle className="h-5 w-5" />}
-                color="green"
                 tooltip="Percentage of visitors who clicked 'Accept'. Calculated as accepts divided by total impressions."
               />
               <StatCard
@@ -549,14 +551,12 @@ export default function AnalyticsPage() {
                 value={`${summary?.rejectRate || 0}%`}
                 subtitle={`${summary?.rejects.toLocaleString() || 0} rejects`}
                 icon={<XCircle className="h-5 w-5" />}
-                color="orange"
                 tooltip="Percentage of visitors who clicked 'Reject'. These visitors are invisible to analytics tools like Google Analytics."
               />
               <StatCard
                 title="Avg Decision Time"
                 value={`${summary?.avgDecisionTime || 0}s`}
                 icon={<Clock className="h-5 w-5" />}
-                color="blue"
                 tooltip="Average time in seconds between the banner appearing and the visitor making a choice. Lower times usually mean clearer banner copy."
               />
               <StatCard
@@ -564,28 +564,27 @@ export default function AnalyticsPage() {
                 value={`${summary?.gpcRate || 0}%`}
                 subtitle={`${summary?.gpcImpressions?.toLocaleString() || 0} impressions`}
                 icon={<Shield className="h-5 w-5" />}
-                color="purple"
                 tooltip="Percentage of impressions from visitors with Global Privacy Control enabled. These visitors have marketing cookies automatically blocked."
               />
             </div>
 
-            <Card>
+            <Card className="shadow-sm">
               <CardContent className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Accessibility opens</p>
-                  <p className="text-lg font-semibold tabular-nums">{summary?.a11yOpens?.toLocaleString() || '0'}</p>
+                  <p className="text-lg font-medium tabular-nums">{summary?.a11yOpens?.toLocaleString() || '0'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Adjustments</p>
-                  <p className="text-lg font-semibold tabular-nums">{summary?.a11yToggles?.toLocaleString() || '0'}</p>
+                  <p className="text-lg font-medium tabular-nums">{summary?.a11yToggles?.toLocaleString() || '0'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Profiles</p>
-                  <p className="text-lg font-semibold tabular-nums">{summary?.a11yProfiles?.toLocaleString() || '0'}</p>
+                  <p className="text-lg font-medium tabular-nums">{summary?.a11yProfiles?.toLocaleString() || '0'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Resets</p>
-                  <p className="text-lg font-semibold tabular-nums">{summary?.a11yResets?.toLocaleString() || '0'}</p>
+                  <p className="text-lg font-medium tabular-nums">{summary?.a11yResets?.toLocaleString() || '0'}</p>
                 </div>
               </CardContent>
             </Card>
@@ -600,7 +599,7 @@ export default function AnalyticsPage() {
                   exit={{ opacity: 0, height: 0, marginTop: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Card className="relative border bg-primary/[0.03] overflow-hidden">
+                  <Card className="relative overflow-hidden bg-primary/[0.03] shadow-sm">
                     <button
                       onClick={() => setGa4NoticeDismissed(true)}
                       className="absolute top-3 right-3 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
@@ -610,11 +609,11 @@ export default function AnalyticsPage() {
                     </button>
                     <CardHeader className="pb-2">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
                           <Lightbulb className="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div>
-                          <CardTitle className="text-base">Unlock Full Session Tracking with GA4</CardTitle>
+                          <CardTitle className="text-base">Track full sessions with GA4</CardTitle>
                           <CardDescription className="text-xs">See every visitor in Google Analytics, not just those who accept cookies</CardDescription>
                         </div>
                       </div>
@@ -627,15 +626,15 @@ export default function AnalyticsPage() {
                           </p>
                           <ol className="space-y-2 text-sm text-muted-foreground">
                             <li className="flex items-start gap-2.5">
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary mt-0.5">1</span>
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary mt-0.5">1</span>
                               <span>Open your banner in the builder and add your GA4 Measurement ID <span className="font-mono text-xs text-foreground">(G-XXXXXXXXXX)</span> in the Analytics tab.</span>
                             </li>
                             <li className="flex items-start gap-2.5">
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary mt-0.5">2</span>
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary mt-0.5">2</span>
                               <span>In GA4, go to <strong className="text-foreground">Admin &gt; Data Settings &gt; Data Collection</strong> and turn on Google Signals.</span>
                             </li>
                             <li className="flex items-start gap-2.5">
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary mt-0.5">3</span>
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary mt-0.5">3</span>
                               <span>Set <strong className="text-foreground">Reporting Identity</strong> to <strong className="text-foreground">Blended</strong> so GA4 models unconsented sessions.</span>
                             </li>
                           </ol>
@@ -669,10 +668,10 @@ export default function AnalyticsPage() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden shadow-sm">
                     <CardHeader className="pb-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
                           <BarChart3 className="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div className="flex items-center gap-2">
@@ -689,12 +688,12 @@ export default function AnalyticsPage() {
                         <table className="w-full min-w-[580px]">
                           <thead>
                             <tr className="border-b border-border">
-                              <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4">Banner</th>
-                              <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4">Impressions</th>
-                              <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4 hidden sm:table-cell">Accept Rate</th>
-                              <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4 hidden sm:table-cell">Reject Rate</th>
-                              <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4 hidden md:table-cell">Decision Time</th>
-                              <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider py-2.5 px-4 hidden md:table-cell">GPC</th>
+                              <th className="text-left text-xs font-medium text-muted-foreground py-2.5 px-4">Banner</th>
+                              <th className="text-right text-xs font-medium text-muted-foreground py-2.5 px-4">Impressions</th>
+                              <th className="text-right text-xs font-medium text-muted-foreground py-2.5 px-4 hidden sm:table-cell">Accept Rate</th>
+                              <th className="text-right text-xs font-medium text-muted-foreground py-2.5 px-4 hidden sm:table-cell">Reject Rate</th>
+                              <th className="text-right text-xs font-medium text-muted-foreground py-2.5 px-4 hidden md:table-cell">Decision Time</th>
+                              <th className="text-right text-xs font-medium text-muted-foreground py-2.5 px-4 hidden md:table-cell">GPC</th>
                               <th className="w-8 px-2"></th>
                             </tr>
                           </thead>
@@ -709,16 +708,16 @@ export default function AnalyticsPage() {
                                 >
                                   <td className="py-3.5 px-4">
                                     <div className="flex items-center gap-2.5">
-                                      <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${isActive ? 'bg-emerald-500' : 'bg-muted-foreground/30'}`} />
+                                      <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${isActive ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
                                       <span className="text-sm font-medium text-foreground truncate max-w-[200px]">{row.name}</span>
                                     </div>
                                   </td>
                                   <td className="py-3.5 px-4 text-right">
-                                    <span className="text-sm font-semibold tabular-nums text-foreground">{row.impressions.toLocaleString()}</span>
+                                    <span className="text-sm font-medium tabular-nums text-foreground">{row.impressions.toLocaleString()}</span>
                                   </td>
                                   <td className="py-3.5 px-4 text-right hidden sm:table-cell">
                                     <div className="inline-flex flex-col items-end gap-1">
-                                      <span className="text-sm font-semibold tabular-nums text-foreground">{row.acceptRate}%</span>
+                                      <span className="text-sm font-medium tabular-nums text-foreground">{row.acceptRate}%</span>
                                       <div className="h-0.5 w-16 rounded-full bg-border/50">
                                         <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(row.acceptRate, 100)}%`, backgroundColor: chartColors.accept }} />
                                       </div>
@@ -726,18 +725,18 @@ export default function AnalyticsPage() {
                                   </td>
                                   <td className="py-3.5 px-4 text-right hidden sm:table-cell">
                                     <div className="inline-flex flex-col items-end gap-1">
-                                      <span className="text-sm font-semibold tabular-nums text-foreground">{row.rejectRate}%</span>
+                                      <span className="text-sm font-medium tabular-nums text-foreground">{row.rejectRate}%</span>
                                       <div className="h-0.5 w-16 rounded-full bg-border/50">
                                         <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(row.rejectRate, 100)}%`, backgroundColor: chartColors.reject }} />
                                       </div>
                                     </div>
                                   </td>
                                   <td className="py-3.5 px-4 text-right hidden md:table-cell">
-                                    <span className="text-sm font-semibold tabular-nums text-foreground">{row.avgDecisionTime}s</span>
+                                    <span className="text-sm font-medium tabular-nums text-foreground">{row.avgDecisionTime}s</span>
                                   </td>
                                   <td className="py-3.5 px-4 text-right hidden md:table-cell">
                                     {row.gpcRate > 0 ? (
-                                      <span className="text-sm font-semibold tabular-nums text-[#8b5cf6]">{row.gpcRate}%</span>
+                                      <span className="text-sm font-medium tabular-nums text-foreground">{row.gpcRate}%</span>
                                     ) : (
                                       <span className="text-sm text-muted-foreground">—</span>
                                     )}
@@ -759,7 +758,7 @@ export default function AnalyticsPage() {
                                   <div className="flex items-center gap-2.5">
                                     <span className="inline-block h-2 w-2 rounded-full shrink-0 bg-muted-foreground/30" />
                                     <span className="text-sm font-medium text-foreground truncate max-w-[200px]">{b.name}</span>
-                                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0">No data</Badge>
+                                    <Badge variant="secondary" className="px-1.5 py-0 font-sans text-[11px] normal-case tracking-normal">No data</Badge>
                                   </div>
                                 </td>
                                 <td className="py-3.5 px-4 text-right text-sm text-muted-foreground">—</td>
@@ -784,10 +783,10 @@ export default function AnalyticsPage() {
             {/* Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Daily Trends -- takes 2 columns */}
-              <Card className="lg:col-span-2 overflow-hidden">
+              <Card className="lg:col-span-2 overflow-hidden shadow-sm">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
                       <TrendingUp className="h-4.5 w-4.5 text-primary" />
                     </div>
                     <div className="flex items-center gap-2">
@@ -905,10 +904,10 @@ export default function AnalyticsPage() {
               </Card>
 
               {/* Consent Distribution -- donut chart */}
-              <Card className="overflow-hidden">
+              <Card className="overflow-hidden shadow-sm">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
                       <Eye className="h-4.5 w-4.5 text-primary" />
                     </div>
                     <div className="flex items-center gap-2">
@@ -993,28 +992,26 @@ export default function AnalyticsPage() {
             {/* Visitor Insights — 2x2 dimension grid */}
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6a9bcc]/10">
-                  <Globe className="h-4.5 w-4.5 text-[#6a9bcc]" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
+                  <Globe className="h-4.5 w-4.5 text-primary" />
                 </div>
                 <div className="flex items-center gap-2">
                   <div>
-                    <h2 className="text-base font-semibold">Visitor Insights</h2>
+                    <h2 className="text-base font-medium">Visitor Insights</h2>
                     <p className="text-xs text-muted-foreground">Where your visitors come from and how they interact</p>
                   </div>
                   <InfoTooltip text="Breaks down your consent data by traffic source, device type, country, and page. Collected automatically from each visitor's browser — no cookies or third-party services required." />
                 </div>
               </div>
               {dimensionsLoading ? (
-                <div className="flex items-center justify-center h-[200px]">
-                  <div className="relative h-8 w-8">
-                    <div className="absolute inset-0 rounded-full border-2 border-muted" />
-                    <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
-                  </div>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" role="status" aria-label="Loading visitor insights">
+                  <Skeleton className="h-[260px] w-full" />
+                  <Skeleton className="h-[260px] w-full" />
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {/* Traffic Sources */}
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden shadow-sm">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-1.5">Traffic Sources <InfoTooltip text="Detected from UTM parameters or the referring website. 'Direct' means no referrer was detected (typed URL, bookmarks, or apps)." /></CardTitle>
                       <CardDescription className="text-xs">Where visitors find your site</CardDescription>
@@ -1037,7 +1034,7 @@ export default function AnalyticsPage() {
                   </Card>
 
                   {/* Device Breakdown */}
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden shadow-sm">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-1.5">Device Breakdown <InfoTooltip text="Based on screen width: mobile (under 768px), tablet (768-1023px), desktop (1024px+). Helps you optimise banner layout for your most common devices." /></CardTitle>
                       <CardDescription className="text-xs">Desktop, mobile, and tablet split</CardDescription>
@@ -1094,7 +1091,7 @@ export default function AnalyticsPage() {
                   </Card>
 
                   {/* Top Countries */}
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden shadow-sm">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-1.5">Top Countries <InfoTooltip text="Based on the visitor's IP address. Visitors on a VPN may show the wrong country." /></CardTitle>
                       <CardDescription className="text-xs">Where your visitors are, by IP address</CardDescription>
@@ -1117,7 +1114,7 @@ export default function AnalyticsPage() {
                   </Card>
 
                   {/* Top Pages */}
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden shadow-sm">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-1.5">Top Pages <InfoTooltip text="The pages where visitors see and interact with your banner most. The accept rate per page can help you identify which pages might need different banner copy or positioning." /></CardTitle>
                       <CardDescription className="text-xs">Pages with the most consent interactions</CardDescription>
@@ -1135,7 +1132,7 @@ export default function AnalyticsPage() {
                                   <span className="flex-1 min-w-0 truncate text-foreground font-mono text-xs">{d.value}</span>
                                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                                     <span className="tabular-nums">{d.impressions.toLocaleString()} views</span>
-                                    <span className="tabular-nums text-[#788c5d]">{acceptRate}% accept</span>
+                                    <span className="tabular-nums text-primary">{acceptRate}% accept</span>
                                   </div>
                                 </div>
                                 <div className="h-1.5 w-full rounded-full bg-muted">
@@ -1158,11 +1155,11 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Platform Benchmarks */}
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden shadow-sm">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#788c5d]/10">
-                    <Trophy className="h-4.5 w-4.5 text-[#788c5d]" />
+                    <Trophy className="h-4.5 w-4.5 text-primary" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div>
@@ -1171,16 +1168,13 @@ export default function AnalyticsPage() {
                     </div>
                     <InfoTooltip text="Compares your banner's performance against anonymized averages from all sites on the platform. Requires at least 5 active sites for privacy. No individual site data is ever shared." />
                   </div>
-                  <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 text-xs">Pro</Badge>
+                  <Badge className="ml-auto border-primary/20 bg-primary/10 font-sans text-xs normal-case tracking-normal text-primary">Pro</Badge>
                 </div>
               </CardHeader>
               <CardContent className="pt-0">
                 {benchmarksLoading ? (
-                  <div className="flex items-center justify-center h-[120px]">
-                    <div className="relative h-8 w-8">
-                      <div className="absolute inset-0 rounded-full border-2 border-muted" />
-                      <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
-                    </div>
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-4" role="status" aria-label="Loading benchmarks">
+                    {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full" />)}
                   </div>
                 ) : benchmarks?.platform ? (
                   <div className="space-y-5">
@@ -1222,11 +1216,11 @@ export default function AnalyticsPage() {
                           <Badge
                             key={i}
                             variant="secondary"
-                            className={`text-xs font-medium ${
+                            className={`font-sans text-xs font-medium normal-case tracking-normal ${
                               (insight.metric === 'accept rate' && insight.direction === 'above') ||
                               (insight.metric !== 'accept rate' && insight.direction === 'below')
-                                ? 'bg-[#788c5d]/10 text-[#788c5d] dark:text-[#9BB377] border-[#788c5d]/20'
-                                : 'bg-[#d97757]/10 text-[#d97757] dark:text-[#E89A82] border-[#d97757]/20'
+                                ? 'bg-primary/10 text-primary border-primary/20'
+                                : 'bg-muted text-muted-foreground border-border'
                             }`}
                           >
                             Your {insight.metric} is {insight.diff}% {insight.direction} average
@@ -1241,7 +1235,7 @@ export default function AnalyticsPage() {
                 ) : (
                   <div className="flex items-center justify-center h-[120px]">
                     <div className="text-center max-w-[280px]">
-                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground/40">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground/40">
                         <Users className="h-6 w-6" />
                       </div>
                       <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1254,11 +1248,11 @@ export default function AnalyticsPage() {
             </Card>
 
             {/* Traffic Impact Analysis */}
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden shadow-sm">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[hsl(var(--accent-warm))]/10">
-                    <AlertTriangle className="h-4.5 w-4.5 text-[hsl(var(--accent-warm))]" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10">
+                    <AlertTriangle className="h-4.5 w-4.5 text-primary" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div>
@@ -1273,17 +1267,17 @@ export default function AnalyticsPage() {
                 <div className="grid md:grid-cols-2 gap-6">
                   {/* Missing data column */}
                   <div>
-                    <h3 className="text-sm font-semibold mb-2">Missing Analytics Data</h3>
+                    <h3 className="text-sm font-medium mb-2">Missing Analytics Data</h3>
                     {summary && summary.impressions > 0 ? (
                       <>
                         <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
                           Your analytics tools are missing <strong className="text-foreground">{summary.rejects.toLocaleString()} visitors ({summary.rejectRate}%)</strong> who rejected cookies.
                         </p>
-                        <div className="rounded-lg bg-[hsl(var(--accent-warm))]/5 border border-[hsl(var(--accent-warm))]/15 p-4">
+                        <div className="rounded-lg bg-muted/50 border border-border p-4">
                           <div className="flex items-start gap-2.5">
-                            <ArrowUpRight className="h-4 w-4 text-[hsl(var(--accent-warm))] mt-0.5 flex-shrink-0" />
+                            <ArrowUpRight className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                             <p className="text-sm leading-relaxed">
-                              <span className="font-semibold text-foreground">Estimated real traffic:</span>{' '}
+                              <span className="font-medium text-foreground">Estimated real traffic:</span>{' '}
                               <span className="text-muted-foreground">
                                 If GA shows 10,000 sessions, your actual traffic is likely{' '}
                                 <strong className="text-foreground">
@@ -1302,7 +1296,7 @@ export default function AnalyticsPage() {
                   </div>
                   {/* Tips column */}
                   <div>
-                    <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5">
+                    <h3 className="text-sm font-medium mb-2 flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5 text-muted-foreground" />
                       Optimisation Tips
                     </h3>
@@ -1355,61 +1349,30 @@ function StatCard({
   value,
   subtitle,
   icon,
-  color = 'teal',
   tooltip,
 }: {
   title: string
   value: string
   subtitle?: string
   icon: React.ReactNode
-  color?: 'teal' | 'green' | 'orange' | 'blue' | 'purple'
   tooltip?: string
 }) {
-  const colorMap = {
-    teal: {
-      bg: 'bg-[#0E768C]/8 dark:bg-[#0E768C]/15',
-      icon: 'text-[#0E768C] dark:text-[#3AAFCA]',
-      ring: 'ring-[#0E768C]/10',
-    },
-    green: {
-      bg: 'bg-[#788c5d]/8 dark:bg-[#788c5d]/15',
-      icon: 'text-[#788c5d] dark:text-[#9BB377]',
-      ring: 'ring-[#788c5d]/10',
-    },
-    orange: {
-      bg: 'bg-[#d97757]/8 dark:bg-[#d97757]/15',
-      icon: 'text-[#d97757] dark:text-[#E89A82]',
-      ring: 'ring-[#d97757]/10',
-    },
-    blue: {
-      bg: 'bg-[#6a9bcc]/8 dark:bg-[#6a9bcc]/15',
-      icon: 'text-[#6a9bcc] dark:text-[#8DB8E0]',
-      ring: 'ring-[#6a9bcc]/10',
-    },
-    purple: {
-      bg: 'bg-[#8b5cf6]/8 dark:bg-[#8b5cf6]/15',
-      icon: 'text-[#8b5cf6] dark:text-[#A78BFA]',
-      ring: 'ring-[#8b5cf6]/10',
-    },
-  }
-
-  const c = colorMap[color]
 
   return (
-    <Card className="relative overflow-hidden transition-shadow hover:shadow-md">
+    <Card className="relative overflow-hidden shadow-sm transition-shadow hover:shadow-md">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
               {title}
               {tooltip && <InfoTooltip text={tooltip} />}
             </p>
-            <p className="text-2xl font-bold tracking-tight font-heading">{value}</p>
+            <p className="text-2xl font-medium tracking-tight font-heading">{value}</p>
             {subtitle && (
               <p className="text-xs text-muted-foreground">{subtitle}</p>
             )}
           </div>
-          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.bg} ${c.icon} ring-1 ${c.ring}`}>
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
             {icon}
           </div>
         </div>
@@ -1446,7 +1409,7 @@ function EmptyChartState({ icon, message }: { icon: React.ReactNode; message: st
   return (
     <div className="flex items-center justify-center h-[220px]">
       <div className="text-center max-w-[240px]">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground/40">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-lg bg-muted text-muted-foreground/40">
           {icon}
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">{message}</p>
@@ -1470,13 +1433,13 @@ function BenchmarkMetric({
 }) {
   return (
     <div className="rounded-lg border border-border p-3.5 space-y-2">
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+      <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
         {label}
         {tooltip && <InfoTooltip text={tooltip} />}
       </p>
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-lg font-bold tracking-tight font-heading">{yours}</p>
+          <p className="text-lg font-medium tracking-tight font-heading">{yours}</p>
           <p className="text-[10px] text-muted-foreground">You</p>
         </div>
         <div className="text-right">
@@ -1484,7 +1447,7 @@ function BenchmarkMetric({
           <p className="text-[10px] text-muted-foreground">Platform avg</p>
         </div>
       </div>
-      <div className={`text-[10px] font-medium ${better ? 'text-[#788c5d]' : 'text-[#d97757]'}`}>
+      <div className={`text-[10px] font-medium ${better ? 'text-primary' : 'text-muted-foreground'}`}>
         {better ? 'Above average' : 'Below average'}
       </div>
     </div>

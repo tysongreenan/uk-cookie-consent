@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
-import { Button } from '@/components/ui/button'
+import { BrandTile } from '@/components/integrations/brand-logos'
+import { IntegrationFinalCta } from '@/components/integrations/final-cta'
 import {
   Accordion,
   AccordionContent,
@@ -71,15 +72,20 @@ export default function AiIntegrationPage() {
       <Header />
 
       <main>
-        <section className="relative overflow-hidden bg-secondary pt-10 sm:pt-16 md:pt-24 pb-20 sm:pb-28">
+        <section className="relative overflow-hidden bg-[linear-gradient(180deg,#e3f2f4_0%,#ffffff_100%)] dark:bg-[linear-gradient(180deg,#0f2a31_0%,hsl(var(--background))_100%)] pt-28 sm:pt-32 md:pt-36 pb-20 sm:pb-28">
           <div className="container max-w-6xl px-4 sm:px-6 mx-auto">
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-12">
               <div className="space-y-5">
-                <h1 className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem] text-foreground text-balance">
+                <div className="flex gap-2" role="img" aria-label="Claude, Cursor and OpenAI">
+                  <BrandTile brand="claude" size="md" />
+                  <BrandTile brand="cursor" size="md" />
+                  <BrandTile brand="openai" size="md" />
+                </div>
+                <h1 className="text-4xl font-medium leading-[1.08] sm:text-5xl lg:text-[3.25rem] text-foreground text-balance">
                   Set up with AI
                 </h1>
                 <p className="text-base sm:text-lg text-muted-foreground text-pretty max-w-md">
-                  Sign in, pick your editor, copy one prompt. We mint a secret key into it — the agent installs the MCP and sets up the banner.
+                  Sign in, pick your editor, copy one prompt. We put a secret key into it, and the agent installs the MCP and sets up the banner.
                 </p>
                 <p>
                   <Link
@@ -105,36 +111,36 @@ export default function AiIntegrationPage() {
 
         <section className="pb-16 sm:pb-20">
           <div className="container max-w-5xl px-4 sm:px-6 mx-auto">
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold mb-2 text-balance">
+            <h2 className="font-heading text-2xl md:text-3xl font-medium mb-2 text-balance">
               What the agent actually does
             </h2>
             <p className="text-muted-foreground mb-8 max-w-xl text-pretty">
               One prompt. The MCP creates the hosted banner, wires consent-gated scripts, and hands back the snippet.
             </p>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              <li className="rounded-2xl bg-secondary p-3 sm:p-4">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <li className="rounded-lg border border-border wash-pastel p-3 sm:p-4">
                 <div aria-hidden>
                   <MiniBanner />
                 </div>
-                <h3 className="font-heading font-semibold mt-4 px-1">Creates the banner</h3>
+                <h3 className="font-heading font-medium mt-4 px-1">Creates the banner</h3>
                 <p className="text-sm text-muted-foreground mt-1 px-1 text-pretty">
                   A hosted consent banner lands in your cookie-banner.ca dashboard, already tied to your account.
                 </p>
               </li>
-              <li className="rounded-2xl bg-secondary p-3 sm:p-4">
+              <li className="rounded-lg border border-border wash-pastel p-3 sm:p-4">
                 <div aria-hidden>
                   <MiniScripts />
                 </div>
-                <h3 className="font-heading font-semibold mt-4 px-1">Attaches your trackers</h3>
+                <h3 className="font-heading font-medium mt-4 px-1">Attaches your trackers</h3>
                 <p className="text-sm text-muted-foreground mt-1 px-1 text-pretty">
-                  GA4, GTM, Meta, Clarity, and the rest stay blocked until the visitor consents.
+                  GA4, GTM, Meta, Clarity and the rest stay off until the visitor consents.
                 </p>
               </li>
-              <li className="rounded-2xl bg-secondary p-3 sm:p-4">
+              <li className="rounded-lg border border-border wash-pastel p-3 sm:p-4">
                 <div aria-hidden>
                   <MiniSnippet />
                 </div>
-                <h3 className="font-heading font-semibold mt-4 px-1">Pastes the snippet</h3>
+                <h3 className="font-heading font-medium mt-4 px-1">Pastes the snippet</h3>
                 <p className="text-sm text-muted-foreground mt-1 px-1 text-pretty">
                   The agent writes the header tag into the repo and strips duplicate analytics tags.
                 </p>
@@ -145,19 +151,19 @@ export default function AiIntegrationPage() {
 
         <section className="py-16 border-t border-border">
           <div className="container max-w-5xl px-4 sm:px-6 mx-auto">
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold mb-2 text-balance">
+            <h2 className="font-heading text-2xl md:text-3xl font-medium mb-2 text-balance">
               Scripts the agent can attach
             </h2>
             <p className="text-muted-foreground mb-8 max-w-xl text-pretty">
-              Each one is categorized and blocked until the visitor consents. On Pro, GA4 uses the native Consent Mode integration.
+              Each one is put in a category and stays off until the visitor consents. On Pro, GA4 uses the native Consent Mode integration.
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {templates.map((template) => (
                 <li
                   key={template.id}
-                  className="rounded-xl bg-muted/50 px-4 py-3 min-w-0"
+                  className="rounded-lg border border-border bg-card px-4 py-3 min-w-0"
                 >
-                  <p className="font-heading font-semibold text-sm">{template.name}</p>
+                  <p className="font-heading font-medium text-sm">{template.name}</p>
                   <p className="text-xs text-muted-foreground mt-0.5 text-pretty">
                     {template.description}
                   </p>
@@ -174,13 +180,13 @@ export default function AiIntegrationPage() {
 
         <section className="py-16 sm:py-20 bg-muted/30 border-t border-border">
           <div className="container max-w-2xl px-4 sm:px-6 mx-auto">
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold mb-6 text-balance">
+            <h2 className="font-heading text-2xl md:text-3xl font-medium mb-6 text-balance">
               Questions
             </h2>
             <Accordion type="single" collapsible className="w-full">
               {faqData.map((item) => (
                 <AccordionItem key={item.question} value={item.question}>
-                  <AccordionTrigger className="font-heading text-left text-base font-semibold hover:no-underline hover:text-foreground">
+                  <AccordionTrigger className="font-heading text-left text-base font-medium hover:no-underline hover:text-foreground">
                     {item.question}
                   </AccordionTrigger>
                   <AccordionContent className="text-sm text-muted-foreground leading-relaxed text-pretty">
@@ -192,30 +198,12 @@ export default function AiIntegrationPage() {
           </div>
         </section>
 
-        <section className="border-t border-border px-4 py-16 sm:px-6 sm:py-20">
-          <div className="container mx-auto max-w-xl text-center">
-            <h2 className="mb-4 font-heading text-3xl font-semibold sm:text-4xl text-balance">
-              Prefer to click instead of prompt?
-            </h2>
-            <p className="mb-8 text-lg text-muted-foreground text-pretty">
-              The builder still creates the same hosted snippet. Use whichever path is faster for the site in front of you.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
-              <Button asChild size="lg" className="h-12 px-8 active:scale-[0.96] transition-transform">
-                <a href="#connect">
-                  Set up with AI
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </a>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 px-8 active:scale-[0.96] transition-transform">
-                <Link href="/builder">
-                  Open the builder
-                  <Shield className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
+        <IntegrationFinalCta
+          title="Prefer to click instead of prompt?"
+          body="The builder still creates the same hosted snippet. Use whichever path is faster for the site in front of you."
+          primary={{ label: 'Set up with AI', href: '#connect', icon: <ArrowRight className="ml-2 h-4 w-4" /> }}
+          secondary={{ label: 'Open the builder', href: '/builder', icon: <Shield className="ml-2 h-4 w-4" /> }}
+        />
       </main>
       <Footer />
     </div>
@@ -224,7 +212,7 @@ export default function AiIntegrationPage() {
 
 function MiniBanner() {
   return (
-    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-xl bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
+    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-md bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
       <div className="h-2 w-20 rounded-sm bg-foreground/80" />
       <div className="mt-2 h-1.5 w-full max-w-[11rem] rounded-sm bg-muted-foreground/25" />
       <div className="mt-1 h-1.5 w-24 rounded-sm bg-muted-foreground/15" />
@@ -238,7 +226,7 @@ function MiniBanner() {
 
 function MiniScripts() {
   return (
-    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-xl bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
+    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-md bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
       <div className="flex flex-wrap gap-1.5">
         {['GA4', 'GTM', 'Meta', 'Clarity', 'Hotjar'].map((name) => (
           <span
@@ -249,14 +237,14 @@ function MiniScripts() {
           </span>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-muted-foreground">Blocked until consent</p>
+      <p className="mt-3 text-[11px] text-muted-foreground">Off until consent</p>
     </div>
   )
 }
 
 function MiniSnippet() {
   return (
-    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-xl bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
+    <div className="flex min-h-[6.75rem] flex-col justify-center rounded-md bg-background p-3 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.18)]">
       <p className="text-[11px] font-medium text-foreground">app/layout.tsx</p>
       <code className="mt-2 block truncate text-[11px] font-mono text-muted-foreground">
         {'<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID">'}

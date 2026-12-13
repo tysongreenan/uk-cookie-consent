@@ -11,7 +11,6 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  Loader2,
   FileSearch,
   Copy,
   Check,
@@ -20,6 +19,8 @@ import {
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import type { PlanTier } from '@/types'
 
@@ -44,10 +45,13 @@ interface Banner {
 // ── Decision badge config ──────────────────────────────────────────────
 
 const DECISION_BADGE: Record<string, { label: string; className: string }> = {
-  accept: { label: 'Accept', className: 'bg-green-100 text-green-800' },
-  reject: { label: 'Reject', className: 'bg-red-100 text-red-800' },
-  custom: { label: 'Custom', className: 'bg-blue-100 text-blue-800' },
+  accept: { label: 'Accept', className: 'bg-primary/10 text-primary' },
+  reject: { label: 'Reject', className: 'bg-muted text-foreground' },
+  custom: { label: 'Custom', className: 'border border-border text-muted-foreground' },
 }
+
+const FIELD_CLASS =
+  'rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const DECISION_TABS = ['all', 'accept', 'reject', 'custom'] as const
 
@@ -198,26 +202,27 @@ export default function ConsentLogsPage() {
   if (sessionStatus === 'authenticated' && !hasAccess) {
     return (
       <DashboardLayout>
-        <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
           <Breadcrumbs items={[
             { label: 'Dashboard', href: '/dashboard' },
             { label: 'Consent Logs' },
           ]} />
-          <Card>
+          <PageHeader
+            title="Consent Logs"
+            description="Individual consent records for proof-of-consent and DSAR compliance"
+          />
+          <Card className="shadow-sm">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="rounded-full bg-primary/10 p-4 mb-4">
-                <Shield className="h-10 w-10 text-primary" />
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <Shield className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h2 className="text-xl font-semibold mb-2">Consent Logs requires Pro Annual</h2>
-              <p className="text-sm text-muted-foreground max-w-md mb-6">
-                Individual consent records for proof-of-consent and DSAR compliance are available on the Pro Annual plan. Upgrade to unlock consent logging, audit trails, and more.
+              <h2 className="mb-2 text-xl font-medium">Consent logs are on Pro Annual</h2>
+              <p className="mb-6 max-w-md text-sm text-muted-foreground">
+                Pro Annual keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
-              <a
-                href="/upgrade"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-              >
-                Upgrade to Pro Annual
-              </a>
+              <Button asChild>
+                <a href="/upgrade?billing=annual">Upgrade to Pro Annual</a>
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -227,22 +232,19 @@ export default function ConsentLogsPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Consent Logs' },
         ]} />
 
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold">Consent Logs</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Individual consent records for proof-of-consent and DSAR compliance
-          </p>
-        </div>
+        <PageHeader
+          title="Consent Logs"
+          description="Individual consent records for proof-of-consent and DSAR compliance"
+        />
 
         {/* Filters */}
-        <Card>
+        <Card className="shadow-sm">
           <CardContent className="p-4">
             <div className="flex flex-col gap-4">
               {/* Row 1: Banner selector, date range, consent ID search */}
@@ -256,7 +258,7 @@ export default function ConsentLogsPage() {
                   <select
                     value={bannerId}
                     onChange={(e) => setBannerId(e.target.value)}
-                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    className={FIELD_CLASS}
                   >
                     <option value="">All banners</option>
                     {banners.map((b) => (
@@ -272,7 +274,7 @@ export default function ConsentLogsPage() {
                     type="date"
                     value={dateFrom}
                     onChange={(e) => setDateFrom(e.target.value)}
-                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    className={FIELD_CLASS}
                   />
                 </div>
 
@@ -283,7 +285,7 @@ export default function ConsentLogsPage() {
                     type="date"
                     value={dateTo}
                     onChange={(e) => setDateTo(e.target.value)}
-                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    className={FIELD_CLASS}
                   />
                 </div>
 
@@ -298,21 +300,24 @@ export default function ConsentLogsPage() {
                     value={consentIdSearch}
                     onChange={(e) => setConsentIdSearch(e.target.value)}
                     placeholder="Search by consent ID..."
-                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    className={FIELD_CLASS}
                   />
                 </div>
               </div>
 
               {/* Row 2: Decision filter tabs */}
-              <div className="flex gap-2 flex-wrap">
+              <div role="tablist" aria-label="Filter by decision" className="flex flex-wrap gap-2">
                 {DECISION_TABS.map((tab) => (
                   <button
                     key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={decision === tab}
                     onClick={() => setDecision(tab)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${
                       decision === tab
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
                     {tab === 'all' ? 'All' : DECISION_BADGE[tab]?.label || tab}
@@ -324,15 +329,24 @@ export default function ConsentLogsPage() {
         </Card>
 
         {/* Data table */}
-        <Card>
+        <Card className="shadow-sm">
           <CardContent className="p-0">
             {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <div className="divide-y divide-border" role="status" aria-label="Loading consent logs">
+                <div className="px-4 py-3"><Skeleton className="h-3 w-full max-w-md" /></div>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex items-center gap-6 px-4 py-3.5">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                    <Skeleton className="hidden h-4 w-10 sm:block" />
+                    <Skeleton className="hidden h-4 w-40 md:block" />
+                    <Skeleton className="ml-auto h-4 w-32" />
+                  </div>
+                ))}
               </div>
             ) : fetchError ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <AlertCircle className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <AlertCircle className="mb-4 h-10 w-10 text-muted-foreground/60" aria-hidden="true" />
                 <h3 className="text-lg font-medium">Couldn&apos;t load consent logs</h3>
                 <p className="text-sm text-muted-foreground mt-1 max-w-md">
                   Something went wrong on our end — your consent records are safe. Try again in a moment.
@@ -342,18 +356,23 @@ export default function ConsentLogsPage() {
                 </Button>
               </div>
             ) : logs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Shield className="h-12 w-12 text-muted-foreground/50 mb-4" />
+              <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <Shield className="h-6 w-6" aria-hidden="true" />
+                </div>
                 <h3 className="text-lg font-medium">No consent logs yet</h3>
-                <p className="text-sm text-muted-foreground mt-1 max-w-md">
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">
                   Consent records will appear here when visitors interact with your cookie banners. Each interaction is logged with a unique consent ID for proof-of-consent.
                 </p>
+                <Button asChild className="mt-5">
+                  <a href="/dashboard">Go to your banners</a>
+                </Button>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
                       <th className="px-4 py-3">Consent ID</th>
                       <th className="px-4 py-3">Decision</th>
                       <th className="px-4 py-3">Country</th>
@@ -366,7 +385,7 @@ export default function ConsentLogsPage() {
                     {logs.map((log, i) => {
                       const badge = DECISION_BADGE[log.decision] || {
                         label: log.decision,
-                        className: 'bg-gray-100 text-gray-800',
+                        className: 'bg-muted text-foreground',
                       }
 
                       return (
@@ -375,20 +394,22 @@ export default function ConsentLogsPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
-                          className="border-b last:border-0 hover:bg-muted/50 transition-colors"
+                          className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/50"
                         >
                           {/* Consent ID — truncated + copy */}
                           <td className="px-4 py-3">
                             <button
                               onClick={() => copyConsentId(log.consent_id)}
-                              className="flex items-center gap-1.5 group text-left"
+                              type="button"
+                              aria-label={`Copy consent ID ${log.consent_id}`}
+                              className="group flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               title={log.consent_id}
                             >
                               <span className="text-sm font-mono text-muted-foreground group-hover:text-foreground transition-colors">
                                 {log.consent_id.slice(0, 8)}...
                               </span>
                               {copiedId === log.consent_id ? (
-                                <Check className="h-3.5 w-3.5 text-green-600 shrink-0" />
+                                <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-muted-foreground shrink-0 transition-colors" />
                               )}
@@ -397,7 +418,7 @@ export default function ConsentLogsPage() {
 
                           {/* Decision badge */}
                           <td className="px-4 py-3">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${badge.className}`}>
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}>
                               {badge.label}
                             </span>
                           </td>
@@ -418,7 +439,7 @@ export default function ConsentLogsPage() {
 
                           {/* Timestamp */}
                           <td className="px-4 py-3">
-                            <span className="text-sm text-muted-foreground whitespace-nowrap">
+                            <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
                               {new Date(log.recorded_at).toLocaleString()}
                             </span>
                           </td>
@@ -431,7 +452,7 @@ export default function ConsentLogsPage() {
                                   <Badge
                                     key={cat}
                                     variant="outline"
-                                    className={`text-[10px] ${enabled ? 'border-green-300 text-green-700' : 'border-red-300 text-red-600 line-through opacity-60'}`}
+                                    className={`font-sans text-[11px] normal-case tracking-normal ${enabled ? 'border-primary/30 text-primary' : 'text-muted-foreground line-through opacity-70'}`}
                                   >
                                     {cat}
                                   </Badge>
@@ -463,7 +484,7 @@ export default function ConsentLogsPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                className="rounded-md p-2 transition-[background-color,transform] duration-150 hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -475,7 +496,7 @@ export default function ConsentLogsPage() {
                   <button
                     key={num}
                     onClick={() => setPage(num)}
-                    className={`min-w-[32px] h-8 rounded-lg text-sm font-medium transition-colors ${
+                    className={`h-8 min-w-[32px] rounded-md text-sm font-medium tabular-nums transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       page === num
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-muted text-muted-foreground'
@@ -488,7 +509,7 @@ export default function ConsentLogsPage() {
               <button
                 onClick={() => setPage((p) => (totalPages === null ? p + 1 : Math.min(totalPages, p + 1)))}
                 disabled={totalPages === null ? logs.length < limit : page === totalPages}
-                className="p-2 rounded-lg hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                className="rounded-md p-2 transition-[background-color,transform] duration-150 hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30"
                 aria-label="Next page"
               >
                 <ChevronRight className="h-4 w-4" />

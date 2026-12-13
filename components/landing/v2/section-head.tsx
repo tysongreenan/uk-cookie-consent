@@ -1,37 +1,27 @@
 import { ReactNode } from 'react'
 
-export function SectionEyebrow({ num, children }: { num?: string; children: ReactNode }) {
-  return (
-    <div className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-primary">
-      {num && <span className="rounded-md bg-primary/10 px-2 py-0.5">{num}</span>}
-      {children}
-    </div>
-  )
-}
-
+/** Section opener: sentence-case Inter Tight heading with a short lede. Centered by default. */
 export function SectionHead({
-  num,
-  eyebrow,
   title,
   lede,
+  align = 'center',
   className = '',
 }: {
-  num?: string
-  eyebrow: string
   title: ReactNode
   lede?: ReactNode
+  align?: 'center' | 'left'
   className?: string
 }) {
+  const centered = align === 'center'
   return (
-    <div className={`mb-10 flex flex-col gap-6 lg:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 ${className}`}>
-      <div>
-        <SectionEyebrow num={num}>{eyebrow}</SectionEyebrow>
-        <h2 className="font-heading text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[52px]">
-          {title}
-        </h2>
-      </div>
+    <div className={`mb-10 lg:mb-14 ${centered ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl'} ${className}`}>
+      <h2 className="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
+        {title}
+      </h2>
       {lede ? (
-        <p className="max-w-[380px] text-base leading-relaxed text-muted-foreground">{lede}</p>
+        <p className={`mt-4 text-pretty text-lg leading-relaxed text-muted-foreground ${centered ? 'mx-auto max-w-[56ch]' : 'max-w-[56ch]'}`}>
+          {lede}
+        </p>
       ) : null}
     </div>
   )

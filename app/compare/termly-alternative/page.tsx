@@ -72,7 +72,7 @@ const faqData = [
   },
   {
     question: "Does Termly support Google Consent Mode v2?",
-    answer: "Yes, Termly supports Google Consent Mode v2 on paid plans. Cookie-Banner.ca also supports Google Consent Mode v2, including on the free plan. Both platforms help you stay compliant with Google's consent requirements for advertising and analytics."
+    answer: "Yes, Termly supports Google Consent Mode v2 on paid plans. Cookie-Banner.ca also supports Google Consent Mode v2, including on the free plan. Both send Google's consent signals for advertising and analytics."
   },
   {
     question: "Is Termly good for cookie consent specifically?",
@@ -84,7 +84,7 @@ const faqData = [
   },
   {
     question: "Is Termly GDPR and PIPEDA compliant?",
-    answer: "Termly supports GDPR and CCPA compliance. It does not offer dedicated Canadian compliance modes for PIPEDA or Quebec's Law 25. Cookie-Banner.ca was built for the Canadian market with native PIPEDA and Law 25 support, including bilingual French/English banners, while also supporting GDPR and CCPA."
+    answer: "Termly supports GDPR and CCPA compliance. It does not offer dedicated Canadian compliance modes for PIPEDA or Quebec's Law 25. Cookie-Banner.ca was built in Canada. It has a PIPEDA mode, a Quebec Law 25 geo rule (Pro), French and English banners, and GDPR and CCPA modes."
   },
   {
     question: "Do I need Termly's privacy policy generator if I switch?",

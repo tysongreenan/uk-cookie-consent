@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/ecommerce',
   },
-  title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-  description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization. Cart tracking, payment processors, advertising pixels.',
+  title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+  description: 'Cookie consent for online stores on Shopify, WooCommerce and Magento: cart cookies, payment processors and ad pixels, and which ones need a choice first.',
   keywords: 'ecommerce cookie consent, shopify gdpr compliance, woocommerce cookie banner, online store privacy compliance, e-commerce cookie tracking',
   openGraph: {
-    title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-    description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization.',
+    title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+    description: 'Cookie consent for Shopify, WooCommerce and Magento stores: cart cookies, payment processors and ad pixels.',
     type: 'article',
   },
 }
@@ -35,9 +35,9 @@ export default function EcommerceSolutionPage() {
               E-commerce Cookie Consent — Protect Revenue, Stay Compliant
             </h1>
             <div className="text-xl md:text-2xl text-purple-100 mb-8 space-y-2">
-              <div>✓ Maintain conversion rates while staying compliant</div>
-              <div>✓ Avoid $20K+ GDPR fines automatically</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ Opt-in only for the scripts you add</div>
+              <div>✓ GDPR, PIPEDA and CCPA modes</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-purple-600 hover:bg-purple-50">
@@ -137,7 +137,7 @@ export default function EcommerceSolutionPage() {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">Compliance Fines</h3>
                 <p className="text-gray-600">
-                  GDPR fines up to 4% of annual revenue, CCPA penalties up to $7,988 per violation, plus legal costs.
+                  GDPR fines up to 4% of annual revenue, CCPA penalties up to $8,547 per violation from 2027, plus legal costs.
                 </p>
               </Card>
 
@@ -428,7 +428,7 @@ export default function EcommerceSolutionPage() {
                         <CheckCircle className="h-5 w-5 text-green-500" />
                         <div>
                           <h4 className="font-semibold text-gray-900">Full Compliance</h4>
-                          <p className="text-sm text-gray-600">GDPR, PIPEDA, CCPA compliant out of the box</p>
+                          <p className="text-sm text-gray-600">Modes for GDPR, PIPEDA and CCPA</p>
                         </div>
                       </div>
                     </CardContent>
@@ -618,7 +618,7 @@ export default function EcommerceSolutionPage() {
                 E-commerce Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                Get your online store compliant in 5 simple steps
+                Set up your online store in 5 steps
               </p>
             </div>
 
@@ -768,7 +768,7 @@ export default function EcommerceSolutionPage() {
                       </div>
                       <div className="flex justify-between">
                         <span>CCPA Penalty</span>
-                        <span className="font-bold text-red-600">$2,663–$7,988 per violation</span>
+                        <span className="font-bold text-red-600">$2,849–$8,547 per violation (from 2027)</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Legal Costs</span>
@@ -800,8 +800,8 @@ export default function EcommerceSolutionPage() {
                         <span className="font-bold text-green-600">5 minutes</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Compliance Guarantee</span>
-                        <span className="font-bold text-green-600">100%</span>
+                        <span>Consent records</span>
+                        <span className="font-bold text-green-600">Included</span>
                       </div>
                     </div>
                     <div className="mt-4 p-3 bg-green-50 rounded-lg">
@@ -829,9 +829,9 @@ export default function EcommerceSolutionPage() {
               Paste one script on a store that can edit theme code
             </h2>
             <div className="text-xl text-purple-100 mb-8 space-y-2">
-              <div>✓ Maintain conversion rates while staying compliant</div>
-              <div>✓ Avoid $20K+ GDPR fines automatically</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ Opt-in only for the scripts you add</div>
+              <div>✓ GDPR, PIPEDA and CCPA modes</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-purple-600 hover:bg-purple-50">

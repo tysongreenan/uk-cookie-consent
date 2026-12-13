@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense, useState, useEffect } from 'react'
-import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
@@ -9,8 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Mail, Lock, User, ArrowRight, Loader2, Check, Eye, EyeOff } from 'lucide-react'
+import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
+import { AuthShell } from '@/components/auth/auth-shell'
 import { toast } from 'react-hot-toast'
 import {
   captureEvent,
@@ -159,9 +159,9 @@ function SignUpContent() {
   }
 
   const getPasswordStrengthColor = () => {
-    if (passwordStrength <= 2) return 'bg-red-500'
+    if (passwordStrength <= 2) return 'bg-destructive'
     if (passwordStrength <= 3) return 'bg-yellow-500'
-    return 'bg-green-500'
+    return 'bg-primary'
   }
 
   const getPasswordStrengthText = () => {
@@ -173,113 +173,30 @@ function SignUpContent() {
   const passwordRules = getPasswordRuleStates(password)
 
   return (
-    <div className="min-h-screen w-full flex">
-      {/* Left Side - Enterprise Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-zinc-900 text-white p-12 flex-col justify-between relative overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <Image 
-            src="/images/auth/office.jpg" 
-            alt="Modern office collaboration" 
-            fill
-            priority
-            sizes="50vw"
-            className="object-cover opacity-40"
-            quality={75}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/60 via-zinc-900/60 to-zinc-900/90"></div>
-        </div>
-        
-        {/* Logo Area */}
-        <div className="relative z-10">
-          <Link href="/">
-            <img 
-              src="/logos/logo.svg" 
-              alt="Cookie Banner Logo" 
-              className="h-8 brightness-0 invert cursor-pointer hover:opacity-80 transition-opacity"
-            />
-          </Link>
-        </div>
-
-        {/* Main Content */}
-        <div className="relative z-10 max-w-lg">
-          <h2 className="text-4xl font-bold leading-tight mb-6 text-white">
-            Start your compliance journey today
-          </h2>
-          <p className="text-zinc-300 text-lg mb-8">
-            Create your first compliant cookie banner in minutes. No credit card required.
-          </p>
-
-          {/* Pricing model */}
-          <div className="rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 p-5">
-            {isUpgradeFlow ? (
-              <>
-                <p className="text-sm font-semibold text-white mb-3">Create your account to complete your Pro upgrade</p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>All Pro features unlocked immediately</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>Every new feature we ship, automatically</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>30-day money-back guarantee</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>GDPR, CCPA, PIPEDA &amp; Law 25</span>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-sm font-semibold text-white mb-3">Start free — Pro from $99 USD/year</p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>No credit card required</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>PIPEDA, Law 25, GDPR &amp; CCPA ready</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>No hidden fees or surprise charges</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-300 text-sm">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                    <span>
-                      {product === 'privacy'
-                        ? 'Copy your policy, then create a banner in minutes'
-                        : 'Create your first banner in minutes'}
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="relative z-10 flex justify-between items-center text-zinc-400 text-sm">
-          <p className="text-zinc-400">© 2026 Cookie Banner. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy" className="text-zinc-400 hover:text-white transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-zinc-400 hover:text-white transition-colors">Terms</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Sign Up Form */}
-      <div className="flex-1 flex items-center justify-center p-5 sm:p-8 bg-white overflow-y-auto">
-        <div className="w-full max-w-md space-y-5 py-4 sm:space-y-8 sm:py-8">
-          <div className="text-center lg:text-left">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Create an account</h1>
-            <p className="mt-2 text-gray-600">
+    <AuthShell
+      heading={isUpgradeFlow ? 'Create your account to complete your Pro upgrade' : 'A cookie banner on your site in minutes'}
+      points={
+        isUpgradeFlow
+          ? [
+              'All Pro features unlocked immediately',
+              'Every new feature we ship, automatically',
+              'PIPEDA, Law 25, GDPR and CCPA modes',
+              '16 banner languages',
+            ]
+          : [
+              'Free for one banner, no credit card',
+              product === 'privacy'
+                ? 'Copy your policy, then create a banner in minutes'
+                : 'One script tag on WordPress, Shopify or any site',
+              'PIPEDA, Law 25, GDPR and CCPA modes',
+              '16 banner languages',
+            ]
+      }
+    >
+      <div className="space-y-5 sm:space-y-8">
+          <div className="">
+            <h1 className="text-2xl sm:text-[32px] font-medium leading-tight tracking-[-0.015em] text-foreground">Create an account</h1>
+            <p className="mt-2 text-muted-foreground">
               {product === 'privacy'
                 ? 'You\'ll return to your privacy policy so you can copy it, then create a cookie banner.'
                 : 'Get started with your free account'}
@@ -290,7 +207,7 @@ function SignUpContent() {
             {/* Google Sign Up */}
             <Button
               variant="outline"
-              className="w-full h-12 sm:h-14 text-base font-semibold border-gray-200 hover:bg-gray-50 hover:text-gray-900 relative shadow-sm"
+              className="w-full h-12 sm:h-14 text-base font-semibold border-border hover:bg-muted hover:text-foreground relative shadow-sm"
               onClick={handleGoogleSignUp}
               disabled={isLoading || isGoogleLoading}
             >
@@ -323,15 +240,15 @@ function SignUpContent() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-200" />
+                <span className="w-full border-t border-border" />
               </div>
-              <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-gray-500">Or use email</span>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-background px-3 text-muted-foreground">or sign up with email</span>
               </div>
             </div>
 
             {error && (
-              <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-900">
+              <Alert variant="destructive" className="bg-destructive/10 border-destructive/30 text-destructive">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -340,7 +257,7 @@ function SignUpContent() {
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <User className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="name"
                     type="text"
@@ -352,19 +269,19 @@ function SignUpContent() {
                     }}
                     autoComplete="name"
                     autoFocus
-                    className={`pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.name ? 'border-red-400' : ''}`}
+                    className={`pl-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.name ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.name}
                   />
                 </div>
-                {fieldErrors.name && <p className="text-xs text-red-600">{fieldErrors.name}</p>}
+                {fieldErrors.name && <p className="text-xs text-destructive">{fieldErrors.name}</p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Mail className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="email"
                     type="email"
@@ -375,19 +292,19 @@ function SignUpContent() {
                       if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
                     }}
                     autoComplete="email"
-                    className={`pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.email ? 'border-red-400' : ''}`}
+                    className={`pl-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.email ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.email}
                   />
                 </div>
-                {fieldErrors.email && <p className="text-xs text-red-600">{fieldErrors.email}</p>}
+                {fieldErrors.email && <p className="text-xs text-destructive">{fieldErrors.email}</p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Lock className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -398,7 +315,7 @@ function SignUpContent() {
                       if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                     }}
                     autoComplete="new-password"
-                    className={`pl-10 pr-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.password ? 'border-red-400' : ''}`}
+                    className={`pl-10 pr-10 h-11 rounded-md border-border bg-background text-foreground placeholder:text-muted-foreground ${fieldErrors.password ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-describedby="password-requirements"
@@ -407,41 +324,41 @@ function SignUpContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     disabled={isLoading || isGoogleLoading}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
-                <ul id="password-requirements" className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600 pt-1">
+                <ul id="password-requirements" className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground pt-1">
                   {passwordRules.map((rule) => (
-                    <li key={rule.id} className={rule.met ? 'text-green-600' : fieldErrors.password ? 'text-red-600' : ''}>
+                    <li key={rule.id} className={rule.met ? 'text-primary' : fieldErrors.password ? 'text-destructive' : ''}>
                       {rule.met ? '✓' : '○'} {rule.label}
                     </li>
                   ))}
                 </ul>
                 {fieldErrors.password && (
-                  <p className="text-sm text-red-600 font-medium" role="alert">
+                  <p className="text-sm text-destructive font-medium" role="alert">
                     {fieldErrors.password}
                   </p>
                 )}
                 {password && (
                   <div className="flex items-center space-x-2">
-                    <div className="flex-1 bg-gray-100 rounded-full h-1.5">
+                    <div className="flex-1 bg-muted rounded-full h-1.5">
                       <div
                         className={`h-1.5 rounded-full transition-all duration-300 ${getPasswordStrengthColor()}`}
                         style={{ width: `${(passwordStrength / 5) * 100}%` }}
                       />
                     </div>
-                    <span className="text-xs text-gray-500 font-medium">{getPasswordStrengthText()}</span>
+                    <span className="text-xs text-muted-foreground font-medium">{getPasswordStrengthText()}</span>
                   </div>
                 )}
               </div>
 
               <div
                 className={`flex items-start gap-3 rounded-lg border p-3 ${
-                  fieldErrors.terms || error.toLowerCase().includes('terms') ? 'border-red-300 bg-red-50' : 'border-gray-200'
+                  fieldErrors.terms || error.toLowerCase().includes('terms') ? 'border-destructive/40 bg-destructive/10' : 'border-border'
                 }`}
               >
                 <Checkbox
@@ -455,26 +372,26 @@ function SignUpContent() {
                   className="mt-0.5 size-5"
                   aria-invalid={!!fieldErrors.terms}
                 />
-                <Label htmlFor="terms" className="font-normal text-sm text-gray-600 leading-snug cursor-pointer">
+                <Label htmlFor="terms" className="font-normal text-sm text-muted-foreground leading-snug cursor-pointer">
                   I agree to the{' '}
-                  <Link href="/terms" className="text-blue-600 hover:text-blue-500" onClick={(e) => e.stopPropagation()}>
+                  <Link href="/terms" className="text-primary hover:underline underline-offset-4" onClick={(e) => e.stopPropagation()}>
                     Terms of Service
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy-policy" className="text-blue-600 hover:text-blue-500" onClick={(e) => e.stopPropagation()}>
+                  <Link href="/privacy-policy" className="text-primary hover:underline underline-offset-4" onClick={(e) => e.stopPropagation()}>
                     Privacy Policy
                   </Link>
                 </Label>
               </div>
               {fieldErrors.terms && (
-                <p className="text-sm text-red-600 font-medium" role="alert">
+                <p className="text-sm text-destructive font-medium" role="alert">
                   {fieldErrors.terms}
                 </p>
               )}
 
               <Button
                 type="submit"
-                className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 text-white transition-colors mt-2 disabled:opacity-50"
+                className="h-11 w-full mt-2 disabled:opacity-50"
                 disabled={isLoading || isGoogleLoading}
               >
                 {isLoading ? (
@@ -488,25 +405,24 @@ function SignUpContent() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{' '}
               <Link
                 href={`/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-                className="font-medium text-blue-600 hover:text-blue-500"
+                className="font-medium text-primary hover:underline underline-offset-4"
               >
                 Sign in
               </Link>
             </p>
           </div>
-        </div>
       </div>
-    </div>
+    </AuthShell>
   )
 }
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
       <SignUpContent />
     </Suspense>
   )

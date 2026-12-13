@@ -82,25 +82,20 @@ export const PLATFORMS = [
 
 export function PlatformStrip() {
   return (
-    <section
-      aria-label="Platforms supported"
-      className="border-y border-border bg-background py-9"
-    >
-      <div className="container mx-auto max-w-7xl px-6">
-        <p className="mb-6 text-center text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          Works on every platform you ship to
-        </p>
-        <ul className="grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-7 sm:grid-cols-3 md:grid-cols-6">
+    <section aria-label="Platforms supported" className="bg-background py-10">
+      <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-4 px-5 md:px-8">
+        <p className="text-sm text-muted-foreground">Works on</p>
+        <ul className="flex flex-wrap justify-center gap-2">
           {PLATFORMS.map((p) => (
             <li key={p.name}>
               <Link
                 href={p.href}
-                className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
                   {p.icon}
                 </span>
-                <span>{p.name}</span>
+                {p.name}
               </Link>
             </li>
           ))}

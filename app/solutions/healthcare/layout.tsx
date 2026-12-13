@@ -1,18 +1,18 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free HIPAA Cookie Consent for Healthcare Sites (2026)',
+  title: 'Cookie Consent for Healthcare Websites and Tracking Pixels (2027)',
   description:
-    'Is your healthcare site tracking patients without consent? Get a free HIPAA-compliant cookie banner for clinics, telehealth & patient portals. Set up in 5 minutes.',
+    'Is your healthcare site tracking patients without consent? Add a free cookie banner to clinic, telehealth and patient portal sites so tracking waits for a choice. A banner alone does not make a site HIPAA compliant.',
   keywords:
     'cookie consent healthcare, hipaa cookie consent, healthcare website compliance, medical privacy cookies, telemedicine gdpr, patient portal consent, hipaa cookie banner, healthcare cookie banner, free hipaa cookie consent, telehealth cookie compliance',
   alternates: {
     canonical: '/solutions/healthcare',
   },
   openGraph: {
-    title: 'Free HIPAA Cookie Consent for Healthcare Sites (2026)',
+    title: 'Cookie Consent for Healthcare Websites and Tracking Pixels (2027)',
     description:
-      'Free HIPAA-compliant cookie banner for clinics, telehealth & patient portals. Set up in 5 minutes, no code needed.',
+      'A free cookie banner for clinics, telehealth and patient portals, so tracking waits for a choice. Set up in 5 minutes, no code needed.',
     type: 'article',
   },
 }

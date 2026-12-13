@@ -23,7 +23,7 @@ import { Footer } from '@/components/landing/footer'
 
 export const metadata: Metadata = {
   // Intent: free alternative to paid CMP tools (Cookiebot / OneTrust), not the primary home SERP
-  title: 'Free Cookiebot & OneTrust Alternative (2026) — 1 Banner Free',
+  title: 'Free Cookiebot & OneTrust Alternative (2027) — 1 Banner Free',
   description:
     'Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. Pro unlocks unlimited banners for $99 once.',
   keywords: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     'no cost cookie banner',
   ],
   openGraph: {
-    title: 'Free Cookiebot & OneTrust Alternative (2026)',
+    title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
       'Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.',
     type: 'website',
@@ -72,7 +72,7 @@ export default function FreeCookieBannerPage() {
               {/* Eyebrow */}
               <div className="inline-flex items-center gap-2 rounded-full border bg-green-100 px-4 py-2 text-sm font-medium text-green-800 mb-6">
                 <Heart className="h-4 w-4" />
-                <span>Free Plan — No Credit Card Required</span>
+                <span>Free plan, no credit card</span>
               </div>
 
               {/* H1 — comparison angle (distinct from / and /free-cookie-banner-generator) */}
@@ -83,7 +83,7 @@ export default function FreeCookieBannerPage() {
                 </span>
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6">
-                Same compliance outcome for $0 — one free banner. Prefer the full product tour?{' '}
+                One free banner for $0, with GDPR, PIPEDA and CCPA modes. Prefer the full product tour?{' '}
                 <Link href="/" className="text-green-700 font-medium underline underline-offset-2 hover:text-green-800">
                   Start on the homepage
                 </Link>
@@ -118,7 +118,7 @@ export default function FreeCookieBannerPage() {
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 max-w-2xl mx-auto">
                   <div className="flex items-center justify-center gap-2 text-amber-800">
                     <DollarSign className="h-5 w-5" />
-                    <span className="font-semibold">Why pay $50-200/month when you can get the same GDPR compliance for free?</span>
+                    <span className="font-semibold">Why pay $50-200 a month when you can get a GDPR-mode banner for free?</span>
                   </div>
                 </div>
               </div>
@@ -155,7 +155,7 @@ export default function FreeCookieBannerPage() {
                   Free vs Paid Cookie Banner Solutions
                 </h2>
                 <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                  See how our free solution compares to expensive alternatives like Cookiebot, OneTrust, and others.
+                  See how our free plan compares to paid tools like Cookiebot and OneTrust.
                 </p>
               </div>
 
@@ -268,7 +268,7 @@ export default function FreeCookieBannerPage() {
                   Why Choose Free Over Paid?
                 </h2>
                 <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                  Get the same compliance and features without the monthly fees, contracts, or vendor lock-in.
+                  Get a similar banner without monthly fees or contracts.
                 </p>
               </div>
 
@@ -282,7 +282,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600 mb-4">
-                      Paid solutions cost $600-2,400+ per year. Our free solution gives you the same compliance for $0.
+                      Paid tools cost $600-2,400+ a year. The free plan costs $0 for one banner.
                     </p>
                     <div className="bg-green-100 border border-green-200 rounded-lg p-3">
                       <p className="text-sm font-semibold text-green-800">
@@ -297,11 +297,11 @@ export default function FreeCookieBannerPage() {
                     <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                       <Shield className="h-6 w-6 text-blue-600" />
                     </div>
-                    <CardTitle>Same Compliance Level</CardTitle>
+                    <CardTitle>Same Consent Modes</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      GDPR, PIPEDA, and CCPA compliance with granular consent options, audit trails, and proper documentation.
+                      Modes for GDPR, PIPEDA and CCPA, with consent options by category. Consent logs are on Pro Annual and Enterprise.
                     </p>
                   </CardContent>
                 </Card>
@@ -315,7 +315,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      Your code is yours. No monthly subscriptions, no contract renewals, no risk of service discontinuation.
+                      One script tag, no monthly subscription and no contract.
                     </p>
                   </CardContent>
                 </Card>
@@ -343,7 +343,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      No setup fees, no overage charges, no premium feature upsells. What you see is what you get - forever.
+                      No setup fees and no overage charges. Pro features are listed on the pricing page.
                     </p>
                   </CardContent>
                 </Card>
@@ -357,7 +357,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      Join thousands of websites that chose our free solution over expensive alternatives. Trusted and reliable.
+                      Sites of all sizes use the free plan instead of a paid tool.
                     </p>
                   </CardContent>
                 </Card>
@@ -379,8 +379,8 @@ export default function FreeCookieBannerPage() {
                   Chose Free Over Paid Solutions
                 </h3>
                 <p className="text-gray-600 mb-6">
-                  Smart businesses are switching from expensive cookie banner services to our free solution. 
-                  Same compliance, zero cost, no vendor lock-in.
+                  Some businesses switch from paid cookie banner services to our free plan. 
+                  It costs nothing and has no contract.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-500">
                   <span>✓ E-commerce stores</span>
@@ -414,9 +414,9 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      Yes! Our free solution includes the same GDPR compliance features as $200/month tools: 
-                      granular consent, audit trails, cookie categorization, and proper legal documentation. 
-                      The main difference is we don't charge for basic compliance features.
+                      For one banner, close. The free plan has opt-in consent by category and cookie categories. 
+                      Paid tools add things like consent logs and audits, which are on our Pro Annual plan. 
+                      We don't charge for the basic banner.
                     </p>
                   </CardContent>
                 </Card>
@@ -427,9 +427,9 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      There's no catch. We offer free cookie banners to build trust and showcase our technology. 
-                      Advanced features like analytics, team collaboration, and additional layouts are available in paid plans,
-                      but basic compliance is free on our free plan.
+                      There's no catch. We offer a free banner so you can try the product. 
+                      Analytics, team collaboration and extra layouts are on Pro,
+                      and the basic banner is free.
                     </p>
                   </CardContent>
                 </Card>
@@ -441,7 +441,7 @@ export default function FreeCookieBannerPage() {
                   <CardContent>
                     <p className="text-gray-600">
                       Cookiebot costs $108-2,400/year, OneTrust starts at $2,400/year, and Termly costs $120-1,800/year. 
-                      Our free solution saves you $100-2,400+ annually while providing the same compliance level.
+                      The free plan saves you $100-2,400+ a year, though it covers one banner and fewer features.
                     </p>
                   </CardContent>
                 </Card>
@@ -452,8 +452,8 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      Our free plan will always remain free. We may add premium features for agencies and enterprises, 
-                      but basic GDPR compliance will always be available on our free plan. Pro is a one-time $99 upgrade.
+                      We plan to keep the free plan free. We may add paid features for agencies, 
+                      but the basic GDPR-mode banner stays on the free plan. Pro is $99 one-time or $99 a year.
                     </p>
                   </CardContent>
                 </Card>
@@ -465,7 +465,7 @@ export default function FreeCookieBannerPage() {
                   <CardContent>
                     <p className="text-gray-600">
                       Free users get community support and documentation. Paid services often charge extra for priority support anyway. 
-                      Our solution is designed to be simple enough that most users don't need extensive support.
+                      Most people get set up from the guides without needing support.
                     </p>
                   </CardContent>
                 </Card>
@@ -479,11 +479,11 @@ export default function FreeCookieBannerPage() {
           <div className="container px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Stop Paying for Basic Compliance
+                Stop Paying for a Basic Cookie Banner
               </h2>
               <p className="text-xl text-green-100 mb-8 max-w-3xl mx-auto">
                 Start on the free plan. 
-                Same GDPR compliance, zero cost, no vendor lock-in.
+                A GDPR-mode banner at no cost, with no contract.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <Button asChild size="lg" className="bg-white text-green-600 hover:bg-gray-100">

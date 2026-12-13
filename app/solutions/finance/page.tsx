@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/finance',
   },
-  title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-  description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance, fraud prevention, security-focused cookie management.',
+  title: 'Cookie Consent for Banks and Financial Websites (2027)',
+  description: 'Cookie consent for banks, fintech and investment platforms: which cookies need consent, how GLBA and PCI DSS fit, and which security cookies can stay on.',
   keywords: 'financial website cookies, banking gdpr compliance, fintech privacy, investment platform cookies, financial data protection',
   openGraph: {
-    title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-    description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance.',
+    title: 'Cookie Consent for Banks and Financial Websites (2027)',
+    description: 'Cookie consent for banks, fintech and investment platforms, and how GLBA and PCI DSS fit.',
     type: 'article',
   },
 }
@@ -213,7 +213,7 @@ export default function FinanceSolutionPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
-                      <p className="text-sm text-gray-600">Singapore's comprehensive data protection law</p>
+                      <p className="text-sm text-gray-600">Singapore's data protection law</p>
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
@@ -565,7 +565,7 @@ export default function FinanceSolutionPage() {
                 Financial Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                Secure, compliant cookie consent for financial institutions
+                Cookie consent for financial institutions
               </p>
             </div>
 
@@ -600,12 +600,12 @@ export default function FinanceSolutionPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 mb-4">
-                    Configure enterprise-grade security settings:
+                    Plan your security settings:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
                     <li>Enable end-to-end encryption for consent data</li>
                     <li>Configure role-based access controls</li>
-                    <li>Set up comprehensive audit logging</li>
+                    <li>Turn on consent logs (Pro Annual and Enterprise)</li>
                     <li>Implement fraud detection cookie categories</li>
                     <li>Configure data retention and deletion policies</li>
                   </ul>

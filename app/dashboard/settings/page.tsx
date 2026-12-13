@@ -17,8 +17,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { ArrowLeft, User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
+import { User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
+import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'react-hot-toast'
 import { maskDeveloperKeyPrefix } from '@/lib/mcp-install'
 import { resetPostHogIdentity } from '@/lib/analytics'
@@ -196,39 +199,29 @@ export default function SettingsPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
+      <DashboardLayout>
+        <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading settings">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
-      </div>
+      </DashboardLayout>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/dashboard">
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            </Button>
-            <div className="h-6 w-px bg-border"></div>
-            <h1 className="text-2xl font-bold">Account Settings</h1>
-          </div>
-        </div>
-      </header>
+    <DashboardLayout>
+      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <PageHeader title="Account Settings" description="Your account, billing and secret keys." />
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl space-y-6">
+        <div className="space-y-6">
           {/* Account Information */}
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <User className="mr-2 h-5 w-5" />
                 Account Information
               </CardTitle>
@@ -265,9 +258,9 @@ export default function SettingsPage() {
           </Card>
 
           {/* Plan & Billing */}
-          <Card id="billing" className="scroll-mt-6">
+          <Card id="billing" className="scroll-mt-6 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <CreditCard className="mr-2 h-5 w-5" />
                 Billing & receipts
               </CardTitle>
@@ -280,7 +273,7 @@ export default function SettingsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-lg capitalize">{planTier} Plan</span>
-                    {planTier !== 'free' && <Crown className="h-4 w-4 text-amber-500" />}
+                    {planTier !== 'free' && <Crown className="h-4 w-4 text-primary" />}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
                     {planTier === 'free'
@@ -338,8 +331,8 @@ export default function SettingsPage() {
                             </span>
                             <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                               inv.status === 'paid'
-                                ? 'bg-green-100 text-green-700'
-                                : 'bg-yellow-100 text-yellow-700'
+                                ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+                                : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
                             }`}>
                               {inv.status || 'pending'}
                             </span>
@@ -386,9 +379,9 @@ export default function SettingsPage() {
           </Card>
 
           {/* Secret keys / MCP */}
-          <Card id="developer" className="scroll-mt-24">
+          <Card id="developer" className="scroll-mt-24 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <Key className="mr-2 h-5 w-5" />
                 Secret keys
               </CardTitle>
@@ -406,16 +399,16 @@ export default function SettingsPage() {
               </p>
 
               {newDevKey && (
-                <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2">
+                <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-4">
                   <p className="text-sm font-medium flex items-center gap-2">
                     <Key className="h-4 w-4" />
                     Your secret key — copy it now. It won&apos;t be shown again.
                   </p>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 min-w-0 text-xs break-all rounded-lg border border-border bg-background px-3 py-2.5 font-mono">
+                    <code className="flex-1 min-w-0 text-xs break-all rounded-md border border-border bg-background px-3 py-2.5 font-mono">
                       {newDevKey}
                     </code>
-                    <Button type="button" size="sm" variant="outline" onClick={handleCopyDevKey} className="h-10">
+                    <Button type="button" size="sm" variant="outline" onClick={handleCopyDevKey} className="h-10" aria-label="Copy secret key">
                       {copiedKey ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       <span className="sr-only">Copy secret key</span>
                     </Button>
@@ -447,7 +440,7 @@ export default function SettingsPage() {
                     .map((k) => (
                       <li
                         key={k.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+                        className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-muted-foreground">Secret key</p>
@@ -496,9 +489,9 @@ export default function SettingsPage() {
           </Card>
 
           {/* Sign Out */}
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <Mail className="mr-2 h-5 w-5" />
                 Session Management
               </CardTitle>
@@ -514,9 +507,9 @@ export default function SettingsPage() {
           </Card>
 
           {/* Danger Zone */}
-          <Card className="border-red-200">
+          <Card className="border-destructive/30 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center text-red-600">
+              <CardTitle className="flex items-center text-lg text-destructive">
                 <AlertTriangle className="mr-2 h-5 w-5" />
                 Danger Zone
               </CardTitle>
@@ -525,19 +518,19 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <h4 className="font-medium text-red-800 mb-2">Delete Account</h4>
-                <p className="text-sm text-red-700 mb-4">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                <h4 className="mb-2 font-medium text-foreground">Delete Account</h4>
+                <p className="mb-4 text-sm text-muted-foreground">
                   Once you delete your account, there is no going back. This will permanently delete:
                 </p>
-                <ul className="text-sm text-red-700 list-disc list-inside mb-4">
+                <ul className="mb-4 list-inside list-disc text-sm text-muted-foreground">
                   <li>All your cookie consent banners</li>
                   <li>All your project configurations</li>
                   <li>All your account data</li>
                 </ul>
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="delete-confirm" className="text-red-800">
+                    <Label htmlFor="delete-confirm">
                       Type "DELETE" to confirm:
                     </Label>
                     <Input
@@ -578,7 +571,7 @@ export default function SettingsPage() {
                         <AlertDialogAction
                           onClick={handleDeleteAccount}
                           disabled={isDeleting}
-                          className="bg-red-600 hover:bg-red-700"
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                           {isDeleting ? 'Deleting...' : 'Yes, delete my account'}
                         </AlertDialogAction>
@@ -590,7 +583,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   )
 }

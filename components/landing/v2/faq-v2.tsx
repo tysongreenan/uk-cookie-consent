@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
-import { SectionEyebrow } from './section-head'
 
 const FAQ_DATA = [
   {
@@ -20,12 +19,12 @@ const FAQ_DATA = [
   {
     question: "Will it match my site's design?",
     answer:
-      'Absolutely. You control colours, fonts, placement, button styles, and corner radius — and the in-page builder shows the real banner as you tweak. No surprises after install.',
+      'Yes. You control colours, fonts, placement, button styles and corner radius. The builder shows the real banner as you change it.',
   },
   {
     question: 'How do I install the cookie banner?',
     answer:
-      "Installation is simple — just copy the generated code and paste it into your website's HTML, right before the closing </body> tag. It works on WordPress, Shopify, Squarespace, custom HTML sites, and virtually any other platform.",
+      "Copy the script tag from the builder and paste it into your site's <head>. It works on WordPress, Shopify, Squarespace, custom HTML and most other platforms.",
   },
   {
     question: "What's the difference between Pro One-Time and Pro Annual?",
@@ -45,12 +44,12 @@ const FAQ_DATA = [
   {
     question: 'Will it slow down my site?',
     answer:
-      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. Scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.',
+      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. In opt-in modes, scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.',
   },
   {
     question: 'Can I manage my tracking scripts through the banner?',
     answer:
-      'Yes. Our tool lets you add and manage tracking scripts like Google Analytics, Facebook Pixel, and other third-party tools. The banner automatically blocks these scripts until the user gives consent.',
+      'Yes. You can add tracking scripts such as Google Analytics or the Meta Pixel in the builder. Scripts you add there stay off until the visitor opts in.',
   },
   {
     question: 'Does the tool block non-essential cookies until consent is given?',
@@ -80,7 +79,7 @@ const FAQ_DATA = [
   {
     question: 'How long does it take to set up?',
     answer:
-      'Setup takes approximately 5 minutes: pick a template, customize colours and copy, paste the snippet into your site. No coding knowledge required.',
+      'About 5 minutes. Pick a template, change the colours and copy, then paste the snippet into your site. You don’t need to know how to code.',
   },
 ]
 
@@ -88,21 +87,17 @@ export function FaqV2() {
   const [openIdx, setOpenIdx] = useState(0)
 
   return (
-    <section
-      id="faq"
-      className="border-t border-border bg-secondary py-20 lg:py-24"
-    >
+    <section id="faq" className="bg-background py-20 lg:py-28">
       <StructuredData type="faq" data={FAQ_DATA} />
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
-          <div>
-            <SectionEyebrow num="07">Questions</SectionEyebrow>
-            <h2 className="font-heading text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[44px]">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
               Frequently
               <br />
               asked.
             </h2>
-            <p className="mt-3.5 max-w-[300px] text-[15.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[300px] text-[15.5px] leading-relaxed text-muted-foreground">
               Don't see yours? Email{' '}
               <Link
                 href="mailto:hi@cookie-banner.ca"
@@ -114,32 +109,40 @@ export function FaqV2() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             {FAQ_DATA.map((item, i) => {
               const open = openIdx === i
               return (
                 <article
                   key={item.question}
-                  className={`overflow-hidden rounded-2xl border border-border bg-background ${
-                    open ? '' : ''
-                  }`}
+                  className={`overflow-hidden rounded-2xl border border-border transition-colors ${open ? 'bg-muted/60' : 'bg-background'}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenIdx(open ? -1 : i)}
-                    aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-[15.5px] font-medium text-foreground"
-                  >
-                    {item.question}
-                    <Plus
-                      className={`h-5 w-5 flex-none transition-transform ${
-                        open ? 'rotate-45 text-primary' : 'text-muted-foreground'
-                      }`}
-                      strokeWidth={1.75}
-                    />
-                  </button>
+                  <h3 className="text-lg">
+                    <button
+                      type="button"
+                      onClick={() => setOpenIdx(open ? -1 : i)}
+                      aria-expanded={open}
+                      aria-controls={`faq-panel-${i}`}
+                      id={`faq-btn-${i}`}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {item.question}
+                      <Plus
+                        aria-hidden="true"
+                        className={`h-5 w-5 flex-none transition-transform ${
+                          open ? 'rotate-45 text-primary' : 'text-muted-foreground'
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  </h3>
                   {open ? (
-                    <div className="px-5 pb-5 text-[14.5px] leading-relaxed text-muted-foreground">
+                    <div
+                      id={`faq-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`faq-btn-${i}`}
+                      className="max-w-[70ch] px-5 pb-5 pr-10 text-[15.5px] leading-relaxed text-muted-foreground"
+                    >
                       {item.answer}
                     </div>
                   ) : null}

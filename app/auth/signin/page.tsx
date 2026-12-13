@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense, useState, useEffect } from 'react'
-import Image from 'next/image'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -10,8 +9,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight, Shield, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { AuthShell } from '@/components/auth/auth-shell'
 import { captureException, identifyUser, stashPostHogIdentity } from '@/lib/analytics'
 
 function SignInContent() {
@@ -105,76 +105,12 @@ function SignInContent() {
   }
 
   return (
-    <div className="min-h-screen w-full flex">
-      {/* Left Side - Enterprise Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-zinc-900 text-white p-12 flex-col justify-between relative overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <Image 
-            src="/images/auth/office.jpg" 
-            alt="Modern office collaboration" 
-            fill
-            priority
-            sizes="50vw"
-            className="object-cover opacity-40"
-            quality={75}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/60 via-zinc-900/60 to-zinc-900/90"></div>
-        </div>
-        
-        {/* Logo Area */}
-        <div className="relative z-10">
-          <Link href="/">
-            <img 
-              src="/logos/logo.svg" 
-              alt="Cookie Banner Logo" 
-              className="h-8 brightness-0 invert cursor-pointer hover:opacity-80 transition-opacity"
-            />
-          </Link>
-        </div>
-
-        {/* Main Content */}
-        <div className="relative z-10 max-w-lg">
-          <h2 className="text-4xl font-bold leading-tight mb-6 text-white">
-            Compliance made simple for enterprise
-          </h2>
-          <p className="text-zinc-300 text-lg mb-8">
-            Join thousands of companies using our platform to manage cookie consent and protect user privacy across the globe.
-          </p>
-          
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>PIPEDA, Law 25, GDPR &amp; CCPA compliant</span>
-            </div>
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Automated cookie scanning</span>
-            </div>
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Enterprise-grade security</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="relative z-10 flex justify-between items-center text-zinc-400 text-sm">
-          <p className="text-zinc-400">© 2026 Cookie Banner. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy" className="text-zinc-400 hover:text-white transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-zinc-400 hover:text-white transition-colors">Terms</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Login Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center lg:text-left">
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome back</h1>
-            <p className="mt-2 text-gray-600">
-              Enter your details to access your account
+    <AuthShell>
+        <div className="space-y-8">
+          <div>
+            <h1 className="text-[32px] font-medium leading-tight tracking-[-0.015em] text-foreground">Welcome back</h1>
+            <p className="mt-2 text-muted-foreground">
+              Sign in to manage your cookie banners.
             </p>
           </div>
 
@@ -182,7 +118,7 @@ function SignInContent() {
             {/* Google Sign In */}
             <Button
               variant="outline"
-              className="w-full h-12 font-medium border-gray-200 hover:bg-gray-50 hover:text-gray-900 relative"
+              className="h-11 w-full border-border font-medium"
               onClick={handleGoogleSignIn}
               disabled={isLoading || isGoogleLoading}
             >
@@ -215,15 +151,15 @@ function SignInContent() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-200" />
+                <span className="w-full border-t border-border" />
               </div>
-              <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-gray-500">Or continue with email</span>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-background px-3 text-muted-foreground">or sign in with email</span>
               </div>
             </div>
 
             {error && (
-              <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-900">
+              <Alert variant="destructive" className="bg-destructive/10 border-destructive/30 text-destructive">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -232,14 +168,15 @@ function SignInContent() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Mail aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
+                    autoComplete="email"
+                    className="h-11 rounded-md border-border bg-background pl-10 text-foreground placeholder:text-muted-foreground"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />
@@ -251,30 +188,33 @@ function SignInContent() {
                   <Label htmlFor="password">Password</Label>
                   <Link 
                     href="/auth/forgot-password" 
-                    className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                    className="text-sm font-medium text-primary hover:underline underline-offset-4"
                   >
                     Forgot password?
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Lock aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
+                    autoComplete="current-password"
+                    className="h-11 rounded-md border-border bg-background pl-10 pr-11 text-foreground placeholder:text-muted-foreground"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     disabled={isLoading || isGoogleLoading}
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {showPassword ? <EyeOff aria-hidden="true" className="h-[18px] w-[18px]" /> : <Eye aria-hidden="true" className="h-[18px] w-[18px]" />}
                   </button>
                 </div>
               </div>
@@ -286,14 +226,14 @@ function SignInContent() {
                   onCheckedChange={setRememberMe}
                   disabled={isLoading || isGoogleLoading}
                 />
-                <Label htmlFor="remember-me" className="font-normal text-gray-600">
+                <Label htmlFor="remember-me" className="font-normal text-muted-foreground">
                   Remember for 30 days
                 </Label>
               </div>
 
               <Button
                 type="submit"
-                className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 text-white transition-colors"
+                className="h-11 w-full"
                 disabled={isLoading || isGoogleLoading}
               >
                 {isLoading ? (
@@ -307,22 +247,21 @@ function SignInContent() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-gray-600">
-              Don&apos;t have an account?
+            <p className="text-center text-sm text-muted-foreground">
+              Don&apos;t have an account?{' '}
+              <Link href={signupUrl} className="font-medium text-primary underline-offset-4 hover:underline">
+                Sign up for free
+              </Link>
             </p>
-            <Button variant="outline" className="w-full h-11 font-medium" asChild>
-              <Link href={signupUrl}>Sign up for free</Link>
-            </Button>
           </div>
         </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
       <SignInContent />
     </Suspense>
   )

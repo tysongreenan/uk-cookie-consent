@@ -3,8 +3,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Code2, Palette, ScrollText, SlidersHorizontal } from 'lucide-react'
+import { PLATFORMS } from './platform-strip'
 
+/*
+ * Homepage hero, after ToDesktop (Mobbin): sky gradient, centered headline,
+ * one action, then the product itself in a window with hand-written notes and
+ * a dock of platforms underneath.
+ */
 export function HeroV2() {
   const router = useRouter()
   const [url, setUrl] = useState('')
@@ -22,206 +28,306 @@ export function HeroV2() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-muted/40 py-20 lg:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          {/* Left: copy + form */}
-          <div className="min-w-0">
-            <h1 className="mt-5 font-heading text-4xl font-bold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[0.96] lg:text-[76px]">
-              <span>Free Cookie Banner</span>
-              <br />
-              <span className="relative inline-block whitespace-nowrap px-1 [background:linear-gradient(180deg,transparent_62%,#FFE9A8_62%,#FFE9A8_92%,transparent_92%)] dark:[background:linear-gradient(180deg,transparent_62%,rgba(255,233,168,0.35)_62%,rgba(255,233,168,0.35)_92%,transparent_92%)]">
-                Generator
-              </span>{' '}
-              <span>for</span> <span className="text-primary">Canada.</span>
-            </h1>
+    <section className="relative -mt-[68px] overflow-hidden bg-[linear-gradient(180deg,#143c46_0%,#176576_30%,#3f8f9e_48%,#bfe0e6_64%,#eef7f8_80%,#ffffff_100%)] dark:bg-[linear-gradient(180deg,#0c2329_0%,#12404b_30%,#175a69_48%,#0f2f37_68%,hsl(var(--background))_88%)]">
+      {/* Faint frame lines, as on the reference */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+        <div className="absolute inset-x-[max(16px,calc(50%-600px))] bottom-40 top-24 rounded-[28px] border border-white/15" />
+        <div className="absolute inset-x-[max(32px,calc(50%-520px))] bottom-56 top-40 rounded-[24px] border border-white/10" />
+      </div>
 
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Build a cookie banner for{' '}
-              <strong className="font-medium text-foreground">
-                PIPEDA, Quebec Law&nbsp;25, GDPR, and CCPA
-              </strong>{' '}
-              consent choices. Match your brand, then paste one script on{' '}
-              <Link href="/integrations/wordpress" className="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary">WordPress</Link>,{' '}
-              <Link href="/integrations/shopify" className="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary">Shopify</Link>
-              , or any site. Free for one banner. Pro is $99 once, or $99/year.
-            </p>
+      <div className="relative mx-auto max-w-[1200px] px-5 pt-[124px] text-center md:px-8 md:pt-[148px]">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.03em] text-white">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#7CF0B1]" aria-hidden="true" />
+          Built in Canada · 16 banner languages
+        </p>
 
-            <form
-              onSubmit={handleSubmit}
-              className="mt-7 flex max-w-xl flex-col gap-2 rounded-2xl border border-border bg-background p-2 shadow-md sm:flex-row"
-            >
-              <input
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="yourdomain.com"
-                aria-label="Your website"
-                inputMode="url"
-                className="w-full min-w-0 rounded-xl bg-transparent px-3.5 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none sm:flex-1"
-                style={{ height: 52 }}
-              />
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex h-[52px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 text-[15.5px] font-semibold text-primary-foreground transition-all hover:bg-[hsl(var(--primary-hover))] disabled:opacity-60 sm:w-auto"
+        <h1 className="mx-auto mt-6 max-w-[21ch] text-[40px] font-medium leading-[1.08] tracking-[-0.015em] text-white sm:text-6xl lg:text-[74px]">
+          Free Cookie Banner Generator for Canada.
+        </h1>
+
+        <p className="mx-auto mt-5 max-w-[58ch] text-base leading-relaxed text-white/85 md:text-lg">
+          Build a cookie banner for{' '}
+          <strong className="font-medium text-white">PIPEDA, Quebec Law&nbsp;25, GDPR, and CCPA</strong>{' '}
+          consent choices. Match your brand, then paste one script on{' '}
+          <Link href="/integrations/wordpress" className="text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">WordPress</Link>,{' '}
+          <Link href="/integrations/shopify" className="text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">Shopify</Link>
+          , or any site. Free for one banner. Pro is $99 once, or $99/year.
+        </p>
+
+        <form
+          onSubmit={handleSubmit}
+          className="theme-light mx-auto mt-8 flex max-w-[560px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_40px_-12px_rgba(8,45,55,0.45)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
+        >
+          <input
+            type="text"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="yourdomain.com"
+            aria-label="Your website"
+            inputMode="url"
+            className="h-12 w-full min-w-0 rounded-xl bg-transparent px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:flex-1 sm:px-0"
+          />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-white shadow-cta transition-colors hover:bg-[hsl(var(--primary-hover))] disabled:opacity-60"
+          >
+            {submitting ? 'Loading…' : 'Build my banner — free'}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </form>
+
+        <p className="mt-4 text-sm text-white/85">
+          No signup · No credit card · Copy-paste install ·{' '}
+          <Link href="/tools/cookie-scanner" className="font-medium text-white underline underline-offset-4">
+            Scan your cookies first
+          </Link>
+        </p>
+      </div>
+
+      <div className="relative mx-auto mt-12 max-w-[1100px] px-4 pb-16 md:mt-16 md:px-8 md:pb-24">
+        <div className="relative">
+          <NotesAndWindow />
+        </div>
+
+        <div className="relative z-10 -mt-7 flex flex-col items-center">
+          <nav
+            aria-label="Install guides"
+            className="flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#0f2a31]/95 p-2 shadow-[0_18px_40px_-16px_rgba(8,40,48,0.6)]"
+          >
+            {PLATFORMS.map((p) => (
+              <Link
+                key={p.name}
+                href={p.href}
+                title={`Install on ${p.name}`}
+                aria-label={`Install on ${p.name}`}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#0f2a31] transition-transform hover:-translate-y-0.5 [&_svg]:h-5 [&_svg]:w-5"
               >
-                {submitting ? 'Loading...' : 'Build my banner — free'}
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <span><span className="mr-1 font-bold text-emerald-600">✓</span>No signup</span>
-              <span><span className="mr-1 font-bold text-emerald-600">✓</span>No credit card</span>
-              <span><span className="mr-1 font-bold text-emerald-600">✓</span>Copy-paste install</span>
-            </div>
-
-            <p className="mt-3 text-sm text-muted-foreground">
-              Not sure what you&apos;re setting?{' '}
-              <Link href="/tools/cookie-scanner" className="font-medium text-foreground underline">
-                Scan your cookies first
+                {p.icon}
               </Link>
-            </p>
-
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground shadow-sm whitespace-nowrap">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              </span>
-              Built in Canada · 16 banner languages
-            </div>
-          </div>
-
-          {/* Decorative collage — hidden on small screens so the form and
-              platform logos sit in the first viewport instead of 480px of
-              stickers. aria-hidden already; not required for conversion. */}
-          <div className="relative hidden h-[480px] md:block lg:h-[540px]" aria-hidden="true">
-            <Sticker
-              className="absolute left-7 top-6 w-[280px] -rotate-3"
-              tag="PIPEDA"
-              tagClassName="bg-secondary text-muted-foreground"
-              title="We use cookies"
-              titleClassName="text-foreground"
-              body="To analyze traffic and remember your preferences across visits."
-              bodyClassName="text-muted-foreground"
-              actions={[
-                { label: 'Accept all', variant: 'primary' },
-                { label: 'Reject', variant: 'outline' },
-              ]}
-            />
-            <Sticker
-              className="absolute right-4 top-[60px] z-[2] w-[260px] rotate-[4deg]"
-              tag="GDPR"
-              tagClassName="bg-white/10 text-white/80"
-              title="Privacy choices"
-              titleClassName="text-white"
-              body="Customize how this site uses cookies."
-              bodyClassName="text-white/65"
-              dark
-              actions={[
-                { label: 'Allow all', variant: 'coral' },
-                { label: 'Manage', variant: 'outline-on-dark' },
-              ]}
-            />
-            <Sticker
-              className="absolute left-6 top-[240px] z-[3] w-[300px] rotate-2 bg-[#FDF6E9] dark:bg-[#FDF6E9] sm:left-[70px]"
-              tag="LAW 25"
-              tagClassName="bg-[#F5E5C2] text-[#8B6A1A]"
-              title="Nous utilisons des témoins"
-              titleClassName="text-[#4A3414]"
-              body="Pour personnaliser votre expérience sur ce site."
-              bodyClassName="text-[#7A5C2A]"
-              borderClassName="border-[#E8D7B0]"
-              actions={[
-                { label: 'Accepter', variant: 'dark' },
-                { label: 'Refuser', variant: 'outline-warm' },
-              ]}
-            />
-            <Sticker
-              className="absolute right-10 top-[320px] w-[240px] -rotate-[5deg]"
-              tag="CCPA"
-              tagClassName="bg-secondary text-muted-foreground"
-              title="Do Not Sell My Info"
-              titleClassName="text-foreground"
-              body="Manage how your data is shared with partners."
-              bodyClassName="text-muted-foreground"
-              actions={[
-                { label: 'Got it', variant: 'primary' },
-                { label: 'Settings', variant: 'outline' },
-              ]}
-            />
-
-          </div>
+            ))}
+          </nav>
+          <p className="mt-3 font-hand text-xl text-muted-foreground">One script tag, any of these</p>
         </div>
       </div>
     </section>
   )
 }
 
-type StickerAction = {
-  label: string
-  variant: 'primary' | 'outline' | 'dark' | 'coral' | 'outline-on-dark' | 'outline-warm'
+function NotesAndWindow() {
+  return (
+    <>
+      <Note className="right-[calc(100%+4px)] top-[16%] -rotate-6 text-left" arrow="right">
+        Pick a law,<br />the banner rewrites itself
+      </Note>
+      <Note className="left-[calc(100%+4px)] top-[40%] rotate-3 text-right" arrow="left">
+        What your visitors see
+      </Note>
+      <BuilderWindow />
+    </>
+  )
 }
 
-function Sticker({
-  className = '',
-  tag,
-  tagClassName,
-  title,
-  titleClassName,
-  body,
-  bodyClassName,
-  borderClassName,
-  dark,
-  actions,
+function Note({
+  children,
+  className,
+  arrow,
 }: {
-  className?: string
-  tag: string
-  tagClassName: string
-  title: string
-  titleClassName: string
-  body: string
-  bodyClassName: string
-  borderClassName?: string
-  dark?: boolean
-  actions: StickerAction[]
+  children: React.ReactNode
+  className: string
+  arrow: 'left' | 'right'
 }) {
-  const buttonClasses: Record<StickerAction['variant'], string> = {
-    primary: 'bg-primary text-primary-foreground',
-    outline: `bg-transparent text-foreground border ${borderClassName ?? 'border-border'}`,
-    'outline-on-dark': 'bg-transparent text-white border border-white/20',
-    'outline-warm': 'bg-transparent text-[#4A3414] border border-[#E8D7B0]',
-    dark: 'bg-[#1A1A1A] text-white',
-    coral: 'bg-[hsl(var(--accent-warm))] text-[hsl(var(--accent-warm-foreground))]',
-  }
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute z-20 hidden w-40 font-hand text-[22px] leading-tight text-[#12343d] dark:text-white/80 min-[1380px]:block ${className}`}>
+      {children}
+      <svg
+        viewBox="0 0 80 40"
+        className={`mt-1 h-8 w-16 ${arrow === 'left' ? 'ml-auto -scale-x-100' : ''}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      >
+        <path d="M4 6c14 22 38 28 66 24" />
+        <path d="M62 22l9 8-11 4" />
+      </svg>
+    </div>
+  )
+}
 
-  // bg must be applied here (not only via className): Tailwind does not guarantee
-  // later utilities in the class string win, so `bg-background` was overriding the
-  // dark GDPR sticker and leaving white title/body invisible on a light card.
-  const surface = dark
-    ? 'bg-[#1F2937] border-white/10'
-    : `bg-background ${borderClassName ?? 'border-border'}`
+type Law = 'pipeda' | 'law25' | 'gdpr' | 'ccpa'
+
+const LAWS: { id: Law; label: string }[] = [
+  { id: 'pipeda', label: 'PIPEDA' },
+  { id: 'law25', label: 'Law 25' },
+  { id: 'gdpr', label: 'GDPR' },
+  { id: 'ccpa', label: 'CCPA' },
+]
+
+const COPY: Record<Law, { title: string; body: string; buttons: string[] }> = {
+  pipeda: {
+    title: 'We use cookies',
+    body: 'We use cookies to run this site and, with your OK, to measure visits and show ads.',
+    buttons: ['Accept all', 'Reject', 'Preferences'],
+  },
+  law25: {
+    title: 'Nous utilisons des témoins',
+    body: 'Nous utilisons des témoins pour faire fonctionner le site et, avec votre accord, mesurer les visites.',
+    buttons: ['Tout accepter', 'Tout refuser', 'Préférences'],
+  },
+  gdpr: {
+    title: 'Your privacy choices',
+    body: 'Analytics and marketing cookies stay off until you choose. You can change this any time.',
+    buttons: ['Accept all', 'Reject all', 'Customize'],
+  },
+  ccpa: {
+    title: 'Your privacy choices',
+    body: 'We share some data with ad partners. You can opt out of the sale or sharing of your information.',
+    buttons: ['Do Not Sell or Share', 'OK'],
+  },
+}
+
+const STEPS = [
+  { label: 'Brand & preview', icon: Palette },
+  { label: 'Customize', icon: SlidersHorizontal },
+  { label: 'Scripts', icon: ScrollText },
+  { label: 'Get code', icon: Code2 },
+]
+
+/** Example only: the builder's main controls with a live banner preview. */
+function BuilderWindow() {
+  const [law, setLaw] = useState<Law>('law25')
+  const [dark, setDark] = useState(false)
+  const copy = COPY[law]
 
   return (
-    <div
-      className={`rounded-[18px] border p-[18px] shadow-[0_2px_0_rgba(20,30,35,0.02),0_12px_28px_-12px_rgba(14,118,140,0.16)] transition-transform duration-300 hover:rotate-0 hover:-translate-y-1 ${surface} ${className}`}
-    >
-      <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${tagClassName}`}>
-        {tag}
-      </span>
-      <div className={`mb-1 text-[13.5px] font-semibold tracking-[-0.01em] ${titleClassName}`}>{title}</div>
-      <div className={`mb-3 text-[11.5px] leading-snug ${bodyClassName}`}>{body}</div>
-      <div className="flex gap-1.5">
-        {actions.map((a) => (
-          <span
-            key={a.label}
-            className={`flex-1 rounded-lg px-3 py-1.5 text-center text-[11px] font-medium ${buttonClasses[a.variant]}`}
-          >
-            {a.label}
-          </span>
-        ))}
+    <figure className="theme-light relative overflow-hidden rounded-3xl border border-white/60 bg-white p-0 text-left shadow-[0_40px_80px_-30px_rgba(8,45,55,0.55)]">
+      <figcaption className="sr-only">Example of the cookie banner builder</figcaption>
+
+      {/* Window chrome */}
+      <div className="flex h-10 items-center gap-2 border-b border-border bg-muted px-4">
+        <span className="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
+        <span className="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
+        <span className="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true" />
+        <span className="mx-auto hidden rounded-md bg-background px-3 py-0.5 text-xs text-muted-foreground sm:block">cookie-banner.ca/builder</span>
+        <span className="ml-auto rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          Example
+        </span>
       </div>
-    </div>
+
+      <div className="grid md:grid-cols-[180px_minmax(0,1fr)_minmax(0,1.25fr)]">
+        {/* Steps rail */}
+        <ol className="hidden space-y-1 border-r border-border bg-muted/50 p-3 md:block">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.label}
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm ${
+                i === 0 ? 'bg-background font-medium text-foreground ring-1 ring-border' : 'text-muted-foreground'
+              }`}
+            >
+              <s.icon className={`h-4 w-4 ${i === 0 ? 'text-primary' : ''}`} aria-hidden="true" />
+              {s.label}
+            </li>
+          ))}
+        </ol>
+
+        {/* Controls */}
+        <div className="space-y-5 border-b border-border p-4 md:border-b-0 md:border-r md:p-5">
+          <fieldset>
+            <legend className="text-xs font-medium text-muted-foreground">Consent law</legend>
+            <div className="mt-2 grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
+              {LAWS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  aria-pressed={law === l.id}
+                  onClick={() => setLaw(l.id)}
+                  className={`rounded-md px-1 py-1.5 text-xs font-medium transition-colors sm:text-[13px] ${
+                    law === l.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="hidden sm:block">
+            <legend className="text-xs font-medium text-muted-foreground">Theme</legend>
+            <div className="mt-2 flex gap-2">
+              {[
+                { on: false, label: 'Light', swatch: 'bg-white' },
+                { on: true, label: 'Dark', swatch: 'bg-[#111827]' },
+              ].map((t) => (
+                <button
+                  key={t.label}
+                  type="button"
+                  aria-pressed={dark === t.on}
+                  onClick={() => setDark(t.on)}
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] ${
+                    dark === t.on ? 'border-primary text-foreground ring-1 ring-primary' : 'border-border text-muted-foreground'
+                  }`}
+                >
+                  <span className={`h-3.5 w-3.5 rounded-full border border-border ${t.swatch}`} aria-hidden="true" />
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <dl className="hidden grid-cols-2 gap-3 text-[13px] sm:grid">
+            <div className="rounded-lg border border-border p-2.5">
+              <dt className="text-xs text-muted-foreground">Language</dt>
+              <dd className="mt-0.5 font-medium">{law === 'law25' ? 'Français (Québec)' : 'English'}</dd>
+            </div>
+            <div className="rounded-lg border border-border p-2.5">
+              <dt className="text-xs text-muted-foreground">Before a choice</dt>
+              <dd className="mt-0.5 font-medium">{law === 'ccpa' ? 'Scripts run' : 'Scripts wait'}</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Live preview */}
+        <div className="relative min-h-[300px] bg-[#eef4f5] p-4 md:min-h-[360px] md:p-6">
+          <div aria-hidden="true" className="space-y-3 rounded-xl bg-white p-4">
+            <div className="h-3 w-24 rounded-full bg-[#dde8ea]" />
+            <div className="h-6 w-3/4 rounded-md bg-[#e6eff0]" />
+            <div className="h-3 w-full rounded-full bg-[#eef4f5]" />
+            <div className="h-3 w-5/6 rounded-full bg-[#eef4f5]" />
+            <div className="grid grid-cols-3 gap-2 pt-2">
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
+            </div>
+          </div>
+
+          <div
+            aria-live="polite"
+            className={`absolute inset-x-4 bottom-4 rounded-xl border p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] md:inset-x-6 md:bottom-6 ${
+              dark ? 'border-white/10 bg-[#111827] text-white' : 'border-border bg-white text-foreground'
+            }`}
+          >
+            <p className="text-sm font-semibold">{copy.title}</p>
+            <p className={`mt-1 text-[13px] leading-snug ${dark ? 'text-white/75' : 'text-muted-foreground'}`}>{copy.body}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {copy.buttons.map((b, i) => (
+                <span
+                  key={b}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                    i === 0
+                      ? 'bg-primary text-white'
+                      : dark
+                        ? 'border border-white/20 text-white'
+                        : 'border border-border text-foreground'
+                  }`}
+                >
+                  {b}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
   )
 }

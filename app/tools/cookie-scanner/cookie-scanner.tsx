@@ -931,7 +931,7 @@ export function CookieScanner() {
                 Fix your compliance issues in 5 minutes
               </h3>
               <p className="text-base text-white/70 mt-2 max-w-2xl mx-auto">
-                Our cookie banner generator creates a fully compliant consent banner based on your scan results. Free plan available — no credit card needed.
+                Our cookie banner generator sets up a consent banner based on your scan results. Free plan available — no credit card needed.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
                 <Link href="/free-cookie-banner-generator" className="w-full sm:w-auto">

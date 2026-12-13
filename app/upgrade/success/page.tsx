@@ -89,7 +89,7 @@ export default function UpgradeSuccessPage() {
               <CheckCircle className="h-3.5 w-3.5" />
               Pro Account Active
             </div>
-            <div className="bg-blue-100 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-1.5">
+            <div className="bg-sky/50 dark:bg-blue-950/30 text-foreground dark:text-blue-300 px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-1.5">
               {isAnnual
                 ? <><RefreshCw className="h-3.5 w-3.5" /> All Future Features Included</>
                 : <><Clock className="h-3.5 w-3.5" /> Lifetime Access</>

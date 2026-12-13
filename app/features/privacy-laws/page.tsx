@@ -123,7 +123,7 @@ export default function PrivacyLawsPage() {
         hero={{
           title: "What Privacy Laws Does This Cookie Banner Cover?",
           description: "Modes for GDPR, PIPEDA, Quebec Law 25, and CCPA. Not a CASL email tool.",
-          badge: "Global Compliance",
+          badge: "Privacy laws",
           updatedDate: updatedDate,
           ctaText: "Build a banner",
           ctaHref: "/builder",
@@ -210,19 +210,19 @@ export default function PrivacyLawsPage() {
         <h2 id="what-about-international-privacy-laws">What About International Privacy Laws?</h2>
 
         <p>
-          Our cookie banner also provides robust support for international privacy regulations:
+          Our cookie banner also has settings for other privacy rules:
         </p>
 
         <h3>GDPR (General Data Protection Regulation)</h3>
         <p>
-          The GDPR is the benchmark for data protection in the European Union. Our banner ensures GDPR compliance by:
+          The GDPR is the benchmark for data protection in the European Union. Our banner helps with GDPR by:
         </p>
         <ul>
-          <li>Requiring explicit opt-in consent for non-essential cookies</li>
+          <li>Offering an opt-in mode for scripts you add in the builder</li>
           <li>Providing granular control over cookie categories</li>
-          <li>Logging all consent decisions for audit trails</li>
-          <li>Allowing users to easily withdraw consent</li>
-          <li>Ensuring data minimization and purpose limitation</li>
+          <li>Logging consent choices (Pro Annual and Enterprise)</li>
+          <li>Letting visitors change their choice later</li>
+          <li>Splitting consent by purpose, such as analytics and marketing</li>
         </ul>
         <p>
           Learn more about <Link href="/compliance/gdpr" className="text-foreground underline">GDPR compliance requirements</Link>.
@@ -233,16 +233,16 @@ export default function PrivacyLawsPage() {
           The CCPA is California's privacy law, which focuses on consumer rights regarding personal information. Our banner supports CCPA by:
         </p>
         <ul>
-          <li>Providing an opt-out mechanism for the "sale" of personal information</li>
+          <li>Showing an opt-out link for the "sale" of personal information</li>
           <li>Offering granular control over data sharing</li>
-          <li>Ensuring transparency about data collection practices</li>
-          <li>Allowing users to request access to or deletion of their personal information</li>
+          <li>Linking to your privacy policy</li>
+          <li>Access and deletion requests are handled by you, outside the banner</li>
         </ul>
 
         <h2 id="how-does-one-banner-cover-multiple-laws">How Does One Banner Cover Multiple Laws?</h2>
 
         <p>
-          Our intelligent cookie banner automatically detects the geographic location of your website visitors. Based on their location, it dynamically applies the specific privacy law requirements relevant to that region.
+          With geo rules (Pro), the banner can use a different mode for visitors from countries you pick, so each region sees the settings you chose for it.
         </p>
         <ul>
           <li><strong>EU Visitors:</strong> Opt-in before non-essential cookies, with granular controls. EU law did not adopt the UK&apos;s 2026 statistics exception.</li>
@@ -273,7 +273,7 @@ export default function PrivacyLawsPage() {
         <ul>
           <li><strong>Comprehensive Coverage:</strong> Modes for Canada, the EU, and California. French is included. Pro can add a Quebec override.</li>
           <li><strong>Automatic Geo-Detection:</strong> Location detection does not choose the statute. You set the mode.</li>
-          <li><strong>Simplified Compliance:</strong> One banner for the modes we ship. It does not replace a privacy program.</li>
+          <li><strong>One banner:</strong> One banner for the modes we ship. It does not replace a privacy program.</li>
           <li><strong>Future-Proof:</strong> Annual plans get features shipped later. The banner does not rewrite itself when a statute changes.</li>
         </ul>
 

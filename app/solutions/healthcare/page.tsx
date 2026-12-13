@@ -60,7 +60,7 @@ export default function HealthcareSolutionPage() {
         {/* Hero */}
         <HeroSection
           badge={{ text: 'Healthcare Compliance' }}
-          title="HIPAA-Compliant Cookie Consent"
+          title="Cookie Consent"
           title2="for Healthcare Organizations"
           description="Manage cookie consent alongside HIPAA, GDPR, PIPEDA, and CCPA requirements. Built for telemedicine platforms, patient portals, and medical device tracking."
           actions={[
@@ -92,7 +92,7 @@ export default function HealthcareSolutionPage() {
             <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm text-muted-foreground">
               <span className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-primary" />
-                HIPAA Technical Safeguards
+                Blocks Tracking Until Consent
               </span>
               <span className="flex items-center gap-2">
                 <Globe className="h-4 w-4 text-primary" />
@@ -100,11 +100,11 @@ export default function HealthcareSolutionPage() {
               </span>
               <span className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-primary" />
-                PHI Protection
+                Not a HIPAA Tool
               </span>
               <span className="flex items-center gap-2">
                 <ClipboardCheck className="h-4 w-4 text-primary" />
-                Audit Trail Logging
+                Consent Logs
               </span>
             </div>
           </div>
@@ -366,12 +366,12 @@ export default function HealthcareSolutionPage() {
                         {
                           icon: Shield,
                           title: 'HIPAA Safeguards',
-                          desc: 'Technical and administrative controls for PHI protection',
+                          desc: 'Your own technical and administrative controls for PHI. A cookie banner does not provide these',
                         },
                         {
                           icon: Globe,
                           title: 'Cookie Consent',
-                          desc: 'GDPR, PIPEDA, CCPA compliant consent management',
+                          desc: 'Modes for GDPR, PIPEDA and CCPA',
                         },
                         {
                           icon: Heart,
@@ -688,7 +688,7 @@ export default function HealthcareSolutionPage() {
                   5-Step Implementation Guide
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  HIPAA-compliant cookie consent for your healthcare organization
+                  Cookie consent steps for your healthcare website
                 </p>
               </motion.div>
 
@@ -714,10 +714,10 @@ export default function HealthcareSolutionPage() {
                     step: 2,
                     title: 'Configure Healthcare-Specific Settings',
                     items: [
-                      'Enable HIPAA-compliant audit logging',
-                      'Configure PHI-specific consent categories',
-                      'Set up patient access controls',
-                      'Implement consent delegation for providers',
+                      'Turn on consent logs (Pro Annual and Enterprise)',
+                      'Put health-page pixels and analytics in categories that wait for consent',
+                      'Keep tracking off patient portal and login pages',
+                      'Confirm which vendors will sign a BAA before adding their tags',
                     ],
                   },
                   {

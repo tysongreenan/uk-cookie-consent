@@ -1,17 +1,95 @@
-'use client'
-
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Check, Zap, Crown, Star, Shield, Map, ArrowRight, Clock } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
-import { useSession } from 'next-auth/react'
+import { InnerHero } from '@/components/integrations/inner-hero'
+import { Pill } from '@/components/integrations/pill'
 import Link from 'next/link'
 
-export default function PricingPage() {
-  const { data: session } = useSession()
+const FREE_FEATURES = [
+  'GDPR, PIPEDA & CCPA modes',
+  '1 Cookie Banner (install on your site)',
+  '7 Standard Layouts',
+  'Paste the snippet in about 5 minutes',
+  'Free privacy policy generator (copy & download)',
+  'Community Support',
+  '"Powered by" Branding',
+]
 
+const PRO_FEATURES = [
+  '14 Layouts Including Modal & Slide-In',
+  'Remove "Powered by" Branding',
+  'Unlimited Banners',
+  'Save & host privacy policies (custom URL)',
+  'English & French privacy policies',
+  'GA4 Analytics Integration',
+  'Analytics Dashboard & Insights',
+  'Upload Your Logo & Images',
+  'Geo rules (including Quebec Law 25)',
+  'Invite Unlimited Team Members',
+  'Priority Email Support',
+]
+
+const ANNUAL_FEATURES = [
+  'Everything in Pro',
+  'Consent logs for access requests',
+  'Privacy policy version history',
+  'New features we ship while subscribed',
+]
+
+function FeatureList({ items, strong }: { items: string[]; strong?: boolean }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((feature) => (
+        <li key={feature} className={`flex items-start gap-3 text-sm ${strong ? 'font-medium' : ''}`}>
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function PlanHead({
+  pill,
+  icon,
+  title,
+  price,
+  unit,
+  blurb,
+  highlight,
+}: {
+  pill?: React.ReactNode
+  icon: React.ReactNode
+  title: string
+  price: string
+  unit: string
+  blurb: string
+  highlight?: boolean
+}) {
+  return (
+    <div>
+      <div className="flex h-10 items-start justify-between">
+        <span
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-md ${
+            highlight ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+          }`}
+        >
+          {icon}
+        </span>
+        {pill}
+      </div>
+      <h2 className="mt-5 text-xl font-medium text-foreground">{title}</h2>
+      <div className="mt-3 flex items-baseline gap-1.5">
+        <span className="font-heading text-5xl font-medium leading-none tracking-[-0.015em] text-foreground">{price}</span>
+        <span className="text-sm text-muted-foreground">{unit}</span>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">{blurb}</p>
+    </div>
+  )
+}
+
+export default function PricingPage() {
   // Developer-defined schema — not user input
   const productSchema = {
     "@context": "https://schema.org",
@@ -34,310 +112,214 @@ export default function PricingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
       <Header />
 
-      <div className="pt-20 pb-12 px-4 max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h1>
-          <p className="text-xl text-muted-foreground">
-            Start free. Upgrade when you're ready. No surprises.
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            All prices in US dollars (USD).
-          </p>
-        </div>
+      <InnerHero
+        title="Simple, Transparent Pricing"
+        sub="Start free. Upgrade when you need more than one banner."
+      >
+        <p className="mt-3 text-sm text-muted-foreground">All prices in US dollars (USD).</p>
+      </InnerHero>
 
+      <div className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-28">
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="mb-16 grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
           {/* Free */}
-          <Card>
-            <CardHeader className="text-center pb-4">
-              <div className="flex justify-center mb-4">
-                <div className="p-3 rounded-lg bg-muted">
-                  <Zap className="w-6 h-6" />
-                </div>
-              </div>
-              <CardTitle className="text-xl">Free</CardTitle>
-              <div className="flex items-baseline justify-center">
-                <span className="text-4xl font-bold">$0</span>
-                <span className="text-muted-foreground ml-1">USD</span>
-              </div>
-              <CardDescription>Build your first banner free</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <ul className="space-y-3">
-                {[
-                  'GDPR, PIPEDA & CCPA Compliance',
-                  '1 Cookie Banner (install on your site)',
-                  '7 Standard Layouts',
-                  'Copy & Paste in 5 Minutes',
-                  'Free privacy policy generator (copy & download)',
-                  'Community Support',
-                  '"Powered by" Branding',
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm">
-                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button variant="outline" size="lg" className="w-full" asChild>
-                <Link href="/builder">Get Started Free</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <article className="flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm">
+            <PlanHead
+              icon={<Zap className="h-5 w-5" aria-hidden="true" />}
+              title="Free"
+              price="$0"
+              unit="USD"
+              blurb="Build your first banner free"
+            />
+            <div className="mt-6 flex-1">
+              <FeatureList items={FREE_FEATURES} />
+            </div>
+            <Button variant="outline" size="lg" className="mt-6 w-full" asChild>
+              <Link href="/builder">Start free</Link>
+            </Button>
+          </article>
 
           {/* Pro One-Time */}
-          <Card className="relative border-2 border-foreground/20">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <Badge variant="outline" className="bg-card border-foreground/20 px-4 py-1 font-semibold">
-                One-Time Payment
-              </Badge>
+          <article className="flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm">
+            <PlanHead
+              pill={<Pill>One-time payment</Pill>}
+              icon={<Crown className="h-5 w-5" aria-hidden="true" />}
+              title="Pro"
+              price="$99"
+              unit="USD once"
+              blurb="Pay once, keep today's Pro features"
+            />
+            <div className="mt-6 flex-1">
+              <FeatureList items={PRO_FEATURES} />
             </div>
-            <CardHeader className="text-center pb-4">
-              <div className="flex justify-center mb-4">
-                <div className="p-3 rounded-lg bg-muted">
-                  <Crown className="w-6 h-6" />
-                </div>
-              </div>
-              <CardTitle className="text-xl">Pro</CardTitle>
-              <div className="flex items-baseline justify-center">
-                <span className="text-4xl font-bold">$99</span>
-                <span className="text-muted-foreground ml-1">USD once</span>
-              </div>
-              <CardDescription>Pay once, use forever</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <ul className="space-y-3">
-                {[
-                  '14 Layouts Including Modal & Slide-In',
-                  'Remove "Powered by" Branding',
-                  'Unlimited Banners',
-                  'Save & host privacy policies (custom URL)',
-                  'English & French privacy policies',
-                  'GA4 Analytics Integration',
-                  'Analytics Dashboard & Insights',
-                  'Upload Your Logo & Images',
-                  'Geo-Targeting (Quebec Law 25)',
-                  'Invite Unlimited Team Members',
-                  'Priority Email Support',
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm">
-                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/roadmap"
-                className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-xs transition-colors hover:bg-muted hover:border-foreground/20"
-              >
-                <span className="flex items-center gap-2 text-muted-foreground">
-                  <Map className="h-3.5 w-3.5 shrink-0" />
-                  See what you&apos;re missing on the roadmap
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              </Link>
-              <Button size="lg" className="w-full" asChild>
-                <Link href="/upgrade?billing=one_time">
-                  Buy Pro — $99 USD
-                </Link>
-              </Button>
-              <p className="text-xs text-center text-muted-foreground">
-                Security patches included forever.
-              </p>
-            </CardContent>
-          </Card>
+            <Link
+              href="/roadmap"
+              className="mt-6 flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-xs transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Map className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                See what you&apos;re missing on the roadmap
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+            <Button size="lg" className="mt-3 w-full" asChild>
+              <Link href="/upgrade?billing=one_time">Buy Pro for $99 USD</Link>
+            </Button>
+            <p className="mt-3 text-center text-xs text-muted-foreground">Security patches included forever.</p>
+          </article>
 
           {/* Pro Annual */}
-          <Card className="relative border-primary shadow-lg scale-105">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <Badge className="bg-primary text-primary-foreground px-4 py-1">
-                Recommended
-              </Badge>
-            </div>
-            <CardHeader className="text-center pb-4">
-              <div className="flex justify-center mb-4">
-                <div className="p-3 rounded-lg bg-primary text-primary-foreground">
-                  <Star className="w-6 h-6" />
-                </div>
-              </div>
-              <CardTitle className="text-xl">Pro Annual</CardTitle>
-              <div className="flex items-baseline justify-center">
-                <span className="text-4xl font-bold">$99</span>
-                <span className="text-muted-foreground ml-1">USD/year</span>
-              </div>
-              <CardDescription>Every new feature, the day we ship it</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* What's included beyond Pro lifetime */}
-              <ul className="space-y-3">
-                {[
-                  'Everything in Pro',
-                  'Consent Logs & DSAR Proof',
-                  'Privacy policy version history',
-                  'Every new feature we ship this year',
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm font-medium">
-                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
+          <article className="flex flex-col rounded-lg border border-primary bg-card p-6 shadow-md ring-2 ring-primary/30">
+            <PlanHead
+              highlight
+              pill={<Pill variant="primary">Recommended</Pill>}
+              icon={<Star className="h-5 w-5" aria-hidden="true" />}
+              title="Pro Annual"
+              price="$99"
+              unit="USD/year"
+              blurb="Consent logs and new features while subscribed"
+            />
+            <div className="mt-6 flex-1 space-y-6">
+              <FeatureList items={ANNUAL_FEATURES} strong />
 
-              {/* Divider — roadmap extras (not already live Pro features) */}
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-primary/30" />
+                  <div className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="bg-card px-3 text-xs font-medium text-primary uppercase tracking-wider">
-                    Plus What We&apos;re Building Next
-                  </span>
+                  <span className="bg-card px-3 text-xs font-medium text-primary">Plus what we&apos;re building next</span>
                 </div>
               </div>
 
               <ul className="space-y-3">
-                {[
-                  'Auto cookie categorization',
-                  'A/B testing for banner copy',
-                  'Google-certified CMP',
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <Clock className="w-4 h-4 mt-0.5 shrink-0" />
+                {['Auto cookie categorization', 'A/B testing for banner copy', 'Google-certified CMP'].map((feature) => (
+                  <li key={feature} className="flex items-start gap-3 text-sm text-muted-foreground">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Not shipped: {feature}</span>
                   </li>
                 ))}
               </ul>
-
-              <Link
-                href="/roadmap"
-                className="flex items-center justify-between gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2.5 text-xs transition-colors hover:bg-primary/10 hover:border-primary/30"
-              >
-                <span className="flex items-center gap-2 text-muted-foreground">
-                  <Map className="h-3.5 w-3.5 text-primary shrink-0" />
-                  See everything coming on the roadmap
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-primary shrink-0" />
-              </Link>
-
-              <Button size="lg" className="w-full" asChild>
-                <Link href="/upgrade?billing=annual">
-                  Upgrade to Pro Annual
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+            </div>
+            <Link
+              href="/roadmap"
+              className="mt-6 flex items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2.5 text-xs transition-colors hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Map className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                See everything coming on the roadmap
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+            </Link>
+            <Button size="lg" className="mt-3 w-full" asChild>
+              <Link href="/upgrade?billing=annual">Upgrade to Pro Annual</Link>
+            </Button>
+          </article>
         </div>
 
         {/* Enterprise */}
-        <div className="border rounded-2xl p-8 mb-16">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="mb-16 rounded-3xl bg-[#0f2a31] p-8 text-white">
+          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-lg bg-muted">
-                <Shield className="w-6 h-6" />
-              </div>
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/10 text-[#8fd6e0]">
+                <Shield className="h-5 w-5" aria-hidden="true" />
+              </span>
               <div>
-                <h2 className="text-xl font-bold">Enterprise</h2>
-                <p className="text-sm text-muted-foreground">For large organizations needing custom solutions</p>
+                <h2 className="text-xl font-medium text-white">Enterprise</h2>
+                <p className="text-sm text-white/75">For larger teams that need custom terms and setup</p>
               </div>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {[
                 'Everything in Pro',
-                'Dedicated Support Contact',
-                'Custom Onboarding & Setup',
+                'A named support contact',
+                'Help with setup',
                 'Support agreement on request',
                 'Annual Support Agreement',
-              ].map((feature, i) => (
-                <li key={i} className="flex items-center gap-2 text-sm">
-                  <Check className="w-4 h-4 text-green-500 shrink-0" />
+              ].map((feature) => (
+                <li key={feature} className="flex items-center gap-2 text-sm text-white/90">
+                  <Check className="h-4 w-4 shrink-0 text-[#8fd6e0]" aria-hidden="true" />
                   <span>{feature}</span>
                 </li>
               ))}
             </ul>
-            <Button variant="outline" size="lg" asChild>
-              <a href="mailto:sales@cookie-banner.ca">Contact Sales</a>
-            </Button>
+            <a
+              href="mailto:sales@cookie-banner.ca"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-[#0f2a31] transition-[background-color,transform] duration-150 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:active:scale-[0.97]"
+            >
+              Contact Sales
+            </a>
           </div>
         </div>
 
         {/* Value Proposition */}
-        <div className="bg-muted/50 rounded-2xl p-8 mb-16">
-          <h2 className="text-2xl font-bold mb-6 text-center">Why Choose Cookie Banner?</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <h3 className="font-semibold mb-2">No Monthly Fees</h3>
-              <p className="text-sm text-muted-foreground">
-                Competitors charge $9-19/month. Our one-time option saves you $200+ over 2 years.
-              </p>
-            </div>
-            <div className="text-center">
-              <h3 className="font-semibold mb-2">Multi-Law Compliance</h3>
-              <p className="text-sm text-muted-foreground">
-                Modes for GDPR, PIPEDA, CCPA, and Quebec Law 25. Geo-targeting is a Pro setting you configure.
-              </p>
-            </div>
-            <div className="text-center">
-              <h3 className="font-semibold mb-2">About 28 KB gzipped</h3>
-              <p className="text-sm text-muted-foreground">
-                A standard banner is about 28 KB gzipped and loads from an async script tag. It does not block HTML parsing.
-              </p>
-            </div>
+        <div className="mb-16">
+          <h2 className="mb-8 text-center text-3xl font-medium">Why Choose Cookie Banner?</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              ['No Monthly Fees', 'Many competitors charge $9-19 a month. Pro one-time is $99, so over two years you could save $200 or more.'],
+              ['Modes for Each Law', 'Modes for GDPR, PIPEDA and CCPA. Quebec Law 25 is a Pro geo rule you set up yourself.'],
+              ['About 28 KB gzipped', 'A standard banner is about 28 KB gzipped and loads from an async script tag. It does not block HTML parsing.'],
+            ].map(([h, d]) => (
+              <div key={h} className="wash-pastel rounded-lg border border-border p-6">
+                <h3 className="mb-2 font-medium text-foreground">{h}</h3>
+                <p className="text-sm text-muted-foreground">{d}</p>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* FAQ */}
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold mb-8 text-center">Frequently Asked Questions</h2>
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-3xl font-medium mb-8 text-center">Frequently Asked Questions</h2>
           <div className="space-y-6">
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">What currency are prices in?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">What currency are prices in?</h3>
               <p className="text-sm text-muted-foreground">
-                All prices are in US dollars (USD). We're a Canadian company, but we bill in USD — if you pay with a Canadian card, your bank will convert the charge to CAD at its exchange rate.
+                All prices are in US dollars (USD). We're a Canadian company but we bill in USD. If you pay with a Canadian card, your bank converts the charge to CAD.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">What&apos;s the difference between one-time and annual?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">What&apos;s the difference between one-time and annual?</h3>
               <p className="text-sm text-muted-foreground">
-                Both plans include all current Pro features. The annual plan ($99/year) also includes every new feature we release, priority support, and early access. The one-time plan ($99 once) gives you everything available today, forever — security patches included, but new features require the annual plan.{' '}
+                Both plans include unlimited banners, team members, analytics and geo rules. Consent logs are on the annual plan ($99/year), which also includes every new feature we release while you're subscribed. The one-time plan ($99 once) keeps the Pro features available today, plus security patches. New features need the annual plan.{' '}
                 <Link href="/roadmap" className="text-primary underline underline-offset-2">
                   See the product roadmap
                 </Link>{' '}
                 for what&apos;s shipping next.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">What happens if I cancel my annual plan?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">What happens if I cancel my annual plan?</h3>
               <p className="text-sm text-muted-foreground">
-                You keep access to all features through the end of your paid period. After that, you keep everything you had at the time of cancellation — just like a one-time purchase. You never lose access to features you've already paid for.
+                You keep access to all features through the end of your paid period. After that, you keep the Pro features you had when you cancelled, the same as a one-time purchase.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">Is there a money-back guarantee?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">Is there a money-back guarantee?</h3>
               <p className="text-sm text-muted-foreground">
-                Yes — 30-day money-back guarantee on both plans. If you're not satisfied, contact us for a full refund.
+                Yes. Both plans have a 30-day refund. If it isn't working for you, email us and we'll refund you.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">Can I switch from one-time to annual later?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">Can I switch from one-time to annual later?</h3>
               <p className="text-sm text-muted-foreground">
-                Absolutely. One-time Pro customers get a loyalty discount when upgrading to annual — $49/year instead of $99/year.
+                Yes. One-time Pro customers pay $49 a year instead of $99 when they move to annual.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">Is there a free trial?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">Is there a free trial?</h3>
               <p className="text-sm text-muted-foreground">
-                The Free plan is your trial. Build a banner, install it on your site, and see how it works. Upgrade to Pro whenever you're ready.
+                No, but the free plan works as one. Build a banner, install it on your site, and upgrade when you need more.
               </p>
             </div>
-            <div className="border rounded-lg p-6">
-              <h3 className="font-semibold mb-2">Is the privacy policy generator free?</h3>
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <h3 className="font-medium mb-2 text-foreground">Is the privacy policy generator free?</h3>
               <p className="text-sm text-muted-foreground">
                 Yes. Anyone can generate, copy, and download a privacy policy in English or French for free at{' '}
                 <Link href="/tools/privacy-policy" className="text-primary underline underline-offset-2">
                   /tools/privacy-policy
                 </Link>
-                . Pro unlocks saving to your dashboard, custom hosted URLs (cookie-banner.ca/p/your-brand/privacy-policy), and publishing. Pro Annual adds version history.
+                . Pro lets you save to your dashboard, custom hosted URLs (cookie-banner.ca/p/your-brand/privacy-policy), and publishing. Pro Annual adds version history.
               </p>
             </div>
           </div>

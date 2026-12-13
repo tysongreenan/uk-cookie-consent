@@ -14,7 +14,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 
 export const metadata: Metadata = {
   // Intent: tool / “how do I generate” long-tail (distinct from home + alternative page)
-  title: 'Generate a Free Cookie Banner — No Signup Card Required (2026)',
+  title: 'Generate a Free Cookie Banner — No Signup Card Required (2027)',
   description:
     'Step-by-step free cookie banner generator for GDPR, CCPA, PIPEDA & Law 25. No credit card. Free plan: 1 banner. Pro: unlimited for $99 one-time. WordPress, Shopify & any site.',
   keywords: [
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     'cookie consent banner generator free',
   ],
   openGraph: {
-    title: 'Generate a Free Cookie Banner — No Credit Card (2026)',
+    title: 'Generate a Free Cookie Banner — No Credit Card (2027)',
     description:
       'Create your free compliant cookie banner step by step. Free plan: 1 banner. Pro: unlimited.',
     type: 'website',
@@ -41,27 +41,27 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "Is the free cookie banner generator really free?",
-    answer: "Yes. Our free plan has no trial period, no expiration date, and no surprise charges. No credit card required. When you're ready for advanced features, upgrade to Pro for a one-time $99 payment."
+    answer: "Yes. The free plan has no trial and no expiry date, and it doesn't ask for a credit card. If you need more later, Pro is $99 one-time or $99 a year."
   },
   {
     question: "What's the catch?",
-    answer: "There is no catch. Free accounts get full compliance features, brand customization, consent logging, and script blocking. The only limitation is one banner (one website) per free account. Pro ($99 one-time) unlocks unlimited banners, analytics, and team features."
+    answer: "There isn't one. Free accounts get the banner builder, regional consent modes, French and English text, and holding back scripts you add in the builder until the visitor opts in. The limit is one banner per free account. Pro removes that limit and adds analytics and team features."
   },
   {
     question: "Do I need a credit card to sign up?",
-    answer: "No. You can sign up and generate your cookie banner without entering any payment information. We will never ask for a credit card on the free plan."
+    answer: "No. You can sign up and build your banner without entering any payment details."
   },
   {
     question: "What compliance laws does the free cookie banner cover?",
-    answer: "The free plan covers every major privacy law: GDPR (EU), CCPA/CPRA (California), PIPEDA (Canada), Law 25 (Quebec), and more. The banner auto-detects visitor location and applies the correct consent model — opt-in for GDPR, opt-out for CCPA, bilingual for Quebec."
+    answer: "The builder has modes for Canada (PIPEDA), the EU (GDPR) and California (CCPA), plus a custom mode. Each mode sets the default wording and whether the banner waits for opt-in. Quebec Law 25 settings are a Pro geo rule. The banner doesn't make a site compliant by itself."
   },
   {
     question: "Can I use the free cookie banner on multiple websites?",
-    answer: "The free plan includes one banner for one website. If you need banners for multiple websites, the Pro plan ($99 one-time payment) includes unlimited banners for unlimited sites."
+    answer: "The free plan includes one banner. If you run more than one site and need a different banner for each, Pro removes the one-banner limit."
   },
   {
     question: "What's included in the Pro plan?",
-    answer: "Pro is a one-time $99 payment that unlocks unlimited banners, unlimited websites, analytics dashboard, team collaboration, custom branding removal, and priority support. Lifetime updates included — no recurring fees."
+    answer: "Pro costs $99 one-time or $99 a year. It removes the one-banner limit and adds the analytics dashboard, team collaboration, branding removal and priority support. One-time Pro keeps today's Pro features and security patches. Annual also includes consent logs and later features."
   },
 ]
 
@@ -83,11 +83,11 @@ export default function FreeCookieBannerGeneratorPage() {
         {/* Hero Section */}
         <HeroSection
           badge={{
-            text: "Free Plan — No Credit Card Required",
+            text: "Free plan, no credit card",
           }}
           title="Generate Your Free Cookie Banner"
           title2="No Credit Card. Full Compliance. One Free Banner."
-          description="Step-by-step free generator for GDPR, CCPA, PIPEDA & Law 25. Free plan includes 1 banner — Pro unlocks unlimited for $99 one-time. Prefer comparing to paid tools? See our free Cookiebot alternative."
+          description="Step-by-step free generator for GDPR, CCPA, PIPEDA & Law 25. The free plan includes one banner. Pro is $99 one-time or $99 a year. Comparing paid tools? See our free Cookiebot alternative."
           emailCapture={true}
           useGeometricBackground={true}
         />
@@ -114,7 +114,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   What You Get Free
                 </h2>
                 <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                  Everything you need for full cookie compliance — included in every free account
+                  What every free account includes
                 </p>
               </div>
 
@@ -125,7 +125,7 @@ export default function FreeCookieBannerGeneratorPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Every Privacy Law</h3>
-                        <p className="text-muted-foreground text-sm">GDPR, CCPA, PIPEDA, Law 25 — all covered with region-specific consent models.</p>
+                        <p className="text-muted-foreground text-sm">Modes for GDPR, CCPA and PIPEDA, plus a custom mode. Law 25 is a Pro geo rule.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -137,7 +137,7 @@ export default function FreeCookieBannerGeneratorPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Brand Customization</h3>
-                        <p className="text-muted-foreground text-sm">Custom colors, logo, 13 positions, and animations to match your site perfectly.</p>
+                        <p className="text-muted-foreground text-sm">Set your colours, logo, placement and animation to match your site.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -148,8 +148,8 @@ export default function FreeCookieBannerGeneratorPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Unlimited Websites</h3>
-                        <p className="text-muted-foreground text-sm">One banner works across your entire site — every page, every subdomain.</p>
+                        <h3 className="font-semibold text-foreground mb-1">One Script Tag</h3>
+                        <p className="text-muted-foreground text-sm">The same banner runs on every page where you paste the script tag.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -161,7 +161,7 @@ export default function FreeCookieBannerGeneratorPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Bilingual Support</h3>
-                        <p className="text-muted-foreground text-sm">English and French built in — required for Quebec&apos;s Law 25 compliance.</p>
+                        <p className="text-muted-foreground text-sm">English and French are built in, which Quebec&apos;s Law 25 expects.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -172,8 +172,8 @@ export default function FreeCookieBannerGeneratorPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Script Blocking</h3>
-                        <p className="text-muted-foreground text-sm">Blocks Google Analytics, Facebook Pixel, and marketing scripts until consent is given.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Script Control</h3>
+                        <p className="text-muted-foreground text-sm">Google Analytics, Facebook Pixel and other scripts you add in the builder stay off until the visitor opts in.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -228,7 +228,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   Free vs Pro
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  The free plan includes everything you need — Pro unlocks more
+                  The free plan covers one banner. Pro adds more.
                 </p>
               </div>
 
@@ -243,13 +243,12 @@ export default function FreeCookieBannerGeneratorPage() {
                     <ul className="space-y-3">
                       {[
                         '1 banner (1 website)',
-                        'GDPR, CCPA, PIPEDA & Law 25',
+                        'GDPR, CCPA & PIPEDA modes',
                         'Brand customization',
-                        'Consent logging',
-                        'Script blocking',
+                        'Holds back scripts you add',
                         'Google Consent Mode V2',
                         'Bilingual (EN/FR)',
-                        'Zero performance impact',
+                        'About 28 KB, loads async',
                       ].map((feature) => (
                         <li key={feature} className="flex items-center gap-3">
                           <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
@@ -259,7 +258,7 @@ export default function FreeCookieBannerGeneratorPage() {
                     </ul>
                     <Link href="/auth/signup" className="block mt-8">
                       <Button className="w-full" size="lg">
-                        Get Started Free
+                        Start free
                         <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                     </Link>
@@ -276,7 +275,7 @@ export default function FreeCookieBannerGeneratorPage() {
                     <ul className="space-y-3">
                       {[
                         'Everything in Free',
-                        'Unlimited banners & websites',
+                        'No banner limit',
                         'GA4 analytics dashboard',
                         'Priority support',
                       ].map((feature) => (
@@ -311,13 +310,13 @@ export default function FreeCookieBannerGeneratorPage() {
 
               <div className="p-8 bg-primary/5 border border-primary/20 rounded-lg">
                 <p className="text-lg text-muted-foreground mb-4">
-                  We believe in earning your trust before asking for money. That&apos;s why our free plan includes full compliance features, brand customization, consent logging, and script blocking.
+                  We want you to try it before paying. The free plan includes the regional consent modes, brand customization, and holding back the scripts you add until the visitor opts in.
                 </p>
                 <p className="text-lg text-muted-foreground mb-4">
-                  There&apos;s no bait-and-switch. The free plan will always be free. When you need advanced features like analytics, team collaboration, and unlimited banners, Pro is a one-time $99 payment — no subscriptions.
+                  The free plan stays free. When you need analytics, team collaboration or more than one banner, Pro is $99 one-time or $99 a year.
                 </p>
                 <p className="text-lg font-medium text-foreground">
-                  Most competitors charge $9-15/month. With us, you either pay nothing or pay once. That&apos;s it.
+                  Many competitors charge $9-15 a month. Here you can pay nothing, or $99 once.
                 </p>
               </div>
             </div>
@@ -333,7 +332,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   How It Works
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Generate your free cookie banner in under 5 minutes
+                  Generate your free cookie banner in about 5 minutes
                 </p>
               </div>
 
@@ -347,7 +346,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      We scan your site to detect existing cookies, tracking scripts (Google Analytics, Facebook Pixel, etc.), and branding. Everything is imported automatically so your banner matches your site from day one.
+                      We scan your site to detect existing cookies, tracking scripts (Google Analytics, Facebook Pixel, etc.), and branding. Those details are pulled in so your banner starts out matching your site.
                     </p>
                   </CardContent>
                 </Card>
@@ -361,7 +360,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Use our visual builder to customize everything — 13 banner positions, brand colors, logo, animations, and text. Preview changes in real-time. Your cookie banner should look like part of your site, not an afterthought.
+                      Use the visual builder to change the banner position, colours, logo, animation and text. The preview updates as you type, so the banner can look like part of your site.
                     </p>
                   </CardContent>
                 </Card>
@@ -376,7 +375,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   <CardContent>
                     <div className="grid md:grid-cols-2 gap-6">
                       <p className="text-muted-foreground">
-                        Copy a single script tag into your site&apos;s &lt;head&gt; section. Works on WordPress, Shopify, Squarespace, Wix, or any custom site. No plugins or apps needed.
+                        Copy one script tag into your site&apos;s &lt;head&gt; section. It works on WordPress, Shopify, Squarespace, Wix or any custom site, with no plugin.
                       </p>
                       <div className="bg-card border rounded-lg p-4 font-mono text-sm overflow-x-auto">
                         <pre className="text-muted-foreground">{`<!-- Cookie Banner -->
@@ -392,29 +391,29 @@ export default function FreeCookieBannerGeneratorPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-3">
                       <span className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">4</span>
-                      Auto-Comply by Region
+                      Pick a Mode for Your Region
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground mb-4">
-                      Our banner detects visitor location and automatically applies the correct compliance rules:
+                      Choose a mode in the builder to match the rules where your visitors are:
                     </p>
                     <ul className="space-y-2 text-muted-foreground">
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span><strong className="text-foreground">GDPR opt-in</strong> for EU visitors — cookies blocked until explicit consent</span>
+                        <span><strong className="text-foreground">GDPR opt-in</strong> for EU visitors: scripts you add stay off until visitors opt in</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span><strong className="text-foreground">CCPA opt-out</strong> for California — &quot;Do Not Sell&quot; link included</span>
+                        <span><strong className="text-foreground">CCPA opt-out</strong> for California: includes a &quot;Do Not Sell&quot; link</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span><strong className="text-foreground">Law 25 bilingual</strong> for Quebec — French and English consent</span>
+                        <span><strong className="text-foreground">Law 25 bilingual</strong> for Quebec: French and English consent (Pro geo rule)</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span><strong className="text-foreground">PIPEDA</strong> for rest of Canada — meaningful consent framework</span>
+                        <span><strong className="text-foreground">PIPEDA</strong> for the rest of Canada: meaningful consent</span>
                       </li>
                     </ul>
                   </CardContent>
@@ -433,7 +432,7 @@ export default function FreeCookieBannerGeneratorPage() {
                   Works on Every Platform
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  One script tag — works everywhere, no plugins needed
+                  One script tag, no plugin needed
                 </p>
               </div>
 
@@ -503,7 +502,7 @@ export default function FreeCookieBannerGeneratorPage() {
                 <Card className="border-2">
                   <CardHeader>
                     <CardTitle className="text-lg">CCPA Cookie Banner</CardTitle>
-                    <p className="text-sm text-muted-foreground">California privacy compliance made easy</p>
+                    <p className="text-sm text-muted-foreground">CCPA cookie banner for California</p>
                   </CardHeader>
                   <CardContent>
                     <Link href="/ccpa-cookie-banner">
@@ -517,7 +516,7 @@ export default function FreeCookieBannerGeneratorPage() {
                 <Card className="border-2">
                   <CardHeader>
                     <CardTitle className="text-lg">Law 25 Cookie Banner</CardTitle>
-                    <p className="text-sm text-muted-foreground">Quebec bilingual compliance for Canadian sites</p>
+                    <p className="text-sm text-muted-foreground">Law 25 cookie banner in French and English</p>
                   </CardHeader>
                   <CardContent>
                     <Link href="/law-25-cookie-banner">

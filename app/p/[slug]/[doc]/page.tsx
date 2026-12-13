@@ -226,7 +226,7 @@ export default async function HostedPolicyPage({ params }: HostedPolicyPageProps
   // Neutral white page so any brand can embed/link this without our product chrome.
   return (
     <div
-      className="min-h-screen bg-white text-neutral-900 antialiased"
+      className="theme-light min-h-screen bg-white text-neutral-900 antialiased"
       lang={isFr ? 'fr' : 'en'}
     >
       <script

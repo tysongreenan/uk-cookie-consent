@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+  title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
   description:
     'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, no monthly fees — just $99 one-time. Faster & cheaper than Cookiebot.',
   keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     canonical: '/integrations/shopify',
   },
   openGraph: {
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
     description:
       'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, $99 one-time. Faster than Cookiebot.',
     type: 'article',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
     description:
       'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. No monthly fees.',
   },

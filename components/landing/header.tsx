@@ -9,6 +9,15 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { buildSignupHref, handleSignupCtaClick } from '@/lib/signup-navigation'
 
+const NAV = [
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/integrations', label: 'Integrations' },
+  { href: '/compliance', label: 'Compliance' },
+  { href: '/features', label: 'Features' },
+  { href: '/support', label: 'Support' },
+  { href: '/status', label: 'Status' },
+]
+
 export function Header() {
   const { data: session } = useSession()
   const router = useRouter()
@@ -28,17 +37,16 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-300">
-      <div className="container flex h-16 items-center justify-between px-4 sm:px-6 md:h-14">
-        {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2">
+    <header className="sticky top-0 z-40 w-full px-3 pt-3">
+      <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-6 rounded-2xl border border-black/5 bg-background/95 pl-4 pr-2 dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] supports-[backdrop-filter]:bg-background/90 supports-[backdrop-filter]:backdrop-blur-md md:rounded-full md:pl-5">
+        <Link href="/" className="flex shrink-0 items-center rounded-md">
           <Image
             src="/logos/logo.svg"
             alt="Cookie Banner Generator"
             width={120}
             height={32}
             priority
-            className="h-7 w-auto sm:h-8 dark:hidden"
+            className="h-6 w-auto sm:h-7 dark:hidden"
           />
           <Image
             src="/logos/logo-dark.svg"
@@ -46,62 +54,35 @@ export function Header() {
             width={120}
             height={32}
             priority
-            className="h-7 w-auto sm:h-8 hidden dark:block"
+            className="h-6 w-auto sm:h-7 hidden dark:block"
           />
         </Link>
-        
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex md:flex-1 md:items-center md:justify-end md:space-x-6">
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            <Link
-              href="/pricing"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/integrations"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Integrations
-            </Link>
-            <Link
-              href="/compliance"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Compliance
-            </Link>
-            <Link
-              href="/features"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Features
-            </Link>
-            <Link
-              href="/support"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Support
-            </Link>
-            <Link
-              href="/status"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Status
-            </Link>
+
+        <div className="hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-6">
+          <nav aria-label="Main" className="flex items-center gap-1 text-sm font-medium">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className="rounded-full px-3 py-1.5 text-foreground/75 transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-          
-          <div className="flex items-center space-x-2">
+
+          <div className="flex items-center gap-2">
             {session ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="rounded-full">
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
             ) : (
               <>
-                <Button variant="ghost" asChild size="sm">
+                <Button variant="ghost" size="sm" asChild className="rounded-full">
                   <Link href={`/auth/signin${authCallback}`}>Sign In</Link>
                 </Button>
-                <Button asChild size="sm">
+                <Button asChild size="sm" className="rounded-full">
                   <Link href={signupHref} onClick={onSignupClick}>Sign up for free</Link>
                 </Button>
               </>
@@ -109,64 +90,33 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile Menu Button */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden flex h-10 w-10 items-center justify-center rounded-lg border bg-background hover:bg-accent"
-          aria-label="Toggle menu"
+          className="flex h-10 w-10 items-center justify-center rounded-xl md:hidden"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background">
-          <nav className="container space-y-1 px-4 py-4">
-            <Link
-              href="/pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/integrations"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Integrations
-            </Link>
-            <Link
-              href="/compliance"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Compliance
-            </Link>
-            <Link
-              href="/features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Features
-            </Link>
-            <Link
-              href="/support"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Support
-            </Link>
-            <Link
-              href="/status"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Status
-            </Link>
-            
-            <div className="flex flex-col gap-2 pt-4">
+        <div className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-background shadow dark:border-white/10-[0_8px_30px_-12px_rgba(15,23,60,0.35)] md:hidden">
+          <nav aria-label="Main" className="px-5 pb-5">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between border-b border-border py-3.5 text-base font-medium"
+              >
+                {item.label}
+                <span aria-hidden="true" className="text-muted-foreground">→</span>
+              </Link>
+            ))}
+
+            <div className="flex flex-col gap-3 pt-6">
               {session ? (
                 <Button asChild size="lg" className="w-full">
                   <Link href="/dashboard">Dashboard</Link>

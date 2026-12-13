@@ -9,6 +9,7 @@ import { Mail, BookOpen, HelpCircle, ArrowRight } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Support - Cookie Banner Generator',
   description: 'Get help with Cookie Banner Generator. Contact our support team for assistance with your cookie consent banners.',
+  alternates: { canonical: 'https://www.cookie-banner.ca/support' },
 }
 
 export default function SupportPage() {
@@ -126,8 +127,8 @@ export default function SupportPage() {
                     Can I customize the banner colors and text?
                   </h3>
                   <p className="text-muted-foreground">
-                    Absolutely! You can customize everything - colors, text, positioning, button labels, and more. 
-                    Use the visual builder to see changes in real-time before generating your code.
+                    Yes. You can change colours, text, placement, button labels and more. 
+                    The visual builder shows each change before you copy your code.
                   </p>
                 </div>
 
@@ -164,8 +165,8 @@ export default function SupportPage() {
                     Do you offer custom banner development?
                   </h3>
                   <p className="text-muted-foreground">
-                    Our Pro plan offers extensive customization — 13 layout positions, full branding control,
-                    and custom script templates. Contact us if you need help with setup.
+                    Pro has 13 layout positions, branding control and custom script templates.
+                    Contact us if you need help with setup.
                   </p>
                 </div>
               </div>

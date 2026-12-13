@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useDeferredValue, memo, type KeyboardEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,18 +9,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Gift, ArrowRight, Eye, Code, Download, Plus, Trash2, Shield, Settings, BarChart3, Target, Palette, Type, Info, Loader2, Search } from 'lucide-react'
+import { Building, Fingerprint, Globe, Check, Gift, ArrowRight, Eye, Code, Download, Plus, Trash2, Shield, Settings, BarChart3, Target, Palette, Type, Info, Loader2, Search } from 'lucide-react'
 import Link from 'next/link'
 import { BannerPreview } from '@/components/banner/banner-preview'
-import { CodeGenerator } from '@/components/banner/code-generator'
+import { CodeBlock } from '@/components/ui/code-block'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from 'react-hot-toast'
 import { BannerConfig, TrackingScript, ComplianceFramework, BrandDiscoveryResult, BrandLogoSuggestion } from '@/types'
 import { applyTranslations } from '@/lib/translations'
 import { scriptTemplates, getTemplatesByCategory } from '@/lib/script-templates'
-import { NewBadge } from '@/components/ui/new-badge'
-import { ComplianceSelector } from '@/components/banner/compliance-selector'
 import { getBannerTemplate } from '@/lib/banner-templates'
 import { UpgradePrompt } from '@/components/dashboard/upgrade-prompt'
 import { canAccessFeature, getStandardLayouts, getProLayouts, canUseLayout } from '@/lib/plan-restrictions'
@@ -378,7 +377,7 @@ const SmartScriptInput = ({
           {filteredScripts.map((script, index) => (
             <button
               key={index}
-              className="w-full text-left px-3 py-2 hover:bg-gray-50 text-sm"
+              className="w-full text-left px-3 py-2 hover:bg-muted text-sm"
               onMouseDown={(e) => {
                 e.preventDefault()
                 onChange(script)
@@ -392,6 +391,181 @@ const SmartScriptInput = ({
       )}
     </div>
   )
+}
+
+// ---- Builder chrome helpers (ToDesktop system: one teal accent, sentence case) ----
+
+function NewPill() {
+  return (
+    <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+      New
+    </span>
+  )
+}
+
+const FRAMEWORK_META: Record<ComplianceFramework, { Icon: typeof Shield; label: string; region: string }> = {
+  pipeda: { Icon: Building, label: 'PIPEDA', region: 'Canada' },
+  gdpr: { Icon: Shield, label: 'GDPR', region: 'European Union' },
+  ccpa: { Icon: Globe, label: 'CCPA', region: 'California, USA' },
+  tcf: { Icon: Fingerprint, label: 'TCF', region: 'IAB TCF v2.2' },
+  custom: { Icon: Info, label: 'CUSTOM', region: 'Custom Requirements' },
+}
+
+function FrameworkPicker({
+  selected,
+  onChange,
+}: {
+  selected: ComplianceFramework
+  onChange: (framework: ComplianceFramework) => void
+}) {
+  const frameworks: ComplianceFramework[] = ['pipeda', 'gdpr', 'ccpa', 'tcf', 'custom']
+  return (
+    <div role="group" aria-label="Compliance framework" className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      {frameworks.map((framework) => {
+        const { Icon, label, region } = FRAMEWORK_META[framework]
+        const isSelected = selected === framework
+        return (
+          <button
+            key={framework}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onChange(framework)}
+            className={cn(
+              'relative flex flex-col items-center rounded-lg border bg-card p-4 text-center shadow-sm',
+              'transition-[border-color,background-color,box-shadow,transform] duration-150 motion-reduce:transition-none',
+              'hover:shadow-md active:scale-[0.97] motion-reduce:active:scale-100',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background',
+              isSelected ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40',
+            )}
+          >
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="mb-1 text-sm font-medium text-foreground">{label}</span>
+            <span className="text-xs text-muted-foreground">{region}</span>
+            {isSelected && (
+              <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Check className="h-3 w-3" aria-hidden="true" />
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+type StepTabItem = { id: string; label: string; icon?: typeof Shield; tabId?: string; showNew?: boolean }
+
+// Accessible tab row: role=tablist, arrow keys, roving tabindex, no layout jump on select.
+// On phones it is a horizontal scroll row; the selected tab is scrolled into view.
+function StepTabs({
+  items,
+  value,
+  onChange,
+  variant,
+  label,
+}: {
+  items: StepTabItem[]
+  value: string
+  onChange: (id: string) => void
+  variant: 'rail' | 'segment'
+  label: string
+}) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const listRef = useRef<HTMLDivElement | null>(null)
+
+  // Keep the selected tab visible in the horizontal strip on small screens.
+  // Scroll only the strip itself: scrollIntoView would also scroll the page.
+  useEffect(() => {
+    const list = listRef.current
+    const el = refs.current[value]
+    if (!list || !el || list.scrollWidth <= list.clientWidth) return
+    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2 })
+  }, [value])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+    if (!keys.includes(e.key)) return
+    e.preventDefault()
+    const i = Math.max(0, items.findIndex((it) => it.id === value))
+    let next = i
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % items.length
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length
+    else if (e.key === 'Home') next = 0
+    else next = items.length - 1
+    onChange(items[next].id)
+    refs.current[items[next].id]?.focus()
+  }
+
+  const hasSelected = items.some((it) => it.id === value)
+
+  return (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className={cn(
+        'relative flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        variant === 'rail' ? 'pb-1 lg:flex-col lg:overflow-visible lg:pb-0' : 'rounded-lg bg-muted p-1',
+      )}
+    >
+      {items.map((item, index) => {
+        const Icon = item.icon
+        const selected = item.id === value
+        return (
+          <button
+            key={item.id}
+            ref={(el) => { refs.current[item.id] = el }}
+            id={item.tabId}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            tabIndex={selected || (!hasSelected && index === 0) ? 0 : -1}
+            onClick={() => onChange(item.id)}
+            className={cn(
+              'flex flex-none items-center gap-3 whitespace-nowrap text-sm',
+              'transition-[background-color,color,box-shadow,transform] duration-150 motion-reduce:transition-none',
+              'active:scale-[0.97] motion-reduce:active:scale-100',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background',
+              variant === 'rail'
+                ? 'rounded-lg px-3 py-2.5 lg:w-full'
+                : 'flex-1 justify-center rounded-md px-3 py-1.5 text-xs font-medium',
+              variant === 'rail'
+                ? selected
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                : selected
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+            <span className="flex-1 text-left">{item.label}</span>
+            {item.showNew && (
+              <span className={cn('rounded-full border px-1.5 text-[11px] font-medium leading-5', selected ? 'border-primary-foreground/40 text-primary-foreground' : 'border-border text-muted-foreground')}>
+                New
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// The preview re-renders only when the (deferred) config changes, so typing in URL fields stays instant.
+const PreviewMemo = memo(BannerPreview)
+
+function siteHost(raw: string): string {
+  const v = raw.trim()
+  if (!v) return 'example.com'
+  try {
+    return new URL(v.startsWith('http') ? v : `https://${v}`).hostname || 'example.com'
+  } catch {
+    return 'example.com'
+  }
 }
 
 interface InteractiveBannerDemoProps {
@@ -438,13 +612,12 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
       setBuilderMode('advanced')
     } else {
       setBuilderMode('simple')
-      // Map current tab back to a simple step
-      for (const step of simpleSteps) {
-        if ((step.tabs as readonly string[]).includes(activeTab)) {
-          setActiveSimpleStep(step.id)
-          break
-        }
-      }
+      // Keep the current tab if a simple step contains it; otherwise reset
+      // both the step and the panel to the first step so they always agree.
+      const match = simpleSteps.find((step) => (step.tabs as readonly string[]).includes(activeTab))
+      const target = match ?? simpleSteps[0]
+      setActiveSimpleStep(target.id)
+      if (!match) setActiveTab(target.tabs[0])
     }
   }
 
@@ -821,6 +994,22 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
     }
   }, [initialUrl, hasAutoDiscovered])
 
+  const deferredConfig = useDeferredValue(config)
+  const gaId = config.integrations?.googleAnalytics?.measurementId
+  const countScripts = (list?: TrackingScript[]) => (list || []).filter(sc => sc.enabled && sc.scriptCode.trim()).length
+  const generatedPreviewCode = [
+    '// Main Banner Script',
+    `<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=YOUR_USER_ID"></script>`,
+    ...(gaId ? ['', '// Google Analytics 4 Integration', `<script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>`, `<script>gtag('config', '${gaId}');</script>`] : []),
+    ...(config.scripts ? [
+      '', '// Custom Scripts',
+      ...(countScripts(config.scripts.strictlyNecessary) > 0 ? [`// Strictly Necessary: ${countScripts(config.scripts.strictlyNecessary)} scripts`] : []),
+      ...(countScripts(config.scripts.trackingPerformance) > 0 ? [`// Tracking/Performance: ${countScripts(config.scripts.trackingPerformance)} scripts`] : []),
+      ...(countScripts(config.scripts.functionality) > 0 ? [`// Functionality: ${countScripts(config.scripts.functionality)} scripts`] : []),
+      ...(countScripts(config.scripts.targetingAdvertising) > 0 ? [`// Targeting/Advertising: ${countScripts(config.scripts.targetingAdvertising)} scripts`] : []),
+    ] : []),
+  ].join('\n')
+
   return (
     <section className="relative bg-muted/30 w-full py-12 sm:py-16 lg:py-24">
       <div className="container mx-auto px-4 sm:px-6">
@@ -828,7 +1017,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Sidebar Navigation */}
             <div className="lg:col-span-2">
-              <div className="sticky top-6">
+              <div className="lg:sticky lg:top-6">
                 {/* Progress */}
                 <div className="mb-6">
                   {builderMode === 'simple' ? (
@@ -889,148 +1078,51 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                 </div>
 
                 {/* Navigation Menu */}
-                <nav className="space-y-1">
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                <nav aria-label="Builder steps">
+                  <div className="mb-3 hidden text-xs font-medium text-muted-foreground lg:block">
                     {builderMode === 'simple' ? 'Quick Setup' : 'Configuration Steps'}
                   </div>
 
                   {builderMode === 'simple' ? (
-                    <>
-                      {simpleSteps.map((step) => {
-                        const StepIcon = step.icon
-                        return (
-                          <button
-                            key={step.id}
-                            onClick={() => handleSimpleStepChange(step.id)}
-                            className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                              activeSimpleStep === step.id
-                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                            }`}
-                          >
-                            <StepIcon className="h-4 w-4" />
-                            <span className="flex-1 text-left">{step.label}</span>
-                          </button>
-                        )
-                      })}
-                      <button
-                        onClick={handleAdvancedToggle}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors mt-3"
-                      >
-                        <Settings className="h-3.5 w-3.5" />
-                        <span>Advanced Settings</span>
-                      </button>
-                    </>
+                    <StepTabs
+                      label="Quick setup steps"
+                      variant="rail"
+                      value={activeSimpleStep}
+                      onChange={(id) => handleSimpleStepChange(id as SimpleStepId)}
+                      items={simpleSteps.map((step) => ({
+                        id: step.id,
+                        label: step.label,
+                        icon: step.icon,
+                        tabId: step.tabs.length === 1 ? `${step.tabs[0]}-tab` : `step-${step.id}-tab`,
+                      }))}
+                    />
                   ) : (
-                    <>
-                  <button
-                    onClick={() => setActiveTab('compliance')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'compliance'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Shield className="h-4 w-4" />
-                    <span className="flex-1 text-left">Compliance</span>
-                    <NewBadge variant="sparkle" size="sm" />
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('design')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'design'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Palette className="h-4 w-4" />
-                    <span className="flex-1 text-left">Design</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('content')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'content'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Type className="h-4 w-4" />
-                    <span className="flex-1 text-left">Content</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('scripts')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'scripts'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Code className="h-4 w-4" />
-                    <span className="flex-1 text-left">Scripts</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('cookie-settings')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'cookie-settings'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Settings className="h-4 w-4" />
-                    <span className="flex-1 text-left">Cookie Settings</span>
-                    <NewBadge variant="sparkle" size="sm" />
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('behavior')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'behavior'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Settings className="h-4 w-4" />
-                    <span className="flex-1 text-left">Behavior</span>
-                    <NewBadge variant="sparkle" size="sm" />
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('analytics')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'analytics'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <BarChart3 className="h-4 w-4" />
-                    <span className="flex-1 text-left">Analytics</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('code')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'code'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Code className="h-4 w-4" />
-                    <span className="flex-1 text-left">Code</span>
-                  </button>
-
-                  <button
-                    onClick={handleAdvancedToggle}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors mt-3"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Simple Mode</span>
-                  </button>
-                    </>
+                    <StepTabs
+                      label="Configuration steps"
+                      variant="rail"
+                      value={activeTab}
+                      onChange={setActiveTab}
+                      items={[
+                        { id: 'compliance', label: 'Compliance', icon: Shield, tabId: 'compliance-tab', showNew: true },
+                        { id: 'design', label: 'Design', icon: Palette, tabId: 'design-tab' },
+                        { id: 'content', label: 'Content', icon: Type, tabId: 'content-tab' },
+                        { id: 'scripts', label: 'Scripts', icon: Code, tabId: 'scripts-tab' },
+                        { id: 'cookie-settings', label: 'Cookie Settings', icon: Settings, tabId: 'cookie-settings-tab', showNew: true },
+                        { id: 'behavior', label: 'Behavior', icon: Settings, tabId: 'behavior-tab', showNew: true },
+                        { id: 'analytics', label: 'Analytics', icon: BarChart3, tabId: 'analytics-tab' },
+                        { id: 'code', label: 'Code', icon: Code, tabId: 'code-tab' },
+                      ]}
+                    />
                   )}
+
+                  <button
+                    type="button"
+                    onClick={handleAdvancedToggle}
+                    className="mt-3 flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {builderMode === 'simple' ? <Settings className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                    <span>{builderMode === 'simple' ? 'Advanced Settings' : 'Simple Mode'}</span>
+                  </button>
                 </nav>
               </div>
             </div>
@@ -1038,7 +1130,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
             {/* Main Content Area */}
             <div className="lg:col-span-6">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-foreground capitalize">
+                <h2 className="text-lg font-medium text-foreground capitalize">
                   {activeTab === 'compliance' ? 'Choose Compliance Framework' :
                    activeTab === 'design' ? 'Customize Appearance' :
                    activeTab === 'content' ? 'Set Text & Messages' :
@@ -1066,20 +1158,14 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     compliance: 'Compliance', design: 'Design', content: 'Text & Labels', behavior: 'Behavior'
                   }
                   return (
-                    <div className="flex space-x-1 bg-muted p-1 rounded-lg mt-3">
-                      {currentStep.tabs.map(tab => (
-                        <button
-                          key={tab}
-                          onClick={() => setActiveTab(tab)}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                            activeTab === tab
-                              ? 'bg-background text-foreground shadow-sm'
-                              : 'text-muted-foreground hover:text-foreground'
-                          }`}
-                        >
-                          {tabLabels[tab] || tab}
-                        </button>
-                      ))}
+                    <div className="mt-3">
+                      <StepTabs
+                        label={`${currentStep.label} sections`}
+                        variant="segment"
+                        value={activeTab}
+                        onChange={setActiveTab}
+                        items={currentStep.tabs.map(tab => ({ id: tab, label: tabLabels[tab] || tab, tabId: `${tab}-tab` }))}
+                      />
                     </div>
                   )
                 })()}
@@ -1089,10 +1175,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
 
               {/* Compliance Tab */}
               <TabsContent value="compliance" className="space-y-6" id="compliance-panel" role="tabpanel" aria-labelledby="compliance-tab">
-                <ComplianceSelector
-                  selectedFramework={config.compliance.framework}
-                  onFrameworkChange={handleComplianceFrameworkChange}
-                />
+                <FrameworkPicker selected={config.compliance.framework} onChange={handleComplianceFrameworkChange} />
               </TabsContent>
 
               {/* Design Tab */}
@@ -1105,7 +1188,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -12, transition: { duration: 0.4 } }}
-                    className="rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/5 p-6 overflow-hidden relative"
+                    className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/5 p-6 overflow-hidden relative"
                   >
                     {/* Animated scan line */}
                     <motion.div
@@ -1131,7 +1214,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-foreground mb-1">
+                        <p className="font-medium text-foreground mb-1">
                           Scanning {(() => { try { return new URL(brandImportUrl.startsWith('http') ? brandImportUrl : `https://${brandImportUrl}`).hostname } catch { return 'your website' } })()}...
                         </p>
 
@@ -1141,12 +1224,12 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <Loader2 className="w-3.5 h-3.5 text-primary animate-spin flex-shrink-0" />
                             ) : brandDiscovery ? (
                               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                                <Shield className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+                                <Shield className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                               </motion.div>
                             ) : (
                               <div className="w-3.5 h-3.5 rounded-full border-2 border-muted flex-shrink-0" />
                             )}
-                            <span className={`text-sm ${isDiscoveringBrand ? 'text-foreground' : brandDiscovery ? 'text-green-700' : 'text-muted-foreground'}`}>
+                            <span className={`text-sm ${isDiscoveringBrand ? 'text-foreground' : brandDiscovery ? 'text-foreground' : 'text-muted-foreground'}`}>
                               {isDiscoveringBrand ? 'Extracting brand colors & fonts...' : brandDiscovery ? `Found ${brandDiscovery.colors.length} colors${brandDiscovery.fonts?.length ? ` & ${brandDiscovery.fonts.length} fonts` : ''}` : 'Brand detection'}
                             </span>
                           </div>
@@ -1156,21 +1239,21 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <Loader2 className="w-3.5 h-3.5 text-primary animate-spin flex-shrink-0" />
                             ) : config.scripts.trackingPerformance.length > 0 || config.scripts.targetingAdvertising.length > 0 ? (
                               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                                <Shield className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+                                <Shield className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                               </motion.div>
                             ) : (
                               <div className="w-3.5 h-3.5 rounded-full border-2 border-muted flex-shrink-0" />
                             )}
-                            <span className={`text-sm ${isScanningScripts ? 'text-foreground' : !isScanningScripts && (config.scripts.trackingPerformance.length > 0 || config.scripts.targetingAdvertising.length > 0) ? 'text-green-700' : 'text-muted-foreground'}`}>
+                            <span className={`text-sm ${isScanningScripts ? 'text-foreground' : !isScanningScripts && (config.scripts.trackingPerformance.length > 0 || config.scripts.targetingAdvertising.length > 0) ? 'text-foreground' : 'text-muted-foreground'}`}>
                               {isScanningScripts ? 'Detecting tracking scripts...' : (config.scripts.trackingPerformance.length + config.scripts.targetingAdvertising.length) > 0 ? `Found ${config.scripts.trackingPerformance.length + config.scripts.targetingAdvertising.length} tracking scripts` : 'Script detection'}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-2.5">
                             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                              <Shield className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+                              <Shield className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                             </motion.div>
-                            <span className="text-sm text-green-700">
+                            <span className="text-sm text-foreground">
                               Compliance set to {config.compliance.framework.toUpperCase()}
                             </span>
                           </div>
@@ -1204,7 +1287,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                           </Button>
                         </div>
                         {brandDiscoveryError && (
-                          <p className="text-sm text-red-500">{brandDiscoveryError}</p>
+                          <p className="text-sm text-destructive">{brandDiscoveryError}</p>
                         )}
                       </div>
 
@@ -1212,7 +1295,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                         <div className="space-y-4 rounded-lg border bg-muted/40 p-4">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <p className="text-sm font-semibold">Detected palette</p>
+                              <p className="text-sm font-medium">Detected palette</p>
                               <p className="text-xs text-muted-foreground">Imported from {brandDiscovery.url}</p>
                             </div>
                             <div className="flex gap-2">
@@ -1221,7 +1304,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                           </div>
 
                           {brandDiscovery.warnings.length > 0 && (
-                            <ul className="space-y-1 text-xs text-amber-600">
+                            <ul className="space-y-1 text-xs text-muted-foreground">
                               {brandDiscovery.warnings.map((warning, index) => (
                                 <li key={index}>⚠️ {warning}</li>
                               ))}
@@ -1251,7 +1334,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
 
                           {brandDiscovery.fonts && brandDiscovery.fonts.length > 0 && (
                             <div className="space-y-2">
-                              <p className="text-sm font-semibold">Detected fonts</p>
+                              <p className="text-sm font-medium">Detected fonts</p>
                               <div className="flex flex-wrap gap-2">
                                 {brandDiscovery.fonts.map((font, index) => (
                                   <Button
@@ -1706,14 +1789,14 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                         <div className="relative">
                           <div className="flex items-center space-x-1 mb-1">
                             <Label htmlFor="preferences-text" className="text-xs">Preferences Button</Label>
-                            <NewBadge variant="glow" size="sm" />
+                            <NewPill />
                           </div>
                           <Input
                             id="preferences-text"
                             value={config.text.preferencesButton}
                             onChange={(e) => updateConfig('text', { preferencesButton: e.target.value })}
                             placeholder="Preferences"
-                            className="mt-1 border-purple-200 focus:border-purple-400 focus:ring-purple-200"
+                            className="mt-1"
                           />
                         </div>
                       </div>
@@ -1759,7 +1842,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                                   reader.readAsDataURL(file)
                                 }
                               }}
-                              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90"
+                              className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary/90"
                             />
                           </div>
                           {config.branding.logo.url && (
@@ -1840,12 +1923,12 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                 </CardHeader>
                 <CardContent className="space-y-6">
                     {/* Cookie Settings Management is mandatory */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
                       <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <p className="text-sm text-blue-800 font-medium">Cookie Settings Management</p>
+                        <div className="w-2 h-2 bg-primary rounded-full"></div>
+                        <p className="text-sm text-foreground font-medium">Cookie Settings Management</p>
                       </div>
-                      <p className="text-xs text-blue-600 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         Required for compliance. Users must be able to manage their cookie preferences after initial consent.
                       </p>
                     </div>
@@ -2208,8 +2291,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       {(config.branding?.footerLink?.style === 'floating' || config.branding?.footerLink?.style === 'both') && (
                         <div className="space-y-3">
                           <h4 className="text-sm font-medium">Floating Button Preview</h4>
-                          <div className="relative border-2 border-dashed border-gray-200 rounded-lg p-8 bg-gray-50 min-h-[200px]">
-                            <div className="text-center text-sm text-gray-500 mb-4">
+                          <div className="relative border-2 border-dashed border-border rounded-lg p-8 bg-muted/40 min-h-[200px]">
+                            <div className="text-center text-sm text-muted-foreground mb-4">
                               Your website content would appear here
                             </div>
                             
@@ -2260,8 +2343,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       {(config.branding?.footerLink?.style === 'inline' || config.branding?.footerLink?.style === 'both') && (
                         <div className="space-y-3">
                           <h4 className="text-sm font-medium">Inline Footer Link Preview</h4>
-                          <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                            <div className="text-xs text-gray-500 mb-2">Footer area:</div>
+                          <div className="border border-border rounded-lg p-4 bg-muted/40">
+                            <div className="text-xs text-muted-foreground mb-2">Footer area:</div>
                             <div 
                               className="inline-block"
                               dangerouslySetInnerHTML={{ 
@@ -2276,9 +2359,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       {(config.branding?.footerLink?.style === 'inline' || config.branding?.footerLink?.style === 'both') && (
                         <div className="space-y-3">
                           <h4 className="text-sm font-medium">Generated HTML Snippet</h4>
-                          <div className="bg-gray-900 text-gray-100 p-3 rounded-lg text-xs font-mono overflow-x-auto">
-                            <pre>{generateInlineFooterLinkHTML(config.branding?.footerLink)}</pre>
-                          </div>
+                          <CodeBlock language="html" showLineNumbers={false}>{generateInlineFooterLinkHTML(config.branding?.footerLink)}</CodeBlock>
                           <Button 
                             variant="outline" 
                             size="sm"
@@ -2293,7 +2374,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       )}
 
                       {!config.branding?.footerLink?.style && (
-                        <div className="text-center text-gray-500 py-8">
+                        <div className="text-center text-muted-foreground py-8">
                           <Settings className="h-8 w-8 mx-auto mb-2 opacity-50" />
                           <p>Select a display style to see preview</p>
                         </div>
@@ -2367,7 +2448,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Strictly Necessary Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Shield className="mr-2 h-4 w-4 text-green-600" />
+                        <Shield className="mr-2 h-4 w-4 text-primary" />
                         Strictly Necessary Scripts
                         {config.scripts.strictlyNecessary.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -2402,8 +2483,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-primary text-sm font-medium">
+                                      <div className="w-2 h-2 bg-primary rounded-full motion-safe:animate-pulse"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -2471,7 +2552,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                                         : 'Body Code (placed after <body> tag) - Optional'}
                                     </Label>
                                     {(script.name.toLowerCase().includes('google tag manager') || script.name.toLowerCase().includes('gtm')) && (
-                                      <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                      <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                         <Info className="h-3 w-3 mr-1" />
                                         Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                       </p>
@@ -2525,7 +2606,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                                     <Label className="text-xs text-muted-foreground mb-1 block">
                                       Body Code (Step 2: Paste after &lt;body&gt; tag - Required for GTM)
                                     </Label>
-                                    <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                    <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                       <Info className="h-3 w-3 mr-1" />
                                       Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                     </p>
@@ -2577,7 +2658,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Functionality Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Settings className="mr-2 h-4 w-4 text-blue-600" />
+                        <Settings className="mr-2 h-4 w-4 text-primary" />
                         Functionality Scripts
                         {config.scripts.functionality.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -2612,8 +2693,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-primary text-sm font-medium">
+                                      <div className="w-2 h-2 bg-primary rounded-full motion-safe:animate-pulse"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -2743,7 +2824,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Tracking & Performance Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <BarChart3 className="mr-2 h-4 w-4 text-yellow-600" />
+                        <BarChart3 className="mr-2 h-4 w-4 text-primary" />
                         Tracking & Performance Scripts
                         {config.scripts.trackingPerformance.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -2778,8 +2859,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-primary text-sm font-medium">
+                                      <div className="w-2 h-2 bg-primary rounded-full motion-safe:animate-pulse"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -2892,7 +2973,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                                       : 'Body Code (placed after <body> tag) - Optional'}
                                   </Label>
                                   {(script.name.toLowerCase().includes('google tag manager') || script.name.toLowerCase().includes('gtm')) && (
-                                    <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                    <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                       <Info className="h-3 w-3 mr-1" />
                                       Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                     </p>
@@ -2946,7 +3027,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Targeting & Advertising Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Target className="mr-2 h-4 w-4 text-red-600" />
+                        <Target className="mr-2 h-4 w-4 text-primary" />
                         Targeting & Advertising Scripts
                         {config.scripts.targetingAdvertising.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -2981,8 +3062,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-primary text-sm font-medium">
+                                      <div className="w-2 h-2 bg-primary rounded-full motion-safe:animate-pulse"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -3118,7 +3199,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle>Banner Behavior</CardTitle>
-                      <NewBadge variant="sparkle" size="sm" />
+                      <NewPill />
                     </div>
                     <CardDescription>Configure how the banner behaves and interacts with users</CardDescription>
                   </CardHeader>
@@ -3141,9 +3222,9 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       <Label htmlFor="dismiss-scroll">Dismiss on scroll</Label>
                     </div>
 
-                    <div className="relative p-3 rounded-lg bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100">
+                    <div className="relative p-3 rounded-lg border border-border bg-muted/40">
                       <div className="absolute top-2 right-2">
-                        <NewBadge variant="pulse" size="sm" />
+                        <NewPill />
                       </div>
                       <div className="flex items-center space-x-2 pr-16">
                         <Switch
@@ -3155,8 +3236,8 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                           Show preferences button
                         </Label>
                       </div>
-                      <p className="text-xs text-purple-600 mt-2 ml-6">
-                        ✨ Enables the advanced preferences modal with cookie category toggles
+                      <p className="text-xs text-muted-foreground mt-2 ml-6">
+                        Enables the advanced preferences modal with cookie category toggles
                       </p>
                     </div>
 
@@ -3270,9 +3351,9 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                       </div>
                     </div>
 
-                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                      <h4 className="font-medium text-blue-900 mb-2">Performance Benefits</h4>
-                      <ul className="text-sm text-blue-800 space-y-1">
+                    <div className="p-4 bg-muted/40 rounded-lg border border-border">
+                      <h4 className="font-medium text-foreground mb-2">Performance Benefits</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
                         <li>• <strong>Faster LCP:</strong> Deferred scripts don't block page rendering</li>
                         <li>• <strong>Better INP:</strong> Scripts load during idle time</li>
                         <li>• <strong>Reduced CLS:</strong> Inline CSS prevents layout shifts</li>
@@ -3301,10 +3382,10 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     </div>
 
                     {/* Google Analytics 4 Configuration */}
-                    <div className="space-y-4 p-4 border rounded-lg bg-blue-50">
+                    <div className="space-y-4 p-4 border border-border rounded-lg bg-muted/40">
                       <div className="flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5 text-blue-600" />
-                        <h3 className="font-semibold text-blue-900">Google Analytics 4</h3>
+                        <BarChart3 className="w-5 h-5 text-primary" />
+                        <h3 className="font-medium text-foreground">Google Analytics 4</h3>
                       </div>
                       
                       <div className="flex items-center space-x-2">
@@ -3441,13 +3522,13 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {/* GA4 Status */}
-                    <div className={`p-4 rounded-lg border ${config.integrations?.googleAnalytics?.measurementId ? 'bg-gradient-to-r from-blue-50 to-green-50 border-green-200' : 'bg-gradient-to-r from-blue-50 to-gray-50 border-gray-200'}`}>
+                    <div className={`p-4 rounded-lg border ${config.integrations?.googleAnalytics?.measurementId ? 'bg-primary/5 border-primary/20' : 'bg-muted/40 border-border'}`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
-                          <div className={`w-3 h-3 rounded-full ${config.integrations?.googleAnalytics?.measurementId ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                          <div className={`w-3 h-3 rounded-full ${config.integrations?.googleAnalytics?.measurementId ? 'bg-primary' : 'bg-muted-foreground/50'}`}></div>
                           <div>
-                            <h3 className="font-semibold text-gray-900">Google Analytics 4</h3>
-                            <p className="text-sm text-gray-600">
+                            <h3 className="font-medium text-foreground">Google Analytics 4</h3>
+                            <p className="text-sm text-muted-foreground">
                               {config.integrations?.googleAnalytics?.measurementId 
                                 ? '✅ Configured and ready' 
                                 : '⚠️ Add your Measurement ID below'}
@@ -3577,41 +3658,12 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Generated Code Preview */}
                     <div>
                       <Label className="text-sm font-medium mb-2 block">Generated Code Preview</Label>
-                      <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
-                        <div className="text-green-400 mb-2">// Main Banner Script</div>
-                        <div className="text-blue-400">{`<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=YOUR_USER_ID"></script>`}</div>
-                        
-                        {config.integrations?.googleAnalytics?.measurementId && (
-                          <>
-                            <div className="text-green-400 mt-4 mb-2">// Google Analytics 4 Integration</div>
-                            <div className="text-yellow-400">{`<script async src="https://www.googletagmanager.com/gtag/js?id=${config.integrations.googleAnalytics.measurementId}"></script>`}</div>
-                            <div className="text-purple-400">{`<script>gtag('config', '${config.integrations.googleAnalytics.measurementId}');</script>`}</div>
-                          </>
-                        )}
-                        
-                        {config.scripts && (
-                          <>
-                            <div className="text-green-400 mt-4 mb-2">// Custom Scripts</div>
-                            {config.scripts.strictlyNecessary?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-blue-400">// Strictly Necessary: {config.scripts.strictlyNecessary.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.trackingPerformance?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-yellow-400">// Tracking/Performance: {config.scripts.trackingPerformance.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.functionality?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-purple-400">// Functionality: {config.scripts.functionality.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.targetingAdvertising?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-red-400">// Targeting/Advertising: {config.scripts.targetingAdvertising.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                          </>
-                        )}
-                      </div>
+                      <CodeBlock language="html" showLineNumbers={false} showCopyButton={false}>{generatedPreviewCode}</CodeBlock>
                     </div>
 
                     {/* Actions */}
                     <div className="pt-4 border-t">
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-muted-foreground">
                         {config.integrations?.googleAnalytics?.measurementId 
                           ? 'Your GA4 integration is configured and will track consent events.' 
                           : 'Enter your GA4 Measurement ID above to enable tracking.'}
@@ -3623,8 +3675,17 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
 
               {/* Code Tab - Blocked */}
               <TabsContent value="code" className="space-y-6" id="code-panel" role="tabpanel" aria-labelledby="code-tab">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">Example</span>
+                    <span className="text-xs text-muted-foreground">Your real code appears after you create a free account.</span>
+                  </div>
+                  <CodeBlock language="html" showLineNumbers={false} showCopyButton={false} windowChrome className="shadow-sm">
+                    {`<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=YOUR_USER_ID"></script>`}
+                  </CodeBlock>
+                </div>
                 {showSignupPrompt ? (
-                  <Card id="signup-prompt" className="border-2 border-primary/20">
+                  <Card id="signup-prompt" className="border border-primary/30">
                     <CardHeader>
                       <CardTitle className="flex items-center">
                         <Gift className="mr-2 h-5 w-5 text-primary" />
@@ -3644,7 +3705,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     </CardContent>
                   </Card>
                 ) : (
-                  <Card className="border-2 border-dashed">
+                  <Card className="border border-dashed">
                     <CardHeader>
                       <CardTitle className="flex items-center">
                         <ArrowRight className="mr-2 h-5 w-5 text-muted-foreground" />
@@ -3668,28 +3729,35 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
 
             {/* Live Preview Area */}
             <div className="lg:col-span-4">
-              <div className="sticky top-6">
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center">
-                        <Eye className="mr-2 h-5 w-5" />
-                        Live Preview
-                      </CardTitle>
-                      {config.behavior.showPreferences && (
-                        <NewBadge variant="sparkle" size="sm" />
-                      )}
-                    </div>
-                    {config.behavior.showPreferences && (
-                      <CardDescription className="text-purple-600">
-                        ✨ Try clicking the "Preferences" button to see the new modal!
-                      </CardDescription>
-                    )}
-                  </CardHeader>
-                  <CardContent>
-                    <BannerPreview config={config} />
-                  </CardContent>
-                </Card>
+              <div className="lg:sticky lg:top-6">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="flex items-center text-sm font-medium text-foreground">
+                    <Eye className="mr-2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    Live Preview
+                  </h3>
+                  {config.behavior.showPreferences && <NewPill />}
+                </div>
+                {config.behavior.showPreferences && (
+                  <p className="mb-3 text-sm text-muted-foreground">
+                    Try clicking the "Preferences" button to see the new modal!
+                  </p>
+                )}
+                <div className="theme-light overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-md">
+                  <div className="flex h-10 items-center gap-2 border-b border-border bg-muted px-4">
+                    <span className="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
+                    <span className="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
+                    <span className="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true" />
+                    <span className="mx-auto min-w-0 max-w-[60%] truncate rounded-md bg-background px-3 py-0.5 font-mono text-xs text-muted-foreground">
+                      {siteHost(brandImportUrl)}
+                    </span>
+                    <span className="rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                      Example
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <PreviewMemo config={deferredConfig} />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

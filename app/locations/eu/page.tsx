@@ -8,13 +8,13 @@ import { Footer } from '@/components/landing/footer'
 import { MapPin, Shield, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, FileText, Scale, Building, Flag } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'What Is the EU Cookie Law? ePrivacy Directive (2026)',
+  title: 'What Is the EU Cookie Law? ePrivacy Directive (2027)',
   description:
     'The EU cookie law is the ePrivacy Directive. Non-essential cookies need consent before they are stored or read. The six GDPR consent rules are on the GDPR cookie consent page.',
   keywords:
     'eu cookie law, eu cookie directive, eu cookie compliance, eu cookie consent, eprivacy directive, cookie law eu, gdpr cookie consent',
   openGraph: {
-    title: 'What Is the EU Cookie Law? ePrivacy Directive (2026)',
+    title: 'What Is the EU Cookie Law? ePrivacy Directive (2027)',
     description:
       'The EU cookie law is the ePrivacy Directive. Non-essential cookies need consent before they are stored or read.',
     type: 'article',
@@ -68,7 +68,7 @@ export default function EUCompliancePage() {
                 EU Privacy Law Landscape
               </h2>
               <p className="text-xl text-gray-600">
-                Understanding the comprehensive EU privacy framework across 27 member states
+                How the EU privacy rules work across 27 member states
               </p>
             </div>
 
@@ -82,7 +82,7 @@ export default function EUCompliancePage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">
-                    General Data Protection Regulation - EU's comprehensive data protection law governing personal data processing across all member states.
+                    General Data Protection Regulation - EU's data protection law governing personal data processing across all member states.
                   </p>
                 </CardContent>
               </Card>
@@ -170,7 +170,7 @@ export default function EUCompliancePage() {
                 GDPR Cookie Consent Requirements
               </h2>
               <p className="text-xl text-gray-600">
-                Understanding GDPR's comprehensive approach to cookie consent and data protection
+                How GDPR approaches cookie consent and data protection
               </p>
             </div>
 
@@ -821,7 +821,7 @@ export default function EUCompliancePage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <span className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">2</span>
-                    Implement GDPR-Compliant Cookie Consent
+                    Set Up GDPR Cookie Consent
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -842,16 +842,16 @@ export default function EUCompliancePage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <span className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">3</span>
-                    Create EU-Compliant Privacy Documentation
+                    Create Your EU Privacy Documentation
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 mb-4">
-                    Develop comprehensive privacy documentation:
+                    Write your privacy documentation:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
-                    <li>Draft GDPR-compliant privacy notice</li>
-                    <li>Create comprehensive cookie policy</li>
+                    <li>Draft a privacy notice that covers GDPR</li>
+                    <li>Create a cookie policy</li>
                     <li>Develop data processing records</li>
                     <li>Prepare consent withdrawal procedures</li>
                     <li>Establish data protection impact assessments</li>

@@ -19,7 +19,6 @@ export function UsLawsBento() {
     <section className="bg-background py-20 lg:py-24">
       <div className="container mx-auto max-w-7xl px-6">
         <SectionHead
-          eyebrow="US requirements"
           title={
             <>
               What a US banner

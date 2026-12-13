@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'react-hot-toast'
 
 interface ApiKeyEntry {
@@ -120,11 +122,13 @@ export default function ExtensionSettingsPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="relative mx-auto h-10 w-10">
-            <div className="absolute inset-0 rounded-full border-2 border-muted" />
-            <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
+        <div className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading extension settings">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-72 max-w-full" />
           </div>
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-56 w-full" />
         </div>
       </DashboardLayout>
     )
@@ -132,19 +136,16 @@ export default function ExtensionSettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-8">
+      <div className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[{ label: 'My Privacy' }, { label: 'Extension Settings' }]} />
 
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Extension Settings</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage your Chrome extension connection and API keys.</p>
-        </div>
+        <PageHeader title="Extension Settings" description="Manage your Chrome extension connection and API keys." />
 
         {/* Extension Connection */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
                 <Puzzle className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -160,7 +161,7 @@ export default function ExtensionSettingsPage() {
           <CardContent>
             {activeKeys.length > 0 ? (
               <div className="flex items-center gap-2 text-sm">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
                 <span className="text-muted-foreground">
                   Last used {relativeTime(activeKeys.reduce((latest, k) =>
                     !latest || (k.last_used_at && k.last_used_at > latest) ? k.last_used_at : latest, null as string | null
@@ -176,9 +177,9 @@ export default function ExtensionSettingsPage() {
         </Card>
 
         {/* API Keys */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-base">API Keys</CardTitle>
                 <CardDescription className="text-xs">Generate keys to connect your Chrome extension. Max 3 active keys.</CardDescription>
@@ -193,8 +194,10 @@ export default function ExtensionSettingsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {activeKeys.length === 0 && !newKey && (
-              <div className="text-center py-8 text-muted-foreground">
-                <Key className="h-8 w-8 mx-auto mb-2 opacity-30" />
+              <div className="flex flex-col items-center py-8 text-center text-muted-foreground">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <Key className="h-5 w-5" aria-hidden="true" />
+                </div>
                 <p className="text-sm">No API keys yet. Generate one to connect the extension.</p>
               </div>
             )}
@@ -212,7 +215,7 @@ export default function ExtensionSettingsPage() {
                   <span className="text-xs text-muted-foreground hidden sm:inline">
                     {key.last_used_at ? `Used ${relativeTime(key.last_used_at)}` : 'Never used'}
                   </span>
-                  <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setRevokeTarget(key)}>
+                  <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" aria-label={`Revoke key ${key.prefix}`} onClick={() => setRevokeTarget(key)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -221,7 +224,7 @@ export default function ExtensionSettingsPage() {
 
             {revokedKeys.length > 0 && (
               <details className="mt-4">
-                <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
+                <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {revokedKeys.length} revoked key{revokedKeys.length > 1 ? 's' : ''}
                 </summary>
                 <div className="mt-2 space-y-2">
@@ -229,7 +232,7 @@ export default function ExtensionSettingsPage() {
                     <div key={key.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 opacity-50">
                       <Key className="h-4 w-4 text-muted-foreground" />
                       <span className="text-xs font-mono">{key.prefix}****</span>
-                      <Badge variant="outline" className="text-[10px]">Revoked</Badge>
+                      <Badge variant="outline" className="font-sans text-[11px] normal-case tracking-normal">Revoked</Badge>
                     </div>
                   ))}
                 </div>
@@ -239,7 +242,7 @@ export default function ExtensionSettingsPage() {
         </Card>
 
         {/* Data Management */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">Data Management</CardTitle>
             <CardDescription className="text-xs">Export or delete your privacy data.</CardDescription>
@@ -273,13 +276,13 @@ export default function ExtensionSettingsPage() {
 
             <Button variant="outline" className="w-full" onClick={copyToClipboard}>
               {copied ? (
-                <><CheckCircle className="h-4 w-4 mr-2 text-green-500" /> Copied!</>
+                <><CheckCircle className="h-4 w-4 mr-2 text-primary" /> Copied!</>
               ) : (
                 <><Copy className="h-4 w-4 mr-2" /> Copy to clipboard</>
               )}
             </Button>
 
-            <label className="flex items-center gap-2 mt-3 text-sm cursor-pointer">
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={savedConfirmed} onChange={(e) => setSavedConfirmed(e.target.checked)} className="rounded" />
               I have saved my API key
             </label>

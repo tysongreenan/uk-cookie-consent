@@ -64,7 +64,7 @@ const faqData = [
   },
   {
     question: "Is Cookiebot really free?",
-    answer: "Cookiebot offers a limited free tier for websites with fewer than 100 subpages and very basic features. For any real website, you will need a paid plan starting at $9/month. Cookie-Banner.ca offers a free plan that includes 1 banner, 7 layouts, and unlimited pages — though it includes \"Powered by\" branding. The Pro plan ($99 one-time) removes branding and adds unlimited banners, 14 layouts, analytics, and team features."
+    answer: "Cookiebot offers a limited free tier for websites with fewer than 100 subpages and very basic features. For any real website, you will need a paid plan starting at $9/month. Cookie-Banner.ca offers a free plan that includes 1 banner, 7 layouts, and unlimited pages, with \"Powered by\" branding. Pro ($99 one-time or $99 a year) removes the branding and adds unlimited banners, 14 layouts, analytics and team features."
   },
   {
     question: "How do I migrate from Cookiebot to Cookie-Banner.ca?",
@@ -84,15 +84,15 @@ const faqData = [
   },
   {
     question: "Cookiebot vs OneTrust: which is better for small businesses?",
-    answer: "OneTrust is an enterprise-grade privacy platform with pricing typically starting at several thousand dollars per year. Cookiebot is much cheaper ($9-199/month) but still uses monthly subscriptions. For small businesses, both are overkill. Cookie-Banner.ca offers a free plan for basic needs or a $99 one-time Pro plan for advanced features like analytics and unlimited banners — no enterprise sales calls required."
+    answer: "OneTrust is a large enterprise privacy platform, with pricing that typically starts at several thousand dollars a year. Cookiebot is much cheaper ($9-199/month) but still uses monthly subscriptions. For small businesses, both are overkill. Cookie-Banner.ca offers a free plan for basic needs or Pro for $99 one-time or $99 a year, which adds analytics and unlimited banners. There are no sales calls."
   },
   {
     question: "Does Cookiebot work with React or Next.js?",
-    answer: "Cookiebot can be added to React or Next.js applications, but it requires manual integration — there is no official React package or hook. You need to embed the Cookiebot script tag and handle consent callbacks yourself. Cookie-Banner.ca also works with React and Next.js via a simple script tag, with dedicated integration guides for both App Router and Pages Router setups."
+    answer: "Cookiebot can be added to React or Next.js applications, but it needs manual integration, and there is no official React package or hook. You need to embed the Cookiebot script tag and handle consent callbacks yourself. Cookie-Banner.ca also works with React and Next.js with one script tag, and has integration guides for both App Router and Pages Router setups."
   },
   {
     question: "Is Cookiebot GDPR and PIPEDA compliant?",
-    answer: "Cookiebot is well-established for GDPR compliance in the EU. For Canadian regulations like PIPEDA and Quebec's Law 25, Cookiebot supports the basic consent framework but does not offer dedicated Canadian compliance modes. Cookie-Banner.ca was built for the Canadian market with native PIPEDA and Law 25 support, including bilingual French/English banners."
+    answer: "Cookiebot is well-established for GDPR compliance in the EU. For Canadian regulations like PIPEDA and Quebec's Law 25, Cookiebot supports the basic consent framework but does not offer dedicated Canadian compliance modes. Cookie-Banner.ca was built in Canada and has a PIPEDA mode, a Quebec Law 25 geo rule (Pro) and French and English banners."
   },
   {
     question: "Can I use a free Cookiebot alternative for a commercial website?",
@@ -100,7 +100,7 @@ const faqData = [
   },
   {
     question: "What happens to my consent data if I switch from Cookiebot?",
-    answer: "When you switch from Cookiebot to Cookie-Banner.ca, existing visitors will see your new cookie banner and be asked for consent again. This is normal and expected — the new banner will collect fresh consent that meets current regulatory requirements. There is no need to migrate historical consent data, as each consent management platform stores consent independently."
+    answer: "When you switch from Cookiebot to Cookie-Banner.ca, existing visitors will see your new cookie banner and be asked for consent again. This is normal. The new banner collects fresh consent. There is no need to migrate historical consent data, as each consent management platform stores consent independently."
   },
 ]
 
@@ -242,8 +242,8 @@ export default function CookiebotAlternativePage() {
                     { feature: "Monthly cost", ours: "Free / $99 one-time", cookiebot: "$9–$199/mo", cookieyes: "$10–$49/mo", complianz: "$49/yr (WP only)" },
                     { feature: "Annual cost", ours: "$0 or $99 total", cookiebot: "$108–$2,388/yr", cookieyes: "$120–$588/yr", complianz: "$49/yr" },
                     { feature: "Free plan pages", ours: "Unlimited", cookiebot: "100 subpages", cookieyes: "100 pages", complianz: "N/A" },
-                    { feature: "GDPR compliant", ours: true, cookiebot: true, cookieyes: true, complianz: true },
-                    { feature: "CCPA compliant", ours: true, cookiebot: true, cookieyes: true, complianz: true },
+                    { feature: "GDPR mode", ours: true, cookiebot: true, cookieyes: true, complianz: true },
+                    { feature: "CCPA mode", ours: true, cookiebot: true, cookieyes: true, complianz: true },
                     { feature: "PIPEDA / Law 25", ours: true, cookiebot: "Limited", cookieyes: false, complianz: false },
                     { feature: "Google Consent Mode v2", ours: true, cookiebot: true, cookieyes: true, complianz: "Partial" },
                     { feature: "Script size", ours: "About 28 KB gzipped", cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "Plugin-based" },
@@ -684,7 +684,7 @@ export default function CookiebotAlternativePage() {
                 className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground"
               >
                 <p>
-                  <strong className="text-foreground">CookieYes</strong> (formerly Cookie Law Info) is Cookiebot&apos;s closest direct competitor. Both offer GDPR-compliant cookie banners with automatic scanning, but they differ in pricing and approach.
+                  <strong className="text-foreground">CookieYes</strong> (formerly Cookie Law Info) is Cookiebot&apos;s closest direct competitor. Both offer cookie banners with GDPR settings and cookie scanning, but they differ in pricing and approach.
                 </p>
 
                 <h3 className="font-heading text-foreground">Pricing Comparison</h3>
@@ -846,7 +846,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Developer Experience</h3>
                 <p>
-                  Cookiebot requires creating an account, configuring domains, and embedding a domain-specific script. Changes require logging into the Cookiebot dashboard. Cookie-Banner.ca offers a <Link href="/builder" className="text-primary underline hover:no-underline">visual banner builder</Link> where you can design your banner, click &ldquo;Push Live,&rdquo; and see changes reflected immediately — no code changes or redeployment needed. Integration guides are available for <Link href="/integrations/react" className="text-primary underline hover:no-underline">React</Link>, <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify</Link>, <Link href="/integrations/wordpress" className="text-primary underline hover:no-underline">WordPress</Link>, and more.
+                  Cookiebot requires creating an account, configuring domains, and embedding a domain-specific script. Changes require logging into the Cookiebot dashboard. Cookie-Banner.ca offers a <Link href="/builder" className="text-primary underline hover:no-underline">visual banner builder</Link> where you can design your banner, click &ldquo;Push Live,&rdquo; and see the change on your site right away, with no code change or redeploy. Integration guides are available for <Link href="/integrations/react" className="text-primary underline hover:no-underline">React</Link>, <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify</Link>, <Link href="/integrations/wordpress" className="text-primary underline hover:no-underline">WordPress</Link>, and more.
                 </p>
               </motion.div>
 
@@ -877,7 +877,7 @@ export default function CookiebotAlternativePage() {
                       { category: "Google Consent Mode v2", cookiebot: "Yes", ours: "Yes" },
                       { category: "IAB TCF 2.2", cookiebot: "Yes", ours: "Yes" },
                       { category: "Visual Banner Builder", cookiebot: "Limited", ours: "Full builder + live preview" },
-                      { category: "Live Updates", cookiebot: "Dashboard only", ours: "Push Live — instant" },
+                      { category: "Live Updates", cookiebot: "Dashboard only", ours: "Push Live, within seconds" },
                       { category: "Platform Support", cookiebot: "All platforms", ours: "All platforms" },
                     ].map((row, i) => (
                       <tr key={i} className={`border-b border-border ${i % 2 === 1 ? 'bg-muted/30' : ''}`}>
@@ -902,7 +902,7 @@ export default function CookiebotAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: Cookiebot vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      Cookiebot is a well-established platform with broad enterprise features. But for small to mid-size businesses, agencies, and developers who want a lightweight, affordable cookie consent solution with Canadian compliance built in, Cookie-Banner.ca offers better value — especially with its free plan and one-time Pro pricing.
+                      Cookiebot is a well-established platform with broad enterprise features. But for small to mid-size businesses, agencies, and developers who want a lightweight, affordable cookie consent tool with Canadian settings, Cookie-Banner.ca is better value, especially with its free plan and one-time Pro price.
                     </p>
                   </div>
                 </div>

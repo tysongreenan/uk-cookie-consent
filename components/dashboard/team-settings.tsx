@@ -38,6 +38,8 @@ import {
 import { toast } from 'react-hot-toast'
 import { InviteMemberModal } from './invite-member-modal'
 import { invitationsFromApiResponse, type MappedInvitation } from '@/lib/team-invitations'
+import { PageHeader } from './page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface TeamMember {
   id: string
@@ -211,76 +213,74 @@ export function TeamSettings() {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'owner':
-        return <Crown className="h-4 w-4 text-purple-600" />
+        return <Crown className="h-4 w-4 text-primary" />
       case 'admin':
-        return <Shield className="h-4 w-4 text-blue-600" />
+        return <Shield className="h-4 w-4 text-primary" />
       case 'editor':
-        return <Edit className="h-4 w-4 text-green-600" />
+        return <Edit className="h-4 w-4 text-muted-foreground" />
       case 'viewer':
-        return <Eye className="h-4 w-4 text-gray-600" />
+        return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
-        return <Users className="h-4 w-4 text-gray-600" />
+        return <Users className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
       case 'owner':
-        return 'bg-purple-100 text-purple-800 border-purple-200'
+        return 'bg-primary/10 text-primary border-primary/20'
       case 'admin':
-        return 'bg-blue-100 text-blue-800 border-blue-200'
+        return 'bg-primary/5 text-foreground border-primary/20'
       case 'editor':
-        return 'bg-green-100 text-green-800 border-green-200'
+        return 'bg-muted text-foreground border-border'
       case 'viewer':
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
     }
   }
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Clock className="h-4 w-4 text-yellow-600" />
+        return <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
       case 'accepted':
-        return <CheckCircle className="h-4 w-4 text-green-600" />
+        return <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
       case 'expired':
-        return <XCircle className="h-4 w-4 text-red-600" />
+        return <XCircle className="h-4 w-4 text-destructive" />
       default:
-        return <Clock className="h-4 w-4 text-gray-600" />
+        return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200'
+        return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900'
       case 'accepted':
-        return 'bg-green-100 text-green-800 border-green-200'
+        return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-900'
       case 'expired':
-        return 'bg-red-100 text-red-800 border-red-200'
+        return 'bg-destructive/10 text-destructive border-destructive/20'
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
     }
   }
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Team Settings</h1>
-            <p className="text-gray-600">Manage your workspace members and invitations</p>
-          </div>
-        </div>
+      <div className="space-y-6" role="status" aria-label="Loading team settings">
+        <PageHeader title="Team Settings" description="Manage your workspace members and invitations" />
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-6">
-                <div className="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              </CardContent>
-            </Card>
+            <div key={i} className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-56" />
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -289,26 +289,22 @@ export function TeamSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Team Settings</h1>
-          <p className="text-gray-600">Manage your workspace members and invitations</p>
-        </div>
-        <Button 
-          onClick={() => setShowInviteModal(true)}
-          className="flex items-center space-x-2"
-        >
-          <UserPlus className="h-4 w-4" />
-          <span>Invite Member</span>
-        </Button>
-      </div>
+      <PageHeader
+        title="Team Settings"
+        description="Manage your workspace members and invitations"
+        actions={
+          <Button onClick={() => setShowInviteModal(true)} className="gap-2">
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            <span>Invite Member</span>
+          </Button>
+        }
+      />
 
       {/* Workspace Info */}
       {teamInfo && (
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
+            <CardTitle className="flex items-center space-x-2 text-lg">
               <Users className="h-5 w-5" />
               <span>{teamInfo.name}</span>
             </CardTitle>
@@ -320,46 +316,48 @@ export function TeamSettings() {
       )}
 
       {/* Current Members */}
-      <Card>
+      <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Current Members</CardTitle>
+          <CardTitle className="text-lg">Current Members</CardTitle>
           <CardDescription>
             People who have access to this workspace
           </CardDescription>
         </CardHeader>
         <CardContent>
           {members.length === 0 ? (
-            <div className="text-center py-6 text-gray-500">
-              <Users className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+            <div className="flex flex-col items-center py-6 text-center text-muted-foreground">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </div>
               <p className="text-sm">No members loaded</p>
             </div>
           ) : (
             <div className="space-y-4">
               {members.map((member) => (
-              <div key={member.id} className="flex items-center justify-between p-4 border rounded-lg">
+              <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-4 transition-colors hover:bg-muted/40">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center">
-                    <span className="text-sm font-medium text-gray-600">
+                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                    <span className="text-sm font-medium text-muted-foreground">
                       {member.user.name?.charAt(0) || member.user.email.charAt(0)}
                     </span>
                   </div>
                   <div>
                     <p className="font-medium">{member.user.name || 'Unknown User'}</p>
-                    <p className="text-sm text-gray-600">{member.user.email}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-sm text-muted-foreground">{member.user.email}</p>
+                    <p className="text-xs text-muted-foreground">
                       Joined {new Date(member.joined_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Badge className={getRoleBadgeColor(member.role)}>
+                  <Badge className={`font-sans text-xs normal-case tracking-normal capitalize ${getRoleBadgeColor(member.role)}`}>
                     {getRoleIcon(member.role)}
                     <span className="ml-1">{member.role}</span>
                   </Badge>
                   {member.role !== 'owner' && teamInfo?.userRole === 'owner' && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" aria-label={`Actions for ${member.user.name || member.user.email}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -378,7 +376,7 @@ export function TeamSettings() {
                         </DropdownMenuItem>
                         <DropdownMenuItem 
                           onClick={() => handleRemoveMember(member.id)}
-                          className="text-red-600"
+                          className="text-destructive focus:text-destructive"
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
                           Remove Member
@@ -395,23 +393,25 @@ export function TeamSettings() {
       </Card>
 
       {/* Pending Invitations */}
-      <Card>
+      <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Pending Invitations</CardTitle>
+          <CardTitle className="text-lg">Pending Invitations</CardTitle>
           <CardDescription>
             Invitations that haven&apos;t been accepted yet
           </CardDescription>
         </CardHeader>
         <CardContent>
           {pendingInvitations.length === 0 ? (
-            <div className="text-center py-6 text-gray-500">
-              <UserPlus className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+            <div className="flex flex-col items-center py-6 text-center text-muted-foreground">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <UserPlus className="h-5 w-5" aria-hidden="true" />
+              </div>
               <p className="text-sm">No pending invitations</p>
               <Button
-                variant="link"
+                variant="outline"
                 size="sm"
                 onClick={() => setShowInviteModal(true)}
-                className="mt-1"
+                className="mt-3"
               >
                 Invite someone to your workspace
               </Button>
@@ -421,25 +421,25 @@ export function TeamSettings() {
               {pendingInvitations.map((invitation) => (
                 <div key={invitation.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border rounded-lg gap-3">
                   <div className="flex items-center space-x-3 min-w-0">
-                    <div className="h-10 w-10 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <UserPlus className="h-5 w-5 text-gray-600" />
+                    <div className="h-10 w-10 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                      <UserPlus className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium truncate">{invitation.email}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         Invited {new Date(invitation.created_at).toLocaleDateString()}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         Expires {new Date(invitation.expires_at).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center flex-wrap gap-2 sm:flex-nowrap">
-                    <Badge className={getStatusBadgeColor(invitation.status)}>
+                    <Badge className={`font-sans text-xs normal-case tracking-normal capitalize ${getStatusBadgeColor(invitation.status)}`}>
                       {getStatusIcon(invitation.status)}
                       <span className="ml-1">{invitation.status}</span>
                     </Badge>
-                    <Badge className={getRoleBadgeColor(invitation.role)}>
+                    <Badge className={`font-sans text-xs normal-case tracking-normal capitalize ${getRoleBadgeColor(invitation.role)}`}>
                       {getRoleIcon(invitation.role)}
                       <span className="ml-1">{invitation.role}</span>
                     </Badge>

@@ -2,6 +2,11 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { BrandTile } from '@/components/integrations/brand-logos'
+import { InnerHero } from '@/components/integrations/inner-hero'
+import { IntegrationFinalCta } from '@/components/integrations/final-cta'
+import { CodeWindow } from '@/components/integrations/code-window'
+import { Pill } from '@/components/integrations/pill'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -76,7 +81,7 @@ export default function GTMIntegrationPage() {
   const faqData = [
     {
       question: "What is Google Tag Manager Consent Mode V2 and why does it matter?",
-      answer: "Consent Mode V2 is Google's updated framework for handling user consent signals in GA4, Google Ads, and other Google services. Since March 2024, Google requires Consent Mode V2 for any site running Google Ads in the EU. Without it, your conversion data is incomplete and your remarketing audiences stop growing. Our cookie banner sends the correct consent signals to GTM automatically."
+      answer: "Consent Mode V2 is Google's updated framework for handling user consent signals in GA4, Google Ads, and other Google services. Since March 2024, Google requires Consent Mode V2 for any site running Google Ads in the EU. Without it, your conversion data is incomplete and your remarketing audiences stop growing. Our cookie banner sends consent signals to GTM."
     },
     {
       question: "How do I set up cookie consent in Google Tag Manager?",
@@ -92,11 +97,11 @@ export default function GTMIntegrationPage() {
     },
     {
       question: "What happens to my Google Ads data if users deny consent?",
-      answer: "With Consent Mode V2, Google uses behavioral modeling to estimate conversions from users who denied consent. You still get directional conversion data without violating privacy regulations. Without Consent Mode V2, you lose that data entirely. Our banner ensures the correct consent signals are always sent to Google."
+      answer: "With Consent Mode V2, Google uses behavioral modeling to estimate conversions from users who denied consent. You still get estimated conversion data. Without Consent Mode V2, you lose that data. Our banner sends consent signals to Google when the visitor chooses."
     },
     {
       question: "How much does GTM cookie consent setup cost?",
-      answer: "Our cookie banner is $99 one-time for the Pro plan. There are no monthly fees, no per-pageview charges, and no usage limits. The free plan lets you build and test your banner. The Pro plan includes unlimited pageviews, custom branding, Consent Mode V2 support, and priority support."
+      answer: "Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner. Pro removes the one-banner limit and adds branding removal and priority support."
     },
   ]
 
@@ -124,63 +129,13 @@ export default function GTMIntegrationPage() {
 
       <main>
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-background py-16 sm:py-20 md:py-28">
-          {/* Background grid */}
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
-
-          <div className="container max-w-7xl px-4 sm:px-6 mx-auto relative z-10">
-            <div className="flex flex-col items-center gap-8 relative z-10">
-              {/* Badge */}
-              <motion.div
-                custom={0}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/50 border border-border">
-                  <Circle className="h-2 w-2 fill-foreground/60" />
-                  <span className="text-sm text-muted-foreground tracking-wide">
-                    GTM + Consent Mode V2
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Title */}
-              <motion.div
-                custom={1}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="text-center max-w-4xl space-y-4"
-              >
-                <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground">
-                  Google Tag Manager
-                  <br />
-                  Cookie Consent Setup
-                </h1>
-
-                <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About 28 KB gzipped, async loading, $99 one-time.
-                </p>
-              </motion.div>
-
-              {/* CTA */}
-              <motion.div
-                custom={2}
-                variants={fadeUpVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex flex-col sm:flex-row items-center gap-3"
-              >
-                <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
-                  <Link href="#implementation">
-                    Start the setup
-                  </Link>
-                </Button>
-              </motion.div>
-            </div>
-          </div>
-        </section>
+        <InnerHero
+          eyebrow="GTM + Consent Mode V2"
+          logo={<BrandTile brand="googletagmanager" size="lg" />}
+          title={<>Google Tag Manager<br />Cookie Consent Setup</>}
+          sub="Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About 28 KB gzipped, async loading, $99 one-time."
+          primary={{ label: "Start the setup", href: "#implementation" }}
+        />
 
         {/* Step-by-Step Implementation */}
         <section id="implementation" className="py-16 sm:py-20 border-t border-border bg-muted/30">
@@ -193,7 +148,7 @@ export default function GTMIntegrationPage() {
                 transition={{ duration: 0.6 }}
                 className="text-center mb-12"
               >
-                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                   Set up in this order
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -209,8 +164,8 @@ export default function GTMIntegrationPage() {
                   ['4', 'Preview', '#preview'],
                 ].map(([n, label, href]) => (
                   <li key={n}>
-                    <Link href={href} className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 hover:border-primary/40">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-sm font-semibold text-foreground">{n}</span>
+                    <Link href={href} className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 hover:border-primary/40">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-sm font-medium text-foreground">{n}</span>
                       <span className="font-medium text-foreground">{label}</span>
                     </Link>
                   </li>
@@ -222,8 +177,8 @@ export default function GTMIntegrationPage() {
                   <Card id="consent-template" className="border border-primary/30 bg-background scroll-mt-24">
                     <CardHeader>
                       <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-muted border border-border">
-                          <Download className="h-5 w-5 text-foreground" />
+                        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted border border-border">
+                          <Download className="h-5 w-5 text-primary" />
                         </div>
                         <div>
                           <CardTitle className="font-heading text-xl">1. Import the template</CardTitle>
@@ -306,12 +261,12 @@ export default function GTMIntegrationPage() {
                 transition={{ duration: 0.6 }}
                 className="text-center mb-8"
               >
-                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                   3. Stop existing tags that were already on the site
                 </h2>
               </motion.div>
 
-              <aside className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-5 text-left">
+              <aside className="mb-6 rounded-lg border border-primary/30 bg-primary/5 p-5 text-left">
                 <div className="flex gap-3">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
                   <div className="space-y-2 text-sm">
@@ -364,7 +319,7 @@ export default function GTMIntegrationPage() {
                 transition={{ duration: 0.6 }}
                 className="text-center mb-8"
               >
-                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                   4. Preview, then publish
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -397,7 +352,7 @@ export default function GTMIntegrationPage() {
               transition={{ duration: 0.6 }}
               className="text-center mb-12"
             >
-              <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+              <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                 Why this is separate from the banner
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -424,12 +379,12 @@ export default function GTMIntegrationPage() {
                 },
                 {
                   icon: BarChart3,
-                  title: 'Preserve Conversion Data',
-                  desc: 'Consent Mode V2 enables Google behavioral modeling for users who deny consent. You keep directional conversion data without violating privacy laws.',
+                  title: 'Keep Conversion Data',
+                  desc: 'Consent Mode V2 enables Google behavioral modeling for users who deny consent. You keep estimated conversion data for visitors who say no.',
                 },
                 {
                   icon: Shield,
-                  title: 'GDPR + CCPA Compliant',
+                  title: 'Modes for GDPR, CCPA and PIPEDA',
                   desc: 'Modes for Canada, the EU, and California. Pro can show a different mode to a country you pick. There is no Brazil mode. Not a Google-certified CMP.',
                 },
                 {
@@ -451,8 +406,8 @@ export default function GTMIntegrationPage() {
                     <Card className="border border-border bg-background h-full">
                       <CardHeader>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                            <ItemIcon className="h-5 w-5 text-foreground" />
+                          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                            <ItemIcon className="h-5 w-5 text-primary" />
                           </div>
                           <CardTitle className="font-heading">{item.title}</CardTitle>
                         </div>
@@ -481,7 +436,7 @@ export default function GTMIntegrationPage() {
                 transition={{ duration: 0.6 }}
                 className="text-center mb-12"
               >
-                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                   What the banner sends
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -494,7 +449,7 @@ export default function GTMIntegrationPage() {
                   <Card className="border border-border bg-background h-full">
                     <CardHeader>
                       <CardTitle className="font-heading flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5 text-foreground" />
+                        <BarChart3 className="h-5 w-5 text-primary" />
                         What is Consent Mode V2?
                       </CardTitle>
                     </CardHeader>
@@ -505,7 +460,7 @@ export default function GTMIntegrationPage() {
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-start gap-2">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                          <span>Automatically adjusts data collection based on consent state</span>
+                          <span>Adjusts data collection based on consent state</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
@@ -528,13 +483,13 @@ export default function GTMIntegrationPage() {
                   <Card className="border border-border bg-background h-full">
                     <CardHeader>
                       <CardTitle className="font-heading flex items-center gap-2">
-                        <Tag className="h-5 w-5 text-foreground" />
+                        <Tag className="h-5 w-5 text-primary" />
                         Required Consent Types
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="text-muted-foreground mb-4">
-                        Consent Mode V2 requires these consent types. Our banner maps cookie categories to each one automatically:
+                        Consent Mode V2 requires these consent types. Our banner maps cookie categories to each one:
                       </p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-start gap-2">
@@ -563,7 +518,7 @@ export default function GTMIntegrationPage() {
               <motion.div custom={2} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }}>
                 <Card className="border border-border bg-background mb-8">
                   <CardHeader>
-                    <CardTitle className="font-heading">What Our Banner Does Automatically (You Do Not Write This)</CardTitle>
+                    <CardTitle className="font-heading">What the Banner Script Does (You Do Not Write This)</CardTitle>
                     <CardDescription>This is the consent flow our script handles for you. Shown here so you understand what happens under the hood.</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -615,7 +570,7 @@ window.dataLayer.push({
                         If you set a geo rule that allows implied consent (for example, Canada outside Quebec), the defaults start as granted for those visitors. Ad signals stay denied when the browser sends Global Privacy Control.
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        <strong className="text-foreground">You do not need to write any of this code.</strong> Our cookie banner script handles all consent default/update calls and dataLayer pushes automatically. This is shown for transparency so you can verify the implementation in GTM Preview mode.
+                        <strong className="text-foreground">You do not need to write any of this code.</strong> Our cookie banner script makes the consent default and update calls and the dataLayer pushes. This is shown for transparency so you can verify the implementation in GTM Preview mode.
                       </p>
                     </div>
                   </CardContent>
@@ -636,7 +591,7 @@ window.dataLayer.push({
                 transition={{ duration: 0.6 }}
                 className="text-center mb-12"
               >
-                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
+                <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-medium text-foreground mb-3">
                   Frequently Asked Questions
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -670,39 +625,13 @@ window.dataLayer.push({
         </section>
 
         {/* Final CTA */}
-        <section className="relative overflow-hidden bg-muted border-t border-border px-4 py-16 sm:px-6 sm:py-20">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
-          <div className="container relative z-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>5-minute setup &middot; $99 one-time &middot; Consent Mode V2</span>
-              </div>
-
-              <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Ready to Set Up GTM Cookie Consent?
-              </h2>
-
-              <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site has full Consent Mode V2 compliance. About 28 KB gzipped, async loading, works with every GTM setup.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
-                  <Link href="/builder">
-                    Build Your Cookie Banner
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base">
-                  <Link href="/integrations">
-                    Browse All Integrations
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <IntegrationFinalCta
+          note="5-minute setup &middot; $99 one-time &middot; Consent Mode V2"
+          title="Ready to Set Up GTM Cookie Consent?"
+          body="Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site sends Consent Mode V2 signals. About 28 KB gzipped, async loading."
+          primary={{ label: "Build Your Cookie Banner", href: "/builder" }}
+          secondary={{ label: "Browse All Integrations", href: "/integrations" }}
+        />
       </main>
 
       <Footer />

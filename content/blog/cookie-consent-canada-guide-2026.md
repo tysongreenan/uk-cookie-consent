@@ -1,5 +1,5 @@
 ---
-title: "Is Cookie Consent Required in Canada? PIPEDA and Law 25 (2026)"
+title: "Is Cookie Consent Required in Canada? PIPEDA and Law 25 (2027)"
 description: "Canada has no single cookie statute. PIPEDA expects meaningful consent. Quebec Law 25 expects express consent. CASL is the anti-spam law, not a cookie-banner rule."
 date: "2025-01-15"
 updatedDate: "2026-11-21"
@@ -21,7 +21,7 @@ keywords:
   - "quebec law 25 cookies"
   - "law 25 cookie banner"
   - "canadian privacy law cookies"
-  - "canada cookie banner requirements 2026"
+  - "canada cookie banner requirements 2027"
   - "is cookie consent required in canada"
   - "cookie policy template canada"
 schema:
@@ -400,7 +400,7 @@ Even if you only serve Canada, you still need to comply with **PIPEDA** federall
 ---
 
 **Related guides:**
-- [GDPR Cookie Consent Requirements: 2026 Guide](/blog/gdpr-cookie-consent-requirements)
+- [GDPR Cookie Consent Requirements: 2027 Guide](/blog/gdpr-cookie-consent-requirements)
 - [PIPEDA Compliance Checklist: 10-Step Guide](/blog/pipeda-compliance-checklist)
 - [Free Cookie Scanner — Audit Your Website](/tools/cookie-scanner)
 - [Compare Cookiebot Alternatives](/compare/cookiebot-alternative)

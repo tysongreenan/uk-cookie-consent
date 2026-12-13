@@ -49,7 +49,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
   }
 
   const getStatusColor = (isActive: boolean) => {
-    return isActive ? 'bg-green-500' : 'bg-gray-400'
+    return isActive ? 'bg-primary' : 'bg-muted-foreground/40'
   }
 
   const getStatusText = (isActive: boolean) => {
@@ -57,16 +57,16 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
   }
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-200 border-border/50 hover:border-border">
+    <Card className="group shadow-sm transition-shadow duration-200 hover:shadow-md">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center space-x-2 mb-2">
-              <CardTitle className="text-lg font-semibold group-hover:text-primary transition-colors">
+              <CardTitle className="text-lg font-medium">
                 {banner.name}
               </CardTitle>
               {banner.config?.accessibility?.enabled && (
-                <Badge variant="secondary" className="text-xs font-medium">
+                <Badge variant="secondary" className="font-sans text-xs font-medium normal-case tracking-normal">
                   Accessibility menu
                 </Badge>
               )}
@@ -86,7 +86,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Actions for ${banner.name}`}>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -112,7 +112,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onClick={() => onDelete(banner.id)}
-                  className="text-red-600 focus:text-red-600"
+                  className="text-destructive focus:text-destructive"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
@@ -126,7 +126,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
       <CardContent className="pt-0">
         <div className="space-y-4">
           {/* Banner Preview */}
-          <div className="aspect-video bg-muted/50 rounded-lg border border-border/50 overflow-hidden">
+          <div className="aspect-video bg-muted/50 rounded-lg border border-border overflow-hidden">
             {banner.config && typeof banner.config === 'object' ? (
               <div className="h-full w-full">
                 <BannerPreview config={banner.config} />
@@ -134,7 +134,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
             ) : (
               <div className="h-full flex items-center justify-center">
                 <div className="text-center">
-                  <div className="w-12 h-12 bg-muted-foreground/20 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                  <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-md bg-muted-foreground/10">
                     <Settings className="w-6 h-6 text-muted-foreground/50" />
                   </div>
                   <p className="text-xs text-muted-foreground">Banner Preview</p>
@@ -160,7 +160,7 @@ export function BannerCard({ banner, onToggle, onDelete, onCopy, onCopyEmbed }: 
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div className="flex items-center space-x-2">
               <Switch
                 checked={banner.isActive}

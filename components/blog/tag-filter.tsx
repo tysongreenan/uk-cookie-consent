@@ -12,11 +12,13 @@ import {
 
 interface TagFilterProps {
   tags: string[];
+  /** Less-used tags, tucked behind "More tags" on desktop. */
+  moreTags?: string[];
   selectedTag: string;
   tagCounts?: Record<string, number>;
 }
 
-export function TagFilter({ tags, selectedTag, tagCounts }: TagFilterProps) {
+export function TagFilter({ tags, moreTags = [], selectedTag, tagCounts }: TagFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -29,8 +31,21 @@ export function TagFilter({ tags, selectedTag, tagCounts }: TagFilterProps) {
   };
 
   const DesktopTagFilter = () => (
-    <div className="hidden md:flex flex-wrap gap-2">
-      {tags.map((tag) => (
+    <div className="hidden md:flex flex-wrap items-start gap-2">
+      {tags.map(renderTag)}
+      {moreTags.length > 0 && (
+        <details className="group basis-full">
+          <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+            More tags ({moreTags.length})
+            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-2">{moreTags.map(renderTag)}</div>
+        </details>
+      )}
+    </div>
+  );
+
+  const renderTag = (tag: string) => (
         <button
           key={tag}
           onClick={() => handleTagClick(tag)}
@@ -53,8 +68,6 @@ export function TagFilter({ tags, selectedTag, tagCounts }: TagFilterProps) {
             </span>
           )}
         </button>
-      ))}
-    </div>
   );
 
   const MobileTagFilter = () => (
@@ -71,7 +84,7 @@ export function TagFilter({ tags, selectedTag, tagCounts }: TagFilterProps) {
 
         <DrawerBody>
           <div className="space-y-2">
-            {tags.map((tag) => (
+            {[...tags, ...moreTags].map((tag) => (
               <button
                 key={tag}
                 onClick={() => handleTagClick(tag)}

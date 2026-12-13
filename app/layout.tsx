@@ -1,18 +1,41 @@
-import type { Metadata } from 'next'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import { Bricolage_Grotesque } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Inter, Inter_Tight, IBM_Plex_Mono, Caveat } from 'next/font/google'
 import './globals.css'
 
-const bricolage = Bricolage_Grotesque({
+// ToDesktop-style system (Mobbin reference): Inter for UI and body, Inter Tight
+// for headings, IBM Plex Mono for small badges, Caveat for hand-written notes.
+const sans = Inter({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-bricolage',
+  variable: '--font-sans',
+  display: 'swap',
+})
+const display = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-display',
+  display: 'swap',
+})
+const hand = Caveat({
+  subsets: ['latin'],
+  weight: ['500'],
+  variable: '--font-hand',
+  display: 'swap',
+})
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 })
 import { Providers } from './providers'
 import { Toaster } from 'react-hot-toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+// Tell the browser both schemes are supported so dark-mode visitors get a dark
+// canvas before CSS loads (no white flash).
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+}
 
 export const metadata: Metadata = {
   title: {
@@ -166,7 +189,7 @@ export default function RootLayout({
         {/* Google Analytics removed - should be configured per-banner via banner builder */}
         {/* This prevents "Invalid domain for site key" errors when testing banners */}
       </head>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} ${bricolage.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${display.variable} ${mono.variable} ${hand.variable} font-sans antialiased`} suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe 

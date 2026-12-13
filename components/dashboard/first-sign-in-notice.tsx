@@ -59,7 +59,7 @@ export function FirstSignInNotice() {
     <Card className="mx-6 mt-6 border border-border bg-card">
       <CardContent className="p-5 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{news.title}</h2>
+          <h2 className="font-medium">{news.title}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">{news.body}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

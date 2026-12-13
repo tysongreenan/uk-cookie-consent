@@ -5,7 +5,6 @@ import { Header } from '@/components/landing/header'
 import { AEOStructuredData } from '@/components/seo/aeo-structured-data'
 
 import { HeroV2 } from '@/components/landing/v2/hero-v2'
-import { PlatformStrip } from '@/components/landing/v2/platform-strip'
 import { BuilderHeader } from '@/components/landing/v2/builder-wrap'
 import { FeaturesBentoV2 } from '@/components/landing/v2/features-bento-v2'
 import { LanguageSectionV2 } from '@/components/landing/v2/language-section-v2'
@@ -64,7 +63,6 @@ export default function HomePage() {
       <Header />
       <main>
         <HeroV2 />
-        <PlatformStrip />
         <BuilderHeader />
         <InteractiveBannerDemo />
         <FeaturesBentoV2 />

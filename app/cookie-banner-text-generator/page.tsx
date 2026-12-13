@@ -87,12 +87,12 @@ const writingTips = [
   {
     icon: FileText,
     title: 'Be Specific',
-    description: 'Name what your cookies actually do — analytics, personalization, advertising. Generic text erodes trust.',
+    description: 'Name what your cookies actually do — analytics, personalization, advertising. Vague text makes visitors trust you less.',
   },
   {
     icon: Shield,
     title: 'Give Control',
-    description: 'Always offer accept, reject, and customize options. One-click consent without a reject button is not compliant under GDPR.',
+    description: 'Always offer accept, reject, and customize options. GDPR expects a reject option as easy to use as accept.',
   },
   {
     icon: Zap,
@@ -114,11 +114,11 @@ const writingTips = [
 const faqItems = [
   {
     question: 'What should cookie banner text say?',
-    answer: 'Cookie banner text should clearly state that your website uses cookies, explain what they are used for (analytics, personalization, advertising), and give visitors the option to accept, reject, or customize their preferences. The exact wording depends on which privacy laws apply to your visitors — GDPR requires explicit opt-in consent, while CCPA uses an opt-out model.',
+    answer: 'Cookie banner text should clearly state that your website uses cookies, explain what they are used for (analytics, personalization, advertising), and give visitors the option to accept, reject, or customize their preferences. The exact wording depends on which privacy laws apply to your visitors. GDPR requires explicit opt-in consent, while CCPA uses an opt-out model.',
   },
   {
     question: 'How long should cookie banner text be?',
-    answer: 'The main cookie banner message should be under 50 words. Studies show that shorter banners get higher engagement rates. Put detailed information behind a "Learn More" link or in a preferences panel. The key is to communicate the essential information — what cookies you use and how to control them — without overwhelming visitors.',
+    answer: 'The main cookie banner message should be under 50 words. Shorter banners tend to get more clicks. Put detailed information behind a "Learn More" link or in a preferences panel. Say what cookies you use and how to control them, and keep it short.',
   },
   {
     question: 'Does cookie banner text need to be in multiple languages?',
@@ -126,11 +126,11 @@ const faqItems = [
   },
   {
     question: 'What\u2019s the difference between opt-in and opt-out text?',
-    answer: 'Opt-in text (required by GDPR) asks visitors to actively agree before cookies are set — cookies are blocked by default. Opt-out text (used by CCPA) informs visitors that cookies are already active and gives them the right to opt out. The wording differs significantly: opt-in says "we\u2019d like to use cookies," while opt-out says "we use cookies and you can opt out."',
+    answer: 'Opt-in text (required by GDPR) asks visitors to actively agree before cookies are set — scripts stay off by default. Opt-out text (used by CCPA) informs visitors that cookies are already active and gives them the right to opt out. The wording differs significantly: opt-in says "we\u2019d like to use cookies," while opt-out says "we use cookies and you can opt out."',
   },
   {
     question: 'Can I customize the cookie banner text?',
-    answer: 'Absolutely. The templates on this page are starting points. You should customize the text to match your brand voice, specify the exact cookies your site uses, and include links to your privacy policy. Just make sure you keep the legally required elements — purpose disclosure, consent mechanism, and any jurisdiction-specific language like "Do Not Sell" for CCPA.',
+    answer: 'Yes. The templates on this page are starting points. You should customize the text to match your brand voice, specify the exact cookies your site uses, and include links to your privacy policy. Keep the required parts: purpose disclosure, a consent mechanism, and any region-specific language like "Do Not Sell" for CCPA.',
   },
   {
     question: 'Is there a legal requirement for specific wording?',
@@ -225,7 +225,7 @@ export default function CookieBannerTextGeneratorPage() {
                   What Makes Good Cookie Banner Text
                 </h2>
                 <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                  Six principles for writing cookie consent copy that is clear, compliant, and user-friendly.
+                  Six principles for writing cookie consent copy that is clear and easy to act on.
                 </p>
               </div>
 
@@ -352,10 +352,10 @@ export default function CookieBannerTextGeneratorPage() {
                 <Sparkles className="h-6 w-6 text-primary" />
               </div>
               <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-                Skip the Templates &mdash; Generate Automatically
+                Skip the Templates and Generate Your Banner
               </h2>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
-                Instead of copying text manually, use our free cookie banner generator to automatically create compliant consent text matched to your brand. Enter your URL and get a fully configured, legally compliant cookie banner in minutes.
+                Instead of copying text by hand, use our free cookie banner generator. Enter your URL and it builds consent text and a banner that match your brand in about 5 minutes. Check the wording against the laws that apply to you.
               </p>
               <p className="text-muted-foreground mb-8">
                 Auto-detects your cookies, matches your brand colors, and generates the right text for every privacy law &mdash; GDPR, CCPA, PIPEDA, and Law 25.
@@ -413,7 +413,7 @@ export default function CookieBannerTextGeneratorPage() {
                 <Card className="border-2">
                   <CardHeader>
                     <CardTitle className="text-lg">Free Cookie Banner Generator</CardTitle>
-                    <p className="text-sm text-muted-foreground">Auto-generate a compliant banner for your site</p>
+                    <p className="text-sm text-muted-foreground">Build a banner for your site</p>
                   </CardHeader>
                   <CardContent>
                     <Link href="/free-cookie-banner-generator">

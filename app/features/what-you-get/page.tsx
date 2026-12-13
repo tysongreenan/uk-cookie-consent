@@ -25,7 +25,7 @@ const faqData = [
   },
   {
     question: "What customization options are available?",
-    answer: "You can customize banner colors, fonts, text, button styles, border radius, shadows, animations, positions (top, bottom, center), and layouts. All customization is done through our visual editor—no coding required. Changes are reflected instantly in the live preview."
+    answer: "You can customize banner colors, fonts, text, button styles, border radius, shadows, animations, positions (top, bottom, center), and layouts. You do all of it in the visual editor, with no coding. The live preview updates as you change things."
   },
   {
     question: "Which platforms does this cookie banner work on?",
@@ -45,11 +45,11 @@ const faqData = [
   },
   {
     question: "What support and documentation is available?",
-    answer: "We provide comprehensive documentation, step-by-step guides, video tutorials, email support, and a knowledge base. Our support team is available to help with installation, customization, and any questions you have about using the cookie banner."
+    answer: "We have step-by-step guides, email support and a help section. If you get stuck installing or customizing the banner, email us."
   },
   {
     question: "Do I need to update the banner code when features are added?",
-    answer: "No. When we add new features or compliance updates, they're automatically included in your existing banner code. You don't need to update the code on your website—new features work automatically with your current installation."
+    answer: "No. The banner script is hosted, so changes you make in the dashboard reach your site without pasting new code. Features we ship later depend on your plan: one-time Pro does not include them, Annual does."
   }
 ]
 
@@ -137,14 +137,14 @@ export default function WhatYouGetPage() {
         {/* Features Section */}
         <ModernFeaturesSection
           title="Complete Feature Set"
-          description="Everything you need to stay compliant and save time"
+          description="What is in the banner builder"
           features={featuresList}
         />
 
         <h2 id="what-customization-options-are-available">What Customization Options Are Available?</h2>
 
         <p>
-          Our cookie banner offers extensive customization options so you can match your brand perfectly:
+          Our cookie banner offers extensive customization options so the banner can match your brand:
         </p>
 
         <h3>Visual Customization</h3>
@@ -161,18 +161,18 @@ export default function WhatYouGetPage() {
         <h2 id="multi-platform-support-and-easy-integration">Multi-Platform Support and Easy Integration</h2>
 
         <p>
-          Our cookie banner is designed to work seamlessly across all major website platforms and custom-built sites.
+          Our cookie banner works on the major website platforms and on custom-built sites.
         </p>
 
         <h3>Supported Platforms</h3>
         <ul>
-          <li><strong>WordPress:</strong> Simple plugin installation or code snippet integration</li>
-          <li><strong>Shopify:</strong> Easy integration into your store's theme files</li>
+          <li><strong>WordPress:</strong> Paste the code snippet with a header plugin or in your theme</li>
+          <li><strong>Shopify:</strong> Paste the snippet into your store's theme.liquid file</li>
           <li><strong>Squarespace & Wix:</strong> Add the code via custom code injection features</li>
           <li><strong>Custom HTML/React/Vue/Angular Sites:</strong> Integrate with a single JavaScript snippet</li>
         </ul>
         <p>
-          The installation process is straightforward, typically involving copying and pasting a single line of code.
+          Installing usually means copying and pasting one line of code.
         </p>
 
         <h2 id="zero-performance-impact">About 28 KB, loaded async</h2>
@@ -207,24 +207,24 @@ export default function WhatYouGetPage() {
           You do not re-paste the script for a design change. You do review the mode and the words when the law changes.
         </p>
 
-        <h2 id="comprehensive-support-and-documentation">Comprehensive Support and Documentation</h2>
+        <h2 id="comprehensive-support-and-documentation">Support and Documentation</h2>
 
         <p>
-          We provide all the resources you need to successfully implement and manage your cookie banner.
+          Here is where to look when you set up or change your cookie banner.
         </p>
 
         <h3>Support Resources</h3>
         <ul>
-          <li><strong>Detailed Documentation:</strong> Step-by-step guides for installation, customization, and compliance.</li>
+          <li><strong>Detailed Documentation:</strong> Step-by-step guides for installation and customization.</li>
           <li><strong>Video Tutorials:</strong> Visual walkthroughs for common tasks.</li>
           <li><strong>Knowledge Base:</strong> Answers to frequently asked questions and troubleshooting tips.</li>
-          <li><strong>Email Support:</strong> Our dedicated support team is available to assist you with any queries.</li>
+          <li><strong>Email Support:</strong> Email us with any question.</li>
         </ul>
 
-        <h2 id="ready-to-unlock-all-features">Ready to Unlock All Features?</h2>
+        <h2 id="ready-to-unlock-all-features">Ready to Build Your Banner?</h2>
 
         <p>
-          Experience the full power of our cookie banner solution.
+          Here is what each plan includes.
         </p>
         <ul>
           <li>Free plan: one banner and a powered-by badge</li>

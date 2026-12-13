@@ -1,4 +1,3 @@
-@import 'lenis/dist/lenis.css';
 
 @tailwind base;
 @tailwind components;
@@ -12,20 +11,32 @@
     @apply bg-background text-foreground;
     font-weight: 400;
     letter-spacing: -0.01em;
+    font-feature-settings: "cv01", "ss01";
   }
-  h1, h2, h3, h4, h5, h6 {
+  /* ToDesktop DESIGN.md: display sans at weight 500 (never bold), -0.015em tracking. */
+  h1, h2 {
     @apply text-foreground font-heading;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    text-wrap: balance;
   }
-  h1 {
-    font-weight: 700;
+  h3, h4, h5, h6 {
+    @apply text-foreground;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
-  h2 {
-    font-weight: 600;
+  ::selection {
+    background: hsl(var(--registry));
+    color: #fff;
   }
-  h3 {
-    font-weight: 600;
+  :root {
+    accent-color: hsl(var(--registry));
+    scrollbar-color: hsl(var(--steel)) transparent;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--registry));
+    outline-offset: 2px;
   }
 }
 
@@ -176,83 +187,70 @@
 
 @layer base {
   :root {
-    /* Minimal Techy Color Palette - Beige/White/Black */
-    --background: 0 0% 100%; /* Pure white #FFFFFF */
-    --foreground: 0 0% 10%; /* Minimal black #1A1A1A */
-    
-    /* Primary - Brand teal (#0E768C) - WCAG AA compliant with white text (5.26:1 contrast) */
-    --primary: 191 82% 30%; /* #0E768C - vibrant teal */
-    --primary-foreground: 0 0% 100%; /* White text for maximum contrast */
-    
-    /* Primary hover - Darker brand teal (#2D5660) - WCAG AA compliant (8.04:1 contrast) */
-    --primary-hover: 191 36% 28%; /* #2D5660 - darker teal for hover states */
-    
-    /* Secondary - Subtle beige */
-    --secondary: 45 20% 96%; /* Warm beige #F5F5F0 */
-    --secondary-foreground: 0 0% 10%;
-    
-    /* Card */
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
-    
-    /* Popover */
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
-    
-    /* Muted - Light beige/gray */
-    --muted: 45 15% 95%; /* Very light beige #FAFAF5 */
-    --muted-foreground: 0 0% 42%; /* Medium gray #6B6B6B */
-    
-    /* Accent - Subtle beige */
-    --accent: 45 20% 96%;
-    --accent-foreground: 0 0% 10%;
-    
-    /* Destructive - Minimal red (kept for errors) */
-    --destructive: 0 65% 50%;
-    --destructive-foreground: 0 0% 100%;
-    
-    /* Borders - Very light beige/gray */
-    --border: 45 10% 90%; /* Light beige #E5E5E0 */
-    --input: 45 10% 90%;
-    --ring: 0 0% 10%; /* Black for focus rings */
-    
-    --radius: 0.375rem; /* Slightly smaller, more techy */
+    /* Design system (DESIGN.md): electric ledger. Raw palette first, then the
+       shadcn roles mapped onto it. HSL channels, no hsl() wrapper. */
+    --navy: 218 80% 17%;      /* Ledger Navy #09234f */
+    --registry: 191 82% 30%;  /* Brand teal #0E768C, from the logo gradient */
+    --teal: 191 74% 36%;      /* Network Teal #1888a2 */
+    --carbon: 300 6% 7%;      /* Carbon #121012 */
+    --mint: 130 23% 95%;      /* Mint Paper #eff5f0 */
+    --sky: 195 100% 88%;      /* Sky Paper #c4f0ff */
+    --rule: 0 0% 90%;         /* Rule Gray #e5e5e5 */
+    --steel: 219 17% 83%;     /* Steel Rule #ced3dc */
 
-    /* Accent colors for CTAs and callouts */
-    --accent-warm: 15 90% 55%; /* Warm coral #E8553A */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;          /* Ink #141414 */
+    --primary: var(--registry);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 191 82% 24%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 8%;
+    --muted: 0 0% 96.5%;
+    --muted-foreground: 0 0% 40%;   /* Dim Steel #656565 */
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 8%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;          /* Hairline #e5e7eb */
+    --input: 220 13% 91%;
+    --ring: var(--registry);
+    --radius: 14px;                  /* cards 14, large 20, hero 24, blocks 32, inputs 6 */
+
+    /* Older CTA tokens, remapped so existing pages pick up the system. */
+    --accent-warm: var(--registry);
     --accent-warm-foreground: 0 0% 100%;
-    --accent-cool: 191 82% 22%; /* Deep teal #0A5A6B */
+    --accent-cool: var(--teal);
     --accent-cool-foreground: 0 0% 100%;
   }
 
   .dark {
-    /* Dark mode - Inverted minimal palette */
-    --background: 0 0% 10%; /* Dark background */
-    --foreground: 0 0% 98%; /* Light text */
-    --card: 0 0% 12%;
+    --background: 200 18% 7%;
+    --foreground: 0 0% 98%;
+    --card: 200 16% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 0 0% 12%;
+    --popover: 200 16% 10%;
     --popover-foreground: 0 0% 98%;
-    /* Dark mode primary - Use lighter brand color for dark backgrounds */
-    --primary: 191 82% 45%; /* Lighter teal variant for dark mode visibility */
-    --primary-foreground: 0 0% 100%; /* White text */
-    --primary-hover: 191 82% 40%; /* Slightly darker for hover in dark mode */
-    --secondary: 0 0% 15%;
+    --primary: var(--registry);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 191 70% 40%;
+    --secondary: 200 14% 14%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 65%;
-    --accent: 0 0% 15%;
+    --muted: 200 14% 14%;
+    --muted-foreground: 200 8% 70%;
+    --accent: 200 14% 14%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 65% 50%;
+    --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 0 0% 98%;
-
-    /* Accent colors for dark mode */
-    --accent-warm: 15 90% 60%; /* Lighter coral for dark mode */
+    --border: 200 12% 19%;
+    --input: 200 12% 24%;
+    --ring: 195 100% 88%;
+    --accent-warm: var(--registry);
     --accent-warm-foreground: 0 0% 100%;
-    --accent-cool: 191 82% 40%; /* Lighter teal for dark mode */
+    --accent-cool: var(--teal);
     --accent-cool-foreground: 0 0% 100%;
   }
 }
@@ -361,245 +359,201 @@ select:-webkit-autofill:focus {
   }
 }
 
-/* Blog Post Styling - Minimal Techy Aesthetic */
+/* In-page "On this page" jumps glide unless the visitor prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.prose) { scroll-behavior: smooth; }
+}
+
+/* Long-form article styling (blog posts, legal pages, compare pages).
+   DESIGN.md: display sans at 500 for headings, hairline borders, 14px radii,
+   logo teal only for links and accents. Body text wraps "pretty" (long-form),
+   headings wrap "balance". */
 .prose {
-  /* H1 - Main Title */
-  h1 {
-    font-size: 2.5rem !important;
-    line-height: 1.2 !important;
-    margin-top: 2rem !important;
-    margin-bottom: 2rem !important;
-    color: hsl(var(--foreground)) !important;
-    font-weight: 600;
-    scroll-margin-top: 80px;
-  }
-  
-  /* H2 - Section Headers */
-  h2 {
-    font-size: 2rem !important;
-    line-height: 1.3 !important;
-    margin-top: 3rem !important;
-    margin-bottom: 1.5rem !important;
-    color: hsl(var(--foreground)) !important;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    scroll-margin-top: 80px;
-  }
-  
-  /* H3 - Subsection Headers */
-  h3 {
-    font-size: 1.5rem !important;
-    line-height: 1.4 !important;
-    margin-top: 2.5rem !important;
-    margin-bottom: 1rem !important;
-    color: hsl(var(--foreground)) !important;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    scroll-margin-top: 80px;
-  }
-  
-  /* H4 - Minor Headers */
-  h4 {
-    font-size: 1.25rem !important;
-    line-height: 1.4 !important;
-    margin-top: 2rem !important;
-    margin-bottom: 0.75rem !important;
-    color: hsl(var(--foreground)) !important;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    scroll-margin-top: 80px;
-  }
-  
-  /* TL;DR Box - Clean Style */
-  h2:first-of-type {
-    background: hsl(var(--muted) / 0.3);
-    border: 1px solid hsl(var(--border));
-    border-radius: 12px;
-    padding: 1.5rem 2rem;
-    margin: 2rem 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    font-size: 1.5rem !important;
-    color: hsl(var(--foreground)) !important;
-    text-align: left;
-    font-weight: 600;
-  }
-  
-  /* Style the content right after TL;DR - Clean Style */
-  h2:first-of-type + p,
-  h2:first-of-type + p + p,
-  h2:first-of-type + p + ul,
-  h2:first-of-type + p + p + ul,
-  h2:first-of-type + p + p + p {
-    background: hsl(var(--muted) / 0.2);
-    border: 1px solid hsl(var(--border));
-    border-radius: 8px;
-    padding: 1rem 1.5rem;
-    margin: 1rem 0 !important;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-  
-  /* Paragraphs */
-  p {
-    font-size: 1.125rem;
-    line-height: 1.7;
-    margin: 1.5rem 0;
-    color: hsl(var(--foreground) / 0.9);
-  }
-  
-  /* Lists */
-  ul, ol {
-    margin: 1.5rem 0 !important;
-    padding-left: 1.5rem !important;
-    list-style-position: outside !important;
-  }
-  
-  ul {
-    list-style-type: disc !important;
-  }
-  
-  ol {
-    list-style-type: decimal !important;
-  }
-  
-  ul > li, ol > li {
-    margin: 0.75rem 0 !important;
-    line-height: 1.6 !important;
-    font-size: 1.125rem !important;
-    padding-left: 0.5rem !important;
-    list-style: inherit !important;
-  }
-  
-  /* Nested lists */
-  ul ul, ol ol, ul ol, ol ul {
-    margin: 0.5rem 0 !important;
-    padding-left: 1.5rem !important;
-  }
-  
-  ul ul {
-    list-style-type: circle !important;
-  }
-  
-  ul ul ul {
-    list-style-type: square !important;
-  }
-  
-  ol ol {
-    list-style-type: lower-alpha !important;
-  }
-  
-  ol ol ol {
-    list-style-type: lower-roman !important;
-  }
-  
-  /* Links */
-  a {
+  h1, h2, h3, h4 {
     color: hsl(var(--foreground));
+    font-weight: 500;
+    scroll-margin-top: 6rem;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 2rem 0 1.5rem;
+  }
+
+  h2 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin: 3.5rem 0 1rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  h4 {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    margin: 1.75rem 0 0.5rem;
+  }
+
+  p {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    margin: 1.25rem 0;
+    color: hsl(var(--foreground) / 0.86);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  ul, ol {
+    margin: 1.25rem 0;
+    padding-left: 1.25rem;
+    list-style-position: outside;
+  }
+  ul { list-style-type: disc; }
+  ol { list-style-type: decimal; }
+
+  ul > li, ol > li {
+    margin: 0.5rem 0;
+    padding-left: 0.375rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: hsl(var(--foreground) / 0.86);
+    list-style: inherit;
+  }
+  li::marker { color: hsl(var(--muted-foreground)); }
+
+  ul ul, ol ol, ul ol, ol ul { margin: 0.375rem 0; }
+  ul ul { list-style-type: circle; }
+  ol ol { list-style-type: lower-alpha; }
+
+  a {
+    color: hsl(var(--primary));
+    font-weight: inherit;
     text-decoration: underline;
-    text-decoration-color: hsl(var(--foreground) / 0.3);
+    text-decoration-thickness: 1px;
+    text-decoration-color: hsl(var(--primary) / 0.35);
     text-underline-offset: 0.2em;
-    transition: all 0.2s;
+    transition: text-decoration-color 150ms ease-out;
   }
-  
-  a:hover {
-    color: hsl(var(--foreground) / 0.7);
-    text-decoration-color: hsl(var(--foreground) / 0.5);
-  }
-  
-  /* Strong text */
+  a:hover { text-decoration-color: hsl(var(--primary)); }
+
   strong {
     font-weight: 600;
     color: hsl(var(--foreground));
   }
-  
-  /* Code */
+
   code:not(pre code) {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.875em;
+    font-weight: 400;
+    padding: 0.125em 0.375em;
+    border: 1px solid hsl(var(--border));
+    border-radius: 6px;
     background: hsl(var(--muted));
     color: hsl(var(--foreground));
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    font-size: 0.9em;
-    font-weight: 500;
   }
-  
-  /* Pre-formatted code blocks */
+  code:not(pre code)::before,
+  code:not(pre code)::after { content: none; }
+
   pre {
-    background: hsl(var(--muted));
+    margin: 2rem 0;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
     border: 1px solid hsl(var(--border));
-    border-radius: 0.5rem;
-    padding: 1.5rem;
+    border-radius: 14px;
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground));
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  blockquote {
+    margin: 2rem 0;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 2px solid hsl(var(--primary) / 0.5);
+    font-style: normal;
+    color: hsl(var(--foreground) / 0.86);
+  }
+  blockquote p:first-of-type::before,
+  blockquote p:last-of-type::after { content: none; }
+
+  .table-scroll {
     margin: 2rem 0;
     overflow-x: auto;
   }
-  
-  /* Blockquotes */
-  blockquote {
-    font-style: normal;
-    margin: 2rem 0;
-    background: hsl(var(--muted) / 0.5);
-    border-left: 4px solid hsl(var(--border));
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-  }
-  
-  /* Tables */
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 2rem 0;
-    border-radius: 0.5rem;
-    overflow: hidden;
-    border: 1px solid hsl(var(--border));
-  }
-  
-  th, td {
-    padding: 0.75rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  
-  th {
-    background: hsl(var(--muted));
-    font-weight: 600;
-  }
-  
-  /* Images */
-  img {
-    border-radius: 0.5rem;
-    margin: 2rem 0;
-    max-width: 100%;
-    height: auto;
-  }
-  
-  /* Horizontal rules */
-  hr {
-    border: none;
-    height: 1px;
-    background: hsl(var(--border));
-    margin: 3rem 0;
-  }
-  
-  /* Direct Answer Box Styling (for AEO) */
-  .direct-answer {
-    background: hsl(var(--muted) / 0.3);
-    border: 1px solid hsl(var(--border));
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    margin: 2rem 0;
-    font-size: 1.125rem;
-    line-height: 1.7;
-  }
-  
-  .direct-answer strong {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: hsl(var(--muted-foreground));
+  .table-scroll > table { margin: 0; }
+  /* On phones keep columns readable and let the table scroll sideways. */
+  @media (max-width: 40rem) {
+    .table-scroll > table { width: max-content; min-width: 100%; }
+    .table-scroll th,
+    .table-scroll td { min-width: 8rem; max-width: 16rem; }
   }
 
-  /* In-article next-step buttons (used above the TOC on landing posts) */
+  table {
+    width: 100%;
+    margin: 2rem 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: 14px;
+    font-size: 0.9375rem;
+  }
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    background: hsl(var(--muted) / 0.6);
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    margin: 2rem 0;
+    border-radius: 14px;
+  }
+
+  hr {
+    height: 1px;
+    margin: 3rem 0;
+    border: none;
+    background: hsl(var(--border));
+  }
+
+  /* Short answer box at the top of some posts (for answer engines). */
+  .direct-answer {
+    margin: 2rem 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid hsl(var(--primary) / 0.2);
+    border-radius: 14px;
+    background: hsl(var(--primary) / 0.05);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .direct-answer strong {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: hsl(var(--primary));
+  }
+
+  /* In-article next-step buttons (pill buttons, as elsewhere on the site). */
   .article-cta {
     display: flex;
     flex-wrap: wrap;
@@ -607,128 +561,41 @@ select:-webkit-autofill:focus {
     gap: 0.75rem;
     margin: 1.25rem 0 2rem;
   }
-
   .article-cta-note {
     flex: 1 0 100%;
     margin: 0 0 0.25rem;
     font-size: 1rem;
     color: hsl(var(--muted-foreground));
   }
-
   .article-cta a.article-cta-primary,
   .article-cta a.article-cta-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.375rem;
+    min-height: 2.75rem;
     padding: 0.625rem 1.25rem;
+    border-radius: 9999px;
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.25;
     text-decoration: none;
-    text-underline-offset: 0;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
   }
-
   .article-cta a.article-cta-primary {
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
   }
-
   .article-cta a.article-cta-primary:hover {
     background: hsl(var(--primary-hover));
-    color: hsl(var(--primary-foreground));
   }
-
   .article-cta a.article-cta-secondary {
+    border: 1px solid hsl(var(--border));
     background: hsl(var(--background));
     color: hsl(var(--foreground));
-    border: 1px solid hsl(var(--border));
   }
-
   .article-cta a.article-cta-secondary:hover {
     background: hsl(var(--muted));
-    color: hsl(var(--foreground));
   }
-}
-
-/* Homepage v2 — bento card animations */
-@keyframes cbSpin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to   { transform: translate(-50%, -50%) rotate(360deg); }
-}
-@keyframes cbSpinReverse {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to   { transform: translate(-50%, -50%) rotate(-360deg); }
-}
-@keyframes cbCorePulse {
-  0%, 100% { box-shadow: 0 4px 18px rgba(14, 118, 140, 0.18), inset 0 0 0 4px rgba(14, 118, 140, 0.06); }
-  50%      { box-shadow: 0 4px 28px rgba(14, 118, 140, 0.32), inset 0 0 0 4px rgba(14, 118, 140, 0.10); }
-}
-@keyframes cbBob {
-  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
-  50%      { filter: drop-shadow(0 0 6px rgba(14, 118, 140, 0.35)); }
-}
-@keyframes cbAttackTL {
-  0%   { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
-  10%  { opacity: 1; }
-  55%  { transform: translate(110px, 90px) rotate(-8deg); opacity: 1; }
-  65%  { transform: translate(95px, 80px) rotate(-8deg) scale(1.4); opacity: 0; }
-  100% { opacity: 0; }
-}
-@keyframes cbAttackTR {
-  0%   { transform: translate(0, 0) rotate(6deg); opacity: 0; }
-  10%  { opacity: 1; }
-  55%  { transform: translate(-115px, 95px) rotate(6deg); opacity: 1; }
-  65%  { transform: translate(-100px, 82px) rotate(6deg) scale(1.4); opacity: 0; }
-  100% { opacity: 0; }
-}
-@keyframes cbAttackBL {
-  0%   { transform: translate(0, 0) rotate(4deg); opacity: 0; }
-  10%  { opacity: 1; }
-  55%  { transform: translate(120px, -90px) rotate(4deg); opacity: 1; }
-  65%  { transform: translate(105px, -78px) rotate(4deg) scale(1.4); opacity: 0; }
-  100% { opacity: 0; }
-}
-@keyframes cbAttackBR {
-  0%   { transform: translate(0, 0) rotate(-5deg); opacity: 0; }
-  10%  { opacity: 1; }
-  55%  { transform: translate(-110px, -95px) rotate(-5deg); opacity: 1; }
-  65%  { transform: translate(-96px, -82px) rotate(-5deg) scale(1.4); opacity: 0; }
-  100% { opacity: 0; }
-}
-
-/* Apply via stable classnames so Tailwind doesn't mangle names with underscores */
-.cb-orbit-r1 {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 180px; height: 180px;
-  transform: translate(-50%, -50%);
-  border: 1px dashed rgba(14, 118, 140, 0.30);
-  border-radius: 9999px;
-  pointer-events: none;
-  animation: cbSpin 22s linear infinite;
-}
-.cb-orbit-r2 {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 240px; height: 240px;
-  transform: translate(-50%, -50%);
-  border: 1px dashed rgba(14, 118, 140, 0.30);
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: .55;
-  animation: cbSpinReverse 32s linear infinite;
-}
-.cb-core { animation: cbCorePulse 3.2s ease-in-out infinite; }
-.cb-shield { animation: cbBob 4s ease-in-out infinite; }
-.cb-attack-tl { animation: cbAttackTL 5.5s ease-in 0s infinite; }
-.cb-attack-tr { animation: cbAttackTR 5.5s ease-in 1.4s infinite; }
-.cb-attack-bl { animation: cbAttackBL 5.5s ease-in 2.8s infinite; }
-.cb-attack-br { animation: cbAttackBR 5.5s ease-in 4.2s infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .cb-orbit-r1, .cb-orbit-r2, .cb-core, .cb-shield,
-  .cb-attack-tl, .cb-attack-tr, .cb-attack-bl, .cb-attack-br { animation: none; }
 }
 
 /* Help Center articles - compact support-doc styling (separate from blog .prose) */
@@ -785,3 +652,89 @@ select:-webkit-autofill:focus {
   line-height: 1.6;
 }
 .help-article pre code { background: none; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; }
+
+/* Keep scrolling inside modal dialogs (and over their backdrop) from moving the page behind. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* A product mockup that stays in light mode on a dark page (ToDesktop shows a light
+   app window on its dark hero). Re-declares the light tokens for this subtree only. */
+.theme-light {
+  color-scheme: light;
+    --navy: 218 80% 17%;      /* Ledger Navy #09234f */
+    --registry: 191 82% 30%;  /* Brand teal #0E768C, from the logo gradient */
+    --teal: 191 74% 36%;      /* Network Teal #1888a2 */
+    --carbon: 300 6% 7%;      /* Carbon #121012 */
+    --mint: 130 23% 95%;      /* Mint Paper #eff5f0 */
+    --sky: 195 100% 88%;      /* Sky Paper #c4f0ff */
+    --rule: 0 0% 90%;         /* Rule Gray #e5e5e5 */
+    --steel: 219 17% 83%;     /* Steel Rule #ced3dc */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;          /* Ink #141414 */
+    --primary: var(--registry);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 191 82% 24%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 8%;
+    --muted: 0 0% 96.5%;
+    --muted-foreground: 0 0% 40%;   /* Dim Steel #656565 */
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 8%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;          /* Hairline #e5e7eb */
+    --input: 220 13% 91%;
+    --ring: var(--registry);
+    --radius: 14px;                  /* cards 14, large 20, hero 24, blocks 32, inputs 6 */
+    --accent-warm: var(--registry);
+    --accent-warm-foreground: 0 0% 100%;
+    --accent-cool: var(--teal);
+    --accent-cool-foreground: 0 0% 100%;
+  color: hsl(var(--foreground));
+}
+
+/* Soft panel wash: teal mist -> mint -> warm paper; deep teal in dark mode. */
+.wash-pastel {
+  background: linear-gradient(120deg, #e3f2f4 0%, #eef7f2 50%, #fdf8ef 100%);
+}
+.dark .wash-pastel {
+  background: linear-gradient(120deg, #0f2a31 0%, #0f2629 50%, #1a211e 100%);
+}
+
+/* Scroll-in reveal (scroll-entry-exit-effects): decorative, native only, no fallback. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-in {
+      from { opacity: 0; translate: 0 24px; }
+    }
+    .reveal {
+      animation: reveal-in auto ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* Teal text on dark surfaces: the brand teal is ~3.5:1 there, so lift it to ~7:1.
+   Light-pinned mockups (.theme-light) keep the brand teal. */
+.dark .text-primary:not(.theme-light *) {
+  color: hsl(191 62% 58%);
+}
+/* Same lighter teal for article links in dark mode (dark --primary is a fill colour). */
+.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary):not(.theme-light *),
+.dark .prose .direct-answer strong:not(.theme-light *) {
+  color: hsl(191 62% 58%);
+  text-decoration-color: hsl(191 62% 58% / 0.4);
+}
+.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary):not(.theme-light *):hover {
+  text-decoration-color: hsl(191 62% 58%);
+}
