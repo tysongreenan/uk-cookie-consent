@@ -68,7 +68,7 @@ const faqData = [
   },
   {
     question: "Is this Wix cookie banner GDPR and PIPEDA compliant?",
-    answer: "The banner has modes for GDPR (EU), PIPEDA (Canada) and CCPA (California), plus a custom mode. Scripts you add in the builder stay off until the visitor opts in. You pick the mode in the visual builder based on where your audience is. A banner alone doesn't make a site compliant."
+    answer: "The banner has modes for GDPR (EU), PIPEDA (Canada) and CCPA (California), plus a custom mode. In opt-in modes, scripts you add in the builder stay off until the visitor opts in. You pick the mode in the visual builder based on where your audience is. A banner alone doesn't make a site compliant."
   },
   {
     question: "Will this cookie banner work with Wix Stores?",

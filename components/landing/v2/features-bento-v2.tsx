@@ -97,7 +97,7 @@ export function FeaturesBentoV2() {
               </pre>
             }
           >
-            Drop the snippet before <code className="rounded bg-background px-1 py-px font-mono text-[13px] text-foreground">&lt;/body&gt;</code>. Works on WordPress, Shopify, raw HTML.
+            Paste the snippet into <code className="rounded bg-background px-1 py-px font-mono text-[13px] text-foreground">&lt;head&gt;</code>. Works on WordPress, Shopify, raw HTML.
           </Card>
 
           <Card

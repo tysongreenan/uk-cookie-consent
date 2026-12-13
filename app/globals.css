@@ -774,3 +774,9 @@ dialog::backdrop {
     }
   }
 }
+
+/* Teal text on dark surfaces: the brand teal is ~3.5:1 there, so lift it to ~7:1.
+   Light-pinned mockups (.theme-light) keep the brand teal. */
+.dark .text-primary:not(.theme-light *) {
+  color: hsl(191 62% 58%);
+}

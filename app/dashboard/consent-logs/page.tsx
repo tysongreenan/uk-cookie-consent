@@ -221,7 +221,7 @@ export default function ConsentLogsPage() {
                 Pro Annual keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
               <Button asChild>
-                <a href="/upgrade">Upgrade to Pro Annual</a>
+                <a href="/upgrade?billing=annual">Upgrade to Pro Annual</a>
               </Button>
             </CardContent>
           </Card>

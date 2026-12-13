@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -38,7 +38,11 @@ interface Workspace {
   owner_id: string
 }
 
+/** Lets a modal <dialog> drawer tell the switcher where to portal its menu, so the menu stays inside the dialog's top layer. */
+export const WorkspaceMenuContainerContext = createContext<HTMLElement | null>(null)
+
 export function WorkspaceSwitcher() {
+  const menuContainer = useContext(WorkspaceMenuContainerContext)
   const { data: session, update } = useSession()
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
   const [loading, setLoading] = useState(true)
@@ -301,7 +305,7 @@ export function WorkspaceSwitcher() {
             <ChevronDown className="h-4 w-4 ml-1 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
+        <DropdownMenuContent align="start" className="w-64" container={menuContainer}>
           <DropdownMenuLabel>Switch Workspace</DropdownMenuLabel>
           <DropdownMenuSeparator />
 

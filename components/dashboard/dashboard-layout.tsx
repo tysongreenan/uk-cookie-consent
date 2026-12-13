@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react'
 import { Sidebar } from './sidebar'
+import { WorkspaceMenuContainerContext } from './workspace-switcher'
 import { DashboardHeader } from './header'
 import { FirstSignInNotice } from './first-sign-in-notice'
 import { cn } from '@/lib/utils'
@@ -14,11 +15,33 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children, className }: DashboardLayoutProps) {
-  const drawerRef = useRef<HTMLDialogElement>(null)
+  const drawerRef = useRef<HTMLDialogElement | null>(null)
   const pathname = usePathname()
 
-  const openMenu = useCallback(() => drawerRef.current?.showModal(), [])
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerEl, setDrawerEl] = useState<HTMLDialogElement | null>(null)
+
+  const setDrawerNode = useCallback((el: HTMLDialogElement | null) => {
+    drawerRef.current = el
+    setDrawerEl(el)
+  }, [])
+
+  const openMenu = useCallback(() => {
+    setDrawerOpen(true)
+    drawerRef.current?.showModal()
+  }, [])
   const closeMenu = useCallback(() => drawerRef.current?.close(), [])
+
+  // If the viewport widens past the drawer breakpoint while it is open, close it:
+  // CSS hides the dialog but a modal dialog would keep the page inert.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) drawerRef.current?.close()
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   // Close the phone menu after navigating.
   useEffect(() => {
@@ -34,7 +57,8 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
 
       {/* Phone and tablet menu: a modal dialog, so the page behind is inert and Escape closes it */}
       <dialog
-        ref={drawerRef}
+        ref={setDrawerNode}
+        onClose={() => setDrawerOpen(false)}
         aria-label="Dashboard menu"
         className="dash-drawer m-0 h-[100svh] max-h-none w-[min(18rem,85vw)] max-w-none bg-transparent p-0 backdrop:bg-black/40 lg:hidden"
         onClick={(e) => {
@@ -42,7 +66,11 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
         }}
       >
         <div className="relative h-full bg-background shadow-xl">
-          <Sidebar />
+          {drawerOpen && (
+            <WorkspaceMenuContainerContext.Provider value={drawerEl}>
+              <Sidebar />
+            </WorkspaceMenuContainerContext.Provider>
+          )}
           <button
             type="button"
             autoFocus

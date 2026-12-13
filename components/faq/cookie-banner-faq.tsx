@@ -26,7 +26,7 @@ const faqData = [
   },
   {
     question: "How do I install the cookie banner?",
-    answer: "Copy the generated code and paste it into your website's HTML, right before the closing </body> tag. It works on WordPress, Shopify, Squarespace, custom HTML sites and most other platforms."
+    answer: "Copy the generated code and paste it into your website's HTML, in your site's <head>. It works on WordPress, Shopify, Squarespace, custom HTML sites and most other platforms."
   },
   {
     question: "How does pricing work?",

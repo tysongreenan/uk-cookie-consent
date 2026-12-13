@@ -24,7 +24,7 @@ const FAQ_DATA = [
   {
     question: 'How do I install the cookie banner?',
     answer:
-      "Installation is simple — just copy the generated code and paste it into your website's HTML, right before the closing </body> tag. It works on WordPress, Shopify, Squarespace, custom HTML sites, and virtually any other platform.",
+      "Copy the script tag from the builder and paste it into your site's <head>. It works on WordPress, Shopify, Squarespace, custom HTML and most other platforms.",
   },
   {
     question: "What's the difference between Pro One-Time and Pro Annual?",
@@ -44,7 +44,7 @@ const FAQ_DATA = [
   {
     question: 'Will it slow down my site?',
     answer:
-      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. Scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.',
+      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. In opt-in modes, scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.',
   },
   {
     question: 'Can I manage my tracking scripts through the banner?',

@@ -497,6 +497,8 @@ function StepTabs({
     refs.current[items[next].id]?.focus()
   }
 
+  const hasSelected = items.some((it) => it.id === value)
+
   return (
     <div
       role="tablist"
@@ -507,7 +509,7 @@ function StepTabs({
         variant === 'rail' ? 'pb-1 lg:flex-col lg:overflow-visible lg:pb-0' : 'rounded-lg bg-muted p-1',
       )}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const Icon = item.icon
         const selected = item.id === value
         return (
@@ -518,7 +520,7 @@ function StepTabs({
             type="button"
             role="tab"
             aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={selected || (!hasSelected && index === 0) ? 0 : -1}
             onClick={() => onChange(item.id)}
             className={cn(
               'flex flex-none items-center gap-3 whitespace-nowrap text-sm',
@@ -608,13 +610,12 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
       setBuilderMode('advanced')
     } else {
       setBuilderMode('simple')
-      // Map current tab back to a simple step
-      for (const step of simpleSteps) {
-        if ((step.tabs as readonly string[]).includes(activeTab)) {
-          setActiveSimpleStep(step.id)
-          break
-        }
-      }
+      // Keep the current tab if a simple step contains it; otherwise reset
+      // both the step and the panel to the first step so they always agree.
+      const match = simpleSteps.find((step) => (step.tabs as readonly string[]).includes(activeTab))
+      const target = match ?? simpleSteps[0]
+      setActiveSimpleStep(target.id)
+      if (!match) setActiveTab(target.tabs[0])
     }
   }
 
@@ -3655,7 +3656,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     {/* Generated Code Preview */}
                     <div>
                       <Label className="text-sm font-medium mb-2 block">Generated Code Preview</Label>
-                      <CodeBlock language="html" showLineNumbers={false}>{generatedPreviewCode}</CodeBlock>
+                      <CodeBlock language="html" showLineNumbers={false} showCopyButton={false}>{generatedPreviewCode}</CodeBlock>
                     </div>
 
                     {/* Actions */}
@@ -3677,7 +3678,7 @@ export function InteractiveBannerDemo({ initialUrl }: InteractiveBannerDemoProps
                     <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">Example</span>
                     <span className="text-xs text-muted-foreground">Your real code appears after you create a free account.</span>
                   </div>
-                  <CodeBlock language="html" showLineNumbers={false} windowChrome className="shadow-sm">
+                  <CodeBlock language="html" showLineNumbers={false} showCopyButton={false} windowChrome className="shadow-sm">
                     {`<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=YOUR_USER_ID"></script>`}
                   </CodeBlock>
                 </div>

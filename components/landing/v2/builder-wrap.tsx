@@ -27,9 +27,9 @@ export function BuilderFooter() {
       n: 5,
       t: (
         <>
-          Paste before{' '}
+          Paste in{' '}
           <code className="rounded bg-muted px-1 py-px font-mono text-[11.5px]">
-            &lt;/body&gt;
+            &lt;head&gt;
           </code>
         </>
       ),

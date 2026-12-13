@@ -281,7 +281,7 @@ export default function PricingPage() {
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">What&apos;s the difference between one-time and annual?</h3>
               <p className="text-sm text-muted-foreground">
-                Both plans include all current Pro features. The annual plan ($99/year) also includes consent logs and every new feature we release while you're subscribed. The one-time plan ($99 once) keeps the Pro features available today, plus security patches. New features need the annual plan.{' '}
+                Both plans include unlimited banners, team members, analytics and geo rules. Consent logs are on the annual plan ($99/year), which also includes every new feature we release while you're subscribed. The one-time plan ($99 once) keeps the Pro features available today, plus security patches. New features need the annual plan.{' '}
                 <Link href="/roadmap" className="text-primary underline underline-offset-2">
                   See the product roadmap
                 </Link>{' '}

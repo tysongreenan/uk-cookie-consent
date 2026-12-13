@@ -76,7 +76,7 @@ export default function CookieScannerPage() {
         "name": "Is this cookie scanner really free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, our cookie scanner is 100% free with no hidden costs. You can run unlimited cookie scans without creating an account or providing any personal information."
+          "text": "Yes, the cookie scanner is free. You can run up to 10 scans an hour without creating an account or giving any personal information."
         }
       },
       {
@@ -503,7 +503,7 @@ export default function CookieScannerPage() {
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">Is this cookie scanner really free?</h3>
                   <p className="text-muted-foreground">
-                    Yes, our cookie scanner is 100% free with no hidden costs. You can run unlimited cookie scans without creating an account or providing any personal information.
+                    Yes, the cookie scanner is free. You can run up to 10 scans an hour without creating an account or giving any personal information.
                   </p>
                 </div>
 

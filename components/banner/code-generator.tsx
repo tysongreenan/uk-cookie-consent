@@ -374,7 +374,7 @@ ${generateBannerHTML(config, { showBranding })}
 
         {/* Instructions */}
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-          <p className="mb-2 text-sm font-medium text-foreground">One line of code. That's it.</p>
+          <p className="mb-2 text-sm font-medium text-foreground">Install with one line of code</p>
           <p className="text-sm text-muted-foreground">
             {bannerId
               ? <>Copy the script tag below and paste it in your website's <code className="bg-muted px-1 rounded text-foreground">&lt;head&gt;</code> section. Your banner will appear automatically and stay up to date.</>
