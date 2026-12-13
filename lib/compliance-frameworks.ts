@@ -28,7 +28,7 @@ export const COMPLIANCE_FRAMEWORKS: Record<ComplianceFramework, ComplianceRequir
     requiresGranularConsent: true, // CCPA requires granular controls
     requiresPrivacyPolicy: true,
     requiresDataRetentionPolicy: false,
-    maxPenalty: '$7,988 per violation',
+    maxPenalty: '$8,547 per violation (from 2027)',
     consentExpiry: 12, // 12 months for CCPA
   },
   tcf: {
@@ -84,7 +84,7 @@ export const COMPLIANCE_FEATURES: Record<ComplianceFramework, string[]> = {
     'Right to delete personal information',
     'Right to opt-out of sale',
     'Non-discrimination protection',
-    '$7,988 per violation'
+    '$8,547 per violation (from 2027)'
   ],
   tcf: [
     'IAB TCF v2.2 compliant',

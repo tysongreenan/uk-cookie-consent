@@ -1855,7 +1855,7 @@ function BannerBuilderContent() {
                           <td className="py-3">Max Penalty</td>
                           <td className="text-center py-3 text-xs">Reputation</td>
                           <td className="text-center py-3 text-xs">€20M</td>
-                          <td className="text-center py-3 text-xs">$7,988</td>
+                          <td className="text-center py-3 text-xs">$8,547 (2027; $7,988 in 2025-26)</td>
                           <td className="text-center py-3 text-xs">Varies</td>
                         </tr>
                         <tr>

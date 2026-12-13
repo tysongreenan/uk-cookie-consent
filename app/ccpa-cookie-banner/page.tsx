@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "Do I need a CCPA cookie banner?",
-    answer: 'If your business collects personal information from California residents and meets CCPA thresholds (annual gross revenue over $26,625,000, buys/sells data of 100,000+ consumers, or derives 50%+ of revenue from selling personal information), you need a cookie banner with a "Do Not Sell My Personal Information" link.'
+    answer: 'If your business collects personal information from California residents and meets CCPA thresholds (annual gross revenue over $28,488,750 from January 1, 2027, buys/sells data of 100,000+ consumers, or derives 50%+ of revenue from selling personal information), you need a cookie banner with a "Do Not Sell My Personal Information" link.'
   },
   {
     question: "What is the difference between CCPA and CPRA?",
@@ -57,7 +57,7 @@ const faqItems = [
   },
   {
     question: "What are CCPA penalties for non-compliance?",
-    answer: "CCPA violations can result in fines of $2,663 per unintentional violation and $7,988 per intentional violation. The California Attorney General and the California Privacy Protection Agency (CPPA) can enforce these penalties. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $107–$799 per consumer per incident."
+    answer: "From January 1, 2027, CCPA fines are capped at $2,849 per violation, and $8,547 per intentional violation or violation involving consumers known to be under 16 ($2,663 and $7,988 before). The California Attorney General and the California Privacy Protection Agency (CPPA) can enforce these penalties. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $114–$855 per consumer per incident from 2027 ($107–$799 before)."
   },
   {
     question: "Does the CCPA require opt-in or opt-out consent?",
@@ -254,7 +254,7 @@ export default function CCPACookieBannerPage() {
                     </tr>
                     <tr className="border-b border-border bg-muted/30">
                       <td className="py-4 px-6 font-medium text-foreground">Fines</td>
-                      <td className="py-4 px-6 text-center">$2,663–$7,988 per violation</td>
+                      <td className="py-4 px-6 text-center">$2,849–$8,547 per violation (from 2027)</td>
                       <td className="py-4 px-6 text-center">Up to 4% of global revenue</td>
                     </tr>
                     <tr className="border-b border-border">
@@ -264,7 +264,7 @@ export default function CCPACookieBannerPage() {
                     </tr>
                     <tr className="border-b border-border bg-muted/30">
                       <td className="py-4 px-6 font-medium text-foreground">Revenue Threshold</td>
-                      <td className="py-4 px-6 text-center">Over $26,625,000 annual revenue</td>
+                      <td className="py-4 px-6 text-center">Over $28,488,750 annual revenue (from 2027)</td>
                       <td className="py-4 px-6 text-center">No threshold</td>
                     </tr>
                   </tbody>
@@ -299,10 +299,10 @@ export default function CCPACookieBannerPage() {
                     <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
                       <DollarSign className="h-8 w-8 text-destructive" />
                     </div>
-                    <CardTitle className="text-3xl font-bold text-destructive">$2,663</CardTitle>
+                    <CardTitle className="text-3xl font-bold text-destructive">$2,849</CardTitle>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <p className="font-medium text-foreground mb-2">Per Unintentional Violation</p>
+                    <p className="font-medium text-foreground mb-2">Per Unintentional Violation (from Jan 1, 2027; was $2,663)</p>
                     <p className="text-sm text-muted-foreground">
                       Each missing &quot;Do Not Sell&quot; link, uncategorized cookie, or missing disclosure can be a separate violation.
                     </p>
@@ -314,10 +314,10 @@ export default function CCPACookieBannerPage() {
                     <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
                       <AlertTriangle className="h-8 w-8 text-destructive" />
                     </div>
-                    <CardTitle className="text-3xl font-bold text-destructive">$7,988</CardTitle>
+                    <CardTitle className="text-3xl font-bold text-destructive">$8,547</CardTitle>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <p className="font-medium text-foreground mb-2">Per Intentional Violation</p>
+                    <p className="font-medium text-foreground mb-2">Per Intentional Violation (from Jan 1, 2027; was $7,988)</p>
                     <p className="text-sm text-muted-foreground">
                       Knowingly failing to comply after being notified, or ignoring opt-out requests, triggers higher penalties.
                     </p>
@@ -329,10 +329,10 @@ export default function CCPACookieBannerPage() {
                     <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
                       <Users className="h-8 w-8 text-destructive" />
                     </div>
-                    <CardTitle className="text-3xl font-bold text-destructive">$107–$799</CardTitle>
+                    <CardTitle className="text-3xl font-bold text-destructive">$114–$855</CardTitle>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <p className="font-medium text-foreground mb-2">Per Consumer (Data Breach)</p>
+                    <p className="font-medium text-foreground mb-2">Per Consumer (Data Breach, from Jan 1, 2027; was $107–$799)</p>
                     <p className="text-sm text-muted-foreground">
                       Consumers can sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security.
                     </p>
@@ -470,8 +470,8 @@ export default function CCPACookieBannerPage() {
                     <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                       <DollarSign className="h-8 w-8 text-primary" />
                     </div>
-                    <p className="text-3xl font-bold text-foreground mb-2">Over $26,625,000</p>
-                    <p className="text-muted-foreground">Annual gross revenue</p>
+                    <p className="text-3xl font-bold text-foreground mb-2">Over $28,488,750</p>
+                    <p className="text-muted-foreground">Annual gross revenue (from Jan 1, 2027; was $26,625,000)</p>
                   </CardContent>
                 </Card>
 

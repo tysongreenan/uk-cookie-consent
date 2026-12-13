@@ -196,7 +196,7 @@ const comparisonData = [
   },
   {
     feature: 'Max Penalties',
-    ccpa: '$7,988 per intentional violation',
+    ccpa: '$8,547 per intentional violation (from 2027)',
     gdpr: '€20M or 4% of global revenue',
     pipeda: 'Up to $100,000 per violation',
   },
@@ -228,7 +228,7 @@ const faqData = [
   {
     question: 'Does CCPA apply to my business?',
     answer:
-      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $26,625,000, (2) buy, sell, or share personal information of 100,000 or more consumers, households, or devices, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
+      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $28,488,750 in the preceding calendar year (the threshold from January 1, 2027; $26,625,000 before), (2) annually buy, sell, or share the personal information of 100,000 or more consumers or households, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
   },
   {
     question: 'Do advertising cookies count as "selling" personal information?',
@@ -243,7 +243,7 @@ const faqData = [
   {
     question: 'What are the fines for CCPA cookie violations?',
     answer:
-      'CCPA penalties are $2,663 per unintentional violation and $7,988 per intentional violation. Since each individual consumer interaction can be a separate violation, fines add up quickly. The California Privacy Protection Agency (CPPA) and the California Attorney General both have enforcement authority. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, for $107 to $799 per consumer per incident.',
+      'From January 1, 2027, CCPA penalties are $2,849 per unintentional violation and $8,547 per intentional violation ($2,663 and $7,988 before). Since each individual consumer interaction can be a separate violation, fines add up quickly. The California Privacy Protection Agency (CPPA) and the California Attorney General both have enforcement authority. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, for $114 to $855 per consumer per incident from 2027 ($107 to $799 before).',
   },
   {
     question: 'How is CCPA different from GDPR for cookies?',
@@ -253,7 +253,7 @@ const faqData = [
   {
     question: 'What CCPA cookie requirements apply to small businesses?',
     answer:
-      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $26,625,000 in annual gross revenue, processing data of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
+      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $28,488,750 in annual gross revenue in the preceding calendar year (from January 1, 2027; $26,625,000 before), annually buying, selling, or sharing the personal information of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
   },
   {
     question: 'How do I detect California visitors for CCPA cookie compliance?',
@@ -407,7 +407,7 @@ export default function CCPACompliancePage() {
                     The California Consumer Privacy Act (CCPA) is a state privacy law that gives California residents control over their personal information. It took effect on <strong className="text-foreground">January 1, 2020</strong>, and was significantly amended by the California Privacy Rights Act (CPRA), which voters approved in November 2020. The CPRA amendments became enforceable on <strong className="text-foreground">January 1, 2023</strong>.
                   </p>
                   <p>
-                    CCPA applies to for-profit businesses that collect personal information from California residents and meet at least one of three thresholds: annual gross revenue exceeding $26,625,000, buying, selling, or sharing the personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information.
+                    CCPA applies to for-profit businesses that collect personal information from California residents and meet at least one of three thresholds: annual gross revenue exceeding $28,488,750 (from January 1, 2027; $26,625,000 before), buying, selling, or sharing the personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information.
                   </p>
                   <p>
                     For websites, CCPA is primarily relevant because cookies and tracking technologies collect personal information as defined by the law. Unlike <Link href="/compliance/gdpr" className="underline hover:text-foreground">GDPR</Link>, CCPA does not require opt-in consent before cookies load. Instead, it mandates that businesses provide consumers the right to opt out of the sale and sharing of their data — which has direct implications for how you configure advertising and analytics cookies on your site.
@@ -635,7 +635,7 @@ export default function CCPACompliancePage() {
                   <ul className="space-y-2.5">
                     {[
                       'You are a for-profit business that collects California residents\' personal information',
-                      'Your annual gross revenue exceeds $26,625,000',
+                      'Your annual gross revenue exceeds $28,488,750 ($26,625,000 before 2027)',
                       'You buy, sell, or share personal information of 100,000+ consumers or devices annually',
                       'You derive 50% or more of annual revenue from selling or sharing personal information',
                     ].map((item) => (
@@ -792,7 +792,7 @@ export default function CCPACompliancePage() {
                     Penalty calculations escalate quickly
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Fines are capped at $7,988 per intentional violation, and regulators can count each affected consumer separately, so exposure grows with traffic. Actual settlements are negotiated below the maximums. Private individuals can also sue under CCPA Section 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $107 to $799 per consumer per incident.
+                    From January 1, 2027, fines are capped at $8,547 per intentional violation ($7,988 before), and regulators can count each affected consumer separately, so exposure grows with traffic. Actual settlements are negotiated below the maximums. Private individuals can also sue under CCPA Section 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $114 to $855 per consumer per incident from 2027 ($107 to $799 before).
                   </p>
                 </div>
               </motion.div>
