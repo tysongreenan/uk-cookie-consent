@@ -11,13 +11,13 @@ import { FaqUs } from '@/components/locations/us/faq-us'
 import { CtaUs } from '@/components/locations/us/cta-us'
 
 export const metadata: Metadata = {
-  title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2026',
+  title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2027',
   description:
     'CCPA, CPRA, and US state privacy-law cookie banner. “Do Not Sell” built in, GPC honored, geo-targeted by state. Free plan — set up in 5 minutes.',
   keywords:
     'us cookie consent, ccpa compliance, cpra california, state privacy laws, vcdpa virginia, cpa colorado, ctdpa connecticut, us privacy law, do not sell my personal information, global privacy control',
   openGraph: {
-    title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2026',
+    title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2027',
     description:
       'One cookie banner for CCPA, CPRA, and the US state privacy patchwork. Do Not Sell, GPC, geo-targeting.',
     type: 'article',

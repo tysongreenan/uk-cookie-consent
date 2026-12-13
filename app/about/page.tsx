@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 export const metadata: Metadata = {
   title: 'About Cookie-Banner.ca — The Rebellious Cookie Banner Tool Built in Canada',
   description: 'Discover why Cookie-Banner.ca was built. A no-BS, unlimited, branded cookie banner generator from a Canadian founder who believes compliance should empower creativity — not kill it.',
+  alternates: { canonical: 'https://www.cookie-banner.ca/about' },
   keywords: [
     'about cookie banner tool',
     'Canadian cookie consent',

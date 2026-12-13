@@ -14,7 +14,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 
 export const metadata: Metadata = {
   // Intent: tool / “how do I generate” long-tail (distinct from home + alternative page)
-  title: 'Generate a Free Cookie Banner — No Signup Card Required (2026)',
+  title: 'Generate a Free Cookie Banner — No Signup Card Required (2027)',
   description:
     'Step-by-step free cookie banner generator for GDPR, CCPA, PIPEDA & Law 25. No credit card. Free plan: 1 banner. Pro: unlimited for $99 one-time. WordPress, Shopify & any site.',
   keywords: [
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     'cookie consent banner generator free',
   ],
   openGraph: {
-    title: 'Generate a Free Cookie Banner — No Credit Card (2026)',
+    title: 'Generate a Free Cookie Banner — No Credit Card (2027)',
     description:
       'Create your free compliant cookie banner step by step. Free plan: 1 banner. Pro: unlimited.',
     type: 'website',

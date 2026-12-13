@@ -23,7 +23,7 @@ import { Footer } from '@/components/landing/footer'
 
 export const metadata: Metadata = {
   // Intent: free alternative to paid CMP tools (Cookiebot / OneTrust), not the primary home SERP
-  title: 'Free Cookiebot & OneTrust Alternative (2026) — 1 Banner Free',
+  title: 'Free Cookiebot & OneTrust Alternative (2027) — 1 Banner Free',
   description:
     'Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. Pro unlocks unlimited banners for $99 once.',
   keywords: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     'no cost cookie banner',
   ],
   openGraph: {
-    title: 'Free Cookiebot & OneTrust Alternative (2026)',
+    title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
       'Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.',
     type: 'website',

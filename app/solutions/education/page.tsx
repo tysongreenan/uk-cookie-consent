@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/education',
   },
-  title: 'Education Cookie Consent | FERPA COPPA Compliance Solution 2025',
-  description: 'Complete education cookie consent solution for schools, universities, and EdTech platforms. FERPA compliance, COPPA for children under 13, student data protection, LMS integration.',
+  title: 'Cookie Consent for Schools and EdTech: FERPA and COPPA (2027)',
+  description: 'Cookie consent for schools, universities and EdTech platforms: what FERPA and COPPA mean for cookies, children under 13, and LMS tracking.',
   keywords: 'school website cookies, edtech privacy compliance, FERPA cookie consent, COPPA compliance, student data protection, university privacy',
   openGraph: {
-    title: 'Education Cookie Consent | FERPA COPPA Compliance Solution 2025',
-    description: 'Complete education cookie consent solution for schools, universities, and EdTech platforms. FERPA compliance, COPPA for children under 13.',
+    title: 'Cookie Consent for Schools and EdTech: FERPA and COPPA (2027)',
+    description: 'Cookie consent for schools, universities and EdTech platforms, and what FERPA and COPPA mean for cookies.',
     type: 'article',
   },
 }

@@ -202,7 +202,7 @@ export default function SquarespaceIntegrationPage() {
         <InnerHero
           eyebrow="Squarespace Integration"
           logo={<BrandTile brand="squarespace" size="lg" />}
-          title={<>Squarespace Cookie Banner<br />Paste One Script. Fully Compliant.</>}
+          title={<>Squarespace Cookie Banner<br />Paste One Script. Consent Handled.</>}
           primary={{ label: "Build My Squarespace Banner", href: "/builder" }}
           secondary={{ label: "See How It Works", href: "#how-to-add" }}
         >

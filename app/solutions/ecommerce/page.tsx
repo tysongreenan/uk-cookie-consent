@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/ecommerce',
   },
-  title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-  description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization. Cart tracking, payment processors, advertising pixels.',
+  title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+  description: 'Cookie consent for online stores on Shopify, WooCommerce and Magento: cart cookies, payment processors and ad pixels, and which ones need a choice first.',
   keywords: 'ecommerce cookie consent, shopify gdpr compliance, woocommerce cookie banner, online store privacy compliance, e-commerce cookie tracking',
   openGraph: {
-    title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-    description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization.',
+    title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+    description: 'Cookie consent for Shopify, WooCommerce and Magento stores: cart cookies, payment processors and ad pixels.',
     type: 'article',
   },
 }
@@ -800,8 +800,8 @@ export default function EcommerceSolutionPage() {
                         <span className="font-bold text-green-600">5 minutes</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Compliance Guarantee</span>
-                        <span className="font-bold text-green-600">100%</span>
+                        <span>Consent records</span>
+                        <span className="font-bold text-green-600">Included</span>
                       </div>
                     </div>
                     <div className="mt-4 p-3 bg-green-50 rounded-lg">

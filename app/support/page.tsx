@@ -9,6 +9,7 @@ import { Mail, BookOpen, HelpCircle, ArrowRight } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Support - Cookie Banner Generator',
   description: 'Get help with Cookie Banner Generator. Contact our support team for assistance with your cookie consent banners.',
+  alternates: { canonical: 'https://www.cookie-banner.ca/support' },
 }
 
 export default function SupportPage() {
