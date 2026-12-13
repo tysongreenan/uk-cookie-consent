@@ -120,14 +120,27 @@ function boot(): void {
     // hydration recovery) can drop our host from <body> or reset <html class>.
     // Put both back; settings were never lost, only their effects.
     if (typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => {
+      // Rate-limited: a site that fights over <html class> must not freeze the tab.
+      let repairs = 0
+      let windowStart = 0
+      const watch = new MutationObserver(() => {
+        const now = Date.now()
+        if (now - windowStart > 1000) {
+          windowStart = now
+          repairs = 0
+        }
+        if (++repairs > 10) return
         try {
           if (!host.isConnected && document.body) document.body.appendChild(host)
           applyPageClasses(prefs, cfg.assetsBase)
+          if (document.head) watch.observe(document.head, { childList: true })
         } catch {
           /* ignore */
         }
-      }).observe(document.documentElement, { childList: true, attributes: true, attributeFilter: ['class'] })
+      })
+      watch.observe(document.documentElement, { childList: true, attributes: true, attributeFilter: ['class'] })
+      // Head merges (Turbo, Swup) can drop the adjust stylesheet.
+      if (document.head) watch.observe(document.head, { childList: true })
     }
 
     if (cfg.panel.theme === 'auto' && !cfg.panel.surface) {

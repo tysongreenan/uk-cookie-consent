@@ -83,26 +83,51 @@ function isLoop(a: Animation): boolean {
   }
 }
 
+/** Finishes per element in the last second, to spot sites that restart an
+ *  animation from its end event (tickers, typewriters, sliders). */
+const finishLog = new WeakMap<object, { n: number; since: number }>()
+const RESTART_LIMIT = 3
+
+function restartedTooOften(target: object | null | undefined): boolean {
+  if (!target) return false
+  const now = Date.now()
+  const rec = finishLog.get(target)
+  if (!rec || now - rec.since > 1000) {
+    finishLog.set(target, { n: 1, since: now })
+    return false
+  }
+  rec.n += 1
+  return rec.n > RESTART_LIMIT
+}
+
+function pauseOurs(a: Animation): void {
+  a.pause()
+  pausedAnims.add(a)
+}
+
 /**
  * Finite motion (fade-ins, slide-ins, CSS transitions, Framer/Motion WAAPI
  * tweens) jumps to its end state, so content is visible and end events still
  * fire. Loops (spinners, marquees, carousels) are paused where they are.
+ * Left alone: animations the page paused itself (scrubbed timelines) and
+ * scroll/view-timeline animations, which track scroll rather than time.
  */
 function settle(a: Animation): void {
-  if (ours(a) || a.playState === 'finished' || a.playState === 'idle') return
+  if (a.playState !== 'running' || ours(a)) return
   try {
-    if (isLoop(a)) {
-      if (a.playState !== 'paused') {
-        a.pause()
-        pausedAnims.add(a)
-      }
-    } else {
-      a.finish()
-    }
+    if (a.timeline && typeof document !== 'undefined' && a.timeline !== document.timeline) return
+  } catch {
+    /* ignore */
+  }
+  try {
+    const target = (a.effect as KeyframeEffect | null)?.target
+    // Finishing fires animationend/transitionend. A site that restarts on that
+    // event would loop every frame (a flash), so pause repeat offenders instead.
+    if (isLoop(a) || restartedTooOften(target)) pauseOurs(a)
+    else a.finish()
   } catch {
     try {
-      a.pause()
-      pausedAnims.add(a)
+      pauseOurs(a)
     } catch {
       /* ignore */
     }
@@ -110,6 +135,12 @@ function settle(a: Animation): void {
 }
 
 function settleWebAnimations(): void {
+  // Drop animations that ended or left the page, so the set can't grow all session.
+  pausedAnims.forEach((a) => {
+    const target = (a.effect as KeyframeEffect | null)?.target as Element | null | undefined
+    if (a.playState === 'idle' || a.playState === 'finished' || (target && !target.isConnected)) pausedAnims.delete(a)
+  })
+  if (typeof document.hidden === 'boolean' && document.hidden) return
   try {
     document.getAnimations?.().forEach(settle)
   } catch {
@@ -195,7 +226,9 @@ export function applyStopAnimations(on: boolean): void {
   if (on) {
     pauseNow()
     if (!stopObserver && typeof MutationObserver !== 'undefined') {
-      stopObserver = new MutationObserver(() => schedule(pauseNow, stopSlot))
+      stopObserver = new MutationObserver((records) => {
+        if (records.some((r) => Array.from(r.addedNodes).some((n) => n.nodeType === 1))) schedule(pauseNow, stopSlot)
+      })
       stopObserver.observe(document.documentElement, { childList: true, subtree: true })
     }
     if (canSettle && !pollTimer) {

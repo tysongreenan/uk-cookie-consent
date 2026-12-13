@@ -56,6 +56,30 @@ describe('applyStopAnimations', () => {
     vi.useRealTimers()
   })
 
+  it('leaves scroll-linked animations alone', () => {
+    const scrollBar = { ...anim('running', 1), timeline: {} }
+    document.getAnimations = () => [scrollBar] as unknown as Animation[]
+    applyStopAnimations(true)
+    expect(scrollBar.finish).not.toHaveBeenCalled()
+    expect(scrollBar.pause).not.toHaveBeenCalled()
+  })
+
+  it('pauses an animation the site keeps restarting from its end event, instead of flashing', () => {
+    vi.useFakeTimers()
+    const target = document.createElement('div')
+    const ticker = () => ({ ...anim('running', 1), effect: { target, getComputedTiming: () => ({ iterations: 1, endTime: 500 }) } })
+    let current = ticker()
+    document.getAnimations = () => [current] as unknown as Animation[]
+    applyStopAnimations(true)
+    for (let i = 0; i < 4; i++) {
+      current = ticker()
+      vi.advanceTimersByTime(260)
+    }
+    expect(current.pause).toHaveBeenCalled()
+    expect(current.finish).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
   it('does not resume animations the page paused itself', () => {
     const pagePaused = anim('paused', Infinity)
     document.getAnimations = () => [pagePaused] as unknown as Animation[]

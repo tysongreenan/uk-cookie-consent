@@ -59,7 +59,14 @@ function scaleAll(els: HTMLElement[], scale: number): void {
         if (a.hasAttribute(ORIG_ATTR)) lifted.add(a)
       }
     }
-    lifted.forEach(setAuthorSize)
+    // A font-size transition on an ancestor would start on the lift and leave
+    // the child reading the scaled start value, so hold transitions off.
+    const transitions = new Map<HTMLElement, [string, string]>()
+    lifted.forEach((a) => {
+      transitions.set(a, [a.style.getPropertyValue('transition'), a.style.getPropertyPriority('transition')])
+      a.style.setProperty('transition', 'none', 'important')
+      setAuthorSize(a)
+    })
     for (const el of fresh) {
       const orig = parseFloat(getComputedStyle(el).fontSize)
       if (!Number.isFinite(orig) || orig <= 0) continue
@@ -67,7 +74,13 @@ function scaleAll(els: HTMLElement[], scale: number): void {
       const inline = el.style.getPropertyValue('font-size')
       if (inline) el.setAttribute(INLINE_ATTR, `${inline}${el.style.getPropertyPriority('font-size') === 'important' ? '!' : ''}`)
     }
-    lifted.forEach((a) => a.style.setProperty('font-size', scaledPx(a, scale), 'important'))
+    lifted.forEach((a) => {
+      a.style.setProperty('font-size', scaledPx(a, scale), 'important')
+      void a.offsetWidth // settle the scaled size before transitions come back
+      const [value, priority] = transitions.get(a) || ['', '']
+      if (value) a.style.setProperty('transition', value, priority)
+      else a.style.removeProperty('transition')
+    })
   }
   for (const el of els) {
     if (el.hasAttribute(ORIG_ATTR)) el.style.setProperty('font-size', scaledPx(el, scale), 'important')
