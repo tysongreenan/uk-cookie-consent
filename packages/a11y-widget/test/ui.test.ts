@@ -181,6 +181,17 @@ describe('menu content', () => {
     expect(links[1]).toMatch(/^mailto:access@example.com/)
     expect(root.querySelector('.cb-a11y-fine')!.textContent).toContain('does not make the site accessible')
     expect(root.querySelector('.cb-a11y-fine')!.textContent).toContain('Accessibility menu by cookie-banner.ca')
+    // Shown on customer sites: a followed link from a widget counts as link spam to Google.
+    expect(root.querySelector('.cb-a11y-fine a')!.getAttribute('rel')!.split(' ')).toContain('nofollow')
+  })
+
+  it('marks an accessibility statement hosted on our domain nofollow', () => {
+    const own = mount(runtime({ statementUrl: 'https://www.cookie-banner.ca/p/acme/accessibility' }))
+    own.root.querySelector<HTMLButtonElement>('.cb-a11y-trigger')!.click()
+    expect(own.root.querySelector('.cb-a11y-links a')!.getAttribute('rel')).toBe('nofollow noopener')
+    const theirs = mount(runtime())
+    theirs.root.querySelector<HTMLButtonElement>('.cb-a11y-trigger')!.click()
+    expect(theirs.root.querySelector('.cb-a11y-links a')!.getAttribute('rel')).toBe('noopener')
   })
 
   it('honours the feature allowlist and hides branding for Pro', () => {
