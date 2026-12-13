@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { Suspense, useState, useEffect, useRef } from 'react'
+import { Suspense, memo, useDeferredValue, useState, useEffect, useRef, type KeyboardEvent } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { BannerPreview } from '@/components/banner/banner-preview'
 import { CodeGenerator } from '@/components/banner/code-generator'
 import { Badge } from '@/components/ui/badge'
+import { CodeBlock } from '@/components/ui/code-block'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from 'react-hot-toast'
 import { BannerConfig, TrackingScript, ComplianceFramework, BrandDiscoveryResult, BrandLogoSuggestion, ConsentBanner, GeoRule, PlanTier } from '@/types'
@@ -41,7 +42,7 @@ import { categoryToConfigKey, type BuilderScannerResult } from '@/lib/scripts/im
 import { COLOR_PRESETS } from '@/lib/color-presets'
 import { FONT_PRESETS } from '@/lib/font-presets'
 import { getPostHogRequestHeaders } from '@/lib/analytics'
-import { copyToClipboard } from '@/lib/utils'
+import { copyToClipboard, cn } from '@/lib/utils'
 import { hasInstallSnippetCopied, hostedInstallSnippet } from '@/lib/install-snippet'
 import { customCookieDomainError, hostnameFromUrl } from '@/lib/cookie-domain'
 import { persistThenCopySnippet } from '@/lib/banner-copy-persist'
@@ -528,6 +529,114 @@ const SmartScriptInput = ({
   )
 }
 
+type RailItem = {
+  id: string
+  label: string
+  icon: typeof Shield
+  done: boolean
+}
+
+// Section rail: role=tablist with arrow/Home/End keys and a roving tabindex.
+// Vertical on desktop; on phones it is a horizontal scroll row that keeps the selected tab in view.
+// The selected style never changes padding or weight, so nothing jumps.
+function SectionRail({
+  items,
+  value,
+  onChange,
+}: {
+  items: RailItem[]
+  value: string
+  onChange: (id: string) => void
+}) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    refs.current[value]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [value])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+    if (!keys.includes(e.key)) return
+    e.preventDefault()
+    const i = Math.max(0, items.findIndex((it) => it.id === value))
+    let next = i
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % items.length
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length
+    else if (e.key === 'Home') next = 0
+    else next = items.length - 1
+    onChange(items[next].id)
+    refs.current[items[next].id]?.focus()
+  }
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Banner builder sections"
+      onKeyDown={onKeyDown}
+      className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+    >
+      {items.map((item) => {
+        const Icon = item.icon
+        const selected = item.id === value
+        return (
+          <button
+            key={item.id}
+            ref={(el) => { refs.current[item.id] = el }}
+            id={`${item.id}-tab`}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            aria-controls={`${item.id}-panel`}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(item.id)}
+            className={cn(
+              'relative flex flex-none items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm lg:w-full',
+              'transition-[background-color,color,box-shadow,transform] duration-150 motion-reduce:transition-none',
+              'active:scale-[0.97] motion-reduce:active:scale-100',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background',
+              selected
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            )}
+          >
+            <Icon className="h-4 w-4 flex-none" aria-hidden="true" />
+            <span className="flex-1 text-left">{item.label}</span>
+            {item.done && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className={cn('h-1.5 w-1.5 flex-none rounded-full', selected ? 'bg-primary-foreground' : 'bg-primary')}
+                />
+                <span className="sr-only">(done)</span>
+              </>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// The preview re-renders from a deferred copy of the config, so typing in text fields stays instant.
+const PreviewMemo = memo(BannerPreview)
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+
+function siteHost(raw: string): string {
+  const v = raw.trim()
+  if (!v) return 'yoursite.com'
+  try {
+    return new URL(v.startsWith('http') ? v : `https://${v}`).hostname || 'yoursite.com'
+  } catch {
+    return 'yoursite.com'
+  }
+}
+
 function BannerBuilderContent() {
   // `status` is 'loading' whenever next-auth refetches the session (window
   // focus, polling, manual update). Treating `!session` as "logged out" was
@@ -581,6 +690,10 @@ function BannerBuilderContent() {
   const configRef = useRef(config)
   configRef.current = config
   const [isDirty, setIsDirty] = useState(false)
+  const [saveState, setSaveState] = useState<SaveState>('idle')
+  const saveStateTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(saveStateTimer.current), [])
+  const deferredConfig = useDeferredValue(config)
   const skipTabScrollRef = useRef(true)
 
   const urlId = searchParams.get('id')
@@ -1097,10 +1210,15 @@ function BannerBuilderContent() {
   }
 
   const handleSave = async () => {
+    window.clearTimeout(saveStateTimer.current)
+    setSaveState('saving')
     try {
       await persistBanner()
+      setSaveState('saved')
+      saveStateTimer.current = window.setTimeout(() => setSaveState('idle'), 3000)
     } catch {
       // persistBanner already toasts the API error
+      setSaveState('error')
     }
   }
 
@@ -1288,9 +1406,9 @@ function BannerBuilderContent() {
 
   if (status !== 'authenticated') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" role="status">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
           <p className="mt-2 text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -1299,9 +1417,9 @@ function BannerBuilderContent() {
 
   if (isLoadingBanner) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" role="status">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
           <p className="mt-2 text-muted-foreground">Loading banner for editing...</p>
         </div>
       </div>
@@ -1313,41 +1431,54 @@ function BannerBuilderContent() {
       <FirstSignInNotice />
       <InstallHelpDialog />
       {/* Header */}
-      <header className="border-b bg-background">
+      <header className="border-b border-border bg-background">
         <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <div className="flex min-w-0 items-center gap-3">
               <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground">
-                <Link href="/dashboard">
+                <Link href="/dashboard" aria-label="Back to dashboard">
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
               </Button>
               <div className="h-6 w-px bg-border"></div>
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    value={config.name}
-                    onChange={(e) => { setIsDirty(true); setConfig(prev => ({ ...prev, name: e.target.value })) }}
-                    placeholder="Banner name"
-                    className="text-lg font-semibold border-0 p-0 h-auto bg-transparent focus:bg-background focus:border focus:px-2 focus:py-1 focus:rounded"
-                  />
-                  <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                </div>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Input
+                  value={config.name}
+                  onChange={(e) => { setIsDirty(true); setConfig(prev => ({ ...prev, name: e.target.value })) }}
+                  placeholder="Banner name"
+                  aria-label="Banner name"
+                  className="h-auto min-w-0 rounded-md border-0 bg-transparent p-0 text-lg font-medium focus:border focus:bg-background focus:px-2 focus:py-1"
+                />
+                <Pencil className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                role="status"
+                aria-live="polite"
+                className={cn(
+                  'inline-flex items-center gap-1.5 text-xs transition-opacity duration-150 motion-reduce:transition-none',
+                  saveState === 'idle' ? 'opacity-0' : 'opacity-100',
+                  saveState === 'error' ? 'text-destructive' : 'text-muted-foreground',
+                )}
+              >
+                {saveState === 'saving' && <><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />Saving...</>}
+                {saveState === 'saved' && <><Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Saved</>}
+                {saveState === 'error' && <>Couldn&apos;t save. Try again.</>}
+              </span>
               <Button onClick={handleSave} disabled={isLoading} size="sm" variant="outline">
                 <Save className="h-4 w-4" />
-                {isLoading ? 'Saving...' : 'Save Draft'}
+                {saveState === 'saving' ? 'Saving...' : 'Save Draft'}
               </Button>
-              <Button onClick={handleCopyInstallSnippet} size="sm">
+              <Button onClick={handleCopyInstallSnippet} size="sm" variant={isEditing ? 'outline' : 'default'}>
                 {snippetCopied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
                 {snippetCopied ? 'Copied!' : 'Copy snippet'}
               </Button>
               {isEditing && (
-                <Button 
-                  onClick={handlePushLive} 
-                  disabled={isPushing || isLoading} 
+                <Button
+                  onClick={handlePushLive}
+                  disabled={isPushing || isLoading}
                   size="sm"
-                  className="bg-green-600 hover:bg-green-700"
                 >
                   {isPushing ? (
                     <>
@@ -1372,8 +1503,8 @@ function BannerBuilderContent() {
         {/* Configuration Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Sidebar Navigation */}
-            <div className="lg:col-span-2">
-              <div className="sticky top-6">
+            <div className="min-w-0 lg:col-span-2">
+              <div className="lg:sticky lg:top-6">
                 {/* Progress */}
                 <div className="mb-6">
                   {(() => {
@@ -1403,223 +1534,32 @@ function BannerBuilderContent() {
                 </div>
 
                 {/* Navigation Menu */}
-                <nav className="space-y-1" role="tablist" aria-label="Banner builder sections">
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    Configuration Steps
-                  </div>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'compliance'}
-                    aria-controls="compliance-panel"
-                    onClick={() => setActiveTab('compliance')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'compliance'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Shield className="h-4 w-4" />
-                    <span className="flex-1 text-left">Compliance</span>
-                    {isStepComplete('compliance') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'brand'}
-                    aria-controls="brand-panel"
-                    onClick={() => setActiveTab('brand')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'brand'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Palette className="h-4 w-4" />
-                    <span className="flex-1 text-left">Brand</span>
-                    {isStepComplete('brand') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'design'}
-                    aria-controls="design-panel"
-                    onClick={() => setActiveTab('design')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'design'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <PanelTop className="h-4 w-4" />
-                    <span className="flex-1 text-left">Layout</span>
-                    {isStepComplete('design') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'content'}
-                    aria-controls="content-panel"
-                    onClick={() => setActiveTab('content')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'content'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Type className="h-4 w-4" />
-                    <span className="flex-1 text-left">Content</span>
-                    {isStepComplete('content') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'language'}
-                    aria-controls="language-panel"
-                    onClick={() => setActiveTab('language')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'language'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Globe className="h-4 w-4" />
-                    <span className="flex-1 text-left">Language</span>
-                    {config.language !== 'auto' && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'scripts'}
-                    aria-controls="scripts-panel"
-                    onClick={() => setActiveTab('scripts')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'scripts'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Code className="h-4 w-4" />
-                    <span className="flex-1 text-left">Scripts</span>
-                    {isStepComplete('scripts') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'cookie-settings'}
-                    aria-controls="cookie-settings-panel"
-                    onClick={() => setActiveTab('cookie-settings')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'cookie-settings'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Settings className="h-4 w-4" />
-                    <span className="flex-1 text-left">Cookie Settings</span>
-                    {isStepComplete('cookie-settings') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    id="accessibility-tab"
-                    aria-selected={activeTab === 'accessibility'}
-                    aria-controls="accessibility-panel"
-                    onClick={() => setActiveTab('accessibility')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'accessibility'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Accessibility className="h-4 w-4" />
-                    <span className="flex-1 text-left">Accessibility</span>
-                    {isStepComplete('accessibility') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'behavior'}
-                    aria-controls="behavior-panel"
-                    onClick={() => setActiveTab('behavior')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'behavior'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <SlidersHorizontal className="h-4 w-4" />
-                    <span className="flex-1 text-left">Behavior</span>
-                    {isStepComplete('behavior') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'geo-targeting'}
-                    aria-controls="geo-targeting-panel"
-                    onClick={() => setActiveTab('geo-targeting')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'geo-targeting'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Globe className="h-4 w-4" />
-                    <span className="flex-1 text-left">Geo-Targeting</span>
-                    {(config.geoRules?.length ?? 0) > 0 && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'analytics'}
-                    aria-controls="analytics-panel"
-                    onClick={() => setActiveTab('analytics')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'analytics'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <BarChart3 className="h-4 w-4" />
-                    <span className="flex-1 text-left">Analytics</span>
-                    {isStepComplete('analytics') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'code'}
-                    aria-controls="code-panel"
-                    onClick={() => setActiveTab('code')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
-                      activeTab === 'code'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Code className="h-4 w-4" />
-                    <span className="flex-1 text-left">Install snippet</span>
-                    {isStepComplete('code') && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
-                  </button>
-                </nav>
+                <p className="mb-2 text-xs font-medium text-muted-foreground">Configuration steps</p>
+                <SectionRail
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  items={[
+                    { id: 'compliance', label: 'Compliance', icon: Shield, done: isStepComplete('compliance') },
+                    { id: 'brand', label: 'Brand', icon: Palette, done: isStepComplete('brand') },
+                    { id: 'design', label: 'Layout', icon: PanelTop, done: isStepComplete('design') },
+                    { id: 'content', label: 'Content', icon: Type, done: isStepComplete('content') },
+                    { id: 'language', label: 'Language', icon: Globe, done: config.language !== 'auto' },
+                    { id: 'scripts', label: 'Scripts', icon: Code, done: isStepComplete('scripts') },
+                    { id: 'cookie-settings', label: 'Cookie Settings', icon: Settings, done: isStepComplete('cookie-settings') },
+                    { id: 'accessibility', label: 'Accessibility', icon: Accessibility, done: isStepComplete('accessibility') },
+                    { id: 'behavior', label: 'Behavior', icon: SlidersHorizontal, done: isStepComplete('behavior') },
+                    { id: 'geo-targeting', label: 'Geo-Targeting', icon: Globe, done: (config.geoRules?.length ?? 0) > 0 },
+                    { id: 'analytics', label: 'Analytics', icon: BarChart3, done: isStepComplete('analytics') },
+                    { id: 'code', label: 'Install snippet', icon: Code, done: isStepComplete('code') },
+                  ]}
+                />
               </div>
             </div>
 
             {/* Main Content Area */}
-            <div className="lg:col-span-6" id="builder-main-panel">
+            <div className="min-w-0 lg:col-span-6" id="builder-main-panel">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-foreground capitalize">
+                <h2 className="text-lg font-medium text-foreground">
                   {activeTab === 'compliance' ? 'Choose Compliance Framework' :
                    activeTab === 'brand' ? 'Brand & Colors' :
                    activeTab === 'design' ? 'Layout & Spacing' :
@@ -1660,13 +1600,17 @@ function BannerBuilderContent() {
                 {/* Button Layout — flattened section, no card chrome */}
                 <section className="space-y-5">
                   <div>
-                    <h3 className="text-base font-semibold tracking-tight">Button Layout</h3>
+                    <h3 className="text-base font-medium tracking-tight">Button Layout</h3>
                     <p className="text-sm text-muted-foreground mt-1 max-w-prose">Choose which buttons appear on your banner.</p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {/* Standard Layout */}
                       <div
-                        className={`p-5 rounded-lg border cursor-pointer transition-all ${
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={(config.behavior.buttonLayout || 'standard') === 'standard'}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }}
+                        className={`p-5 rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
                           (config.behavior.buttonLayout || 'standard') === 'standard'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
@@ -1687,12 +1631,16 @@ function BannerBuilderContent() {
                           <Badge variant="outline" className="text-xs">Reject</Badge>
                           <Badge variant="secondary" className="text-xs">Customize</Badge>
                         </div>
-                        <div className="mt-2 text-xs text-green-600">✓ GDPR Compliant</div>
+                        <div className="mt-2 text-xs text-green-700 dark:text-green-400">✓ GDPR Compliant</div>
                       </div>
                       
                       {/* Soft Consent Layout */}
                       <div
-                        className={`p-5 rounded-lg border cursor-pointer transition-all ${
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={config.behavior.buttonLayout === 'soft-consent'}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }}
+                        className={`p-5 rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
                           config.behavior.buttonLayout === 'soft-consent'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
@@ -1713,12 +1661,16 @@ function BannerBuilderContent() {
                           <Badge variant="default" className="text-xs">Accept</Badge>
                           <Badge variant="secondary" className="text-xs">Customize</Badge>
                         </div>
-                        <div className="mt-2 text-xs text-amber-600">⚠ No reject button — may fail GDPR</div>
+                        <div className="mt-2 text-xs text-amber-700 dark:text-amber-400">⚠ No reject button — may fail GDPR</div>
                       </div>
                       
                       {/* Accept Only Layout */}
                       <div
-                        className={`p-5 rounded-lg border cursor-pointer transition-all ${
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={config.behavior.buttonLayout === 'accept-only'}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }}
+                        className={`p-5 rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
                           config.behavior.buttonLayout === 'accept-only'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
@@ -1738,7 +1690,7 @@ function BannerBuilderContent() {
                         <div className="flex flex-wrap gap-1">
                           <Badge variant="default" className="text-xs">Accept</Badge>
                         </div>
-                        <div className="mt-2 text-xs text-red-600">⚠ May not be compliant</div>
+                        <div className="mt-2 text-xs text-destructive">⚠ May not be compliant</div>
                       </div>
                     </div>
                     
@@ -1754,7 +1706,7 @@ function BannerBuilderContent() {
 
                   {/* Manual Toggle Override */}
                   <div className="pt-5 border-t space-y-4">
-                    <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Manual Controls</div>
+                    <div className="text-xs font-medium text-muted-foreground">Manual Controls</div>
                     <div className="flex items-center gap-3">
                       <Switch
                         id="show-reject"
@@ -1793,13 +1745,17 @@ function BannerBuilderContent() {
                 {/* Browser Privacy Signals (GPC) — flattened */}
                 <section className="space-y-5">
                   <div>
-                    <h3 className="text-base font-semibold tracking-tight">Browser Privacy Signals</h3>
+                    <h3 className="text-base font-medium tracking-tight">Browser Privacy Signals</h3>
                     <p className="text-sm text-muted-foreground mt-1 max-w-prose">Respect Global Privacy Control (GPC) — a browser signal asking sites not to sell or share personal data.</p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {/* Auto-detect (free, default) */}
                       <div
-                        className={`p-5 rounded-lg border cursor-pointer transition-all ${
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={(config.behavior.gpc?.mode || 'auto') === 'auto'}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }}
+                        className={`p-5 rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
                           (config.behavior.gpc?.mode || 'auto') === 'auto'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
@@ -1817,7 +1773,7 @@ function BannerBuilderContent() {
                           Automatically detect and respect GPC signals. Marketing cookies are blocked when GPC is active.
                         </div>
                         <Badge variant="secondary" className="text-xs">Free</Badge>
-                        <div className="mt-2 text-xs text-green-600">Recommended — CCPA compliant</div>
+                        <div className="mt-2 text-xs text-primary">Recommended — CCPA compliant</div>
                       </div>
 
                       {/* Disabled (Pro only) */}
@@ -1942,19 +1898,19 @@ function BannerBuilderContent() {
                           </Button>
                         </div>
                         {brandDiscoveryError && (
-                          <p className="text-sm text-red-500">{brandDiscoveryError}</p>
+                          <p role="alert" className="text-sm text-destructive">{brandDiscoveryError}</p>
                         )}
                       </div>
 
                       {brandDiscovery && (
                         <div className="space-y-4 rounded-lg border bg-muted/40 p-4">
                           <div className="flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-green-500" />
+                            <div className="h-2 w-2 rounded-full bg-primary" />
                             <p className="text-sm font-medium">Colors imported from {brandDiscovery.url}</p>
                           </div>
 
                           {brandDiscovery.warnings.length > 0 && (
-                            <ul className="space-y-1 text-xs text-amber-600">
+                            <ul className="space-y-1 text-xs text-amber-700 dark:text-amber-400">
                               {brandDiscovery.warnings.map((warning, index) => (
                                 <li key={index}>Warning: {warning}</li>
                               ))}
@@ -1965,7 +1921,7 @@ function BannerBuilderContent() {
                             const fonts = (brandDiscovery as BrandDiscoveryResult & { fonts?: Array<{ family: string; source: string; weight: number; url?: string }> }).fonts
                             return fonts && fonts.length > 0 && (
                               <div className="space-y-2">
-                                <p className="text-sm font-semibold">Detected fonts</p>
+                                <p className="text-sm font-medium">Detected fonts</p>
                                 <div className="flex flex-wrap gap-2">
                                   {fonts.map((font, index) => (
                                   <Button
@@ -2254,9 +2210,9 @@ function BannerBuilderContent() {
                       <CardTitle>Typography</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="rounded-lg border border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/40 px-4 py-3">
-                        <p className="text-sm font-medium text-green-900 dark:text-green-300">Your banner inherits fonts from your website</p>
-                        <p className="text-xs text-green-800 dark:text-green-400 mt-1">No fonts are loaded from Google or any third-party server — fully GDPR compliant by default.</p>
+                      <div className="rounded-lg border border-border bg-muted/40 px-4 py-3">
+                        <p className="text-sm font-medium text-foreground">Your banner inherits fonts from your website</p>
+                        <p className="text-xs text-muted-foreground mt-1">No fonts are loaded from Google or any third-party server — fully GDPR compliant by default.</p>
                       </div>
                       <div>
                         <Label htmlFor="font-family" className="text-sm font-medium">Fallback Font</Label>
@@ -2731,7 +2687,7 @@ function BannerBuilderContent() {
 
                     {/* Language preview */}
                     <div className="border border-border rounded-lg p-4 bg-muted/30">
-                      <p className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wide">Translation Preview</p>
+                      <p className="text-xs font-medium text-muted-foreground mb-3">Translation Preview</p>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         {[
                           { code: 'en', label: 'English', sample: 'We use cookies' },
@@ -2833,7 +2789,7 @@ function BannerBuilderContent() {
                             value={config.text.preferencesButton}
                             onChange={(e) => updateConfig('text', { preferencesButton: e.target.value })}
                             placeholder={buttonPlacement === 'categories' ? 'Show details' : 'Preferences'}
-                            className="mt-1 border-purple-200 focus:border-purple-400 focus:ring-purple-200"
+                            className="mt-1"
                           />
                         </div>
                       </div>
@@ -2872,11 +2828,11 @@ function BannerBuilderContent() {
 
                     <div className="pt-2 border-t">
                       {canAccessFeature(userPlan, 'hasBrandingRemoval') ? (
-                        <div className="rounded-lg border border-green-200 bg-green-50 dark:border-green-900/50 dark:bg-green-950/30 px-3 py-2.5">
-                          <p className="text-sm font-medium text-green-800 dark:text-green-300">
+                        <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2.5">
+                          <p className="text-sm font-medium text-foreground">
                             &quot;Powered by&quot; branding removed
                           </p>
-                          <p className="text-xs text-green-700/80 dark:text-green-400/80 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             Included with your Pro plan — the cookie-banner.ca attribution is hidden on your live banner.
                           </p>
                         </div>
@@ -2930,7 +2886,7 @@ function BannerBuilderContent() {
           {(config.branding?.footerLink?.style === 'floating' || config.branding?.footerLink?.style === 'both') && (
             <section className="space-y-6 pt-8 border-t">
               <div>
-                <h3 className="text-base font-semibold tracking-tight">Floating Button</h3>
+                <h3 className="text-base font-medium tracking-tight">Floating Button</h3>
                 <p className="text-sm text-muted-foreground mt-1 max-w-prose">A persistent button that lets visitors reopen their cookie choices.</p>
               </div>
 
@@ -3120,7 +3076,7 @@ function BannerBuilderContent() {
           {(config.branding?.footerLink?.style === 'inline' || config.branding?.footerLink?.style === 'both') && (
             <section className="space-y-6 pt-8 border-t">
               <div>
-                <h3 className="text-base font-semibold tracking-tight">Inline Footer Link</h3>
+                <h3 className="text-base font-medium tracking-tight">Inline Footer Link</h3>
                 <p className="text-sm text-muted-foreground mt-1 max-w-prose">
                   A &ldquo;Cookie Settings&rdquo; link in your site footer so visitors can change their choice later.
                 </p>
@@ -3217,7 +3173,7 @@ function BannerBuilderContent() {
               {/* Generated HTML snippet (the real footer link renders on your live site) */}
               <div className="pt-4">
                 <div className="flex items-center justify-between mb-3">
-                  <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Generated HTML</div>
+                  <div className="text-xs font-medium text-muted-foreground">Generated HTML</div>
                   <Button
                     variant="outline"
                     size="sm"
@@ -3229,7 +3185,7 @@ function BannerBuilderContent() {
                     Copy
                   </Button>
                 </div>
-                <pre className="bg-gray-900 text-gray-100 p-3 rounded-lg text-xs font-mono overflow-x-auto">{generateInlineFooterLinkHTML(config.branding?.footerLink)}</pre>
+                <CodeBlock language="html" showHeader={false} showLineNumbers={false}>{generateInlineFooterLinkHTML(config.branding?.footerLink)}</CodeBlock>
                 <p className="text-xs text-muted-foreground mt-2">Or paste this HTML wherever you want the link to appear.</p>
               </div>
             </section>
@@ -3262,7 +3218,7 @@ function BannerBuilderContent() {
                     {/* Strictly Necessary Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Shield className="mr-2 h-4 w-4 text-green-600" />
+                        <Shield className="mr-2 h-4 w-4 text-primary" />
                         Strictly Necessary Scripts
                         {config.scripts.strictlyNecessary.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -3297,8 +3253,8 @@ function BannerBuilderContent() {
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-green-700 dark:text-green-400 text-sm font-medium">
+                                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -3366,7 +3322,7 @@ function BannerBuilderContent() {
                                         : 'Body Code (placed after <body> tag) - Optional'}
                                     </Label>
                                     {(script.name.toLowerCase().includes('google tag manager') || script.name.toLowerCase().includes('gtm')) && (
-                                      <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                      <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                         <Info className="h-3 w-3 mr-1" />
                                         Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                       </p>
@@ -3420,7 +3376,7 @@ function BannerBuilderContent() {
                                     <Label className="text-xs text-muted-foreground mb-1 block">
                                       Body Code (Step 2: Paste after &lt;body&gt; tag - Required for GTM)
                                     </Label>
-                                    <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                    <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                       <Info className="h-3 w-3 mr-1" />
                                       Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                     </p>
@@ -3472,7 +3428,7 @@ function BannerBuilderContent() {
                     {/* Functionality Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Settings className="mr-2 h-4 w-4 text-blue-600" />
+                        <Settings className="mr-2 h-4 w-4 text-primary" />
                         Functionality Scripts
                         {config.scripts.functionality.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -3507,8 +3463,8 @@ function BannerBuilderContent() {
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-green-700 dark:text-green-400 text-sm font-medium">
+                                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -3638,7 +3594,7 @@ function BannerBuilderContent() {
                     {/* Tracking & Performance Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <BarChart3 className="mr-2 h-4 w-4 text-yellow-600" />
+                        <BarChart3 className="mr-2 h-4 w-4 text-primary" />
                         Tracking & Performance Scripts
                         {config.scripts.trackingPerformance.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -3673,8 +3629,8 @@ function BannerBuilderContent() {
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-green-700 dark:text-green-400 text-sm font-medium">
+                                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -3787,7 +3743,7 @@ function BannerBuilderContent() {
                                       : 'Body Code (placed after <body> tag) - Optional'}
                                   </Label>
                                   {(script.name.toLowerCase().includes('google tag manager') || script.name.toLowerCase().includes('gtm')) && (
-                                    <p className="text-xs text-blue-700 mb-2 flex items-center">
+                                    <p className="text-xs text-muted-foreground mb-2 flex items-center">
                                       <Info className="h-3 w-3 mr-1" />
                                       Google Tag Manager needs both Head and Body codes — paste each into the matching tab on your site
                                     </p>
@@ -3842,7 +3798,7 @@ function BannerBuilderContent() {
                     {/* Targeting & Advertising Scripts */}
                     <div>
                       <h4 className="font-medium mb-3 flex items-center">
-                        <Target className="mr-2 h-4 w-4 text-red-600" />
+                        <Target className="mr-2 h-4 w-4 text-primary" />
                         Targeting & Advertising Scripts
                         {config.scripts.targetingAdvertising.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
                           <Badge variant="default" className="ml-2">
@@ -3877,8 +3833,8 @@ function BannerBuilderContent() {
                               <div className="flex items-center space-x-2">
                                 {script.scriptCode.trim() ? (
                                   script.enabled ? (
-                                    <div className="flex items-center space-x-1 text-green-600 text-sm font-medium">
-                                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <div className="flex items-center space-x-1 text-green-700 dark:text-green-400 text-sm font-medium">
+                                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                                       <span>Live</span>
                                     </div>
                                   ) : (
@@ -4153,7 +4109,7 @@ function BannerBuilderContent() {
                             aria-describedby="cookie-domain-hint cookie-domain-error"
                           />
                           {cookieDomainCustomError && (
-                            <p id="cookie-domain-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                            <p id="cookie-domain-error" role="alert" className="text-xs text-destructive mt-1">
                               {cookieDomainCustomError}
                             </p>
                           )}
@@ -4215,9 +4171,9 @@ function BannerBuilderContent() {
                       <CardContent className="space-y-4">
                         {/* Quebec Law 25 Preset */}
                         {!(config.geoRules || []).some((r: GeoRule) => r.country === 'CA' && r.region === 'QC') && (
-                          <Alert className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30">
-                            <AlertDescription className="flex items-center justify-between">
-                              <span className="text-sm text-amber-900 dark:text-amber-200">
+                          <Alert className="border-border bg-muted/40">
+                            <AlertDescription className="flex items-center justify-between gap-3">
+                              <span className="text-sm text-foreground">
                                 <strong>Quebec Law 25</strong> requires strict opt-in consent with French language support.
                               </span>
                               <Button
@@ -4387,7 +4343,7 @@ function BannerBuilderContent() {
                               </div>
 
                               <div className="space-y-3 pt-2 border-t">
-                                <Label className="text-xs font-semibold uppercase text-muted-foreground">Overrides for this region</Label>
+                                <Label className="text-xs font-medium text-muted-foreground">Overrides for this region</Label>
 
                                 <div className="flex items-start gap-3">
                                   <Switch
@@ -4601,9 +4557,9 @@ function BannerBuilderContent() {
                       </div>
                     </div>
 
-                    <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <h4 className="font-medium text-blue-900 dark:text-blue-300 mb-2">Performance Benefits</h4>
-                      <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+                    <div className="p-4 bg-muted/40 rounded-lg border border-border">
+                      <h4 className="font-medium text-foreground mb-2">Performance Benefits</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
                         <li>• <strong>Faster LCP:</strong> Deferred scripts don't block page rendering</li>
                         <li>• <strong>Better INP:</strong> Scripts load during idle time</li>
                         <li>• <strong>Reduced CLS:</strong> Inline CSS prevents layout shifts</li>
@@ -4631,10 +4587,10 @@ function BannerBuilderContent() {
                     </div>
 
                     {/* Google Analytics 4 Configuration */}
-                    <div className="space-y-4 p-4 border rounded-lg bg-blue-50 dark:bg-blue-950/30 dark:border-blue-800">
+                    <div className="space-y-4 p-4 border border-border rounded-lg bg-card shadow-sm">
                       <div className="flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                        <h3 className="font-semibold text-blue-900 dark:text-blue-300">Google Analytics 4</h3>
+                        <BarChart3 className="w-5 h-5 text-primary" />
+                        <h3 className="font-medium text-foreground">Google Analytics 4</h3>
                       </div>
 
                       {!canAccessFeature(userPlan, 'hasGA4Integration') ? (
@@ -4743,12 +4699,12 @@ function BannerBuilderContent() {
                     </div>
 
                     {/* IAB TCF 2.2 */}
-                    <div className="space-y-4 p-4 border rounded-lg bg-purple-50 dark:bg-purple-950/30 dark:border-purple-800">
+                    <div className="space-y-4 p-4 border border-border rounded-lg bg-card shadow-sm">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Shield className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                          <Shield className="w-5 h-5 text-primary" />
                           <div>
-                            <h3 className="font-semibold text-purple-900 dark:text-purple-300">IAB TCF 2.2</h3>
+                            <h3 className="font-medium text-foreground">IAB TCF 2.2</h3>
                             <p className="text-xs text-muted-foreground">Transparency & Consent Framework for ad tech compliance</p>
                           </div>
                         </div>
@@ -4819,7 +4775,7 @@ function BannerBuilderContent() {
                 <Card>
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center text-base">
-                      <Info className="mr-2 h-4 w-4 text-blue-600" />
+                      <Info className="mr-2 h-4 w-4 text-primary" />
                       Events Sent to Google Analytics 4
                     </CardTitle>
                     <CardDescription>
@@ -4830,37 +4786,37 @@ function BannerBuilderContent() {
                     <div className="flex flex-wrap gap-2">
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-semibold bg-green-100 dark:bg-green-950/50 text-green-800 dark:text-green-300 px-2.5 py-1.5 rounded-md border border-green-200 dark:border-green-800 hover:bg-green-150 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-medium bg-muted/40 text-foreground px-2.5 py-1.5 rounded-md border border-border hover:bg-muted transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                             cookie_consent
                           </span>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" className="max-w-xs">
-                          <p className="font-semibold mb-1">Consent Decision</p>
+                          <p className="font-medium mb-1">Consent Decision</p>
                           <p className="text-xs">Fires when a user clicks Accept All, Reject All, or dismisses the banner. Includes <code className="bg-muted px-1 rounded text-[10px]">event_label: accept | reject | dismiss</code> so you can measure opt-in vs opt-out rates.</p>
                         </TooltipContent>
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-semibold bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 px-2.5 py-1.5 rounded-md border border-purple-200 dark:border-purple-800 hover:bg-purple-150 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-medium bg-muted/40 text-foreground px-2.5 py-1.5 rounded-md border border-border hover:bg-muted transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                             banner_impression
                           </span>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" className="max-w-xs">
-                          <p className="font-semibold mb-1">Banner View</p>
+                          <p className="font-medium mb-1">Banner View</p>
                           <p className="text-xs">Fires each time the consent banner is shown to a visitor. Divide accepts by impressions to get your consent rate.</p>
                         </TooltipContent>
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-semibold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 rounded-md border border-amber-200 dark:border-amber-800 hover:bg-amber-150 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span className="inline-flex items-center gap-1.5 cursor-help text-xs font-medium bg-muted/40 text-foreground px-2.5 py-1.5 rounded-md border border-border hover:bg-muted transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                             cookie_consent_update
                           </span>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" className="max-w-xs">
-                          <p className="font-semibold mb-1">Consent Mode v2 Update</p>
+                          <p className="font-medium mb-1">Consent Mode v2 Update</p>
                           <p className="text-xs">Pushed to the dataLayer when preferences change. Includes <code className="bg-muted px-1 rounded text-[10px]">analytics_storage</code>, <code className="bg-muted px-1 rounded text-[10px]">ad_storage</code>, and <code className="bg-muted px-1 rounded text-[10px]">ad_personalization</code> status. Works with Google Consent Mode v2.</p>
                         </TooltipContent>
                       </Tooltip>
@@ -4890,12 +4846,12 @@ function BannerBuilderContent() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {/* GA4 Status */}
-                    <div className={`p-4 rounded-lg border ${config.integrations?.googleAnalytics?.measurementId ? 'bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-950/30 dark:to-green-950/30 border-green-200 dark:border-green-800' : 'bg-gradient-to-r from-blue-50 to-muted dark:from-blue-950/30 dark:to-muted border-border'}`}>
+                    <div className="p-4 rounded-lg border border-border bg-card shadow-sm">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
-                          <div className={`w-3 h-3 rounded-full ${config.integrations?.googleAnalytics?.measurementId ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                          <div className={`w-3 h-3 rounded-full ${config.integrations?.googleAnalytics?.measurementId ? 'bg-green-600' : 'bg-amber-500'}`} aria-hidden="true"></div>
                           <div>
-                            <h3 className="font-semibold text-foreground">Google Analytics 4</h3>
+                            <h3 className="font-medium text-foreground">Google Analytics 4</h3>
                             <p className="text-sm text-muted-foreground">
                               {config.integrations?.googleAnalytics?.measurementId 
                                 ? '✅ Configured and ready' 
@@ -5026,36 +4982,27 @@ function BannerBuilderContent() {
                     {/* Generated Code Preview */}
                     <div>
                       <Label className="text-sm font-medium mb-2 block">Generated Code Preview</Label>
-                      <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
-                        <div className="text-green-400 mb-2">// Main Banner Script</div>
-                        <div className="text-blue-400">{`<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=${activeBannerId || session?.user?.id}"></script>`}</div>
-                        
-                        {config.integrations?.googleAnalytics?.measurementId && (
-                          <>
-                            <div className="text-green-400 mt-4 mb-2">// Google Analytics 4 Integration</div>
-                            <div className="text-yellow-400">{`<script async src="https://www.googletagmanager.com/gtag/js?id=${config.integrations.googleAnalytics.measurementId}"></script>`}</div>
-                            <div className="text-purple-400">{`<script>gtag('config', '${config.integrations.googleAnalytics.measurementId}');</script>`}</div>
-                          </>
-                        )}
-                        
-                        {config.scripts && (
-                          <>
-                            <div className="text-green-400 mt-4 mb-2">// Custom Scripts</div>
-                            {config.scripts.strictlyNecessary?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-blue-400">// Strictly Necessary: {config.scripts.strictlyNecessary.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.trackingPerformance?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-yellow-400">// Tracking/Performance: {config.scripts.trackingPerformance.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.functionality?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-purple-400">// Functionality: {config.scripts.functionality.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                            {config.scripts.targetingAdvertising?.filter(s => s.enabled && s.scriptCode.trim()).length > 0 && (
-                              <div className="text-red-400">// Targeting/Advertising: {config.scripts.targetingAdvertising.filter(s => s.enabled && s.scriptCode.trim()).length} scripts</div>
-                            )}
-                          </>
-                        )}
-                      </div>
+                      {(() => {
+                        const lines: string[] = [
+                          '// Main Banner Script',
+                          `<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/v1/banner.js?id=${activeBannerId || session?.user?.id}"></script>`,
+                        ]
+                        const ga4Id = config.integrations?.googleAnalytics?.measurementId
+                        if (ga4Id) {
+                          lines.push('', '// Google Analytics 4 Integration',
+                            `<script async src="https://www.googletagmanager.com/gtag/js?id=${ga4Id}"></script>`,
+                            `<script>gtag('config', '${ga4Id}');</script>`)
+                        }
+                        if (config.scripts) {
+                          lines.push('', '// Custom Scripts')
+                          const count = (list?: TrackingScript[]) => (list ?? []).filter(sc => sc.enabled && sc.scriptCode.trim()).length
+                          if (count(config.scripts.strictlyNecessary) > 0) lines.push(`// Strictly Necessary: ${count(config.scripts.strictlyNecessary)} scripts`)
+                          if (count(config.scripts.trackingPerformance) > 0) lines.push(`// Tracking/Performance: ${count(config.scripts.trackingPerformance)} scripts`)
+                          if (count(config.scripts.functionality) > 0) lines.push(`// Functionality: ${count(config.scripts.functionality)} scripts`)
+                          if (count(config.scripts.targetingAdvertising) > 0) lines.push(`// Targeting/Advertising: ${count(config.scripts.targetingAdvertising)} scripts`)
+                        }
+                        return <CodeBlock language="js" windowChrome showLineNumbers={false}>{lines.join('\n')}</CodeBlock>
+                      })()}
                     </div>
 
                     {/* Actions */}
@@ -5107,57 +5054,53 @@ function BannerBuilderContent() {
             </div>
 
             {/* Live Preview Area */}
-            <div className="lg:col-span-4">
-              <div className="sticky top-6">
-                <Card>
-                  <CardHeader className="space-y-3">
-                    <CardTitle className="flex items-center justify-between gap-2">
-                      <span className="flex items-center">
-                        <Eye className="mr-2 h-5 w-5" />
-                        Live Preview
-                      </span>
-                      <div className="inline-flex rounded-md border bg-muted/40 p-0.5 text-xs font-normal">
+            <div className="min-w-0 lg:col-span-4">
+              <div className="lg:sticky lg:top-6">
+                <section aria-labelledby="live-preview-heading" className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="live-preview-heading" className="flex items-center text-base font-medium text-foreground">
+                      <Eye className="mr-2 h-5 w-5 text-primary" aria-hidden="true" />
+                      Live Preview
+                    </h2>
+                    <div role="group" aria-label="Preview size" className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs">
+                      {([
+                        { id: 'desktop', label: 'Desk', title: 'Desktop preview', Icon: Monitor },
+                        { id: 'mobile', label: 'Phone', title: 'Mobile preview', Icon: Smartphone },
+                      ] as const).map(({ id, label, title, Icon }) => (
                         <button
+                          key={id}
                           type="button"
-                          onClick={() => setPreviewViewport('desktop')}
-                          className={`inline-flex items-center gap-1 rounded px-2 py-1 transition-colors ${
-                            previewViewport === 'desktop'
-                              ? 'bg-background shadow-sm font-medium'
-                              : 'text-muted-foreground hover:text-foreground'
-                          }`}
-                          title="Desktop preview"
+                          onClick={() => setPreviewViewport(id)}
+                          aria-pressed={previewViewport === id}
+                          title={title}
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded px-2 py-1 transition-[background-color,color,box-shadow,transform] duration-150 motion-reduce:transition-none',
+                            'active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            previewViewport === id
+                              ? 'bg-background font-medium text-foreground shadow-sm'
+                              : 'text-muted-foreground hover:text-foreground',
+                          )}
                         >
-                          <Monitor className="h-3.5 w-3.5" />
-                          Desk
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          {label}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setPreviewViewport('mobile')}
-                          className={`inline-flex items-center gap-1 rounded px-2 py-1 transition-colors ${
-                            previewViewport === 'mobile'
-                              ? 'bg-background shadow-sm font-medium'
-                              : 'text-muted-foreground hover:text-foreground'
-                          }`}
-                          title="Mobile preview"
-                        >
-                          <Smartphone className="h-3.5 w-3.5" />
-                          Phone
-                        </button>
-                      </div>
-                    </CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      Mock only — use the chips below to switch Banner, Preferences, Floating Button, or Accessibility.
-                    </p>
-                    {(() => {
-                      // Auto-derive default view from active tab; user can override with the buttons below
-                      const autoView: 'banner' | 'preferences' | 'floating' | 'accessibility' =
-                        activeTab === 'accessibility' ? 'accessibility' :
-                        activeTab === 'cookie-settings' ? 'floating' :
-                        activeTab === 'content' && config.behavior.showPreferences ? 'preferences' :
-                        'banner'
-                      const effective = previewView ?? autoView
-                      return (
-                        <div className="inline-flex flex-wrap rounded-md border bg-muted/40 p-0.5 text-xs">
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Mock only — use the chips below to switch Banner, Preferences, Floating Button, or Accessibility.
+                  </p>
+                  {(() => {
+                    // Auto-derive default view from active tab; user can override with the buttons below
+                    const autoView: 'banner' | 'preferences' | 'floating' | 'accessibility' =
+                      activeTab === 'accessibility' ? 'accessibility' :
+                      activeTab === 'cookie-settings' ? 'floating' :
+                      activeTab === 'content' && config.behavior.showPreferences ? 'preferences' :
+                      'banner'
+                    const effective = previewView ?? autoView
+                    return (
+                      <>
+                        <div role="group" aria-label="Preview view" className="mt-3 inline-flex flex-wrap rounded-md border border-border bg-muted/40 p-0.5 text-xs">
                           {(['banner', 'preferences', 'floating', 'accessibility'] as const).map((v) => (
                             <button
                               key={v}
@@ -5168,64 +5111,55 @@ function BannerBuilderContent() {
                                 if (v === 'accessibility') setActiveTab('accessibility')
                               }}
                               aria-pressed={effective === v}
-                              className={`px-3 py-1.5 rounded transition-colors ${
+                              className={cn(
+                                'rounded px-3 py-1.5 transition-[background-color,color,box-shadow,transform] duration-150 motion-reduce:transition-none',
+                                'active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                 effective === v
-                                  ? 'bg-background shadow-sm font-medium'
-                                  : 'text-muted-foreground hover:text-foreground'
-                              }`}
+                                  ? 'bg-background font-medium text-foreground shadow-sm'
+                                  : 'text-muted-foreground hover:text-foreground',
+                              )}
                             >
                               {v === 'banner' ? 'Banner' : v === 'preferences' ? 'Preferences' : v === 'floating' ? 'Floating Button' : 'Accessibility'}
                             </button>
                           ))}
                         </div>
-                      )
-                    })()}
-                  </CardHeader>
-                  <CardContent>
-                    {/* Browser Chrome Frame — mobile uses a phone-width column so layouts are easy to judge */}
-                    <div className={`border rounded-lg overflow-hidden mx-auto ${previewViewport === 'mobile' ? 'max-w-[390px]' : ''}`}>
-                      <div className="bg-muted rounded-t-lg px-3 py-2 flex items-center gap-2 border-b">
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-red-400" />
-                          <span className="w-2 h-2 rounded-full bg-yellow-400" />
-                          <span className="w-2 h-2 rounded-full bg-green-400" />
+
+                        {/* macOS window frame, same as the public builder. theme-light keeps the page mock light in dark mode.
+                            Mobile uses a phone-width column so layouts are easy to judge. */}
+                        <div className={cn('theme-light mx-auto mt-4 overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-md', previewViewport === 'mobile' && 'max-w-[390px]')}>
+                          <div className="flex h-10 items-center gap-2 border-b border-border bg-muted px-4">
+                            <span className="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
+                            <span className="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
+                            <span className="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true" />
+                            <span className="mx-auto min-w-0 max-w-[60%] truncate rounded-md bg-background px-3 py-0.5 font-mono text-xs text-muted-foreground">
+                              {siteHost(brandImportUrl)}
+                            </span>
+                            <span className="rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                              Example
+                            </span>
+                          </div>
+                          {/* transform-gpu anchors fixed-positioned descendants; overscroll-contain stops mouse-wheel from bubbling to the page when you scroll inside the preview */}
+                          <div className={`bg-white relative overflow-hidden overscroll-contain transform-gpu ${previewViewport === 'mobile' ? 'h-[700px]' : 'h-[640px]'}`}>
+                            <PreviewMemo
+                              config={deferredConfig}
+                              a11yCustomization={canAccessFeatureWithFreeze(userPlan, 'hasAccessibilityCustomization')}
+                              fillParent={effective === 'accessibility'}
+                              view={effective}
+                              onViewChange={setPreviewView}
+                            />
+                          </div>
                         </div>
-                        <div className="flex-1 mx-2 bg-muted-foreground/15 rounded-md px-3 py-1 text-xs text-muted-foreground text-center truncate">
-                          yoursite.com · {previewViewport === 'mobile' ? '390px' : 'desktop'}
-                        </div>
-                      </div>
-                      {/* transform-gpu anchors fixed-positioned descendants; overscroll-contain stops mouse-wheel from bubbling to the page when you scroll inside the preview */}
-                      <div className={`bg-white rounded-b-lg relative overflow-hidden overscroll-contain transform-gpu ${previewViewport === 'mobile' ? 'h-[700px]' : 'h-[640px]'}`}>
-                        <BannerPreview
-                          config={config}
-                          a11yCustomization={canAccessFeatureWithFreeze(userPlan, 'hasAccessibilityCustomization')}
-                          fillParent={
-                            (previewView ?? (
-                              activeTab === 'accessibility' ? 'accessibility' :
-                              activeTab === 'cookie-settings' ? 'floating' :
-                              activeTab === 'content' && config.behavior.showPreferences ? 'preferences' :
-                              'banner'
-                            )) === 'accessibility'
-                          }
-                          view={previewView ?? (
-                            activeTab === 'accessibility' ? 'accessibility' :
-                            activeTab === 'cookie-settings' ? 'floating' :
-                            activeTab === 'content' && config.behavior.showPreferences ? 'preferences' :
-                            'banner'
-                          )}
-                          onViewChange={setPreviewView}
-                        />
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
-                      Tip: change <span className="font-medium">Design → Position</span> to switch layouts.
-                      Full gallery (no login):{' '}
-                      <a href="/demo/layouts" className="underline hover:text-foreground" target="_blank" rel="noreferrer">
-                        /demo/layouts
-                      </a>
-                    </p>
-                  </CardContent>
-                </Card>
+                      </>
+                    )
+                  })()}
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    Tip: change <span className="font-medium text-foreground">Design → Position</span> to switch layouts.
+                    Full gallery (no login):{' '}
+                    <a href="/demo/layouts" className="rounded-sm text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" target="_blank" rel="noreferrer">
+                      /demo/layouts
+                    </a>
+                  </p>
+                </section>
               </div>
             </div>
           </div>
