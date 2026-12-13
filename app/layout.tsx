@@ -1,18 +1,19 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Bricolage_Grotesque, IBM_Plex_Mono } from 'next/font/google'
+import { DM_Sans, Source_Serif_4, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 
-// DM Sans for UI and body, IBM Plex Mono for labels and actions (free stand-ins
-// for the design's licensed faces). Headings keep the site's Bricolage Grotesque.
+// Free stand-ins for the design's licensed faces: DM Sans for UI and body,
+// Source Serif 4 (variable, with an optical-size axis) for display headings,
+// IBM Plex Mono for labels and actions.
 const sans = DM_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
 })
-const bricolage = Bricolage_Grotesque({
+const display = Source_Serif_4({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-bricolage',
+  axes: ['opsz'],
+  variable: '--font-display',
   display: 'swap',
 })
 const mono = IBM_Plex_Mono({
@@ -177,7 +178,7 @@ export default function RootLayout({
         {/* Google Analytics removed - should be configured per-banner via banner builder */}
         {/* This prevents "Invalid domain for site key" errors when testing banners */}
       </head>
-      <body className={`${sans.variable} ${bricolage.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${display.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe 

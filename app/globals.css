@@ -13,13 +13,20 @@
     font-weight: 400;
     letter-spacing: -0.01em;
   }
-  h1, h2, h3, h4, h5, h6 {
+  /* Display and section headings are set in the serif at the reference's
+     515 weight; panel headings (h3 and below) stay in the sans at medium. */
+  h1, h2 {
     @apply text-foreground font-heading;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 515;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-wrap: balance;
   }
-  h1 {
-    font-weight: 700;
+  h3, h4, h5, h6 {
+    @apply text-foreground;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
   ::selection {
     background: hsl(var(--registry));

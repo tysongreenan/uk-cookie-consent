@@ -39,7 +39,7 @@ Built in Canada for PIPEDA and Quebec Law 25 first, with geo rules (French banne
 ## Brand Commitments
 
 - Name: Cookie-Banner.ca. Plain, short copy; no jargon or filler.
-- Visual direction is pinned by Tyson (2026-12-13): the "electric ledger" style reference (navy and electric blue, mono labels, square cards, 1px rules, no shadows), followed closely, with free substitute fonts (DM Sans, IBM Plex Mono). Headings keep Bricolage Grotesque, not the reference's serif (Tyson, 2026-12-13).
+- Visual direction is pinned by Tyson (2026-12-13): the "electric ledger" style reference (navy and electric blue, mono labels, square cards, 1px rules, no shadows), followed closely, with free substitute fonts: DM Sans, Source Serif 4 for display headings (Tyson rejected Cormorant Garamond), IBM Plex Mono.
 
 ## Evidence on Hand
 
