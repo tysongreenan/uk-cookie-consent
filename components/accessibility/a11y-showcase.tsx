@@ -40,7 +40,7 @@ export function A11yShowcase({ className = '' }: { className?: string }) {
             <span className="h-24 rounded-lg bg-slate-100" />
           </div>
         </div>
-        <A11yMenuPreview config={A11Y_DEMO_BANNER} customization shipping />
+        <A11yMenuPreview config={A11Y_DEMO_BANNER} customization shipping embedded />
       </div>
       <figcaption className="sr-only">Preview of the Accessibility Menu panel open on a website.</figcaption>
     </figure>

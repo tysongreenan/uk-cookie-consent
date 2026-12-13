@@ -36,6 +36,12 @@ interface A11yMenuPreviewProps {
   /** Owner has turned the live menu on. False = preview only. */
   shipping: boolean
   layoutKey?: string
+  /**
+   * Marketing pages: the preview sits open inside a page, so it must not claim
+   * to be a modal (screen readers would treat the rest of the page as inert)
+   * and Escape only closes it while focus is inside it.
+   */
+  embedded?: boolean
 }
 
 const PROFILE_ORDER: A11yProfileId[] = [
@@ -94,7 +100,7 @@ function IconBtn({ label, onClick, children, inert }: { label: string; onClick?:
   )
 }
 
-export function A11yMenuPreview({ config, customization, shipping, layoutKey }: A11yMenuPreviewProps) {
+export function A11yMenuPreview({ config, customization, shipping, layoutKey, embedded = false }: A11yMenuPreviewProps) {
   const runtime = useMemo(
     () => resolveA11yRuntimeConfig(config, { customization, baseUrl: '', preview: true }),
     [config, customization],
@@ -117,7 +123,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
   }, [open])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || embedded) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -126,7 +132,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, embedded])
 
   if (!runtime) return null
 
@@ -173,8 +179,18 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
       />
 
       <div
-        role="dialog"
-        aria-modal="true"
+        role={embedded ? 'group' : 'dialog'}
+        aria-modal={embedded ? undefined : true}
+        onKeyDown={
+          embedded
+            ? (e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setOpen(false)
+                }
+              }
+            : undefined
+        }
         aria-labelledby="cb-a11y-preview-title"
         data-side={side}
         className={`absolute top-0 bottom-0 z-[60] flex w-[min(340px,92%)] flex-col shadow-[0_12px_40px_rgba(20,24,40,0.28)] ${
