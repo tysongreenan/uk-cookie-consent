@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import remarkGfm from 'remark-gfm'
 import readingTime from 'reading-time'
 
 // Simple slug function for headings
@@ -15,8 +16,21 @@ function slugify(text: string): string {
     .trim()
 }
 
-// Custom remark plugin to add IDs to headings
-function remarkHeadingIds() {
+// All the text inside a node, including inside links, emphasis and code.
+function nodeText(node: any): string {
+  if (typeof node.value === 'string') return node.value
+  return (node.children || []).map(nodeText).join('')
+}
+
+export interface BlogHeading {
+  id: string
+  text: string
+  level: number
+}
+
+// Custom remark plugin to add IDs to headings. When given a list, it also
+// records each h2/h3 so the page can render "On this page" links on the server.
+function remarkHeadingIds(collect?: BlogHeading[]) {
   return (tree: any) => {
     const visit = (node: any) => {
       if (node.type === 'heading') {
@@ -29,6 +43,9 @@ function remarkHeadingIds() {
           node.data = node.data || {}
           node.data.hProperties = node.data.hProperties || {}
           node.data.hProperties.id = slugify(text)
+          if (collect && (node.depth === 2 || node.depth === 3)) {
+            collect.push({ id: slugify(text), text: nodeText(node).trim(), level: node.depth })
+          }
         }
       }
       
@@ -107,6 +124,7 @@ export interface BlogPost {
   tags: string[]
   keywords?: string[]
   content: string
+  headings: BlogHeading[]
   readingTime: string
   published: boolean
   canonical?: string
@@ -265,12 +283,18 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   const { data, content } = parsed
 
   // Convert markdown to HTML with heading IDs
+  const headings: BlogHeading[] = []
   const processedContent = await remark()
+    .use(remarkGfm)
     .use(remarkStripInlineToc)
-    .use(remarkHeadingIds)
+    .use(remarkHeadingIds, headings)
     .use(html, { sanitize: false })
     .process(content)
-  const contentHtml = processedContent.toString()
+  // Wide tables scroll sideways inside their own box instead of the page.
+  const contentHtml = processedContent
+    .toString()
+    .replace(/<table>/g, '<div class="table-scroll"><table>')
+    .replace(/<\/table>/g, '</table></div>')
 
   const stats = readingTime(content)
 
@@ -284,6 +308,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     image: typeof data.image === 'string' ? data.image : '',
     tags: Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === 'string') : [],
     content: contentHtml,
+    headings,
     readingTime: stats.text,
     published: data.published !== false,
     keywords: Array.isArray(data.keywords)

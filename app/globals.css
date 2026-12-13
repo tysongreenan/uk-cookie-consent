@@ -482,11 +482,20 @@ select:-webkit-autofill:focus {
   blockquote p:first-of-type::before,
   blockquote p:last-of-type::after { content: none; }
 
-  table {
-    display: block;
-    width: 100%;
-    max-width: 100%;
+  .table-scroll {
+    margin: 2rem 0;
     overflow-x: auto;
+  }
+  .table-scroll > table { margin: 0; }
+  /* On phones keep columns readable and let the table scroll sideways. */
+  @media (max-width: 40rem) {
+    .table-scroll > table { width: max-content; min-width: 100%; }
+    .table-scroll th,
+    .table-scroll td { min-width: 8rem; max-width: 16rem; }
+  }
+
+  table {
+    width: 100%;
     margin: 2rem 0;
     border-collapse: separate;
     border-spacing: 0;
@@ -716,11 +725,11 @@ dialog::backdrop {
   color: hsl(191 62% 58%);
 }
 /* Same lighter teal for article links in dark mode (dark --primary is a fill colour). */
-.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary),
-.dark .prose .direct-answer strong {
+.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary):not(.theme-light *),
+.dark .prose .direct-answer strong:not(.theme-light *) {
   color: hsl(191 62% 58%);
   text-decoration-color: hsl(191 62% 58% / 0.4);
 }
-.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary):hover {
+.dark .prose a:not(.article-cta-primary):not(.article-cta-secondary):not(.theme-light *):hover {
   text-decoration-color: hsl(191 62% 58%);
 }

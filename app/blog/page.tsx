@@ -69,13 +69,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   )
 
   // Show the 10 most-used tags (plus the selected one) so the filter stays short.
-  const shownTags = [
-    'All',
-    ...allTags
-      .filter((tag) => tag !== 'All')
-      .sort((a, b) => tagCounts[b] - tagCounts[a] || a.localeCompare(b))
-      .filter((tag, i) => i < 10 || tag === selectedTag),
-  ]
+  const tagsByCount = allTags
+    .filter((tag) => tag !== 'All')
+    .sort((a, b) => tagCounts[b] - tagCounts[a] || a.localeCompare(b))
+  const shownTags = ['All', ...tagsByCount.filter((tag, i) => i < 10 || tag === selectedTag)]
+  const moreTags = tagsByCount.filter((tag) => !shownTags.includes(tag))
 
   return (
     <div className="min-h-screen bg-background">
@@ -106,6 +104,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             <div className="max-w-[1200px] mx-auto w-full">
               <TagFilter
                 tags={shownTags}
+                moreTags={moreTags}
                 selectedTag={selectedTag}
                 tagCounts={tagCounts}
               />

@@ -268,14 +268,14 @@ export default async function BlogPostPage({
             <div className="sticky top-20 space-y-8">
               <AuthorCard author={author} />
               <div className="border border-border rounded-lg p-6 bg-card">
-                <TableOfContents />
+                <TableOfContents id="table-of-contents" initialHeadings={post.headings} />
               </div>
               <BlogCTA compact />
             </div>
           </aside>
         </div>
 
-        <MobileTableOfContents />
+        <MobileTableOfContents headings={post.headings} />
         <Footer />
       </div>
     </>

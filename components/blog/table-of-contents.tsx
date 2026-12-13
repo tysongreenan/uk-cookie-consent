@@ -11,13 +11,20 @@ interface Heading {
 
 interface TableOfContentsProps {
   className?: string;
+  /** Headings from the server, so the links exist without JavaScript. */
+  initialHeadings?: Heading[];
+  /** Called after a link is followed (the phone drawer closes itself). */
+  onNavigate?: () => void;
+  /** Optional id for the nav, so old "#table-of-contents" links still land here. */
+  id?: string;
 }
 
-export function TableOfContents({ className }: TableOfContentsProps) {
-  const [headings, setHeadings] = useState<Heading[]>([]);
+export function TableOfContents({ className, initialHeadings, onNavigate, id }: TableOfContentsProps) {
+  const [headings, setHeadings] = useState<Heading[]>(initialHeadings ?? []);
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
+    if (initialHeadings && initialHeadings.length > 0) return;
     const headingElements = document.querySelectorAll("h1, h2, h3");
     const headingsArray: Heading[] = [];
 
@@ -32,7 +39,7 @@ export function TableOfContents({ className }: TableOfContentsProps) {
     });
 
     setHeadings(headingsArray);
-  }, []);
+  }, [initialHeadings]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -126,34 +133,16 @@ export function TableOfContents({ className }: TableOfContentsProps) {
     };
   }, [headings, activeId]);
 
-  const handleClick = async (id: string) => {
-    const url = `${window.location.origin}${window.location.pathname}#${id}`;
-
-    window.history.pushState({}, '', `#${id}`);
-
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch (err) {
-      console.error(err);
-      const textArea = document.createElement("textarea");
-      textArea.value = url;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textArea);
-    }
-
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     const element = document.getElementById(id);
-    if (element) {
-      const offset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
+    if (!element) return;
+    event.preventDefault();
+    window.history.pushState({}, "", `#${id}`);
+    const offset = 80;
+    const top = element.getBoundingClientRect().top + window.scrollY - offset;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    onNavigate?.();
   };
 
   if (headings.length === 0) return null;
@@ -163,14 +152,17 @@ export function TableOfContents({ className }: TableOfContentsProps) {
       <h4 className="text-sm font-medium text-foreground mb-4">
         On this page
       </h4>
-      <nav>
+      <nav id={id} aria-label="On this page" className="scroll-mt-24">
         <ul className="space-y-2">
           {headings.map((heading) => (
             <li key={heading.id}>
-              <button
-                onClick={() => handleClick(heading.id)}
+              <a
+                href={`#${heading.id}`}
+                onClick={(event) => handleClick(event, heading.id)}
+                aria-current={activeId === heading.id ? "location" : undefined}
                 className={cn(
                   "block w-full text-left text-sm transition-colors hover:text-foreground text-muted-foreground",
+                  heading.level === 3 && "pl-3",
                   {
                     "text-primary font-medium":
                       activeId === heading.id,
@@ -178,7 +170,7 @@ export function TableOfContents({ className }: TableOfContentsProps) {
                 )}
               >
                 {heading.text}
-              </button>
+              </a>
             </li>
           ))}
         </ul>

@@ -2,11 +2,18 @@
 
 import React from "react";
 import { List } from "lucide-react";
-import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@/components/ui/drawer";
+import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter, useDrawer } from "@/components/ui/drawer";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { BlogCTA } from "@/components/blog/blog-cta";
+import type { BlogHeading } from "@/lib/blog/blog";
 
-export function MobileTableOfContents() {
+// Lives inside the Drawer so it can close it once a section is picked.
+function DrawerContents({ headings }: { headings?: BlogHeading[] }) {
+  const { setIsOpen } = useDrawer();
+  return <TableOfContents initialHeadings={headings} onNavigate={() => setIsOpen(false)} />;
+}
+
+export function MobileTableOfContents({ headings }: { headings?: BlogHeading[] }) {
   return (
     <Drawer>
       <DrawerTrigger aria-label="On this page" className="lg:hidden fixed bottom-6 right-6 z-50 bg-foreground text-background p-3 rounded-full shadow-lg hover:bg-foreground/90 transition-colors">
@@ -19,7 +26,7 @@ export function MobileTableOfContents() {
         </DrawerHeader>
 
         <DrawerBody>
-          <TableOfContents />
+          <DrawerContents headings={headings} />
         </DrawerBody>
 
         <DrawerFooter>
