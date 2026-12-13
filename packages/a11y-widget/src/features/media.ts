@@ -88,8 +88,17 @@ function isLoop(a: Animation): boolean {
 const finishLog = new WeakMap<object, { n: number; since: number }>()
 const RESTART_LIMIT = 3
 
+/** Elements already counted in the current settle pass. One `transition: all`
+ *  class swap starts several transitions on one element at once; that is one
+ *  restart, not several. */
+let countedThisPass: Set<object> | null = null
+
 function restartedTooOften(target: object | null | undefined): boolean {
   if (!target) return false
+  if (countedThisPass) {
+    if (countedThisPass.has(target)) return (finishLog.get(target)?.n || 0) > RESTART_LIMIT
+    countedThisPass.add(target)
+  }
   const now = Date.now()
   const rec = finishLog.get(target)
   if (!rec || now - rec.since > 1000) {
@@ -141,10 +150,13 @@ function settleWebAnimations(): void {
     if (a.playState === 'idle' || a.playState === 'finished' || (target && !target.isConnected)) pausedAnims.delete(a)
   })
   if (typeof document.hidden === 'boolean' && document.hidden) return
+  countedThisPass = new Set()
   try {
     document.getAnimations?.().forEach(settle)
   } catch {
     /* older browsers */
+  } finally {
+    countedThisPass = null
   }
 }
 

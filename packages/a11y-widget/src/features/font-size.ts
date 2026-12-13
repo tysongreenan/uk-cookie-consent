@@ -74,9 +74,11 @@ function scaleAll(els: HTMLElement[], scale: number): void {
       const inline = el.style.getPropertyValue('font-size')
       if (inline) el.setAttribute(INLINE_ATTR, `${inline}${el.style.getPropertyPriority('font-size') === 'important' ? '!' : ''}`)
     }
+    lifted.forEach((a) => a.style.setProperty('font-size', scaledPx(a, scale), 'important'))
+    // One style flush for all of them, so transitions come back without
+    // animating from the author size (and without a layout per ancestor).
+    if (lifted.size) void getComputedStyle(lifted.values().next().value as HTMLElement).fontSize
     lifted.forEach((a) => {
-      a.style.setProperty('font-size', scaledPx(a, scale), 'important')
-      void a.offsetWidth // settle the scaled size before transitions come back
       const [value, priority] = transitions.get(a) || ['', '']
       if (value) a.style.setProperty('transition', value, priority)
       else a.style.removeProperty('transition')

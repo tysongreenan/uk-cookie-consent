@@ -56,6 +56,17 @@ describe('applyStopAnimations', () => {
     vi.useRealTimers()
   })
 
+  it('finishes every transition one class swap starts on an element (transition: all)', () => {
+    const target = document.createElement('div')
+    const props = [1, 2, 3, 4, 5].map(() => ({ ...anim('running', 1), effect: { target, getComputedTiming: () => ({ iterations: 1, endTime: 300 }) } }))
+    document.getAnimations = () => props as unknown as Animation[]
+    applyStopAnimations(true)
+    for (const a of props) {
+      expect(a.finish).toHaveBeenCalledTimes(1)
+      expect(a.pause).not.toHaveBeenCalled()
+    }
+  })
+
   it('leaves scroll-linked animations alone', () => {
     const scrollBar = { ...anim('running', 1), timeline: {} }
     document.getAnimations = () => [scrollBar] as unknown as Animation[]
