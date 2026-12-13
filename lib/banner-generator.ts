@@ -22,6 +22,17 @@ const encodeScriptCode = (scriptCode: string): string => {
   return btoa(unescape(encodeURIComponent(clean)))
 }
 
+// Links from customer sites to our own domain (e.g. a privacy policy hosted at
+// cookie-banner.ca/p/...) must be nofollow: Google treats followed links that a
+// widget spreads across many sites as link spam.
+export const isOwnSiteUrl = (url: string): boolean => {
+  try {
+    return /(^|\.)cookie-banner\.ca$/i.test(new URL(url, 'https://customer.invalid').hostname)
+  } catch {
+    return false
+  }
+}
+
 const escapeHtml = (value: string): string =>
   (value || '')
     .replace(/&/g, '&amp;')
@@ -375,7 +386,7 @@ export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options
     : ''
 
   const privacyPolicyLink = config.branding?.privacyPolicy?.url
-    ? `<a href="${escapeHtml(config.branding.privacyPolicy.url)}" ${config.branding.privacyPolicy.openInNewTab ? 'target="_blank" rel="noopener noreferrer"' : ''} style="color: ${escapeHtml(config.colors.link)} !important; text-decoration: underline;">${escapeHtml(config.branding.privacyPolicy.text || 'Privacy Policy')}</a>`
+    ? `<a href="${escapeHtml(config.branding.privacyPolicy.url)}" ${config.branding.privacyPolicy.openInNewTab ? 'target="_blank" ' : ''}${(() => { const rel = [isOwnSiteUrl(config.branding.privacyPolicy.url) ? 'nofollow' : '', config.branding.privacyPolicy.openInNewTab ? 'noopener noreferrer' : ''].filter(Boolean).join(' '); return rel ? `rel="${rel}"` : '' })()} style="color: ${escapeHtml(config.colors.link)} !important; text-decoration: underline;">${escapeHtml(config.branding.privacyPolicy.text || 'Privacy Policy')}</a>`
     : ''
 
   // Helper function to calculate border color based on theme
@@ -976,7 +987,7 @@ export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options
       ${showBranding ? `<!-- Powered by -->
       <div style="text-align: center;">
         <p style="font-size: 11px; color: ${secondaryTextColor}; margin: 0;">
-          Powered by <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
+          Powered by <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener noreferrer" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
         </p>
       </div>` : ''}
     </div>

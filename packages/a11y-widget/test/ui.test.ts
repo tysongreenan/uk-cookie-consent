@@ -185,6 +185,15 @@ describe('menu content', () => {
     expect(root.querySelector('.cb-a11y-fine a')!.getAttribute('rel')!.split(' ')).toContain('nofollow')
   })
 
+  it('marks an accessibility statement hosted on our domain nofollow', () => {
+    const own = mount(runtime({ statementUrl: 'https://www.cookie-banner.ca/p/acme/accessibility' }))
+    own.root.querySelector<HTMLButtonElement>('.cb-a11y-trigger')!.click()
+    expect(own.root.querySelector('.cb-a11y-links a')!.getAttribute('rel')).toBe('nofollow noopener')
+    const theirs = mount(runtime())
+    theirs.root.querySelector<HTMLButtonElement>('.cb-a11y-trigger')!.click()
+    expect(theirs.root.querySelector('.cb-a11y-links a')!.getAttribute('rel')).toBe('noopener')
+  })
+
   it('honours the feature allowlist and hides branding for Pro', () => {
     const { root } = mount(runtime({ features: ['fontSize', 'darkContrast'], poweredBy: false, statementUrl: '', feedbackEmail: '' }))
     root.querySelector<HTMLButtonElement>('.cb-a11y-trigger')!.click()

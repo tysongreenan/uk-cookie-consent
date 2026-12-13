@@ -30,6 +30,24 @@ describe('attribution links on customer sites', () => {
     for (const a of links) expect(a.getAttribute('rel')?.split(/\s+/)).toContain('nofollow')
   })
 
+  it('preferences modal link keeps noreferrer', () => {
+    const links = ourLinks(generateBannerHTML(structuredClone(base) as any, { showBranding: true }))
+    expect(links.some((a) => a.getAttribute('rel') === 'nofollow noopener noreferrer')).toBe(true)
+  })
+
+  it('a privacy policy hosted on our domain is nofollow, a customer one is not', () => {
+    const own: any = structuredClone(base)
+    own.branding.privacyPolicy = { url: 'https://www.cookie-banner.ca/p/acme/privacy-policy', text: 'Privacy', openInNewTab: false, required: false }
+    const ownLinks = ourLinks(generateBannerHTML(own, { showBranding: false }))
+    expect(ownLinks).toHaveLength(1)
+    expect(ownLinks[0].getAttribute('rel')).toBe('nofollow')
+
+    const theirs: any = structuredClone(base)
+    theirs.branding.privacyPolicy = { url: 'https://acme.example/privacy', text: 'Privacy', openInNewTab: true, required: false }
+    const doc = new DOMParser().parseFromString(generateBannerHTML(theirs, { showBranding: false }), 'text/html')
+    expect(doc.querySelector('a[href="https://acme.example/privacy"]')?.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
   it('paid banner: no links to us at all', () => {
     expect(ourLinks(generateBannerHTML(structuredClone(base) as any, { showBranding: false }))).toHaveLength(0)
   })

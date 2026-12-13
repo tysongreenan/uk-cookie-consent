@@ -6,6 +6,15 @@ import { applyBasePosition, watchPlacement } from './placement'
 import { applyProfile, cycleLevel, FONT_MAX, FONT_MIN, LEVEL_MAX, resetPrefs, setToggle, stepFont } from './state'
 import type { A11yFeatureKey, A11yProfileId, Ctx, LevelKey, ToggleKey } from './types'
 
+// A statement hosted on our domain must not become a followed link from every customer site.
+const isOwnSiteUrl = (url: string): boolean => {
+  try {
+    return /(^|\.)cookie-banner\.ca$/i.test(new URL(url, 'https://customer.invalid').hostname)
+  } catch {
+    return false
+  }
+}
+
 const PROFILE_ORDER: A11yProfileId[] = ['seizureSafe', 'readAloud', 'visuallyImpaired', 'adhd', 'cognitive', 'motorImpaired']
 const PROFILE_ICON: Record<A11yProfileId, string> = {
   seizureSafe: 'seizureSafe',
@@ -249,7 +258,7 @@ export function mountUi(ctx: Ctx): Ui {
     })
     footer.appendChild(reset)
     const links = h('div', { class: 'cb-a11y-links' })
-    if (cfg.statementUrl) links.appendChild(h('a', { href: cfg.statementUrl, target: '_blank', rel: 'noopener' }, [svg(ICONS.external), s.statementLink]))
+    if (cfg.statementUrl) links.appendChild(h('a', { href: cfg.statementUrl, target: '_blank', rel: isOwnSiteUrl(cfg.statementUrl) ? 'nofollow noopener' : 'noopener' }, [svg(ICONS.external), s.statementLink]))
     if (cfg.feedbackEmail) links.appendChild(h('a', { href: `mailto:${cfg.feedbackEmail}?subject=${encodeURIComponent(s.feedbackLink)}` }, [svg(ICONS.mail), s.feedbackLink]))
     if (links.childNodes.length) footer.appendChild(links)
     const fine = h('p', { class: 'cb-a11y-fine', text: s.disclaimer })
