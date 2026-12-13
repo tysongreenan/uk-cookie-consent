@@ -193,7 +193,7 @@ export const CCPA_TEMPLATE: BannerConfig = {
     requiresGranularConsent: true,
     requiresPrivacyPolicy: true,
     requiresDataRetentionPolicy: false,
-    maxPenalty: '$7,988 per violation',
+    maxPenalty: '$8,547 per violation (from 2027)',
     consentExpiry: 12,
   },
   name: 'CCPA Compliant Banner',
