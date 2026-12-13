@@ -82,20 +82,17 @@ export const PLATFORMS = [
 
 export function PlatformStrip() {
   return (
-    <section
-      aria-label="Platforms supported"
-      className="border-y border-border bg-background py-9"
-    >
-      <div className="container mx-auto max-w-7xl px-6">
-        <p className="mb-6 text-center text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          Works on every platform you ship to
+    <section aria-label="Platforms supported" className="bg-background">
+      <div className="mx-auto grid max-w-[1312px] px-5 md:grid-cols-[200px_1fr] md:px-8">
+        <p className="flex items-center border-t border-rule py-5 font-mono text-xs font-medium uppercase md:border-y md:py-0">
+          Works on
         </p>
-        <ul className="grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-7 sm:grid-cols-3 md:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-px border-y border-rule bg-rule sm:grid-cols-3 md:grid-cols-6">
           {PLATFORMS.map((p) => (
-            <li key={p.name}>
+            <li key={p.name} className="bg-background">
               <Link
                 href={p.href}
-                className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-muted-foreground transition-colors hover:text-foreground"
+                className="flex h-24 flex-col items-center justify-center gap-2.5 text-sm font-medium text-foreground hover:bg-mint"
               >
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
                   {p.icon}

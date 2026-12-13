@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export function Footer() {
   return (
-    <footer className="dark bg-navy text-white">
+    <footer className="dark border-t border-white/15 bg-navy text-white">
       <div className="mx-auto max-w-[1312px] px-5 py-16 md:px-8">
         {/* Logo Section */}
         <div className="mb-8">

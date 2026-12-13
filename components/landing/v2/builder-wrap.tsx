@@ -56,14 +56,14 @@ export function BuilderFooter() {
           ].map((label) => (
             <span
               key={label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[12.5px]"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-rule bg-background px-3 py-1.5 font-mono text-[12px] uppercase"
             >
               <span className="font-bold text-primary">✓</span>
               {label}
             </span>
           ))}
         </div>
-        <div className="mt-9 rounded-[18px] border border-border bg-background p-6 lg:px-7">
+        <div className="mt-9 border border-rule bg-background p-6 lg:px-7">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
             <span className="text-lg font-medium tracking-[-0.01em] text-foreground">
               Five steps. About five minutes.
@@ -82,7 +82,7 @@ export function BuilderFooter() {
                     : ''
                 } lg:pr-[18px]`}
               >
-                <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-primary/10 font-mono text-xs font-semibold text-primary">
+                <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-sm bg-navy font-mono text-xs font-medium text-white">
                   {s.n}
                 </span>
                 <span className="leading-snug">{s.t}</span>

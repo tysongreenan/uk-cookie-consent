@@ -25,18 +25,17 @@ export function LanguageSectionV2() {
       id="languages"
       className="border-y border-border bg-secondary py-20 lg:py-24"
     >
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <SectionHead
-          eyebrow="Global coverage"
           title={<>One banner,<br />16 languages.</>}
           lede="Your cookie banner automatically detects your visitor's browser language and displays in their native tongue. No configuration needed — it just works."
         />
 
-        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-4">
           {LANGUAGES.map((lang) => (
             <div
               key={lang.code}
-              className="flex flex-col gap-1 rounded-2xl border border-border bg-background p-4 transition-all hover:-translate-y-0.5 hover:border-primary"
+              className="flex flex-col gap-1 bg-background p-5 hover:bg-sky"
             >
               <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
                 {lang.code}

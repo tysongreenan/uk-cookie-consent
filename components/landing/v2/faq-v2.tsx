@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
-import { SectionEyebrow } from './section-head'
 
 const FAQ_DATA = [
   {
@@ -90,14 +89,13 @@ export function FaqV2() {
   return (
     <section
       id="faq"
-      className="border-t border-border bg-secondary py-20 lg:py-24"
+      className="bg-background py-20 lg:py-28"
     >
       <StructuredData type="faq" data={FAQ_DATA} />
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
           <div>
-            <SectionEyebrow num="07">Questions</SectionEyebrow>
-            <h2 className="font-heading text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[44px]">
+            <h2 className="border-t border-foreground pt-6 font-heading text-4xl font-[515] leading-[1.06] tracking-[-0.01em] text-foreground sm:text-5xl">
               Frequently
               <br />
               asked.
@@ -114,13 +112,13 @@ export function FaqV2() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col border-t border-foreground">
             {FAQ_DATA.map((item, i) => {
               const open = openIdx === i
               return (
                 <article
                   key={item.question}
-                  className={`overflow-hidden rounded-2xl border border-border bg-background ${
+                  className={`overflow-hidden border-b border-rule ${
                     open ? '' : ''
                   }`}
                 >
@@ -128,7 +126,7 @@ export function FaqV2() {
                     type="button"
                     onClick={() => setOpenIdx(open ? -1 : i)}
                     aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-[15.5px] font-medium text-foreground"
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg font-medium text-foreground"
                   >
                     {item.question}
                     <Plus
@@ -139,7 +137,7 @@ export function FaqV2() {
                     />
                   </button>
                   {open ? (
-                    <div className="px-5 pb-5 text-[14.5px] leading-relaxed text-muted-foreground">
+                    <div className="max-w-[70ch] pb-6 pr-10 text-[15.5px] leading-relaxed text-muted-foreground">
                       {item.answer}
                     </div>
                   ) : null}

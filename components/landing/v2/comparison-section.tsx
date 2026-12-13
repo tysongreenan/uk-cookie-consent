@@ -90,14 +90,13 @@ export function ComparisonSection() {
       id="compare"
       className="border-y border-border bg-secondary py-20 lg:py-24"
     >
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <SectionHead
-          eyebrow="Compare"
           title={<>$99 once.<br />They bill every month.</>}
           lede="They charge every month, per website. We charge $99 once."
         />
 
-        <div className="overflow-x-auto rounded-[20px] border border-border bg-background shadow-md">
+        <div className="overflow-x-auto border border-rule bg-background">
           <div className="min-w-[760px]">
             {/* Header */}
             <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] border-b border-border bg-muted/40">
@@ -147,7 +146,7 @@ export function ComparisonSection() {
         </p>
 
         {/* What's different strip */}
-        <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-6 rounded-[18px] border border-border bg-muted/40 p-7 lg:grid-cols-2 lg:px-8">
+        <div className="mt-px grid grid-cols-1 gap-x-10 gap-y-6 border border-rule bg-mint p-7 lg:grid-cols-2 lg:px-8">
           <h3 className="col-span-full border-b border-border pb-2 font-heading text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
             Also
           </h3>

@@ -89,14 +89,13 @@ const CARDS: PriceCard[] = [
 export function PricingSection() {
   return (
     <section id="pricing" className="overflow-visible bg-background py-20 lg:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <SectionHead
-          eyebrow="Pricing"
           title={<>Free forever.<br />Pro is $99 — your call how.</>}
           lede="No per-domain fees. Free is one banner. Pro removes that limit and includes team members."
         />
 
-        <div className="grid grid-cols-1 items-stretch gap-5 overflow-visible pt-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-4 overflow-visible pt-4 md:grid-cols-2 lg:grid-cols-4">
           {CARDS.map((card) => (
             <PriceCardItem key={card.tier} card={card} />
           ))}
@@ -123,17 +122,17 @@ function PriceCardItem({ card }: { card: PriceCard }) {
   const recommended = card.recommended
 
   const cardClass = enterprise
-    ? 'bg-foreground text-background border-foreground'
+    ? 'bg-carbon text-white border-carbon'
     : recommended
-      ? 'border-primary [background:linear-gradient(180deg,hsl(var(--background))_0%,hsl(var(--primary)/0.05)_100%)] shadow-[0_24px_60px_-20px_rgba(14,118,140,0.18),0_8px_18px_-6px_rgba(20,30,35,0.10)] -translate-y-3'
-      : 'bg-background border-border'
+      ? 'bg-mint border-navy'
+      : 'bg-background border-rule'
 
   return (
     <article
-      className={`relative flex flex-col rounded-[20px] border p-7 transition-all hover:-translate-y-0.5 hover:shadow-md ${cardClass}`}
+      className={`relative flex flex-col rounded-none border p-7 ${cardClass}`}
     >
       {recommended ? (
-        <span className="absolute -top-3.5 right-6 z-10 rotate-[2deg] rounded-full bg-[hsl(var(--accent-warm))] px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[hsl(var(--accent-warm-foreground))] shadow-[0_4px_12px_-2px_rgba(232,85,58,0.4)]">
+        <span className="absolute -top-3 left-7 z-10 rounded-sm bg-navy px-2.5 py-1 font-mono text-[11px] font-medium uppercase text-white">
           Recommended
         </span>
       ) : null}
@@ -221,12 +220,12 @@ function PriceCardItem({ card }: { card: PriceCard }) {
 
       <Link
         href={card.ctaHref}
-        className={`${card.roadmapNote ? 'mt-3' : 'mt-6'} inline-flex h-[52px] w-full items-center justify-center rounded-[12px] px-5 text-[15.5px] font-semibold transition-colors ${
+        className={`${card.roadmapNote ? 'mt-3' : 'mt-6'} inline-flex h-[52px] w-full items-center justify-center rounded-md px-5 font-mono text-[14px] font-medium uppercase transition-colors ${
           enterprise
-            ? 'bg-background text-foreground hover:bg-background/90'
+            ? 'bg-white text-black hover:bg-sky'
             : recommended
               ? 'bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]'
-              : 'border border-border bg-background text-foreground hover:bg-secondary'
+              : 'border border-input bg-background text-foreground hover:border-foreground'
         }`}
       >
         {card.ctaLabel}
