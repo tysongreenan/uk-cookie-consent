@@ -243,7 +243,7 @@ function SignUpContent() {
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-muted-foreground">Or use email</span>
+                <span className="bg-card px-2 text-muted-foreground">Or use email</span>
               </div>
             </div>
 
@@ -269,7 +269,7 @@ function SignUpContent() {
                     }}
                     autoComplete="name"
                     autoFocus
-                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.name ? 'border-destructive' : ''}`}
+                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.name ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.name}
@@ -292,7 +292,7 @@ function SignUpContent() {
                       if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
                     }}
                     autoComplete="email"
-                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.email ? 'border-destructive' : ''}`}
+                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.email ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.email}
@@ -315,7 +315,7 @@ function SignUpContent() {
                       if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                     }}
                     autoComplete="new-password"
-                    className={`pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.password ? 'border-destructive' : ''}`}
+                    className={`pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors ${fieldErrors.password ? 'border-destructive' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-describedby="password-requirements"

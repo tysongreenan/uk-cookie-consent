@@ -172,7 +172,7 @@ function PriceCardItem({ card }: { card: PriceCard }) {
             <span
               aria-hidden="true"
               className={`flex-none font-semibold ${
-                f.muted ? (enterprise ? 'text-white/60' : 'text-muted-foreground') : enterprise ? 'text-[#8fbcff]' : 'text-primary'
+                f.muted ? (enterprise ? 'text-white/60' : 'text-muted-foreground') : enterprise ? 'text-[#8fd6e0]' : 'text-primary'
               }`}
             >
               {f.muted ? '–' : '✓'}

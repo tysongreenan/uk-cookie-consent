@@ -29,7 +29,7 @@ export function FinalCtaV2() {
           </div>
 
           {/* Simplified static copy of the hero window. Example only. */}
-          <figure aria-hidden="true" className="overflow-hidden rounded-2xl border border-white/20 bg-white text-left shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)]">
+          <figure aria-hidden="true" className="theme-light overflow-hidden rounded-2xl border border-white/20 bg-white text-left shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)]">
             <div className="flex h-9 items-center gap-2 border-b border-border bg-muted px-4">
               <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -38,7 +38,7 @@ export function FinalCtaV2() {
                 Example
               </span>
             </div>
-            <div className="relative h-56 bg-[linear-gradient(180deg,#f4f7ff,#ffffff)] p-4 sm:h-64">
+            <div className="relative h-56 bg-[linear-gradient(180deg,#eef6f7,#ffffff)] p-4 sm:h-64">
               <div className="space-y-2">
                 <div className="h-2.5 w-2/5 rounded-full bg-border" />
                 <div className="h-2.5 w-3/5 rounded-full bg-border/70" />

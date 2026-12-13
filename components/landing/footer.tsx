@@ -12,7 +12,14 @@ export function Footer() {
               alt="Cookie Banner Generator"
               width="120"
               height="32"
-              className="h-7 w-auto"
+              className="h-7 w-auto dark:hidden"
+            />
+            <img
+              src="/logos/logo-dark.svg"
+              alt="Cookie Banner Generator"
+              width="120"
+              height="32"
+              className="hidden h-7 w-auto dark:block"
             />
           </Link>
           <Link

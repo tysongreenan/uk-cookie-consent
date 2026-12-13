@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Inter_Tight, IBM_Plex_Mono, Caveat } from 'next/font/google'
 import './globals.css'
 
@@ -30,6 +30,12 @@ const mono = IBM_Plex_Mono({
 import { Providers } from './providers'
 import { Toaster } from 'react-hot-toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+// Tell the browser both schemes are supported so dark-mode visitors get a dark
+// canvas before CSS loads (no white flash).
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+}
 
 export const metadata: Metadata = {
   title: {

@@ -15,7 +15,10 @@ function Logo({ className = 'h-8' }: { className?: string }) {
       className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo.svg" alt="Cookie Banner" className={className} />
+      <>
+        <img src="/logos/logo.svg" alt="Cookie Banner" className={`${className} dark:hidden`} />
+        <img src="/logos/logo-dark.svg" alt="Cookie Banner" className={`${className} hidden dark:block`} />
+      </>
     </Link>
   )
 }
@@ -38,7 +41,7 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between bg-[linear-gradient(120deg,#e3f2f4_0%,#eef7f2_50%,#fdf8ef_100%)] p-12 lg:flex xl:p-16">
+      <aside className="relative hidden flex-col justify-between wash-pastel p-12 lg:flex xl:p-16">
         <Logo />
 
         <div className="max-w-md">
@@ -72,7 +75,7 @@ export function AuthShell({
         <div className="mb-6 lg:hidden">
           <Logo />
         </div>
-        <div className="w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] sm:p-8">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] sm:p-8">
           {children}
         </div>
       </main>

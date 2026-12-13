@@ -38,7 +38,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full px-3 pt-3">
-      <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-6 rounded-2xl border border-black/5 bg-white/95 pl-4 pr-2 shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur md:rounded-full md:pl-5">
+      <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-6 rounded-2xl border border-black/5 bg-background/95 pl-4 pr-2 dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur md:rounded-full md:pl-5">
         <Link href="/" className="flex shrink-0 items-center rounded-md">
           <Image
             src="/logos/logo.svg"
@@ -102,7 +102,7 @@ export function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-white shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] md:hidden">
+        <div className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-background shadow dark:border-white/10-[0_8px_30px_-12px_rgba(15,23,60,0.35)] md:hidden">
           <nav aria-label="Main" className="px-5 pb-5">
             {NAV.map((item) => (
               <Link

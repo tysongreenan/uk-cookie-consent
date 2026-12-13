@@ -28,7 +28,7 @@ export function HeroV2() {
   }
 
   return (
-    <section className="relative -mt-[68px] overflow-hidden bg-[linear-gradient(180deg,#143c46_0%,#176576_30%,#3f8f9e_48%,#bfe0e6_64%,#eef7f8_80%,#ffffff_100%)]">
+    <section className="relative -mt-[68px] overflow-hidden bg-[linear-gradient(180deg,#143c46_0%,#176576_30%,#3f8f9e_48%,#bfe0e6_64%,#eef7f8_80%,#ffffff_100%)] dark:bg-[linear-gradient(180deg,#0c2329_0%,#12404b_30%,#175a69_48%,#0f2f37_68%,hsl(var(--background))_88%)]">
       {/* Faint frame lines, as on the reference */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
         <div className="absolute inset-x-[max(16px,calc(50%-600px))] bottom-40 top-24 rounded-[28px] border border-white/15" />
@@ -56,7 +56,7 @@ export function HeroV2() {
 
         <form
           onSubmit={handleSubmit}
-          className="mx-auto mt-8 flex max-w-[560px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_40px_-12px_rgba(8,45,55,0.45)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
+          className="theme-light mx-auto mt-8 flex max-w-[560px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_40px_-12px_rgba(8,45,55,0.45)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
         >
           <input
             type="text"
@@ -138,7 +138,7 @@ function Note({
   arrow: 'left' | 'right'
 }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute z-20 hidden w-40 font-hand text-[22px] leading-tight text-[#12343d] min-[1380px]:block ${className}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute z-20 hidden w-40 font-hand text-[22px] leading-tight text-[#12343d] dark:text-white/80 min-[1380px]:block ${className}`}>
       {children}
       <svg
         viewBox="0 0 80 40"
@@ -201,7 +201,7 @@ function BuilderWindow() {
   const copy = COPY[law]
 
   return (
-    <figure className="relative overflow-hidden rounded-3xl border border-white/60 bg-white p-0 text-left shadow-[0_40px_80px_-30px_rgba(8,45,55,0.55)]">
+    <figure className="theme-light relative overflow-hidden rounded-3xl border border-white/60 bg-white p-0 text-left shadow-[0_40px_80px_-30px_rgba(8,45,55,0.55)]">
       <figcaption className="sr-only">Example of the cookie banner builder</figcaption>
 
       {/* Window chrome */}

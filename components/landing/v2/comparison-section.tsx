@@ -135,7 +135,7 @@ export function ComparisonSection() {
           Prices from April 2026. Check their sites.
         </p>
 
-        <div className="mt-10 rounded-3xl bg-[linear-gradient(120deg,#e3f2f4_0%,#eef7f2_50%,#fdf8ef_100%)] p-6 sm:p-10 lg:p-12">
+        <div className="mt-10 rounded-3xl wash-pastel p-6 sm:p-10 lg:p-12">
           <h3 className="text-2xl font-medium tracking-[-0.015em] text-foreground">Also</h3>
           <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             {[DIFFERENT_LEFT, DIFFERENT_RIGHT].map((list, n) => (

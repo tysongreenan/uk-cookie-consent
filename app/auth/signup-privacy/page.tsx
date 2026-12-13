@@ -114,7 +114,7 @@ function PrivacySignUpContent() {
             { icon: Chrome, text: 'Chrome Extension' },
             { icon: Shield, text: 'Auto-manage banners' },
           ].map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-border">
+            <div key={text} className="flex items-center gap-2 bg-card rounded-lg px-3 py-2 border border-border">
               <Icon className="h-4 w-4 text-primary" />
               <span className="text-xs text-muted-foreground">{text}</span>
             </div>
@@ -122,7 +122,7 @@ function PrivacySignUpContent() {
         </div>
 
         {/* Form */}
-        <div className="bg-white rounded-2xl shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] border border-border p-6">
+        <div className="bg-card rounded-2xl shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] border border-border p-6">
           <form onSubmit={handleSignUp} className="space-y-4">
             <div>
               <label className="text-sm font-medium text-foreground block mb-1">Name</label>

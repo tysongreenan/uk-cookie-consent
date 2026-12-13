@@ -154,7 +154,7 @@ function SignInContent() {
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-muted-foreground">Or continue with email</span>
+                <span className="bg-card px-2 text-muted-foreground">Or continue with email</span>
               </div>
             </div>
 
@@ -175,7 +175,7 @@ function SignInContent() {
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors"
+                    className="pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />
@@ -200,7 +200,7 @@ function SignInContent() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors"
+                    className="pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />

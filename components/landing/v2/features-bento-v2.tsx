@@ -91,7 +91,7 @@ export function FeaturesBentoV2() {
             visual={
               <pre
                 aria-label="Install snippet"
-                className="w-full max-w-[420px] whitespace-pre-wrap break-all rounded-xl bg-[#0f2a31] p-4 text-left font-mono text-[12.5px] leading-relaxed text-[#cfe0ff]"
+                className="w-full max-w-[420px] whitespace-pre-wrap break-all rounded-xl bg-[#0f2a31] p-4 text-left font-mono text-[12.5px] leading-relaxed text-[#cfe9ec]"
               >
 {`<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`}
               </pre>
