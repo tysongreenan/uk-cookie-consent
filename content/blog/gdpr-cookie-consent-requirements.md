@@ -1,8 +1,8 @@
 ---
-title: "GDPR Cookie Consent Requirements: The 6 Rules (2026)"
+title: "GDPR Cookie Consent Requirements: The 6 Rules (2027)"
 description: "Six GDPR cookie rules — freely given, specific, informed, unambiguous, prior, and easy to withdraw — plus a free checklist. Fines can reach €20 million."
 date: "2025-01-17"
-updatedDate: "2026-11-21"
+updatedDate: "2026-12-13"
 heroCta:
   primary:
     label: "Scan your site"
@@ -11,7 +11,7 @@ heroCta:
     label: "Start a free banner"
     href: "/free-cookie-banner"
 author: "cookie-banner-team"
-tags: ["GDPR", "Cookie Consent", "Privacy Law", "Europe", "Compliance", "GDPR 2026", "Cookie Compliance", "Essential Cookies"]
+tags: ["GDPR", "Cookie Consent", "Privacy Law", "Europe", "Compliance", "GDPR 2027", "Cookie Compliance", "Essential Cookies"]
 published: true
 canonical: "/blog/gdpr-cookie-consent-requirements"
 keywords:
@@ -26,7 +26,7 @@ keywords:
   - "what cookies need gdpr consent"
   - "gdpr cookie banner requirements"
   - "gdpr compliance checklist"
-  - "gdpr cookie consent 2026"
+  - "gdpr cookie consent 2027"
   - "gdpr cookies"
   - "gdpr cookie"
   - "cookies gdpr"
@@ -112,7 +112,7 @@ schema:
 
 If your website has visitors from the European Union, GDPR cookie compliance is not optional. Whether you run a personal blog, a SaaS product, a healthcare platform, or an enterprise e-commerce site, the rules apply to you.
 
-This guide covers every GDPR cookie consent requirement you need to know in 2026, including the six legal requirements, which cookies need consent, how to design a compliant banner, common mistakes that trigger enforcement, and a step-by-step implementation checklist.
+This guide covers every GDPR cookie consent requirement you need to know in 2027, including the six legal requirements, which cookies need consent, how to design a compliant banner, common mistakes that trigger enforcement, and a step-by-step implementation checklist.
 
 ---
 
@@ -673,7 +673,7 @@ GDPR is not the only privacy law that governs cookies. Understanding how it comp
 | Scope | EU/EEA residents | California residents |
 | Cookie consent required | Yes, explicit | Not specifically for cookies |
 | Right to delete | Yes | Yes |
-| Fines | Up to 20M euros or 4% revenue | Up to $7,988 per violation |
+| Fines | Up to 20M euros or 4% revenue | Up to $8,547 per violation (from 2027) |
 
 ### GDPR vs PIPEDA (Canada)
 

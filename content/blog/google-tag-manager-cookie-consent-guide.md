@@ -1,5 +1,5 @@
 ---
-title: "Google Tag Manager Cookie Consent: Complete Setup Guide (2026)"
+title: "Google Tag Manager Cookie Consent: Complete Setup Guide (2027)"
 description: "Set up Google Tag Manager cookie consent with Consent Mode v2. Step-by-step — banner script, GTM template, test, publish. About 10 minutes."
 date: "2026-03-16"
 heroCta:

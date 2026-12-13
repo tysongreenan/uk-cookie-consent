@@ -2,7 +2,7 @@
 title: "Free Privacy Policy Generator: Create a Legally Compliant Policy in 5 Minutes"
 description: "Use our free privacy policy generator to create a GDPR, PIPEDA, CCPA, and Law 25 compliant privacy policy. No signup required. Copy-paste ready."
 date: "2026-04-05"
-updatedDate: "2026-11-21"
+updatedDate: "2026-12-13"
 author: "cookie-banner-team"
 tags: ["Privacy Policy", "GDPR", "PIPEDA", "Compliance", "Free Tools"]
 published: true
@@ -80,7 +80,7 @@ If your website collects **any** personal data, you need a privacy policy. This 
 |------|-------------|
 | **GDPR violation** | Fines up to 4% of global annual revenue or €20 million |
 | **PIPEDA violation** | For specific offences, such as knowingly failing to report or record a breach: up to CAD $10,000 on summary conviction or $100,000 on indictment ([PIPEDA s. 28](https://laws-lois.justice.gc.ca/eng/acts/P-8.6/section-28.html)) |
-| **CCPA violation** | Fines up to $7,988 per intentional violation |
+| **CCPA violation** | Fines up to $8,547 per intentional violation (from January 1, 2027) |
 | **Platform restrictions** | Google, Apple, Facebook may suspend your accounts |
 
 A privacy policy isn't just a legal checkbox — it's a trust signal. Users look for it before submitting personal information.
