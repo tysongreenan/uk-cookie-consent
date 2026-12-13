@@ -34,6 +34,7 @@ import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { useState } from 'react'
+import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -86,6 +87,10 @@ const faqData = [
     question: 'What is the difference between this and a WordPress cookie plugin?',
     answer:
       'Cookie plugins install PHP, database tables, and an admin screen. This product is one async script tag. It can set consent choices for GDPR, PIPEDA, and CCPA. It does not make a site compliant, and it does not block cookies set by other code.',
+  },
+  {
+    question: 'Can I add an accessibility widget to my WordPress site?',
+    answer: 'Yes, for free. The banner script also loads our Accessibility Menu, which lets visitors enlarge text, raise contrast, stop animations and have the page read aloud. Turn it on in the builder under Accessibility. It does not make a site ADA, AODA or WCAG compliant on its own.',
   },
 ]
 
@@ -592,6 +597,7 @@ style-src: https://fonts.googleapis.com`} />
                 <FAQItem key={i} question={faq.question} answer={faq.answer} index={i} />
               ))}
             </div>
+            <AccessibilityWidgetLink platform="WordPress" />
           </div>
         </section>
 

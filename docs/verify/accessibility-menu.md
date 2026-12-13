@@ -7,7 +7,7 @@
 
 ## How a user gets there
 - Any customer site with the menu on: the floating Accessibility button. cookie-banner.ca's own banner has it off.
-- Marketing: /features/accessibility-menu loads the real widget (components/accessibility/live-a11y-menu.tsx; "Try it on this page" opens it). The homepage section `/#accessibility` and that page show the React preview (components/accessibility/a11y-showcase.tsx) in `embedded` mode.
+- Marketing: /features/accessibility-widget loads the real widget (components/accessibility/live-a11y-menu.tsx; "Try it on this page" opens it). The homepage section `/#accessibility` and that page show the React preview (components/accessibility/a11y-showcase.tsx) in `embedded` mode.
 
 ## How to drive it
 - No dev server needed. Serve a folder containing a symlink `a11y -> <worktree>/public/a11y` with `python3 -m http.server`, and a page that sets `window.__cbA11yConfig` (copy the pro config from public/a11y/sandbox.html) and loads `/a11y/widget.v1.js`.

@@ -3,7 +3,7 @@ import { DEFAULT_A11Y_CONFIG, withA11yDefaults } from './config'
 
 /**
  * Banner config used to show the Accessibility Menu on cookie-banner.ca's own
- * marketing pages (homepage preview, /features/accessibility-menu live demo).
+ * marketing pages (homepage preview, /features/accessibility-widget live demo).
  * Teal is the site's only accent. Not a customer banner; nothing is saved.
  */
 export const A11Y_DEMO_BANNER = {

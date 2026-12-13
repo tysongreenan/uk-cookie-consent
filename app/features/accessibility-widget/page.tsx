@@ -6,6 +6,7 @@ import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { InnerHero } from '@/components/integrations/inner-hero'
 import { StructuredData } from '@/components/seo/structured-data'
+import { BreadcrumbSchema } from '@/components/seo/breadcrumb-schema'
 import { SectionHead } from '@/components/landing/v2/section-head'
 import { A11yShowcase } from '@/components/accessibility/a11y-showcase'
 import { LiveA11yMenu, TryMenuButton } from '@/components/accessibility/live-a11y-menu'
@@ -14,26 +15,41 @@ import { A11Y_DEMO_BANNER } from '@/lib/accessibility/demo-config'
 import { A11Y_OWNER_DISCLAIMER } from '@/lib/accessibility/copy'
 import { A11Y_TRANSLATIONS, type A11yProfileId, type A11yStrings } from '@/lib/accessibility/translations'
 
+const PAGE_URL = 'https://www.cookie-banner.ca/features/accessibility-widget'
+const TITLE = 'Free Accessibility Widget for Websites | Cookie Banner'
+const DESCRIPTION =
+  'Free accessibility widget for any website. Bigger text, contrast, stop animations and read aloud. Loads with your cookie banner on WordPress, Shopify and more.'
+const SHARE_TITLE = 'Free Accessibility Widget for Your Website'
+const SHARE_DESCRIPTION = 'Bigger text, contrast, stop animations and read aloud, in the same script as your cookie banner.'
+
 export const metadata: Metadata = {
-  title: 'Free Accessibility Menu for Your Website | Cookie Banner',
-  description:
-    'A free accessibility menu that ships with your cookie banner. Visitors can enlarge text, raise contrast, stop animations and have the page read aloud. One script, every plan.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
-    'accessibility menu',
     'accessibility widget',
     'free accessibility widget',
-    'website accessibility menu',
-    'accessibility toolbar',
     'accessibility widget for website',
-    'dyslexia font widget',
-    'stop animations accessibility',
+    'accessibility widget wordpress',
+    'accessibility widget shopify',
+    'accessibility menu',
+    'accessibility toolbar for website',
+    'accessibility overlay',
   ],
-  alternates: { canonical: 'https://www.cookie-banner.ca/features/accessibility-menu' },
+  alternates: { canonical: PAGE_URL },
+  // Setting openGraph here replaces the root one, so url and type are repeated.
+  // The image comes from ./opengraph-image.tsx.
   openGraph: {
-    title: 'Free Accessibility Menu for Your Website',
-    description: 'Bigger text, contrast, stop animations and read aloud, in the same script as your cookie banner.',
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    url: PAGE_URL,
+    siteName: 'Cookie Banner',
     type: 'website',
     locale: 'en_CA',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
   },
 }
 
@@ -50,6 +66,13 @@ const GROUPS: Array<{ title: StringKey; keys: StringKey[] }> = [
   { title: 'sectionTools', keys: ['stopAnimations', 'hideImages', 'imageTooltips', 'muteSounds'] },
 ]
 
+const PLATFORMS = [
+  { name: 'WordPress', href: '/integrations/wordpress' },
+  { name: 'Shopify', href: '/integrations/shopify' },
+  { name: 'Squarespace', href: '/integrations/squarespace' },
+  { name: 'Wix', href: '/integrations/wix' },
+]
+
 const POINTS = [
   { title: 'Remembers each visitor', body: 'Settings follow the visitor from page to page on your site. Their choices are saved in their own browser. We only count how often each tool is used.' },
   { title: 'Nothing extra to install', body: 'Turn it on in the Accessibility tab of the banner builder. The banner script you already pasted loads it.' },
@@ -61,12 +84,20 @@ const POINTS = [
 
 const FAQ = [
   {
-    q: 'Is the accessibility menu free?',
+    q: 'Is the accessibility widget free?',
     a: 'Yes. Every plan, including free, gets every tool in the menu. Pro Annual and Enterprise can also change its colours, position and tools, add a keyboard shortcut, and remove the “Powered by” link.',
   },
   {
     q: 'Will it make my website ADA, AODA or WCAG compliant?',
     a: A11Y_OWNER_DISCLAIMER,
+  },
+  {
+    q: 'Is this an accessibility overlay?',
+    a: 'It is a visitor menu, the kind often called an overlay. It does not scan or rewrite your code, and it does not fix accessibility problems in your pages. It gives visitors a few reading and display options on top of whatever they already use, such as their own browser zoom or screen reader.',
+  },
+  {
+    q: 'Does the widget work on WordPress, Shopify, Squarespace and Wix?',
+    a: 'Yes. It loads from the same script as your cookie banner, so it works anywhere the banner does. Add the banner the usual way for your platform, then turn on Accessibility in the builder.',
   },
   {
     q: 'Do I need a second script?',
@@ -82,21 +113,53 @@ const FAQ = [
   },
 ]
 
-export default function AccessibilityMenuPage() {
+const SOFTWARE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Accessibility Widget by Cookie Banner',
+  alternateName: 'Accessibility Menu',
+  applicationCategory: 'WebApplication',
+  operatingSystem: 'Web',
+  url: PAGE_URL,
+  description: DESCRIPTION,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+  featureList: GROUPS.flatMap((g) => g.keys.map((k) => en[k])),
+  publisher: { '@type': 'Organization', name: 'Cookie Banner', url: 'https://www.cookie-banner.ca' },
+}
+
+function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  )
+}
+
+export default function AccessibilityWidgetPage() {
   // Same-origin assets so the live demo works on previews and localhost.
   const runtime = resolveA11yRuntimeConfig(A11Y_DEMO_BANNER, { customization: true, baseUrl: '' })
 
   return (
     <div className="min-h-screen bg-background">
       <StructuredData type="faq" data={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Features', url: '/features' },
+          { name: 'Accessibility widget', url: '/features/accessibility-widget' },
+        ]}
+      />
+      <JsonLd data={SOFTWARE_SCHEMA} />
       {runtime ? <LiveA11yMenu runtime={runtime} src={a11yWidgetUrl('')} /> : null}
       <Header />
 
       <main>
         <InnerHero
-          eyebrow="Accessibility menu"
-          title="A free accessibility menu, in the script you already have"
-          sub="Visitors can enlarge text, raise contrast, stop animations, or have the page read aloud. It comes with your cookie banner on every plan, including free."
+          eyebrow="Accessibility widget"
+          title="A free accessibility widget, in the script you already have"
+          sub="Our Accessibility Menu lets visitors enlarge text, raise contrast, stop animations, or have the page read aloud. It comes with your cookie banner on every plan, including free."
         >
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
             <Button asChild size="lg">
@@ -138,7 +201,7 @@ export default function AccessibilityMenuPage() {
 
         <section className="border-t border-border py-16 md:py-24">
           <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-            <SectionHead title="Everything in the menu" lede="Each tool is one switch. Visitors can combine them, and Reset puts the page back." />
+            <SectionHead title="Everything in the accessibility widget" lede="Each tool is one switch. Visitors can combine them, and Reset puts the page back." />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {GROUPS.map((g) => (
                 <div key={g.title} className="rounded-2xl border border-border bg-card p-6">
@@ -170,14 +233,53 @@ export default function AccessibilityMenuPage() {
           </div>
         </section>
 
+        <section className="border-t border-border py-16 md:py-24" aria-labelledby="platforms-heading">
+          <div className="mx-auto max-w-3xl px-5 md:px-8">
+            <h2 id="platforms-heading" className="text-3xl font-medium tracking-[-0.015em] text-foreground sm:text-4xl">
+              Add the widget to WordPress, Shopify, Squarespace or Wix
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              There is no separate plugin or app. The accessibility widget loads from your cookie banner script, so you install the banner once and switch the widget on in the builder. Follow the guide for your platform:
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-3">
+              {PLATFORMS.map((p) => (
+                <li key={p.href}>
+                  <Link
+                    href={p.href}
+                    className="inline-flex items-center rounded-full border border-border bg-card px-4 py-2 text-[15px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {p.name} setup
+                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground">
+              On any other site, paste the one script tag into your page&rsquo;s head.
+            </p>
+          </div>
+        </section>
+
         <section className="py-16 md:py-24" aria-labelledby="limits-heading">
           <div className="mx-auto max-w-3xl px-5 md:px-8">
             <h2 id="limits-heading" className="text-3xl font-medium tracking-[-0.015em] text-foreground sm:text-4xl">
-              What the menu does not do
+              What an accessibility widget can&rsquo;t do
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{A11Y_OWNER_DISCLAIMER}</p>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              Treat it as an extra for visitors, alongside alt text on images, labels on form fields and readable colours in your design.
+              No widget or overlay can do that for you. Treat it as an extra for visitors, alongside alt text on images, labels on form fields and readable colours in your design.
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              If you are in Ontario, the province&rsquo;s guide on{' '}
+              <a
+                href="https://www.ontario.ca/page/how-make-websites-accessible"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                how to make websites accessible
+              </a>{' '}
+              explains what the AODA asks of your site.
             </p>
           </div>
         </section>
@@ -185,7 +287,7 @@ export default function AccessibilityMenuPage() {
         <section className="border-t border-border py-16 md:py-24" aria-labelledby="faq-heading">
           <div className="mx-auto max-w-3xl px-5 md:px-8">
             <h2 id="faq-heading" className="mb-8 text-3xl font-medium tracking-[-0.015em] text-foreground sm:text-4xl">
-              Questions
+              Accessibility widget questions
             </h2>
             <div className="divide-y divide-border border-y border-border">
               {FAQ.map(({ q, a }) => (
@@ -203,7 +305,7 @@ export default function AccessibilityMenuPage() {
             </div>
             <p className="mt-10">
               <Link href="/builder" className="inline-flex items-center font-medium text-primary underline-offset-4 hover:underline">
-                Build your banner and turn the menu on
+                Build your banner and turn the widget on
                 <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
               </Link>
             </p>

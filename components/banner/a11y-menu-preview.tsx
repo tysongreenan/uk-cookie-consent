@@ -101,6 +101,10 @@ function IconBtn({ label, onClick, children, inert }: { label: string; onClick?:
 }
 
 export function A11yMenuPreview({ config, customization, shipping, layoutKey, embedded = false }: A11yMenuPreviewProps) {
+  // On marketing pages the preview sits inside the page, so its labels must not
+  // add headings to the page outline (search engines and screen readers read it).
+  const TitleTag = embedded ? 'p' : 'h2'
+  const SectionTag = embedded ? 'p' : 'h3'
   const runtime = useMemo(
     () => resolveA11yRuntimeConfig(config, { customization, baseUrl: '', preview: true }),
     [config, customization],
@@ -212,13 +216,13 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey, em
           className="flex shrink-0 items-center gap-2 px-3 py-3"
           style={{ background: 'var(--header-bg)', color: 'var(--header-fg)' }}
         >
-          <h2
+          <TitleTag
             id="cb-a11y-preview-title"
             className="min-w-0 flex-1 text-[16px] font-bold tracking-tight"
             style={{ color: 'var(--header-fg)', textWrap: 'balance' } as CSSProperties}
           >
             {s.menuTitle}
-          </h2>
+          </TitleTag>
           <IconBtn label={s.menuVoiceOn} inert>
             <MicOff className="h-4 w-4" aria-hidden="true" />
           </IconBtn>
@@ -260,7 +264,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey, em
 
           {enabled.has('profiles') && (
             <section className="mb-3 rounded-2xl border p-3" style={{ background: 'var(--card-2)', borderColor: 'var(--border)' }}>
-              <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s.sectionProfiles}</h3>
+              <SectionTag className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s.sectionProfiles}</SectionTag>
               <div className="space-y-2">
                 {PROFILE_ORDER.map((id) => {
                   if (id === 'readAloud' && !enabled.has('readAloud')) return null
@@ -320,7 +324,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey, em
                 className="mb-3 rounded-2xl border p-3"
                 style={{ background: 'var(--card-2)', borderColor: 'var(--border)' }}
               >
-                <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s[group.title] as string}</h3>
+                <SectionTag className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s[group.title] as string}</SectionTag>
                 {isContent && enabled.has('fontSize') && (
                   <div
                     className="mb-2.5 grid grid-cols-[44px_1fr_44px] items-center gap-2 rounded-[14px] border p-2.5"

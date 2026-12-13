@@ -62,9 +62,9 @@ const FEATURES = [
     icon: Globe2,
   },
   {
-    href: '/features/accessibility-menu',
-    title: 'Accessibility Menu',
-    description: 'A free menu that lets visitors enlarge text, raise contrast and stop animations.',
+    href: '/features/accessibility-widget',
+    title: 'Accessibility Widget',
+    description: 'A free accessibility widget that lets visitors enlarge text, raise contrast and stop animations.',
     icon: Accessibility,
   },
 ]

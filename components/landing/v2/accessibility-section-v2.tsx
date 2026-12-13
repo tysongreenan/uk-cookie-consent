@@ -20,7 +20,7 @@ export function AccessibilitySectionV2() {
               align="left"
               className="!mb-6 lg:!mb-6"
               title={<>An accessibility menu,<br />free with your banner.</>}
-              lede="Visitors open it from a small button and adjust your site to suit them. You turn it on in the builder."
+              lede="A free accessibility widget visitors open from a small button to adjust your site to suit them. You turn it on in the builder."
             />
             <ul className="space-y-3">
               {POINTS.map((t) => (
@@ -33,10 +33,10 @@ export function AccessibilitySectionV2() {
               ))}
             </ul>
             <Link
-              href="/features/accessibility-menu"
+              href="/features/accessibility-widget"
               className="mt-8 inline-flex items-center font-medium text-primary underline-offset-4 hover:underline"
             >
-              See the accessibility menu
+              See the free accessibility widget
               <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
