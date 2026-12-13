@@ -1,5 +1,5 @@
 ---
-title: "What Is a Cookie Banner? How It Works and What Makes It Legal (2026)"
+title: "What Is a Cookie Banner? How It Works and What Makes It Legal (2027)"
 description: "A cookie banner asks visitors for consent before non-essential cookies load. Learn what it must do, the rules in the EU, UK, Canada and US, and the mistakes regulators fine."
 date: "2026-10-15"
 updatedDate: "2026-10-15"

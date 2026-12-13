@@ -1,17 +1,17 @@
 ---
-title: "PIPEDA Compliance Checklist 2026: 10-Step Guide for Canadian Websites"
+title: "PIPEDA Compliance Checklist 2027: 10-Step Guide for Canadian Websites"
 description: "Complete PIPEDA compliance checklist: cookie consent, privacy policy, user rights, data security. 10 actionable steps for Canadian businesses. Free downloadable checklist."
 date: "2025-01-18"
 updatedDate: "2026-11-21"
 author: "cookie-banner-team"
-tags: ["PIPEDA", "Canada", "Privacy Law", "Compliance", "Checklist", "Cookie Consent", "2026"]
+tags: ["PIPEDA", "Canada", "Privacy Law", "Compliance", "Checklist", "Cookie Consent", "2027"]
 published: true
 canonical: "/blog/pipeda-compliance-checklist"
 keywords:
   - "pipeda compliance checklist"
   - "pipeda compliance"
   - "pipeda checklist"
-  - "pipeda requirements 2026"
+  - "pipeda requirements 2027"
   - "canadian privacy law checklist"
   - "pipeda cookie consent"
   - "pipeda privacy policy requirements"
@@ -136,7 +136,7 @@ schema:
 
 **Then PIPEDA applies to you.**
 
-This comprehensive checklist will help you ensure your website is fully PIPEDA compliant in 2026.
+This comprehensive checklist will help you ensure your website is fully PIPEDA compliant in 2027.
 
 ---
 

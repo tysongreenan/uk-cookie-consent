@@ -1,6 +1,6 @@
 ---
-title: "CCPA Cookie Compliance: The Complete CCPA & CPRA Cookie Guide (2026)"
-description: "CCPA and CPRA require a Do Not Sell or Share opt-out for tracking cookies. Fines up to $7,988 per violation. Scan your site or start a free cookie banner."
+title: "CCPA Cookie Compliance: The Complete CCPA & CPRA Cookie Guide (2027)"
+description: "CCPA and CPRA require a Do Not Sell or Share opt-out for tracking cookies. Fines up to $8,547 per violation from 2027. Scan your site or start a free cookie banner."
 date: "2026-03-16"
 heroCta:
   primary:
@@ -13,7 +13,7 @@ author: "cookie-banner-team"
 tags: ["CCPA", "CPRA", "California", "Privacy Law", "Cookie Consent", "Cookie Banner", "Do Not Sell"]
 published: true
 canonical: "/blog/ccpa-cpra-cookie-compliance-guide"
-updatedDate: "2026-11-21"
+updatedDate: "2026-12-13"
 keywords:
   - "ccpa cookie compliance"
   - "ccpa cookies"
@@ -60,12 +60,12 @@ schema:
       name: "What are the penalties for CCPA cookie non-compliance?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "CCPA violations can result in fines of up to $2,663 per violation, or up to $7,988 per intentional violation or violation involving consumers the business knows are under 16, enforced by the California Attorney General and the California Privacy Protection Agency. Consumers can also sue over data breaches of certain personal information caused by a failure to keep reasonable security (§ 1798.150), for $107 to $799 per consumer per incident."
+        text: "From January 1, 2027, CCPA violations can result in fines of up to $2,849 per violation, or up to $8,547 per intentional violation or violation involving consumers the business knows are under 16 (through December 31, 2026: $2,663 and $7,988), enforced by the California Attorney General and the California Privacy Protection Agency. Consumers can also sue over data breaches of certain personal information caused by a failure to keep reasonable security (§ 1798.150), for $114 to $855 per consumer per incident from 2027."
     - "@type": "Question"
       name: "Does the CCPA apply to my website?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "The CCPA applies if you do business in California and meet any of these thresholds: annual gross revenue over $26,625,000, buy/sell/share personal information of 100,000 or more consumers or households, or derive 50% or more of annual revenue from selling or sharing personal information."
+        text: "The CCPA applies if you do business in California and meet any of these thresholds: annual gross revenue over $28,488,750 (from January 1, 2027; $26,625,000 before), buy/sell/share personal information of 100,000 or more consumers or households, or derive 50% or more of annual revenue from selling or sharing personal information."
     - "@type": "Question"
       name: "How does CCPA cookie consent differ from GDPR?"
       acceptedAnswer:
@@ -74,7 +74,7 @@ schema:
 ---
 
 <div class="direct-answer">
-<strong>Direct Answer:</strong> CCPA cookie compliance means an opt-out of sale or share, plus a Do Not Sell or Share link. It is not the EU opt-in. The CPRA expanded this to sharing for cross-context advertising. Fines can reach $7,988 per violation. Whether you need a banner is answered on the <a href="/compliance/ccpa">CCPA cookie compliance page</a>.
+<strong>Direct Answer:</strong> CCPA cookie compliance means an opt-out of sale or share, plus a Do Not Sell or Share link. It is not the EU opt-in. The CPRA expanded this to sharing for cross-context advertising. Fines can reach $8,547 per violation from January 1, 2027. Whether you need a banner is answered on the <a href="/compliance/ccpa">CCPA cookie compliance page</a>.
 </div>
 
 <div class="article-cta">
@@ -109,7 +109,7 @@ The CCPA was signed into law in 2018 and took effect on January 1, 2020. The CPR
 
 **Who must comply?** The CCPA applies to for-profit businesses that do business in California and meet at least one of these thresholds:
 
-- Annual gross revenue exceeding **$26,625,000**
+- Annual gross revenue exceeding **$28,488,750** from January 1, 2027 ($26,625,000 through 2026)
 - Buy, sell, or share the personal information of **100,000 or more** California consumers, households, or devices annually
 - Derive **50% or more** of annual revenue from selling or sharing consumers' personal information
 
@@ -129,7 +129,7 @@ Understanding the difference between CCPA and CPRA is critical for cookie compli
 | **"Sharing" definition** | Not defined | Sharing personal information for **cross-context behavioral advertising**, including through cookies and pixels |
 | **Sensitive personal information** | Not a separate category | New category with additional opt-out rights (precise geolocation, race, health data, etc.) |
 | **Enforcement body** | California Attorney General only | New **California Privacy Protection Agency (CPPA)** plus the Attorney General |
-| **Penalties** | $2,663/$7,988 per violation | Same caps, with the **$7,988 tier extended to violations involving consumers known to be under 16** and a **dedicated enforcement agency** |
+| **Penalties** | $2,849/$8,547 per violation (2027) | Same caps, with the **$8,547 tier extended to violations involving consumers known to be under 16** and a **dedicated enforcement agency** |
 | **Consent for minors** | Opt-in required for under-16 | Extended to include opt-in for **known children under 16**; businesses must wait **12 months** before asking again after opt-out |
 | **Global Privacy Control** | Not addressed | Businesses **must honor** GPC signals as valid opt-out requests |
 | **Data minimization** | Not required | Businesses must limit data collection to what is **reasonably necessary** |
@@ -295,7 +295,7 @@ If your website serves both California and European users, you need to understan
 | **Children's data** | Opt-in for under 16 | Opt-in for under 16 (varies by country) |
 | **Scope** | California residents | Anyone in EU/EEA |
 | **Browser signals** | Must honor GPC | Varies; no uniform requirement yet |
-| **Fines** | $2,663-$7,988 per violation | Up to 4% of global revenue or EUR 20 million |
+| **Fines** | $2,849-$8,547 per violation (2027) | Up to 4% of global revenue or EUR 20 million |
 
 **Practical implications:** If you serve both GDPR and CCPA audiences, the simplest approach is to default to GDPR's stricter opt-in standard for EU users and implement the CCPA's opt-out mechanism for California users. A geolocation-aware consent management platform can serve the appropriate banner based on the visitor's location.
 
@@ -313,7 +313,7 @@ Use this checklist to verify your website meets all CCPA and CPRA cookie require
 - [ ] **Categorize each cookie** as strictly necessary, functional, analytics, or advertising/marketing
 - [ ] **Identify which cookies involve "selling" or "sharing"** personal information with third parties
 - [ ] **Document the purpose, duration, and provider** for each cookie
-- [ ] **Determine if you meet CCPA thresholds** (over $26,625,000 revenue, 100K consumers, or 50% revenue from data)
+- [ ] **Determine if you meet CCPA thresholds** (over $28,488,750 revenue from 2027, 100K consumers, or 50% revenue from data)
 
 ### Cookie Banner and Opt-Out
 
@@ -381,14 +381,14 @@ The California Privacy Protection Agency has stated publicly that it is investig
 
 ### Penalty Structure
 
-| Violation Type | Fine Amount |
+| Violation Type | From Jan 1, 2027 | Through Dec 31, 2026 |
 |---------------|-------------|
-| Unintentional violation | **$2,663** per violation |
-| Intentional violation | **$7,988** per violation |
-| Violations involving consumers the business knows are under 16 (CPRA) | **$7,988** per violation |
-| Consumer private right of action (qualifying breaches of certain personal information, § 1798.150) | **$107 — $799** per consumer per incident |
+| Unintentional violation | **$2,849** per violation | $2,663 |
+| Intentional violation | **$8,547** per violation | $7,988 |
+| Violations involving consumers the business knows are under 16 (CPRA) | **$8,547** per violation | $7,988 |
+| Consumer private right of action (qualifying breaches of certain personal information, § 1798.150) | **$114 — $855** per consumer per incident | $107 — $799 |
 
-Amounts are the California Privacy Protection Agency's [inflation-adjusted figures, effective January 1, 2025](https://cppa.ca.gov/announcements/2024/20241217.html). They are maximums per violation, not automatic fines. Each affected consumer can count as a separate violation, so exposure grows with the number of California visitors.
+Amounts are the California Privacy Protection Agency's inflation-adjusted figures: the [2027 amounts take effect January 1, 2027](https://privacy.ca.gov/2026/12/california-privacy-protection-agency-announces-2027-increases-for-ccpa-fines-and-penalties/), replacing the [2025 amounts](https://cppa.ca.gov/announcements/2024/20241217.html). They are maximums per violation, not automatic fines. Each affected consumer can count as a separate violation, so exposure grows with the number of California visitors.
 
 ---
 
@@ -477,11 +477,11 @@ Third-party advertising cookies, retargeting pixels, cross-site tracking cookies
 
 ### What are the penalties for CCPA cookie non-compliance?
 
-CCPA violations carry fines of **$2,663 per unintentional violation** and **$7,988 per intentional violation**, enforced by the California Attorney General and the California Privacy Protection Agency. The higher $7,988 cap also applies to violations involving consumers the business knows are under 16. These are maximums per violation. Consumers can also sue over data breaches of certain personal information caused by a failure to keep reasonable security (§ 1798.150), with statutory damages of $107 to $799 per consumer per incident.
+From January 1, 2027, CCPA violations carry fines of **$2,849 per unintentional violation** and **$8,547 per intentional violation** (through December 31, 2026: $2,663 and $7,988), enforced by the California Attorney General and the California Privacy Protection Agency. The higher cap also applies to violations involving consumers the business knows are under 16. These are maximums per violation. Consumers can also sue over data breaches of certain personal information caused by a failure to keep reasonable security (§ 1798.150), with statutory damages of $114 to $855 per consumer per incident from 2027 ($107 to $799 before).
 
 ### Does the CCPA apply to my website?
 
-The CCPA applies to for-profit businesses that do business in California and meet at least one threshold: annual gross revenue over $26,625,000, buying/selling/sharing personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information. Non-profit organizations and government agencies are exempt.
+The CCPA applies to for-profit businesses that do business in California and meet at least one threshold: annual gross revenue over $28,488,750 (from January 1, 2027; $26,625,000 before), buying/selling/sharing personal information of 100,000 or more consumers or households annually, or deriving 50% or more of annual revenue from selling or sharing personal information. Non-profit organizations and government agencies are exempt.
 
 ### How does CCPA cookie consent differ from GDPR?
 
