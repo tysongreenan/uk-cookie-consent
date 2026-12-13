@@ -20,6 +20,7 @@ import {
   Users,
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'CCPA Cookie Banner — Free California Privacy Compliance',
@@ -37,6 +38,7 @@ export const metadata: Metadata = {
     'ccpa banner generator',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'CCPA Cookie Banner — Free California Privacy Compliance',
     description: 'Free CCPA-compliant cookie banner with "Do Not Sell My Info" built in. Auto-detects California visitors. Set up in 5 minutes.',
     type: 'website',

@@ -21,6 +21,7 @@ import {
   Lock,
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
@@ -39,6 +40,7 @@ export const metadata: Metadata = {
     'loi 25 quebec',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
     description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.',
     type: 'website',

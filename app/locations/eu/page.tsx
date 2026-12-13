@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { MapPin, Shield, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, FileText, Scale, Building, Flag } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'What Is the EU Cookie Law? ePrivacy Directive (2027)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   keywords:
     'eu cookie law, eu cookie directive, eu cookie compliance, eu cookie consent, eprivacy directive, cookie law eu, gdpr cookie consent',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'What Is the EU Cookie Law? ePrivacy Directive (2027)',
     description:
       'The EU cookie law is the ePrivacy Directive. Non-essential cookies need consent before they are stored or read.',

@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Code, Database, Shield, Zap, Users, Globe, BarChart3, CheckCircle, AlertTriangle, ExternalLink, Download, Settings } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   alternates: {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   description: 'Paste one async cookie banner on a SaaS site. Consent modes for GDPR, CCPA, and PIPEDA. No SDK and no SSO. Free for one banner. Pro is $99 once or $99 a year.',
   keywords: 'cookie consent for saas, saas cookie banner, b2b cookie banner',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Consent for SaaS | One Script, No SDK',
     description: 'Paste one async cookie banner on a SaaS site. No SSO, no tenant API, and no developer SDK.',
     type: 'article',

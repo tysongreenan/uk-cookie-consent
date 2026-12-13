@@ -13,6 +13,7 @@ import {
 import { HelpShell, HelpContactCard } from '@/components/help/help-shell'
 import { ArticleFeedback } from '@/components/help/article-feedback'
 import { formatDate } from '@/lib/utils'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 const SITE_URL = 'https://www.cookie-banner.ca'
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: { category: string;
     title: `${article.title} | Cookie Banner Help Center`,
     description: article.description,
     alternates: { canonical: url },
-    openGraph: { title: article.title, description: article.description, url, type: 'article' },
+    openGraph: { title: article.title, description: article.description, url, type: 'article', images: DEFAULT_OG_IMAGES },
   }
 }
 

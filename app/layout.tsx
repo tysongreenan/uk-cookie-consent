@@ -77,10 +77,10 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_CA',
   },
+  // No title or description here: pages would inherit the homepage's. X reads
+  // og:title, og:description and og:image when the twitter: ones are missing.
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
-    description: 'Build a free cookie banner for Canadian sites. PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices. Paste one script on any site.',
   },
   robots: {
     index: true,

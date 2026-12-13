@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   // Intent: free alternative to paid CMP tools (Cookiebot / OneTrust), not the primary home SERP
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
     'no cost cookie banner',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
       'Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.',

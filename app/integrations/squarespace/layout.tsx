@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Squarespace Cookie Banner | Code Injection Setup',
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     canonical: '/integrations/squarespace',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Squarespace Cookie Banner | Code Injection Setup',
     description:
       'Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant.',

@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, FeaturesListSkeleton } from '@/components/landing/modern-features-section'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
   description: 'Free plan is one banner. Pro is $99 once or $99 per year. Consent modes for PIPEDA, Law 25, GDPR, and CCPA. A banner does not make a site compliant.',
   keywords: 'cookie banner features, cookie consent tool features, what\'s included in cookie banner, cookie banner customization options, cookie consent solution features',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
     description: 'Free plan is one banner. Pro is $99 once or $99 per year. A banner does not make a site compliant.',
     type: 'article',

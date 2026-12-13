@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DollarSign, Shield, Lock, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, CreditCard, TrendingUp } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   alternates: {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   description: 'Cookie consent for banks, fintech and investment platforms: which cookies need consent, how GLBA and PCI DSS fit, and which security cookies can stay on.',
   keywords: 'financial website cookies, banking gdpr compliance, fintech privacy, investment platform cookies, financial data protection',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Consent for Banks and Financial Websites (2027)',
     description: 'Cookie consent for banks, fintech and investment platforms, and how GLBA and PCI DSS fit.',
     type: 'article',

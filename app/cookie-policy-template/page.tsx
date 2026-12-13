@@ -21,6 +21,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'What Goes in a Canadian Cookie Policy?',
@@ -38,6 +39,7 @@ export const metadata: Metadata = {
     'pipeda cookie policy',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'What Goes in a Canadian Cookie Policy?',
     description: 'A Canadian cookie policy lists the cookies you set, why, and how a visitor changes the choice. It is not the banner. PIPEDA expects that notice.',
     type: 'website',

@@ -7,12 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CheckCircle, Shield, Globe, Scale, FileText, Lock, Users, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PrivacyPolicyGenerator } from './privacy-policy-generator'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Free Privacy Policy Generator for GDPR, PIPEDA, CCPA & Law 25',
   description: 'Generate a free privacy policy draft for your website in minutes. Covers GDPR, PIPEDA, CCPA and Quebec Law 25. Have a lawyer review it before you publish.',
   keywords: 'privacy policy generator, free privacy policy, GDPR privacy policy, PIPEDA privacy policy, CCPA privacy policy, privacy policy template, website privacy policy, Law 25 privacy policy',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Free Privacy Policy Generator for GDPR, PIPEDA, CCPA & Law 25',
     description: 'Generate a free privacy policy draft for your website in minutes. Covers GDPR, PIPEDA, CCPA and Quebec Law 25. Have a lawyer review it before you publish.',
     type: 'website',

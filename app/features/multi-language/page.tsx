@@ -6,6 +6,7 @@ import { FinalCTA } from '@/components/landing/final-cta'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Multi-Language Cookie Banner — 16 Languages, Auto-Detect | Cookie Banner Generator',
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
     'cookie banner multiple languages',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Multi-Language Cookie Banner — 16 Languages with Auto-Detect',
     description: 'One banner, 16 languages. Auto-detects visitor language. GDPR, PIPEDA and Law 25 settings work in every language.',
     type: 'website',

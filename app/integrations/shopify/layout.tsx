@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     canonical: '/integrations/shopify',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
     description:
       'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, $99 one-time. Faster than Cookiebot.',
