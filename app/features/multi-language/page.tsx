@@ -75,7 +75,7 @@ const FEATURES = [
     description: 'Override any translation with your own text. Set your banner to Japanese and customize every string in the builder.',
   },
   {
-    title: 'Legally compliant in every language',
+    title: 'Accurate legal terms in every language',
     description: 'Cookie category names and descriptions are accurately translated per GDPR, PIPEDA, and Law 25 terminology.',
   },
 ]

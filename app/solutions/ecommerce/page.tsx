@@ -800,8 +800,8 @@ export default function EcommerceSolutionPage() {
                         <span className="font-bold text-green-600">5 minutes</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Compliance Guarantee</span>
-                        <span className="font-bold text-green-600">100%</span>
+                        <span>Consent records</span>
+                        <span className="font-bold text-green-600">Included</span>
                       </div>
                     </div>
                     <div className="mt-4 p-3 bg-green-50 rounded-lg">

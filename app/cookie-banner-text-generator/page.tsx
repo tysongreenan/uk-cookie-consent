@@ -355,7 +355,7 @@ export default function CookieBannerTextGeneratorPage() {
                 Skip the Templates &mdash; Generate Automatically
               </h2>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
-                Instead of copying text manually, use our free cookie banner generator to automatically create compliant consent text matched to your brand. Enter your URL and get a fully configured, legally compliant cookie banner in minutes.
+                Instead of copying text manually, use our free cookie banner generator to automatically create compliant consent text matched to your brand. Enter your URL and get a fully configured cookie banner in minutes.
               </p>
               <p className="text-muted-foreground mb-8">
                 Auto-detects your cookies, matches your brand colors, and generates the right text for every privacy law &mdash; GDPR, CCPA, PIPEDA, and Law 25.

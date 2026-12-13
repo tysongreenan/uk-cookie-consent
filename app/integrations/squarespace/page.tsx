@@ -226,7 +226,7 @@ export default function SquarespaceIntegrationPage() {
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Paste One Script. Fully Compliant.
+                    Paste One Script. Consent Handled.
                   </span>
                 </h1>
 

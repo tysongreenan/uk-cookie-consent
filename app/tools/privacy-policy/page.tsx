@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
       "name": "Cookie Banner",
       "url": "https://www.cookie-banner.ca"
     },
-    "description": "Free privacy policy generator that creates legally compliant privacy policies covering GDPR, PIPEDA, CCPA, and Quebec Law 25. Customize for your business in minutes.",
+    "description": "Free privacy policy generator that drafts a privacy policy covering GDPR, PIPEDA, CCPA, and Quebec Law 25. Customize it for your business, then have a lawyer review it.",
     "featureList": [
       "GDPR compliant privacy policies",
       "PIPEDA compliant privacy policies",
