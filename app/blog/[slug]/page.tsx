@@ -14,7 +14,6 @@ import { FlickeringGrid } from '@/components/magicui/flickering-grid'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
-import { BlogAssistant } from '@/components/blog/blog-assistant'
 import { BlogHeroCta } from '@/components/blog/blog-hero-cta'
 import { BlogCTA } from '@/components/blog/blog-cta'
 import { getAuthor } from '@/lib/authors'
@@ -249,9 +248,6 @@ export default async function BlogPostPage({
               </div>
             )}
             <div className="p-6 lg:p-10">
-              <div className="mb-8">
-                <BlogAssistant slug={post.slug} />
-              </div>
               <div className="prose dark:prose-invert max-w-none prose-headings:scroll-mt-8 prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-balance prose-p:tracking-tight prose-p:text-balance prose-lg">
                 {/* Blog content rendered from markdown — trusted source, not user input */}
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
