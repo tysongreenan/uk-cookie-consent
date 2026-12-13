@@ -68,6 +68,15 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     {} as Record<string, number>
   )
 
+  // Show the 10 most-used tags (plus the selected one) so the filter stays short.
+  const shownTags = [
+    'All',
+    ...allTags
+      .filter((tag) => tag !== 'All')
+      .sort((a, b) => tagCounts[b] - tagCounts[a] || a.localeCompare(b))
+      .filter((tag, i) => i < 10 || tag === selectedTag),
+  ]
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -83,20 +92,20 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           />
         </div>
         <div className="p-6 border-b border-border flex flex-col gap-6 min-h-[250px] justify-center relative z-10">
-          <div className="max-w-7xl mx-auto w-full">
+          <div className="max-w-[1200px] mx-auto w-full">
             <div className="flex flex-col gap-2">
-              <h1 className="font-medium text-4xl md:text-5xl tracking-tighter">
-                Cookie Compliance Blog
+              <h1 className="font-medium text-4xl md:text-5xl">
+                Cookie compliance blog
               </h1>
               <p className="text-muted-foreground text-sm md:text-base lg:text-lg">
-                Expert insights on cookie compliance, GDPR, PIPEDA, and web privacy best practices.
+                Guides on cookie consent, GDPR, PIPEDA and web privacy.
               </p>
             </div>
           </div>
           {allTags.length > 1 && (
-            <div className="max-w-7xl mx-auto w-full">
+            <div className="max-w-[1200px] mx-auto w-full">
               <TagFilter
-                tags={allTags}
+                tags={shownTags}
                 selectedTag={selectedTag}
                 tagCounts={tagCounts}
               />
@@ -104,7 +113,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           )}
         </div>
 
-        <div className="max-w-7xl mx-auto w-full px-6 lg:px-0">
+        <div className="max-w-[1200px] mx-auto w-full px-6 lg:px-0">
           <Suspense fallback={<div>Loading articles...</div>}>
             {filteredPosts.length === 0 ? (
               <div className="py-12 text-center border-x border-border">

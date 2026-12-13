@@ -202,7 +202,7 @@ export default async function BlogPostPage({
               </Button>
               {post.tags && post.tags.length > 0 && (
                 <div className="flex flex-wrap gap-3 text-muted-foreground">
-                  {post.tags.map((tag: string) => (
+                  {post.tags.slice(0, 3).map((tag: string) => (
                     <Badge
                       key={tag}
                       variant="outline"
@@ -222,7 +222,7 @@ export default async function BlogPostPage({
               </div>
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tighter text-balance">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium text-balance">
               {post.title}
             </h1>
 
@@ -252,7 +252,7 @@ export default async function BlogPostPage({
               <div className="mb-8">
                 <BlogAssistant slug={post.slug} />
               </div>
-              <div className="prose dark:prose-invert max-w-none prose-headings:scroll-mt-8 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-balance prose-p:tracking-tight prose-p:text-balance prose-lg">
+              <div className="prose dark:prose-invert max-w-none prose-headings:scroll-mt-8 prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-balance prose-p:tracking-tight prose-p:text-balance prose-lg">
                 {/* Blog content rendered from markdown — trusted source, not user input */}
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
               </div>

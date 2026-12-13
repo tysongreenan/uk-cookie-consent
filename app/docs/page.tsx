@@ -241,14 +241,14 @@ export default function DocsPage() {
           </section>
 
           <section className="rounded-3xl bg-[#0f2a31] p-8 text-center text-white md:p-12">
-            <h2 className="text-2xl font-medium md:text-3xl">Ready to Get Started?</h2>
+            <h2 className="text-2xl font-medium text-white md:text-3xl">Ready to get started?</h2>
             <p className="mt-3 text-base text-[#8fd6e0] md:text-lg">
               Create your first cookie consent banner in minutes
             </p>
             <Button size="lg" className="mt-7" asChild>
               <Link href="/dashboard/builder">
                 <Play className="mr-2 h-4 w-4" aria-hidden="true" />
-                Create Your Banner
+                Create your banner
               </Link>
             </Button>
           </section>

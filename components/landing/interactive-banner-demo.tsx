@@ -473,14 +473,15 @@ function StepTabs({
   label: string
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const mounted = useRef(false)
+  const listRef = useRef<HTMLDivElement | null>(null)
 
+  // Keep the selected tab visible in the horizontal strip on small screens.
+  // Scroll only the strip itself: scrollIntoView would also scroll the page.
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
-      return
-    }
-    refs.current[value]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const list = listRef.current
+    const el = refs.current[value]
+    if (!list || !el || list.scrollWidth <= list.clientWidth) return
+    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2 })
   }, [value])
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -501,11 +502,12 @@ function StepTabs({
 
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'relative flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         variant === 'rail' ? 'pb-1 lg:flex-col lg:overflow-visible lg:pb-0' : 'rounded-lg bg-muted p-1',
       )}
     >
