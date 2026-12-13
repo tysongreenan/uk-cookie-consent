@@ -86,12 +86,13 @@ export function AuthShell({
 
       <aside
         aria-label="About Cookie Banner"
-        className="relative hidden overflow-hidden rounded-3xl lg:sticky lg:top-3 lg:m-3 lg:block lg:h-[calc(100dvh-1.5rem)]"
+        className="relative hidden overflow-hidden rounded-3xl bg-[#2c3b3f] lg:sticky lg:top-3 lg:m-3 lg:block lg:h-[calc(100dvh-1.5rem)]"
       >
         <Image
           src="/images/auth/office.jpg"
           alt=""
           fill
+          priority
           sizes="(min-width: 1024px) 52vw, 1px"
           className="object-cover object-[50%_35%]"
         />
