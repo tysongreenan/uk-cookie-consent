@@ -131,7 +131,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (loading || isAuthLoading) {
     return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
+      <div className="min-h-screen bg-muted/60 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
           <p className="text-muted-foreground">Loading invitation...</p>
@@ -142,10 +142,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
+      <div className="min-h-screen bg-muted/60 flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
             <CardTitle className="text-xl">Something Went Wrong</CardTitle>
             <CardDescription>{error}</CardDescription>
           </CardHeader>
@@ -161,10 +161,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
+      <div className="min-h-screen bg-muted/60 flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+            <CheckCircle className="h-12 w-12 text-primary mx-auto mb-4" />
             <CardTitle className="text-xl">Welcome to the Team!</CardTitle>
             <CardDescription>
               You&apos;re now viewing {acceptedWorkspaceName || 'your new workspace'}.
@@ -184,10 +184,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (!invitation) {
     return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
+      <div className="min-h-screen bg-muted/60 flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
             <CardTitle className="text-xl">Invalid Invitation</CardTitle>
             <CardDescription>The invitation link is invalid or has expired.</CardDescription>
           </CardHeader>
@@ -202,10 +202,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
   }
 
   return (
-    <div className="min-h-screen bg-muted flex items-center justify-center p-4">
+    <div className="min-h-screen bg-muted/60 flex items-center justify-center p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <Users className="h-12 w-12 text-registry mx-auto mb-4" />
+          <Users className="h-12 w-12 text-primary mx-auto mb-4" />
           <CardTitle className="text-2xl">Workspace Invitation</CardTitle>
           <CardDescription>
             You&apos;ve been invited to join a workspace
@@ -255,7 +255,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
           <div className="space-y-3">
             {isExpired ? (
               <div className="text-center">
-                <p className="text-red-600 mb-4">This invitation has expired.</p>
+                <p className="text-destructive mb-4">This invitation has expired.</p>
                 <Button onClick={() => router.push('/')} variant="outline" className="w-full">
                   Go to Homepage
                 </Button>

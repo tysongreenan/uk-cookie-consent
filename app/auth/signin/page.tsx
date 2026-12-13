@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense, useState, useEffect } from 'react'
-import Image from 'next/image'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -10,8 +9,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight, Shield, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { AuthShell } from '@/components/auth/auth-shell'
 import { captureException, identifyUser, stashPostHogIdentity } from '@/lib/analytics'
 
 function SignInContent() {
@@ -105,74 +105,10 @@ function SignInContent() {
   }
 
   return (
-    <div className="min-h-screen w-full flex">
-      {/* Left Side - Enterprise Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-zinc-900 text-white p-12 flex-col justify-between relative overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <Image 
-            src="/images/auth/office.jpg" 
-            alt="Modern office collaboration" 
-            fill
-            priority
-            sizes="50vw"
-            className="object-cover opacity-40"
-            quality={75}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/60 via-zinc-900/60 to-zinc-900/90"></div>
-        </div>
-        
-        {/* Logo Area */}
-        <div className="relative z-10">
-          <Link href="/">
-            <img 
-              src="/logos/logo.svg" 
-              alt="Cookie Banner Logo" 
-              className="h-8 brightness-0 invert cursor-pointer hover:opacity-80 transition-opacity"
-            />
-          </Link>
-        </div>
-
-        {/* Main Content */}
-        <div className="relative z-10 max-w-lg">
-          <h2 className="text-4xl font-bold leading-tight mb-6 text-white">
-            Compliance made simple for enterprise
-          </h2>
-          <p className="text-zinc-300 text-lg mb-8">
-            Join thousands of companies using our platform to manage cookie consent and protect user privacy across the globe.
-          </p>
-          
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>PIPEDA, Law 25, GDPR &amp; CCPA compliant</span>
-            </div>
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Automated cookie scanning</span>
-            </div>
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Enterprise-grade security</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="relative z-10 flex justify-between items-center text-zinc-400 text-sm">
-          <p className="text-zinc-400">© 2026 Cookie Banner. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy" className="text-zinc-400 hover:text-white transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-zinc-400 hover:text-white transition-colors">Terms</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Login Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md space-y-8">
+    <AuthShell>
+        <div className="space-y-8">
           <div className="text-center lg:text-left">
-            <h1 className="text-3xl font-bold text-foreground tracking-tight">Welcome back</h1>
+            <h1 className="text-3xl font-semibold text-foreground tracking-[-0.025em]">Welcome back</h1>
             <p className="mt-2 text-muted-foreground">
               Enter your details to access your account
             </p>
@@ -223,7 +159,7 @@ function SignInContent() {
             </div>
 
             {error && (
-              <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-900">
+              <Alert variant="destructive" className="bg-destructive/10 border-destructive/30 text-destructive">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -251,7 +187,7 @@ function SignInContent() {
                   <Label htmlFor="password">Password</Label>
                   <Link 
                     href="/auth/forgot-password" 
-                    className="text-sm font-medium text-registry hover:text-registry"
+                    className="text-sm font-medium text-primary hover:underline underline-offset-4"
                   >
                     Forgot password?
                   </Link>
@@ -271,7 +207,7 @@ function SignInContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-muted-foreground hover:text-muted-foreground"
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     disabled={isLoading || isGoogleLoading}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -293,7 +229,7 @@ function SignInContent() {
 
               <Button
                 type="submit"
-                className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 text-white transition-colors"
+                className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground transition-colors"
                 disabled={isLoading || isGoogleLoading}
               >
                 {isLoading ? (
@@ -315,8 +251,7 @@ function SignInContent() {
             </Button>
           </div>
         </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 

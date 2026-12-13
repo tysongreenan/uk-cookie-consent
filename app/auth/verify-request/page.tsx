@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button'
 
 export default function VerifyRequestPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-muted/60 px-4">
+      <Card className="w-full max-w-md rounded-2xl bg-white shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <Mail className="h-12 w-12 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold">Check your email</CardTitle>
+          <CardTitle className="text-2xl font-semibold tracking-[-0.025em]">Check your email</CardTitle>
           <CardDescription>
             We've sent you a sign-in link
           </CardDescription>

@@ -5,8 +5,9 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { AuthShell } from '@/components/auth/auth-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, Mail, ArrowLeft, CheckCircle2, Shield } from 'lucide-react'
+import { Loader2, Mail, ArrowLeft, CheckCircle2 } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -42,55 +43,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-zinc-900 flex-col justify-between p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-cyan-600/20" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl" />
-
-        <div className="relative z-10">
-          <Link href="/">
-            <img
-              src="/logos/logo.svg"
-              alt="Cookie Banner Logo"
-              className="h-8 brightness-0 invert cursor-pointer hover:opacity-80 transition-opacity"
-            />
-          </Link>
-        </div>
-
-        <div className="relative z-10 max-w-lg">
-          <h2 className="text-4xl font-bold leading-tight mb-6 text-white">
-            Forgot your password?
-          </h2>
-          <p className="text-zinc-300 text-lg mb-8">
-            No worries — it happens to the best of us. Enter your email and we'll send you a link to reset it.
-          </p>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 text-zinc-200">
-              <Shield className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Secure, time-limited reset link</span>
-            </div>
-            <div className="flex items-center gap-3 text-zinc-200">
-              <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
-              <span>Link expires in 1 hour</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 flex justify-between items-center text-zinc-400 text-sm">
-          <p>© 2026 Cookie Banner. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy" className="text-zinc-400 hover:text-white transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-zinc-400 hover:text-white transition-colors">Terms</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md space-y-8">
+    <AuthShell>
+        <div className="space-y-8">
           <div>
             <Link
               href="/auth/signin"
@@ -100,7 +54,7 @@ export default function ForgotPasswordPage() {
               Back to sign in
             </Link>
 
-            <h1 className="text-3xl font-bold text-foreground tracking-tight">
+            <h1 className="text-3xl font-semibold text-foreground tracking-[-0.025em]">
               Reset your password
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -110,8 +64,8 @@ export default function ForgotPasswordPage() {
 
           {sent ? (
             <div className="space-y-6">
-              <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center">
-                <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
+              <div className="rounded-lg border border-border bg-muted/60 p-6 text-center">
+                <CheckCircle2 className="w-12 h-12 text-primary mx-auto mb-4" />
                 <h2 className="text-lg font-semibold text-foreground mb-2">Check your email</h2>
                 <p className="text-muted-foreground text-sm">
                   If an account exists for <strong>{email}</strong>, you'll receive a password reset link shortly. The link expires in 1 hour.
@@ -171,14 +125,13 @@ export default function ForgotPasswordPage() {
 
               <p className="text-center text-sm text-muted-foreground">
                 Remember your password?{' '}
-                <Link href="/auth/signin" className="font-medium text-registry hover:text-registry">
+                <Link href="/auth/signin" className="font-medium text-primary hover:underline underline-offset-4">
                   Sign in
                 </Link>
               </p>
             </form>
           )}
         </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
