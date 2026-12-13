@@ -32,19 +32,27 @@ export interface BlogHeading {
 // records each h2/h3 so the page can render "On this page" links on the server.
 function remarkHeadingIds(collect?: BlogHeading[]) {
   return (tree: any) => {
+    const used = new Map<string, number>()
     const visit = (node: any) => {
       if (node.type === 'heading') {
-        const text = node.children
+        // Plain-text children give the same ids as before (keeps old links
+        // working); headings that are all link/emphasis/code use the full text.
+        const plain = node.children
           .filter((child: any) => child.type === 'text')
           .map((child: any) => child.value)
           .join('')
-        
-        if (text) {
+        const base = slugify(plain) || slugify(nodeText(node))
+
+        if (base) {
+          // Repeated headings get -2, -3 so every link has its own target.
+          const seen = used.get(base) ?? 0
+          used.set(base, seen + 1)
+          const id = seen === 0 ? base : `${base}-${seen + 1}`
           node.data = node.data || {}
           node.data.hProperties = node.data.hProperties || {}
-          node.data.hProperties.id = slugify(text)
+          node.data.hProperties.id = id
           if (collect && (node.depth === 2 || node.depth === 3)) {
-            collect.push({ id: slugify(text), text: nodeText(node).trim(), level: node.depth })
+            collect.push({ id, text: nodeText(node).trim(), level: node.depth })
           }
         }
       }
@@ -293,7 +301,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   // Wide tables scroll sideways inside their own box instead of the page.
   const contentHtml = processedContent
     .toString()
-    .replace(/<table>/g, '<div class="table-scroll"><table>')
+    .replace(/<table(\s[^>]*)?>/g, '<div class="table-scroll"><table$1>')
     .replace(/<\/table>/g, '</table></div>')
 
   const stats = readingTime(content)

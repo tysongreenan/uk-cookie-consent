@@ -26,4 +26,14 @@ describe('blog post body', () => {
     expect(wrapped).toBe(tables)
     expect(post!.content).not.toMatch(/<p>\|/)
   })
+
+  it('gives repeated headings their own ids', async () => {
+    const { getAllPostSlugs } = await import('@/lib/blog/blog')
+    for (const slug of getAllPostSlugs()) {
+      const post = await getPostBySlug(slug)
+      const ids = (post!.content.match(/ id="([^"]+)"/g) || []).map((m) => m.slice(5, -1))
+      expect(new Set(ids).size, slug).toBe(ids.length)
+      expect(post!.content.split('<table').length, slug).toBe(post!.content.split('class="table-scroll"').length)
+    }
+  })
 })

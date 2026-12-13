@@ -133,18 +133,6 @@ export function TableOfContents({ className, initialHeadings, onNavigate, id }: 
     };
   }, [headings, activeId]);
 
-  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    const element = document.getElementById(id);
-    if (!element) return;
-    event.preventDefault();
-    window.history.pushState({}, "", `#${id}`);
-    const offset = 80;
-    const top = element.getBoundingClientRect().top + window.scrollY - offset;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-    onNavigate?.();
-  };
-
   if (headings.length === 0) return null;
 
   return (
@@ -158,7 +146,7 @@ export function TableOfContents({ className, initialHeadings, onNavigate, id }: 
             <li key={heading.id}>
               <a
                 href={`#${heading.id}`}
-                onClick={(event) => handleClick(event, heading.id)}
+                onClick={() => onNavigate?.()}
                 aria-current={activeId === heading.id ? "location" : undefined}
                 className={cn(
                   "block w-full text-left text-sm transition-colors hover:text-foreground text-muted-foreground",

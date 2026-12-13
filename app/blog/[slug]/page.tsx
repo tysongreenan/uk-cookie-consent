@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import { getPostBySlug, getAllPostSlugs, isValidBlogSlug } from '@/lib/blog/blog'
-import { ArrowLeft, Clock } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { TableOfContents } from '@/components/blog/table-of-contents'
@@ -248,6 +248,27 @@ export default async function BlogPostPage({
               </div>
             )}
             <div className="p-6 lg:p-10">
+              {/* Old "#table-of-contents" links land here at every width. */}
+              <span id="table-of-contents" className="block scroll-mt-24" aria-hidden="true" />
+              {post.headings.length > 0 && (
+                <details className="group mb-8 max-w-[44rem] rounded-lg border border-border bg-card lg:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                    On this page
+                    <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <nav aria-label="On this page" className="border-t border-border px-4 py-3">
+                    <ul className="space-y-2 text-sm">
+                      {post.headings.map((h) => (
+                        <li key={h.id} className={h.level === 3 ? 'pl-3' : undefined}>
+                          <a href={`#${h.id}`} className="text-muted-foreground transition-colors hover:text-foreground">
+                            {h.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </details>
+              )}
               <div className="prose dark:prose-invert max-w-[44rem]">
                 {/* Blog content rendered from markdown — trusted source, not user input */}
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
@@ -268,7 +289,7 @@ export default async function BlogPostPage({
             <div className="sticky top-20 space-y-8">
               <AuthorCard author={author} />
               <div className="border border-border rounded-lg p-6 bg-card">
-                <TableOfContents id="table-of-contents" initialHeadings={post.headings} />
+                <TableOfContents initialHeadings={post.headings} />
               </div>
               <BlogCTA compact />
             </div>

@@ -382,7 +382,7 @@ The California Privacy Protection Agency has stated publicly that it is investig
 ### Penalty Structure
 
 | Violation Type | From Jan 1, 2027 | Through Dec 31, 2026 |
-|---------------|-------------|
+|---------------|-------------|-------------|
 | Unintentional violation | **$2,849** per violation | $2,663 |
 | Intentional violation | **$8,547** per violation | $7,988 |
 | Violations involving consumers the business knows are under 16 (CPRA) | **$8,547** per violation | $7,988 |

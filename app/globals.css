@@ -359,6 +359,11 @@ select:-webkit-autofill:focus {
   }
 }
 
+/* In-page "On this page" jumps glide unless the visitor prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.prose) { scroll-behavior: smooth; }
+}
+
 /* Long-form article styling (blog posts, legal pages, compare pages).
    DESIGN.md: display sans at 500 for headings, hairline borders, 14px radii,
    logo teal only for links and accents. Body text wraps "pretty" (long-form),
