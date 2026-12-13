@@ -49,7 +49,7 @@ const solutions = [
     slug: 'ecommerce',
     name: 'E-commerce',
     description:
-      'Cookie consent built for Shopify, WooCommerce, and online stores. Handle payment tracking, remarketing pixels, and cart analytics while staying compliant.',
+      'Cookie consent built for Shopify, WooCommerce, and online stores. Handle payment tracking, remarketing pixels, and cart analytics while giving visitors a choice.',
     icon: ShoppingCart,
     tags: ['Shopify', 'WooCommerce', 'Stripe'],
   },
@@ -234,7 +234,7 @@ export default function SolutionsPage() {
                 Choose Your Industry
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                Each solution is tailored to the privacy regulations and cookie patterns specific to your sector.
+                Each page covers the privacy rules and cookie patterns that come up in that sector.
               </p>
             </motion.div>
 
@@ -301,11 +301,11 @@ export default function SolutionsPage() {
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Ready to Get Compliant?
+                Ready to Build Your Banner?
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Build a cookie banner tailored to your industry in minutes. Our visual builder handles the compliance details so you can focus on your business.
+                Build a cookie banner for your industry in about 5 minutes. The visual builder sets the consent mode and wording, and you check them against your own rules.
               </p>
 
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">

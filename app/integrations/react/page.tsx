@@ -59,7 +59,7 @@ export default function ReactIntegrationPage() {
   const faqData = [
     {
       question: "Does this react cookie consent solution work with Next.js 15 and the App Router?",
-      answer: "Yes. Our react cookie consent banner works with Next.js 15, 14, 13, and older versions. It is compatible with both the App Router (app directory) and Pages Router (pages directory). For App Router, use the Next.js Script component with strategy='beforeInteractive'. For Pages Router, add it to _document.tsx. Both methods are shown in the installation guide above."
+      answer: "Yes. Our react cookie consent banner works with Next.js 15, 14 and 13. It works with both the App Router (app directory) and Pages Router (pages directory). For App Router, use the Next.js Script component with strategy='beforeInteractive'. For Pages Router, add it to _document.tsx. Both methods are shown in the installation guide above."
     },
     {
       question: "Will this cookie consent solution affect my Core Web Vitals?",
@@ -67,15 +67,15 @@ export default function ReactIntegrationPage() {
     },
     {
       question: "Do I need to redeploy my React app to update the cookie banner?",
-      answer: "No. That is the key advantage of our hosted react cookie banner over npm packages like react-cookie-consent. Make changes in the visual dashboard and click 'Push Live' -- updates appear on your site within seconds. No code changes, no npm update, no CI/CD pipeline, no redeployment, no downtime."
+      answer: "No. That is the main difference between a hosted react cookie banner and an npm package like react-cookie-consent. Change the banner in the dashboard and click 'Push Live'. Updates reach your site within seconds, with no code change or redeploy."
     },
     {
       question: "Why use a hosted script instead of an npm cookie consent package?",
-      answer: "We intentionally use a hosted script instead of an npm package. This gives you instant updates without dependency management, zero bundle size impact, no version conflicts, and no need to rebuild your app. The script loads from a global CDN optimized for fast delivery. Many teams switch from npm packages like react-cookie-consent to our solution to eliminate maintenance overhead."
+      answer: "We intentionally use a hosted script instead of an npm package. Updates go live without a rebuild, the script stays out of your bundle, and there are no package versions to manage. The script loads from a CDN."
     },
     {
       question: "How does the react cookie consent Google Analytics integration work?",
-      answer: "Our cookie banner automatically manages Google Analytics consent. Place our script before your GA4 tag, and it blocks Google Analytics from loading until the user accepts analytics cookies. When consent is granted, GA4 loads automatically. When consent is withdrawn, tracking stops. This works with both gtag.js and Google Tag Manager, and fully supports Google Consent Mode v2."
+      answer: "Add GA4 as a script in the builder and place our script before it. GA4 then stays off until the visitor accepts analytics cookies, and loads once they do. Our banner also sends Google Consent Mode v2 signals, and works with gtag.js and Google Tag Manager. A GA4 tag added outside the builder is not held back."
     },
     {
       question: "Is this react cookie banner GDPR, PIPEDA, and CCPA compliant?",
@@ -112,7 +112,7 @@ export default function ReactIntegrationPage() {
           eyebrow="React &amp; Next.js Integration"
           logo={<BrandTile brand="react" size="lg" />}
           title={<>React Cookie Banner<br />No npm Install. About 28 KB gzipped.</>}
-          sub="Add a cookie consent banner to your React or Next.js app in 5 minutes. No npm packages to install, no bundle bloat, no maintenance headaches. One async script tag and you are GDPR and PIPEDA compliant."
+          sub="Add a cookie consent banner to your React or Next.js app in 5 minutes. You don't install any npm packages or add to your bundle. One async script tag gives you GDPR and PIPEDA modes."
           primary={{ label: "Build Your Banner Free", href: "/builder" }}
           secondary={{ label: "View Installation Guide", href: "#installation" }}
         />
@@ -208,7 +208,7 @@ export default function ReactIntegrationPage() {
                       <ul className="space-y-3 text-sm text-muted-foreground">
                         <li className="flex items-start gap-2">
                           <span className="text-primary mt-0.5 shrink-0">+</span>
-                          <span>Zero bytes added to your bundle (0KB)</span>
+                          <span>Nothing added to your bundle (0 KB)</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-primary mt-0.5 shrink-0">+</span>
@@ -260,7 +260,7 @@ export default function ReactIntegrationPage() {
 
               <div className="space-y-6 text-muted-foreground mb-12">
                 <p className="text-lg leading-relaxed">
-                  Unlike traditional <strong className="text-foreground">cookie consent npm</strong> packages that require <code className="bg-muted text-foreground font-mono px-2 py-1 rounded text-sm">npm install react-cookie-consent</code> followed by component imports and configuration objects, our approach is radically simpler. You add a single async script tag and the banner just works. The hosted script is about 28 KB gzipped, loads asynchronously so it never blocks rendering, and gets served from a global CDN with edge caching.
+                  Unlike traditional <strong className="text-foreground">cookie consent npm</strong> packages that require <code className="bg-muted text-foreground font-mono px-2 py-1 rounded text-sm">npm install react-cookie-consent</code> followed by component imports and configuration objects, our approach is shorter. You add one async script tag. The hosted script is about 28 KB gzipped, loads asynchronously so it does not block HTML parsing, and is served from a CDN.
                 </p>
               </div>
 
@@ -275,13 +275,13 @@ export default function ReactIntegrationPage() {
                         </div>
                         <div>
                           <CardTitle className="font-heading text-xl">Create Your Banner in the Dashboard</CardTitle>
-                          <CardDescription>Sign up free, customize colors, layout, and compliance settings</CardDescription>
+                          <CardDescription>Sign up free, then set your colours, layout and consent mode</CardDescription>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent>
                       <p className="text-muted-foreground mb-4">
-                        Our visual builder lets you configure every aspect of your react cookie banner -- colors, fonts, layout, cookie categories (Necessary, Analytics, Marketing, Preferences), and compliance mode (GDPR, PIPEDA, CCPA, or auto-detect by region). Preview in real-time before going live.
+                        Our visual builder lets you configure every aspect of your react cookie banner -- colors, fonts, layout, cookie categories (Necessary, Analytics, Marketing, Preferences), and compliance mode (GDPR, PIPEDA, CCPA, or a different mode per region on Pro). Preview before going live.
                       </p>
                       <Button asChild>
                         <Link href="/builder">
@@ -337,12 +337,12 @@ export default function ReactIntegrationPage() {
                     </CardHeader>
                     <CardContent>
                       <p className="text-muted-foreground mb-4">
-                        Deploy your React app and the cookie consent banner appears automatically. Future changes? Update in the dashboard and click &quot;Push Live&quot;. Changes appear within seconds -- no code changes, no redeployment.
+                        Deploy your React app and the cookie consent banner shows up. Future changes? Update in the dashboard and click &quot;Push Live&quot;. Changes appear within seconds, with no code change or redeploy.
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <Pill>No redeployment needed</Pill>
                         <Pill>Instant updates</Pill>
-                        <Pill>Zero maintenance</Pill>
+                        <Pill>Nothing to maintain</Pill>
                         <Pill>About 28 KB gzipped</Pill>
                       </div>
                     </CardContent>
@@ -411,7 +411,7 @@ export default function RootLayout({
 }`} />
                         <div className="bg-muted border border-border rounded-lg p-4">
                           <p className="text-sm text-muted-foreground">
-                            <strong className="text-foreground">Why beforeInteractive?</strong> This Next.js script strategy injects the script into the initial HTML document, ensuring it runs before any client-side JavaScript. This is critical for blocking analytics scripts until consent is given.
+                            <strong className="text-foreground">Why beforeInteractive?</strong> This Next.js script strategy injects the script into the initial HTML document, ensuring it runs before any client-side JavaScript. This matters when you want analytics scripts held back until consent is given.
                           </p>
                         </div>
                       </div>
@@ -581,7 +581,7 @@ export default function App() {
 
               <div className="space-y-6 text-muted-foreground mb-10">
                 <p className="text-lg leading-relaxed">
-                  One of the most common requirements for a <strong className="text-foreground">react-cookie-consent Google Analytics</strong> integration is ensuring that GA4 does not fire until the user accepts analytics cookies. Our solution handles this automatically -- no custom event listeners, no manual consent state management, and full support for <strong className="text-foreground">Google Consent Mode v2</strong>.
+                  One of the most common requirements for a <strong className="text-foreground">react-cookie-consent Google Analytics</strong> integration is ensuring that GA4 does not fire until the user accepts analytics cookies. Our script handles this, so you don't write custom event listeners or manage consent state. It also supports <strong className="text-foreground">Google Consent Mode v2</strong>.
                 </p>
               </div>
 
@@ -632,7 +632,7 @@ export default function RootLayout({
 }`} />
                     <div className="bg-muted border border-border rounded-lg p-4 mt-4">
                       <p className="text-sm text-muted-foreground">
-                        <strong className="text-foreground">That is all the code you need.</strong> Our cookie consent script automatically detects Google Analytics and manages consent states using Google Consent Mode v2. No additional configuration required.
+                        <strong className="text-foreground">That is all the code you need.</strong> Our cookie consent script manages consent states for GA4 scripts you add in the builder, using Google Consent Mode v2.
                       </p>
                     </div>
                   </CardContent>
@@ -845,7 +845,7 @@ export default function DashboardLayout({
               <div className="mt-12 space-y-4 text-muted-foreground">
                 <h3 className="font-heading text-xl font-medium text-foreground">Supported Third-Party Scripts</h3>
                 <p className="text-lg leading-relaxed">
-                  Our react cookie consent solution automatically manages consent for all major analytics and marketing platforms:
+                  Our react cookie consent script can hold back these analytics and marketing platforms when you add them in the builder:
                 </p>
                 <div className="grid md:grid-cols-2 gap-4">
                   <ul className="space-y-2 text-sm">
@@ -915,7 +915,7 @@ export default function DashboardLayout({
                   Frequently Asked Questions
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Common questions about react cookie consent, npm packages, and compliance
+                  Common questions about react cookie consent and npm packages
                 </p>
               </motion.div>
 
@@ -996,7 +996,7 @@ export default function DashboardLayout({
 
               <div className="mt-8 text-center">
                 <p className="text-muted-foreground mb-4">
-                  Want to learn more about cookie consent compliance? Read our comprehensive guide on{' '}
+                  Want to learn more about cookie consent compliance? Read our guide on{' '}
                   <Link href="/blog/gdpr-cookie-consent-requirements" className="text-primary underline hover:no-underline">
                     GDPR cookie consent requirements
                   </Link>{' '}
@@ -1014,7 +1014,7 @@ export default function DashboardLayout({
         <IntegrationFinalCta
           note="2-minute setup &middot; $99 one-time &middot; No npm install"
           title="Ready to Add React Cookie Consent?"
-          body="Build your cookie banner in the visual builder, copy one script tag, and your React app is compliant. About 28 KB gzipped, async loading, zero bundle impact."
+          body="Build your cookie banner in the visual builder, copy one script tag, and your React app has a cookie banner. About 28 KB gzipped, async loading, nothing added to your bundle."
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}
           secondary={{ label: "Browse All Integrations", href: "/integrations" }}
         />

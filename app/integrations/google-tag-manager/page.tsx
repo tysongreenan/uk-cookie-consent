@@ -81,7 +81,7 @@ export default function GTMIntegrationPage() {
   const faqData = [
     {
       question: "What is Google Tag Manager Consent Mode V2 and why does it matter?",
-      answer: "Consent Mode V2 is Google's updated framework for handling user consent signals in GA4, Google Ads, and other Google services. Since March 2024, Google requires Consent Mode V2 for any site running Google Ads in the EU. Without it, your conversion data is incomplete and your remarketing audiences stop growing. Our cookie banner sends the correct consent signals to GTM automatically."
+      answer: "Consent Mode V2 is Google's updated framework for handling user consent signals in GA4, Google Ads, and other Google services. Since March 2024, Google requires Consent Mode V2 for any site running Google Ads in the EU. Without it, your conversion data is incomplete and your remarketing audiences stop growing. Our cookie banner sends consent signals to GTM."
     },
     {
       question: "How do I set up cookie consent in Google Tag Manager?",
@@ -97,11 +97,11 @@ export default function GTMIntegrationPage() {
     },
     {
       question: "What happens to my Google Ads data if users deny consent?",
-      answer: "With Consent Mode V2, Google uses behavioral modeling to estimate conversions from users who denied consent. You still get directional conversion data without violating privacy regulations. Without Consent Mode V2, you lose that data entirely. Our banner ensures the correct consent signals are always sent to Google."
+      answer: "With Consent Mode V2, Google uses behavioral modeling to estimate conversions from users who denied consent. You still get estimated conversion data. Without Consent Mode V2, you lose that data. Our banner sends consent signals to Google when the visitor chooses."
     },
     {
       question: "How much does GTM cookie consent setup cost?",
-      answer: "Our cookie banner is $99 one-time for the Pro plan. There are no monthly fees, no per-pageview charges, and no usage limits. The free plan lets you build and test your banner. The Pro plan includes unlimited pageviews, custom branding, Consent Mode V2 support, and priority support."
+      answer: "Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner. Pro removes the one-banner limit and adds branding removal and priority support."
     },
   ]
 
@@ -379,12 +379,12 @@ export default function GTMIntegrationPage() {
                 },
                 {
                   icon: BarChart3,
-                  title: 'Preserve Conversion Data',
-                  desc: 'Consent Mode V2 enables Google behavioral modeling for users who deny consent. You keep directional conversion data without violating privacy laws.',
+                  title: 'Keep Conversion Data',
+                  desc: 'Consent Mode V2 enables Google behavioral modeling for users who deny consent. You keep estimated conversion data for visitors who say no.',
                 },
                 {
                   icon: Shield,
-                  title: 'GDPR + CCPA Compliant',
+                  title: 'GDPR and CCPA Modes',
                   desc: 'Modes for Canada, the EU, and California. Pro can show a different mode to a country you pick. There is no Brazil mode. Not a Google-certified CMP.',
                 },
                 {
@@ -460,7 +460,7 @@ export default function GTMIntegrationPage() {
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-start gap-2">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                          <span>Automatically adjusts data collection based on consent state</span>
+                          <span>Adjusts data collection based on consent state</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
@@ -489,7 +489,7 @@ export default function GTMIntegrationPage() {
                     </CardHeader>
                     <CardContent>
                       <p className="text-muted-foreground mb-4">
-                        Consent Mode V2 requires these consent types. Our banner maps cookie categories to each one automatically:
+                        Consent Mode V2 requires these consent types. Our banner maps cookie categories to each one:
                       </p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-start gap-2">
@@ -518,7 +518,7 @@ export default function GTMIntegrationPage() {
               <motion.div custom={2} variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }}>
                 <Card className="border border-border bg-background mb-8">
                   <CardHeader>
-                    <CardTitle className="font-heading">What Our Banner Does Automatically (You Do Not Write This)</CardTitle>
+                    <CardTitle className="font-heading">What the Banner Script Does (You Do Not Write This)</CardTitle>
                     <CardDescription>This is the consent flow our script handles for you. Shown here so you understand what happens under the hood.</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -570,7 +570,7 @@ window.dataLayer.push({
                         If you set a geo rule that allows implied consent (for example, Canada outside Quebec), the defaults start as granted for those visitors. Ad signals stay denied when the browser sends Global Privacy Control.
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        <strong className="text-foreground">You do not need to write any of this code.</strong> Our cookie banner script handles all consent default/update calls and dataLayer pushes automatically. This is shown for transparency so you can verify the implementation in GTM Preview mode.
+                        <strong className="text-foreground">You do not need to write any of this code.</strong> Our cookie banner script makes the consent default and update calls and the dataLayer pushes. This is shown for transparency so you can verify the implementation in GTM Preview mode.
                       </p>
                     </div>
                   </CardContent>
@@ -628,7 +628,7 @@ window.dataLayer.push({
         <IntegrationFinalCta
           note="5-minute setup &middot; $99 one-time &middot; Consent Mode V2"
           title="Ready to Set Up GTM Cookie Consent?"
-          body="Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site has full Consent Mode V2 compliance. About 28 KB gzipped, async loading, works with every GTM setup."
+          body="Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site sends Consent Mode V2 signals. About 28 KB gzipped, async loading."
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}
           secondary={{ label: "Browse All Integrations", href: "/integrations" }}
         />

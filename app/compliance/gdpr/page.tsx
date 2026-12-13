@@ -405,16 +405,16 @@ export default function GDPRCompliancePage() {
                 How Our Banner Handles GDPR Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Every requirement above is handled automatically when you use our cookie banner. No manual configuration needed.
+                Our cookie banner covers the consent part of these requirements. You still set the mode and add your scripts in the builder.
               </p>
             </motion.div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
               {[
                 {
-                  title: 'Pre-consent cookie blocking',
+                  title: 'Scripts held back before consent',
                   description:
-                    'All non-essential scripts are blocked by default. Analytics, marketing, and third-party cookies only fire after the user explicitly opts in.',
+                    'Scripts you add in the builder stay off by default. Analytics, marketing and third-party scripts only run after the visitor opts in.',
                 },
                 {
                   title: 'Granular category controls',
@@ -424,7 +424,7 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'No dark patterns',
                   description:
-                    'Accept and Reject buttons have equal visual weight. No color tricks, hidden options, or confusing language.',
+                    'Accept and Reject buttons have equal visual weight. No colour tricks or hidden options.',
                 },
                 {
                   title: 'Persistent consent management',
@@ -434,12 +434,12 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'Consent logging',
                   description:
-                    'Every consent decision is logged with a timestamp, the categories accepted, and the banner version shown.',
+                    'Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on Pro Annual and Enterprise.',
                 },
                 {
-                  title: 'Automatic script control',
+                  title: 'Script control',
                   description:
-                    'Third-party scripts like Google Analytics and Meta Pixel are automatically gated behind the correct consent category.',
+                    'Scripts you add, like Google Analytics and Meta Pixel, are held back until the visitor accepts their category.',
                 },
               ].map((feature, i) => (
                 <motion.div
@@ -509,7 +509,7 @@ export default function GDPRCompliancePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner is designed to help you comply with GDPR cookie consent requirements. Build your banner in minutes, paste one script, and every requirement on this page is handled automatically.
+                Our banner is built to help with GDPR cookie consent. Build your banner in about 5 minutes and paste one script. You still need to check the rest of your site against the requirements on this page.
               </p>
 
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">

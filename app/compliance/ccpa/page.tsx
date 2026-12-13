@@ -258,7 +258,7 @@ const faqData = [
   {
     question: 'How do I detect California visitors for CCPA cookie compliance?',
     answer:
-      'You can detect California visitors using IP-based geolocation. When a visitor\'s IP address maps to a California location, your cookie banner should display the CCPA opt-out model. Most commercial geolocation databases, including MaxMind and IP2Location, provide state-level accuracy. Our banner handles this automatically using server-side geolocation, so California visitors see the "Do Not Sell or Share" opt-out link while visitors from other jurisdictions see the appropriate consent model.',
+      'You can detect California visitors using IP-based geolocation. When a visitor\'s IP address maps to a California location, your cookie banner should display the CCPA opt-out model. Most commercial geolocation databases, including MaxMind and IP2Location, provide state-level accuracy. With geo rules (Pro), our banner uses server-side geolocation, so California visitors see the "Do Not Sell or Share" opt-out link while visitors from other regions see the mode you set for them.',
   },
   {
     question: 'Do CCPA cookie rules apply to mobile apps?',
@@ -268,7 +268,7 @@ const faqData = [
   {
     question: 'Can I use a single cookie banner for CCPA, GDPR, and PIPEDA?',
     answer:
-      'Yes, and this is the recommended approach for websites with international visitors. A geo-aware cookie banner detects each visitor\'s location and applies the correct consent model automatically. California visitors see the CCPA opt-out model with a "Do Not Sell or Share" link. EU visitors see the GDPR opt-in model. Canadian visitors see a meaningful consent prompt under PIPEDA. Our banner does this with a single script installation.',
+      'Yes, and this is the recommended approach for websites with international visitors. A geo-aware cookie banner uses each visitor\'s location to pick the consent model you set. California visitors see the CCPA opt-out model with a "Do Not Sell or Share" link. EU visitors see the GDPR opt-in model. Canadian visitors see a meaningful consent prompt under PIPEDA. With our banner, that is one script and Pro geo rules.',
   },
 ]
 
@@ -623,7 +623,7 @@ export default function CCPACompliancePage() {
                     CCPA does not require a traditional cookie consent banner like <Link href="/compliance/gdpr" className="underline hover:text-foreground">GDPR does</Link>. Cookies can load by default. However, if any of your cookies involve selling or sharing personal information with third parties (which advertising and remarketing cookies almost always do), you must provide opt-out controls. A cookie banner with a &ldquo;Do Not Sell or Share&rdquo; option is the most straightforward way to do this.
                   </p>
                   <p className="text-muted-foreground leading-relaxed">
-                    Since many websites serve both EU and California visitors, a single cookie banner that handles both GDPR (opt-in) and CCPA (opt-out) is the practical approach. Our banner detects visitor location and applies the correct consent model automatically.
+                    Since many websites serve both EU and California visitors, a single cookie banner that handles both GDPR (opt-in) and CCPA (opt-out) is the practical approach. With geo rules (Pro), our banner can apply the consent model you set for each region.
                   </p>
                 </div>
 
@@ -846,26 +846,26 @@ export default function CCPACompliancePage() {
                 How Our Banner Handles CCPA Cookie Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Our banner automatically applies the correct consent model for California visitors.
+                Our banner has a CCPA mode for California visitors.
               </p>
             </motion.div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
               {[
                 {
-                  title: '"Do Not Sell" opt-out built in',
+                  title: '"Do Not Sell" opt-out',
                   description:
-                    'California visitors see a clear opt-out option for the sale and sharing of their personal information, satisfying the core CCPA requirement.',
+                    'California visitors see a clear opt-out option for the sale and sharing of their personal information, which is the core CCPA requirement.',
                 },
                 {
                   title: 'GPC signal detection',
                   description:
-                    'Our banner detects Global Privacy Control signals from the browser and automatically treats them as valid opt-out requests.',
+                    'Our banner reads Global Privacy Control signals from the browser and treats them as opt-out requests.',
                 },
                 {
                   title: 'Geo-aware consent model',
                   description:
-                    'California visitors get the CCPA opt-out model. EU visitors get GDPR opt-in. Canadian visitors get PIPEDA meaningful consent. One banner, correct behavior everywhere.',
+                    'California visitors get the CCPA opt-out model. EU visitors get GDPR opt-in. Canadian visitors get PIPEDA meaningful consent. One banner, with a mode for each region.',
                 },
                 {
                   title: 'Immediate opt-out enforcement',
@@ -942,7 +942,7 @@ export default function CCPACompliancePage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
                 <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>CCPA cookie compliance handled automatically</span>
+                <span>CCPA mode for California visitors</span>
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
@@ -950,7 +950,7 @@ export default function CCPACompliancePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner handles CCPA cookie requirements automatically — &ldquo;Do Not Sell&rdquo; link, GPC support, geo-aware consent, and audit-ready consent logs. <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your compliant banner in minutes.
+                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs (Pro Annual and Enterprise). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

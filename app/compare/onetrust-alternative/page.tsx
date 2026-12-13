@@ -64,7 +64,7 @@ const faqData = [
   },
   {
     question: "Is OneTrust overkill for a single website?",
-    answer: "Yes, for most single-website businesses, OneTrust is significant overkill. OneTrust is designed for enterprises managing privacy programs across hundreds of websites, mobile apps, and data processing activities. If you just need a compliant cookie banner, Cookie-Banner.ca delivers GDPR, CCPA, and PIPEDA compliance at a fraction of the cost with a 5-minute setup."
+    answer: "Yes, for most single-website businesses, OneTrust is significant overkill. OneTrust is designed for enterprises managing privacy programs across hundreds of websites, mobile apps, and data processing activities. If you just need a cookie banner, Cookie-Banner.ca has GDPR, CCPA and PIPEDA modes at a fraction of the cost, and setup takes about 5 minutes."
   },
   {
     question: "How do I migrate from OneTrust to Cookie-Banner.ca?",
@@ -72,7 +72,7 @@ const faqData = [
   },
   {
     question: "Can Cookie-Banner.ca handle enterprise compliance requirements?",
-    answer: "Cookie-Banner.ca supports the core compliance features that enterprises need: GDPR, CCPA/CPRA, PIPEDA, Law 25, Google Consent Mode v2, and IAB TCF 2.2. The Pro plan ($99 one-time) includes consent analytics, team collaboration, unlimited banners, and 11 layout options. For organizations that only need cookie consent management (not a full privacy program), Cookie-Banner.ca delivers enterprise-grade features at a fraction of OneTrust's cost."
+    answer: "Cookie-Banner.ca has modes for GDPR, CCPA/CPRA and PIPEDA, a Quebec Law 25 geo rule, and Google Consent Mode v2. Pro ($99 one-time or $99 a year) includes analytics, team collaboration, unlimited banners and 14 layouts. If you only need cookie consent and not a full privacy program, it costs a fraction of OneTrust."
   },
   {
     question: "OneTrust vs Cookiebot: which is cheaper?",
@@ -207,7 +207,7 @@ export default function OneTrustAlternativePage() {
             <div className="max-w-4xl mx-auto">
               <div className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground">
                 <p>
-                  OneTrust is the largest privacy management platform in the world, valued at over $5 billion. They offer a comprehensive suite of tools covering cookie consent, data mapping, vendor management, privacy assessments, and more. But for most small and mid-size businesses, <strong className="text-foreground">you only need a cookie consent banner</strong> -- not an entire privacy operating system.
+                  OneTrust is the largest privacy management platform in the world, valued at over $5 billion. They offer a large suite of tools covering cookie consent, data mapping, vendor management, privacy assessments, and more. But for most small and mid-size businesses, <strong className="text-foreground">you only need a cookie consent banner</strong> -- not an entire privacy operating system.
                 </p>
               </div>
 
@@ -466,12 +466,12 @@ export default function OneTrustAlternativePage() {
                 className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground"
               >
                 <p>
-                  <strong className="text-foreground">OneTrust</strong> is the 800-pound gorilla of the privacy industry. With over 10,000 enterprise customers and a $5.1 billion valuation, they offer the most comprehensive privacy management platform on the market. But &ldquo;comprehensive&rdquo; comes at a cost -- and most businesses are paying for features they will never use.
+                  <strong className="text-foreground">OneTrust</strong> is the biggest name in privacy software. With over 10,000 enterprise customers and a $5.1 billion valuation, it offers a very broad privacy management platform. That breadth costs money, and most businesses pay for features they never use.
                 </p>
 
                 <h3 className="font-heading text-foreground">The Pricing Gap</h3>
                 <p>
-                  OneTrust&apos;s cookie consent module alone typically costs <strong className="text-foreground">$10,000-$15,000 per year</strong>. That buys you enterprise-grade infrastructure, dedicated support, and features designed for Fortune 500 compliance teams. Cookie-Banner.ca offers the same core cookie consent functionality -- GDPR, CCPA, PIPEDA compliance, Google Consent Mode v2, IAB TCF 2.2 -- for a <strong className="text-foreground">one-time $99 payment</strong>. Over 3 years, that is $30,000-$45,000 versus $99 total.
+                  OneTrust&apos;s cookie consent module alone typically costs <strong className="text-foreground">$10,000-$15,000 per year</strong>. That buys dedicated support and features built for large compliance teams. Cookie-Banner.ca covers the core cookie consent part, with GDPR, CCPA and PIPEDA modes and Google Consent Mode v2, for a <strong className="text-foreground">one-time $99 payment</strong>. Over 3 years, that is $30,000-$45,000 versus $99 total.
                 </p>
 
                 <h3 className="font-heading text-foreground">Setup and Time to Value</h3>
@@ -486,7 +486,7 @@ export default function OneTrustAlternativePage() {
 
                 <h3 className="font-heading text-foreground">When OneTrust Makes Sense</h3>
                 <p>
-                  OneTrust is the right choice if you need a <strong className="text-foreground">full privacy program</strong>: data mapping, vendor risk assessments, DSAR automation, privacy impact assessments, and compliance reporting across hundreds of domains and jurisdictions. If you are a Fortune 500 company with a dedicated privacy team, OneTrust&apos;s depth is unmatched. But if your primary need is a compliant cookie banner, you are paying enterprise prices for a fraction of OneTrust&apos;s capabilities.
+                  OneTrust is the right choice if you need a <strong className="text-foreground">full privacy program</strong>: data mapping, vendor risk assessments, DSAR automation, privacy impact assessments, and compliance reporting across hundreds of domains and jurisdictions. If you are a Fortune 500 company with a dedicated privacy team, OneTrust goes deeper than we do. But if your main need is a cookie banner, you are paying enterprise prices for a small part of what OneTrust does.
                 </p>
               </motion.div>
 
@@ -543,7 +543,7 @@ export default function OneTrustAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: OneTrust vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      OneTrust is the gold standard for enterprise privacy programs. If you need data mapping, DSAR automation, and vendor risk management across a global organization, OneTrust delivers. But if your primary need is a fast, compliant cookie banner -- the most common use case -- Cookie-Banner.ca provides the same consent management for 99% less. Free plan available, $99 one-time Pro.
+                      OneTrust is built for enterprise privacy programs. If you need data mapping, DSAR automation and vendor risk management across a global organization, it does that. If your main need is a cookie banner, which is the most common case, Cookie-Banner.ca costs far less. Free plan available, $99 one-time Pro.
                     </p>
                   </div>
                 </div>

@@ -76,7 +76,7 @@ const faqData = [
   },
   {
     question: "Does CookieYes support Google Consent Mode v2?",
-    answer: "Yes, CookieYes supports Google Consent Mode v2 on paid plans. Cookie-Banner.ca also supports Google Consent Mode v2, including on the free plan. Both platforms help you stay compliant with Google's consent requirements for advertising and analytics."
+    answer: "Yes, CookieYes supports Google Consent Mode v2 on paid plans. Cookie-Banner.ca also supports Google Consent Mode v2, including on the free plan. Both send Google's consent signals for advertising and analytics."
   },
   {
     question: "Can I customize the CookieYes banner design?",
@@ -84,7 +84,7 @@ const faqData = [
   },
   {
     question: "Is CookieYes GDPR and PIPEDA compliant?",
-    answer: "CookieYes focuses on GDPR (EU) and CCPA (California) compliance. It does not offer dedicated Canadian compliance modes for PIPEDA or Quebec's Law 25. Cookie-Banner.ca was built for the Canadian market with native PIPEDA and Law 25 support, including bilingual French/English banners, while also supporting GDPR and CCPA."
+    answer: "CookieYes focuses on GDPR (EU) and CCPA (California) compliance. It does not offer dedicated Canadian compliance modes for PIPEDA or Quebec's Law 25. Cookie-Banner.ca was built in Canada. It has a PIPEDA mode, a Quebec Law 25 geo rule (Pro), French and English banners, and GDPR and CCPA modes."
   },
   {
     question: "What happens to my consent data if I switch from CookieYes?",
@@ -592,7 +592,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Auto-Translation</h3>
                 <p>
-                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong> on Pro, meaning your cookie banner automatically displays in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
+                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong> on Pro, and the banner can show in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
                 </p>
               </motion.div>
 

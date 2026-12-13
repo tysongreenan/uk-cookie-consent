@@ -43,9 +43,9 @@ export default function CanadaCompliancePage() {
               Cookie Consent for Canadian Websites — PIPEDA Ready
             </h1>
             <div className="text-xl md:text-2xl text-red-100 mb-8 space-y-2">
-              <div>✓ Avoid $100K+ PIPEDA fines automatically</div>
-              <div>✓ Bilingual support for Quebec Law 25</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ PIPEDA consent mode</div>
+              <div>✓ French and English for Quebec Law 25</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="bg-white text-red-600 hover:bg-red-50">
@@ -107,7 +107,7 @@ export default function CanadaCompliancePage() {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                How It Works — 3 Simple Steps
+                How It Works in 3 Steps
               </h2>
               <p className="text-xl text-gray-600">
                 Get Canadian compliance in minutes, not months
@@ -426,7 +426,7 @@ export default function CanadaCompliancePage() {
                     <Users className="h-5 w-5" />
                     Alberta PIPA (Personal Information Protection Act)
                   </CardTitle>
-                  <CardDescription>Alberta's comprehensive privacy law</CardDescription>
+                  <CardDescription>Alberta's private-sector privacy law</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid md:grid-cols-2 gap-6">
@@ -875,10 +875,10 @@ export default function CanadaCompliancePage() {
                     Set up cookie consent for Canadian requirements:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
-                    <li>Configure PIPEDA-compliant consent mechanisms</li>
-                    <li>Implement French-language support for Quebec</li>
+                    <li>Set up PIPEDA consent mode</li>
+                    <li>Add French text for Quebec</li>
                     <li>Set up meaningful consent with clear purposes</li>
-                    <li>Enable easy consent withdrawal</li>
+                    <li>Let visitors withdraw consent</li>
                     <li>Configure province-specific requirements</li>
                   </ul>
                 </CardContent>
@@ -893,10 +893,10 @@ export default function CanadaCompliancePage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 mb-4">
-                    Develop comprehensive privacy documentation:
+                    Write your privacy documentation:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
-                    <li>Draft PIPEDA-compliant privacy policy</li>
+                    <li>Draft a privacy policy that covers PIPEDA</li>
                     <li>Create cookie policy explaining usage</li>
                     <li>Develop consent withdrawal procedures</li>
                     <li>Prepare French translations for Quebec</li>
@@ -956,12 +956,12 @@ export default function CanadaCompliancePage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Join Built in Canada Already Protected
+              Build Your Canadian Cookie Banner
             </h2>
             <div className="text-xl text-red-100 mb-8 space-y-2">
-              <div>✓ Avoid $100K+ PIPEDA fines automatically</div>
-              <div>✓ Bilingual support for Quebec Law 25</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ PIPEDA consent mode</div>
+              <div>✓ French and English for Quebec Law 25</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="bg-white text-red-600 hover:bg-red-50">

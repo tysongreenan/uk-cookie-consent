@@ -371,7 +371,7 @@ export default function HealthcareSolutionPage() {
                         {
                           icon: Globe,
                           title: 'Cookie Consent',
-                          desc: 'GDPR, PIPEDA, CCPA compliant consent management',
+                          desc: 'Modes for GDPR, PIPEDA and CCPA',
                         },
                         {
                           icon: Heart,
@@ -688,7 +688,7 @@ export default function HealthcareSolutionPage() {
                   5-Step Implementation Guide
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  HIPAA-compliant cookie consent for your healthcare organization
+                  Cookie consent for your healthcare organization, with HIPAA in mind
                 </p>
               </motion.div>
 
@@ -714,7 +714,7 @@ export default function HealthcareSolutionPage() {
                     step: 2,
                     title: 'Configure Healthcare-Specific Settings',
                     items: [
-                      'Enable HIPAA-compliant audit logging',
+                      'Turn on consent logs (Pro Annual and Enterprise)',
                       'Configure PHI-specific consent categories',
                       'Set up patient access controls',
                       'Implement consent delegation for providers',

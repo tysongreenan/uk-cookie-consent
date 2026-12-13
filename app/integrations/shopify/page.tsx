@@ -84,7 +84,7 @@ const painPoints = [
     icon: Shield,
     title: 'Shopify built-in banner is not enough',
     description:
-      'Shopify\'s native cookie banner only covers basic notice. It does not block third-party scripts, manage granular consent categories, or support Consent Mode V2.',
+      'Shopify\'s native cookie banner only covers basic notice. It doesn\'t hold back third-party scripts, split consent into categories, or support Consent Mode V2.',
   },
 ]
 
@@ -113,7 +113,7 @@ const steps = [
     number: '03',
     title: 'Save and Publish',
     description:
-      'Click Save. Your cookie banner is live. It automatically detects visitor location and shows the right consent options.',
+      'Click Save. Your cookie banner is live. With geo rules (Pro), it can show different consent options by visitor location.',
     icon: CheckCircle2,
     code: null,
   },
@@ -142,22 +142,22 @@ const platformFeatures = [
   },
   {
     icon: Globe,
-    title: 'Geo-Targeted Compliance',
+    title: 'Geo Rules by Visitor Location',
     items: [
       'Shows GDPR banner to EU and UK visitors',
       'Shows CCPA notice to California visitors',
       'Shows PIPEDA consent to Canadian visitors',
-      'No banner for regions that do not require one',
+      'Hide the banner for regions you pick',
     ],
   },
   {
     icon: Code,
-    title: 'Script Blocking Built In',
+    title: 'Script Control',
     items: [
-      'Blocks Google Analytics until consent is given',
-      'Blocks Facebook Pixel, TikTok, and Klaviyo tracking',
-      'Blocks Shopify analytics cookies automatically',
-      'Supports Google Consent Mode V2 out of the box',
+      'Holds back Google Analytics until consent is given',
+      'Holds back Facebook Pixel, TikTok and Klaviyo tracking',
+      'Cookies Shopify sets itself are outside the banner, so check them separately',
+      'Sends Google Consent Mode V2 signals',
     ],
   },
   {
@@ -177,12 +177,12 @@ export default function ShopifyIntegrationPage() {
     {
       question: 'Do I need a cookie banner on Shopify?',
       answer:
-        'Yes, if your Shopify store receives visitors from the EU, UK, Canada, or California. GDPR requires explicit consent before setting non-essential cookies. PIPEDA and CCPA have similar requirements. Shopify sets analytics and marketing cookies by default, so you need a consent banner to stay compliant.',
+        'Yes, if your Shopify store receives visitors from the EU, UK, Canada, or California. GDPR requires explicit consent before setting non-essential cookies. PIPEDA and CCPA have similar requirements. Shopify sets analytics and marketing cookies by default, so you likely need a consent banner.',
     },
     {
       question: 'Can I add cookie consent to Shopify without an app?',
       answer:
-        'Absolutely. You do not need a Shopify app to add cookie consent. Our solution is a single script tag that you paste into your theme.liquid file. Go to Online Store > Themes > Edit Code, open theme.liquid, and paste the script before the closing </head> tag. No app install, no app permissions, no monthly fees.',
+        'Yes. You do not need a Shopify app to add cookie consent. Our solution is a single script tag that you paste into your theme.liquid file. Go to Online Store > Themes > Edit Code, open theme.liquid, and paste the script before the closing </head> tag. No app install, no app permissions, no monthly fees.',
     },
     {
       question: 'How does this compare to Shopify cookie consent apps like Pandectes or Consentmo?',
@@ -292,7 +292,7 @@ export default function ShopifyIntegrationPage() {
                 How to Add Cookie Consent to Shopify
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                No app install. No developer. Three steps in the Shopify theme editor.
+                You don't need an app or a developer. It's three steps in the Shopify theme editor.
               </p>
             </motion.div>
 
@@ -528,7 +528,7 @@ export default function ShopifyIntegrationPage() {
                   Shopify Cookie Banner FAQ
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto">
-                  Common questions about Shopify cookie consent, GDPR compliance, and app alternatives
+                  Common questions about Shopify cookie consent, GDPR and app alternatives
                 </p>
               </motion.div>
 
@@ -561,7 +561,7 @@ export default function ShopifyIntegrationPage() {
         <IntegrationFinalCta
           note="No Shopify app required"
           title="Stop Paying Monthly for Cookie Consent"
-          body="One script tag. One payment. GDPR, CCPA, and PIPEDA compliance for your Shopify store, without the app store markup."
+          body="One script tag and one payment. Modes for GDPR, CCPA and PIPEDA on your Shopify store, without the app store markup."
           primary={{ label: "Build My Shopify Banner", href: "/builder" }}
         />
       </main>

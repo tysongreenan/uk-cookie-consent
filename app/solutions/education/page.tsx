@@ -481,7 +481,7 @@ export default function EducationSolutionPage() {
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                       <div>
                         <h4 className="font-semibold text-gray-900">Educational Records Protection</h4>
-                        <p className="text-sm text-gray-600">FERPA-compliant handling of educational records</p>
+                        <p className="text-sm text-gray-600">Educational records stay a separate FERPA question</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -597,7 +597,7 @@ export default function EducationSolutionPage() {
                 Education Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                FERPA and COPPA compliant cookie consent for educational institutions
+                Cookie consent for educational institutions, with FERPA and COPPA in mind
               </p>
             </div>
 
@@ -635,8 +635,8 @@ export default function EducationSolutionPage() {
                     Configure consent management for different age groups:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
-                    <li>Set up COPPA-compliant parental consent for under 13</li>
-                    <li>Configure FERPA-compliant student consent for 13+</li>
+                    <li>Plan parental consent for under 13 (COPPA)</li>
+                    <li>Plan student consent for 13+ (FERPA)</li>
                     <li>Implement age verification and appropriate consent flows</li>
                     <li>Set up directory information consent management</li>
                     <li>Configure educational technology integration</li>
@@ -719,7 +719,7 @@ export default function EducationSolutionPage() {
               Ready for Educational Privacy Compliance?
             </h2>
             <p className="text-xl text-indigo-100 mb-8">
-              Join leading educational institutions using our FERPA and COPPA compliant cookie consent solution. Protect student privacy while enabling educational technology.
+              Use our cookie banner on your school or education site. It holds back the scripts you add until visitors opt in. FERPA and COPPA duties are separate and sit with you.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-indigo-600 hover:bg-indigo-50">

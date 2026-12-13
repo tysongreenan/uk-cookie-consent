@@ -400,7 +400,7 @@ export default function PIPEDACompliancePage() {
                 How Our Banner Handles PIPEDA Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Our banner automatically detects Canadian visitors and applies the correct consent model, including Quebec Law 25 opt-in requirements.
+                Our banner has a PIPEDA mode, and Pro geo rules can set a Quebec Law 25 opt-in mode for Quebec visitors.
               </p>
             </motion.div>
 
@@ -409,12 +409,12 @@ export default function PIPEDACompliancePage() {
                 {
                   title: 'Meaningful consent by default',
                   description:
-                    'Cookie purposes are explained in plain language. Users see exactly what each category does and who receives the data, meeting PIPEDA\'s meaningful consent standard.',
+                    'Cookie purposes are explained in plain language. Users see what each category does and who receives the data, which is what PIPEDA\'s meaningful consent standard asks for.',
                 },
                 {
                   title: 'Quebec Law 25 opt-in mode',
                   description:
-                    'Visitors from Quebec automatically get GDPR-like opt-in behavior. Non-essential cookies are blocked until explicit consent is given.',
+                    'With the Pro Quebec geo rule, visitors from Quebec get GDPR-like opt-in behaviour. Scripts you add stay off until they give explicit consent.',
                 },
                 {
                   title: 'Bilingual support (EN/FR)',

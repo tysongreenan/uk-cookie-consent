@@ -60,7 +60,7 @@ const faqData = [
   {
     question: 'How do I add a cookie banner to a Brizy website?',
     answer:
-      'You have three options: (1) Drag a Brizy HTML widget into your Global Header block and paste the script tag, (2) add the script to your child theme\'s functions.php, or (3) use a header/footer plugin like WPCode. All three methods take under 3 minutes.',
+      'You have three options: (1) Drag a Brizy HTML widget into your Global Header block and paste the script tag, (2) add the script to your child theme\'s functions.php, or (3) use a header/footer plugin like WPCode. Each takes about 5 minutes or less.',
   },
   {
     question: 'Does the cookie banner work with Brizy Pro and Brizy Free?',
@@ -80,7 +80,7 @@ const faqData = [
   {
     question: 'Do I need to place the script on every Brizy page?',
     answer:
-      'No. If you use the functions.php method or a header plugin, the script loads site-wide automatically. If you use the Brizy HTML widget method, place it inside a Global Block so it appears on every page.',
+      'No. If you use the functions.php method or a header plugin, the script loads site-wide. If you use the Brizy HTML widget method, place it inside a Global Block so it appears on every page.',
   },
 ]
 
@@ -89,7 +89,7 @@ const painPoints = [
     icon: Eye,
     title: 'Your Brizy site already tracks visitors',
     description:
-      'Google Analytics, Facebook Pixel, HotJar, embedded YouTube videos — Brizy makes it easy to add these. Each one sets cookies the moment a visitor lands on your page.',
+      'Google Analytics, Facebook Pixel, HotJar, embedded YouTube videos — Brizy lets you add these easily. Each one can set cookies as soon as a visitor lands on your page.',
   },
   {
     icon: Shield,
@@ -101,7 +101,7 @@ const painPoints = [
     icon: Layers,
     title: 'Brizy has no built-in cookie consent',
     description:
-      'Unlike some enterprise platforms, Brizy does not ship a native cookie banner. You need an external solution — and most WordPress cookie plugins add bloat that fights with the page builder runtime.',
+      'Brizy does not ship a native cookie banner, so you need an outside one. Many WordPress cookie plugins add extra weight and can clash with the page builder.',
   },
 ]
 
@@ -111,7 +111,7 @@ const installMethods = [
     title: 'Brizy HTML Widget (Page Builder Method)',
     badge: 'Recommended for Brizy',
     description:
-      'Stay inside the Brizy editor. Drag an HTML element into your Global Header block and paste the script. It will appear on every page without touching any files.',
+      'Stay inside the Brizy editor. Drag an HTML element into your Global Header block and paste the script. It shows on every page without editing any files.',
     icon: Blocks,
     code: `<!-- Inside a Brizy HTML element (Global Header) -->
 <script
@@ -157,7 +157,7 @@ add_action('wp_head', 'add_cookie_banner_script');`,
     ],
     pros: [
       'Same hosted script, loaded from the theme',
-      'Loads on every page automatically',
+      'Loads on every page',
       'Survives Brizy plugin updates',
     ],
     cons: ['Requires a child theme or code-snippets plugin'],
@@ -167,7 +167,7 @@ add_action('wp_head', 'add_cookie_banner_script');`,
     title: 'Header / Footer Plugin (WPCode)',
     badge: 'Easiest',
     description:
-      'Install a free header/footer plugin, paste the script into the Header section, and you are done. Zero file editing.',
+      'Install a free header/footer plugin, paste the script into the Header section. You don\'t edit any files.',
     icon: FileText,
     code: `<!-- Paste into the "Header Scripts" field -->
 <script
@@ -238,7 +238,7 @@ export default function BrizyIntegrationPage() {
           eyebrow="Brizy Page Builder"
           logo={<BrandTile brand="brizy" size="lg" />}
           title={<>Cookie Consent for Brizy<br />Built for Your Page Builder</>}
-          sub="Brizy does not include a cookie banner. Add one in under 3 minutes with a single script tag — right from the Brizy editor or your WordPress dashboard."
+          sub="Brizy does not include a cookie banner. Add one in about 5 minutes with a single script tag, from the Brizy editor or your WordPress dashboard."
           primary={{ label: "Build Your Brizy Banner", href: "/builder" }}
           secondary={{ label: "See Install Methods", href: "#installation" }}
         >
@@ -263,7 +263,7 @@ export default function BrizyIntegrationPage() {
                 Why Does Your Brizy Site Need a Cookie Banner?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Brizy makes it easy to build beautiful pages. It does not make you compliant
+                Brizy makes it easy to build pages. It does not make you compliant
                 with privacy laws. That part is on you.
               </p>
             </motion.div>

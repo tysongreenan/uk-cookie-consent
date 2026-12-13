@@ -213,7 +213,7 @@ export default function FinanceSolutionPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
-                      <p className="text-sm text-gray-600">Singapore's comprehensive data protection law</p>
+                      <p className="text-sm text-gray-600">Singapore's data protection law</p>
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
@@ -565,7 +565,7 @@ export default function FinanceSolutionPage() {
                 Financial Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                Secure, compliant cookie consent for financial institutions
+                Cookie consent for financial institutions
               </p>
             </div>
 
@@ -600,12 +600,12 @@ export default function FinanceSolutionPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 mb-4">
-                    Configure enterprise-grade security settings:
+                    Plan your security settings:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
                     <li>Enable end-to-end encryption for consent data</li>
                     <li>Configure role-based access controls</li>
-                    <li>Set up comprehensive audit logging</li>
+                    <li>Turn on consent logs (Pro Annual and Enterprise)</li>
                     <li>Implement fraud detection cookie categories</li>
                     <li>Configure data retention and deletion policies</li>
                   </ul>

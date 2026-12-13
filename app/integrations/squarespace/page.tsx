@@ -73,7 +73,7 @@ const painPoints = [
     icon: Shield,
     title: 'The EU cookie banner is not real consent',
     description:
-      'Squarespace\'s built-in "cookie banner" is a simple notice that says "this site uses cookies." Under GDPR, that is not valid consent. You need opt-in controls that block cookies until the visitor agrees.',
+      'Squarespace\'s built-in "cookie banner" is a simple notice that says "this site uses cookies." Under GDPR, that is not valid consent. You need opt-in controls that hold back scripts until the visitor agrees.',
   },
   {
     icon: Globe,
@@ -114,7 +114,7 @@ const steps = [
     number: '03',
     title: 'Save and You Are Done',
     description:
-      'Hit Save. The banner appears on every page of your Squarespace site. It detects visitor location and applies the right privacy rules automatically.',
+      'Hit Save. The banner appears on every page of your Squarespace site. With geo rules (Pro), it can apply different privacy settings by visitor location.',
     icon: CheckCircle2,
     code: null,
   },
@@ -135,8 +135,8 @@ const platformFeatures = [
     icon: Settings,
     title: 'Handles Your Third-Party Scripts',
     items: [
-      'Blocks Google Analytics until consent is given',
-      'Blocks Facebook Pixel, Pinterest, and marketing tags',
+      'Holds back Google Analytics until consent is given',
+      'Holds back Facebook Pixel, Pinterest and marketing tags',
       'Works with Squarespace\'s built-in analytics separately',
       'Supports Google Consent Mode V2 for Ads and Analytics',
     ],
@@ -156,7 +156,7 @@ const platformFeatures = [
     title: 'E-Commerce Ready',
     items: [
       'Works with Squarespace Commerce on Business and Commerce plans',
-      'Does not block the checkout or cart experience',
+      'Leaves the checkout and cart alone',
       'Preserves conversion tracking after visitor consent',
       'Compatible with Squarespace email campaigns and pop-ups',
     ],
@@ -168,12 +168,12 @@ export default function SquarespaceIntegrationPage() {
     {
       question: 'How do I add cookie consent to Squarespace?',
       answer:
-        'Go to Settings > Advanced > Code Injection in your Squarespace dashboard and paste a single script tag into the Header field. That is it. The cookie banner will appear on every page of your site and handle consent management automatically. You need a Business plan or higher to access Code Injection.',
+        'Go to Settings > Advanced > Code Injection in your Squarespace dashboard and paste a single script tag into the Header field. The cookie banner then shows on every page of your site. You need a Business plan or higher to access Code Injection.',
     },
     {
       question: 'Does Squarespace have a built-in cookie consent banner?',
       answer:
-        'Squarespace has a basic cookie notice banner, but it only displays a message. It does not block cookies, manage consent categories, or provide the opt-in controls required by GDPR. Under European law, a notice-only banner is not sufficient. You need a tool that actually prevents cookies from loading until the visitor gives explicit consent.',
+        'Squarespace has a basic cookie notice banner, but it only displays a message. It doesn\'t hold back scripts, split consent into categories, or give the opt-in controls GDPR expects. A notice-only banner is not enough under European law. You need a tool that keeps scripts off until the visitor opts in.',
     },
     {
       question: 'Do I need the Business plan for cookie consent on Squarespace?',
@@ -483,7 +483,7 @@ export default function SquarespaceIntegrationPage() {
         <IntegrationFinalCta
           note="Works with Code Injection on Business plan+"
           title="Your Squarespace Site Deserves Real Cookie Consent"
-          body="Not a notice banner that does nothing. Real consent management that blocks cookies until your visitors say yes. One script. One payment. Done."
+          body="This is more than a notice banner. Scripts you add in the builder stay off until your visitors say yes. One script tag and one payment."
           primary={{ label: "Build My Squarespace Banner", href: "/builder" }}
         />
       </main>

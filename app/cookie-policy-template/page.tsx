@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "Do I need a cookie policy?",
-    answer: "Yes, if your website uses cookies — and almost all websites do. The GDPR, CCPA, PIPEDA, and Quebec Law 25 all require you to inform visitors about what cookies you use, why you use them, and how they can opt out. A cookie policy is the standard way to meet this requirement."
+    answer: "Yes, if your website uses cookies, and almost all websites do. The GDPR, CCPA, PIPEDA, and Quebec Law 25 all require you to inform visitors about what cookies you use, why you use them, and how they can opt out. A cookie policy is the usual way to do that."
   },
   {
     question: "Is a cookie policy the same as a privacy policy?",
@@ -58,7 +58,7 @@ const faqItems = [
   },
   {
     question: "What's the difference between a cookie policy and a cookie banner?",
-    answer: "A cookie banner is the pop-up or bar that appears on your website asking visitors to accept or reject cookies. A cookie policy is the full document explaining what cookies you use, why, and how visitors can manage them. You need both — the banner collects consent, and the policy provides the detailed disclosure. Your banner should link to your cookie policy."
+    answer: "A cookie banner is the pop-up or bar that appears on your website asking visitors to accept or reject cookies. A cookie policy is the full document explaining what cookies you use, why, and how visitors can manage them. You need both. The banner collects consent, and the policy gives the detail. Your banner should link to your cookie policy."
   },
   {
     question: "How often should I update my cookie policy?",
@@ -70,7 +70,7 @@ const faqItems = [
   },
   {
     question: "Can I use this template for free?",
-    answer: "Yes, this template is completely free to use. Copy it, customize it with your company details and cookie information, and publish it on your website. However, this is a general template — we recommend consulting with a legal professional to ensure it meets the specific requirements of your business and jurisdiction."
+    answer: "Yes, this template is free to use. Copy it, customize it with your company details and cookie information, and publish it on your website. However, this is a general template — we recommend consulting with a legal professional to ensure it meets the specific requirements of your business and jurisdiction."
   },
 ]
 
@@ -92,7 +92,7 @@ export default function CookiePolicyTemplatePage() {
         {/* Hero Section */}
         <HeroSection
           badge={{
-            text: "Free Templates — Ready to Use",
+            text: "Free templates, ready to copy",
           }}
           title="What Goes in a Canadian Cookie Policy?"
           title2="It Is Not the Banner"
@@ -447,7 +447,7 @@ export default function CookiePolicyTemplatePage() {
                 Pair Your Policy With a Cookie Banner
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-6">
-                A cookie policy without a cookie banner is incomplete — you need both. Your cookie policy explains what cookies you use, but a cookie banner is what actually collects consent from your visitors.
+                A cookie policy without a cookie banner is incomplete, so you need both. Your cookie policy explains what cookies you use, and the cookie banner is where visitors give consent.
               </p>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto mb-10">
                 A banner can link to this policy. Scripts you add in the builder can stay off until a choice. The banner cannot block cookies other code sets, and it does not make the site compliant. Consent logs are on Pro Annual and Enterprise.
@@ -505,7 +505,7 @@ export default function CookiePolicyTemplatePage() {
                 <Card className="border-2">
                   <CardHeader>
                     <CardTitle className="text-lg">Free Cookie Banner Generator</CardTitle>
-                    <p className="text-sm text-muted-foreground">Create a compliant cookie banner in minutes</p>
+                    <p className="text-sm text-muted-foreground">Build a cookie banner in about 5 minutes</p>
                   </CardHeader>
                   <CardContent>
                     <Link href="/free-cookie-banner-generator">

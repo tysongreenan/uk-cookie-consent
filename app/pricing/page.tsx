@@ -7,10 +7,10 @@ import { Pill } from '@/components/integrations/pill'
 import Link from 'next/link'
 
 const FREE_FEATURES = [
-  'GDPR, PIPEDA & CCPA Compliance',
+  'GDPR, PIPEDA & CCPA modes',
   '1 Cookie Banner (install on your site)',
   '7 Standard Layouts',
-  'Copy & Paste in 5 Minutes',
+  'Paste the snippet in about 5 minutes',
   'Free privacy policy generator (copy & download)',
   'Community Support',
   '"Powered by" Branding',
@@ -25,16 +25,16 @@ const PRO_FEATURES = [
   'GA4 Analytics Integration',
   'Analytics Dashboard & Insights',
   'Upload Your Logo & Images',
-  'Geo-Targeting (Quebec Law 25)',
+  'Geo rules (including Quebec Law 25)',
   'Invite Unlimited Team Members',
   'Priority Email Support',
 ]
 
 const ANNUAL_FEATURES = [
   'Everything in Pro',
-  'Consent Logs & DSAR Proof',
+  'Consent logs for access requests',
   'Privacy policy version history',
-  'Every new feature we ship this year',
+  'New features we ship while subscribed',
 ]
 
 function FeatureList({ items, strong }: { items: string[]; strong?: boolean }) {
@@ -114,7 +114,7 @@ export default function PricingPage() {
 
       <InnerHero
         title="Simple, Transparent Pricing"
-        sub="Start free. Upgrade when you're ready. No surprises."
+        sub="Start free. Upgrade when you need more than one banner."
       >
         <p className="mt-3 text-sm text-muted-foreground">All prices in US dollars (USD).</p>
       </InnerHero>
@@ -135,7 +135,7 @@ export default function PricingPage() {
               <FeatureList items={FREE_FEATURES} />
             </div>
             <Button variant="outline" size="lg" className="mt-6 w-full" asChild>
-              <Link href="/builder">Get Started Free</Link>
+              <Link href="/builder">Start free</Link>
             </Button>
           </article>
 
@@ -147,7 +147,7 @@ export default function PricingPage() {
               title="Pro"
               price="$99"
               unit="USD once"
-              blurb="Pay once, use forever"
+              blurb="Pay once, keep today's Pro features"
             />
             <div className="mt-6 flex-1">
               <FeatureList items={PRO_FEATURES} />
@@ -163,7 +163,7 @@ export default function PricingPage() {
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
             <Button size="lg" className="mt-3 w-full" asChild>
-              <Link href="/upgrade?billing=one_time">Buy Pro — $99 USD</Link>
+              <Link href="/upgrade?billing=one_time">Buy Pro for $99 USD</Link>
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">Security patches included forever.</p>
           </article>
@@ -177,7 +177,7 @@ export default function PricingPage() {
               title="Pro Annual"
               price="$99"
               unit="USD/year"
-              blurb="Every new feature, the day we ship it"
+              blurb="Consent logs and new features while subscribed"
             />
             <div className="mt-6 flex-1 space-y-6">
               <FeatureList items={ANNUAL_FEATURES} strong />
@@ -225,14 +225,14 @@ export default function PricingPage() {
               </span>
               <div>
                 <h2 className="text-xl font-medium text-white">Enterprise</h2>
-                <p className="text-sm text-white/75">For large organizations needing custom solutions</p>
+                <p className="text-sm text-white/75">For larger teams that need custom terms and setup</p>
               </div>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {[
                 'Everything in Pro',
-                'Dedicated Support Contact',
-                'Custom Onboarding & Setup',
+                'A named support contact',
+                'Help with setup',
                 'Support agreement on request',
                 'Annual Support Agreement',
               ].map((feature) => (
@@ -256,8 +256,8 @@ export default function PricingPage() {
           <h2 className="mb-8 text-center text-3xl font-medium">Why Choose Cookie Banner?</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {[
-              ['No Monthly Fees', 'Competitors charge $9-19/month. Our one-time option saves you $200+ over 2 years.'],
-              ['Multi-Law Compliance', 'Modes for GDPR, PIPEDA, CCPA, and Quebec Law 25. Geo-targeting is a Pro setting you configure.'],
+              ['No Monthly Fees', 'Many competitors charge $9-19 a month. Pro one-time is $99, so over two years you could save $200 or more.'],
+              ['Modes for Each Law', 'Modes for GDPR, PIPEDA and CCPA. Quebec Law 25 is a Pro geo rule you set up yourself.'],
               ['About 28 KB gzipped', 'A standard banner is about 28 KB gzipped and loads from an async script tag. It does not block HTML parsing.'],
             ].map(([h, d]) => (
               <div key={h} className="wash-pastel rounded-lg border border-border p-6">
@@ -275,13 +275,13 @@ export default function PricingPage() {
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">What currency are prices in?</h3>
               <p className="text-sm text-muted-foreground">
-                All prices are in US dollars (USD). We're a Canadian company, but we bill in USD — if you pay with a Canadian card, your bank will convert the charge to CAD at its exchange rate.
+                All prices are in US dollars (USD). We're a Canadian company but we bill in USD. If you pay with a Canadian card, your bank converts the charge to CAD.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">What&apos;s the difference between one-time and annual?</h3>
               <p className="text-sm text-muted-foreground">
-                Both plans include all current Pro features. The annual plan ($99/year) also includes every new feature we release, priority support, and early access. The one-time plan ($99 once) gives you everything available today, forever — security patches included, but new features require the annual plan.{' '}
+                Both plans include all current Pro features. The annual plan ($99/year) also includes consent logs and every new feature we release while you're subscribed. The one-time plan ($99 once) keeps the Pro features available today, plus security patches. New features need the annual plan.{' '}
                 <Link href="/roadmap" className="text-primary underline underline-offset-2">
                   See the product roadmap
                 </Link>{' '}
@@ -291,25 +291,25 @@ export default function PricingPage() {
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">What happens if I cancel my annual plan?</h3>
               <p className="text-sm text-muted-foreground">
-                You keep access to all features through the end of your paid period. After that, you keep everything you had at the time of cancellation — just like a one-time purchase. You never lose access to features you've already paid for.
+                You keep access to all features through the end of your paid period. After that, you keep the Pro features you had when you cancelled, the same as a one-time purchase.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">Is there a money-back guarantee?</h3>
               <p className="text-sm text-muted-foreground">
-                Yes — 30-day money-back guarantee on both plans. If you're not satisfied, contact us for a full refund.
+                Yes. Both plans have a 30-day refund. If it isn't working for you, email us and we'll refund you.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">Can I switch from one-time to annual later?</h3>
               <p className="text-sm text-muted-foreground">
-                Absolutely. One-time Pro customers get a loyalty discount when upgrading to annual — $49/year instead of $99/year.
+                Yes. One-time Pro customers pay $49 a year instead of $99 when they move to annual.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="font-medium mb-2 text-foreground">Is there a free trial?</h3>
               <p className="text-sm text-muted-foreground">
-                The Free plan is your trial. Build a banner, install it on your site, and see how it works. Upgrade to Pro whenever you're ready.
+                No, but the free plan works as one. Build a banner, install it on your site, and upgrade when you need more.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
@@ -319,7 +319,7 @@ export default function PricingPage() {
                 <Link href="/tools/privacy-policy" className="text-primary underline underline-offset-2">
                   /tools/privacy-policy
                 </Link>
-                . Pro unlocks saving to your dashboard, custom hosted URLs (cookie-banner.ca/p/your-brand/privacy-policy), and publishing. Pro Annual adds version history.
+                . Pro lets you save to your dashboard, custom hosted URLs (cookie-banner.ca/p/your-brand/privacy-policy), and publishing. Pro Annual adds version history.
               </p>
             </div>
           </div>

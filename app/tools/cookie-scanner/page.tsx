@@ -124,7 +124,7 @@ export default function CookieScannerPage() {
         "name": "Can a cookie checker detect all types of tracking?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A comprehensive cookie checker detects HTTP cookies, JavaScript cookies, third-party tracking pixels, localStorage and sessionStorage usage. Our web cookie scanner identifies both first-party and third-party cookies, including those set dynamically by JavaScript after page load."
+          "text": "A cookie checker detects HTTP cookies, JavaScript cookies, third-party tracking pixels, localStorage and sessionStorage usage. Our web cookie scanner identifies both first-party and third-party cookies, including those set dynamically by JavaScript after page load."
         }
       },
       {
@@ -132,7 +132,7 @@ export default function CookieScannerPage() {
         "name": "Does the cookie scanner work with WordPress, Shopify, and other platforms?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, our cookie scanner works with any publicly accessible website regardless of platform — WordPress, Shopify, Wix, Squarespace, Next.js, custom-built sites, and any other web platform. The scanner loads your site in a real browser, so it detects cookies the same way your visitors experience them."
+          "text": "Yes, our cookie scanner works with any publicly accessible website on any platform, including WordPress, Shopify, Wix, Squarespace, Next.js, custom-built sites, and any other web platform. The scanner loads your site in a real browser, so it detects cookies the same way your visitors experience them."
         }
       },
       {
@@ -246,7 +246,7 @@ export default function CookieScannerPage() {
               </h2>
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p>
-                  A <strong>cookie scanner</strong> is a specialized web tool that automatically crawls your website to detect, identify, and categorize every cookie and tracking technology in use. Think of it as a compliance audit for your website&apos;s data collection practices -- it reveals exactly what information your site gathers about visitors, often without you even realizing it.
+                  A <strong>cookie scanner</strong> is a specialized web tool that automatically crawls your website to detect, identify, and categorize every cookie and tracking technology in use. Think of it as a look at your website&apos;s data collection. It shows exactly what information your site gathers about visitors, often without you even realizing it.
                 </p>
                 <p>
                   Every time someone visits a website, cookies are placed on their browser. Some cookies are essential for the site to function (like keeping a user logged in or remembering items in a shopping cart). Others, however, track user behavior for analytics, advertising, or marketing purposes. Privacy regulations like{' '}
@@ -320,7 +320,7 @@ export default function CookieScannerPage() {
                   <li>Checks for fingerprinting scripts that track users without cookies</li>
                 </ul>
                 <p>
-                  This browser-based approach ensures our <strong>cookie checker</strong> catches what simpler tools miss -- giving you confidence that your cookie audit is truly comprehensive.
+                  This browser-based approach means our <strong>cookie checker</strong> picks up cookies that simpler tools miss, including ones set by JavaScript after load.
                 </p>
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function CookieScannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Automatically categorizes cookies into necessary, analytics, marketing, and functional categories -- essential for building an accurate consent banner.
+                      Sorts cookies into necessary, analytics, marketing and functional categories, which you need for an accurate consent banner.
                     </p>
                   </CardContent>
                 </Card>

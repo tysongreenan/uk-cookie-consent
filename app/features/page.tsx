@@ -33,7 +33,7 @@ const FEATURES = [
   {
     href: '/features/will-this-keep-me-compliant',
     title: 'Will This Keep Me Compliant?',
-    description: 'How the banner supports GDPR, PIPEDA, CCPA, Law 25, and ongoing compliance.',
+    description: 'What the banner can and can\'t do for GDPR, PIPEDA, CCPA and Law 25.',
     icon: Shield,
   },
   {
@@ -70,7 +70,7 @@ export default function FeaturesHubPage() {
         <InnerHero
           eyebrow="Features"
           title="Everything you need for cookie consent"
-          sub="Compliance, languages, verification, and product details — in plain language. Free plan includes 1 banner; Pro unlocks unlimited banners and hosted privacy policies."
+          sub="What the banner does, in plain language. The free plan includes one banner. Pro removes that limit and adds hosted privacy policies."
           primary={{ label: 'Build free banner', href: '/builder', icon: <ArrowRight className="ml-2 h-4 w-4" /> }}
           secondary={{ label: 'See pricing', href: '/pricing' }}
         />

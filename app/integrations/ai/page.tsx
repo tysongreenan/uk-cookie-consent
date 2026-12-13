@@ -85,7 +85,7 @@ export default function AiIntegrationPage() {
                   Set up with AI
                 </h1>
                 <p className="text-base sm:text-lg text-muted-foreground text-pretty max-w-md">
-                  Sign in, pick your editor, copy one prompt. We mint a secret key into it — the agent installs the MCP and sets up the banner.
+                  Sign in, pick your editor, copy one prompt. We put a secret key into it, and the agent installs the MCP and sets up the banner.
                 </p>
                 <p>
                   <Link
@@ -133,7 +133,7 @@ export default function AiIntegrationPage() {
                 </div>
                 <h3 className="font-heading font-medium mt-4 px-1">Attaches your trackers</h3>
                 <p className="text-sm text-muted-foreground mt-1 px-1 text-pretty">
-                  GA4, GTM, Meta, Clarity, and the rest stay blocked until the visitor consents.
+                  GA4, GTM, Meta, Clarity and the rest stay off until the visitor consents.
                 </p>
               </li>
               <li className="rounded-lg border border-border wash-pastel p-3 sm:p-4">
@@ -155,7 +155,7 @@ export default function AiIntegrationPage() {
               Scripts the agent can attach
             </h2>
             <p className="text-muted-foreground mb-8 max-w-xl text-pretty">
-              Each one is categorized and blocked until the visitor consents. On Pro, GA4 uses the native Consent Mode integration.
+              Each one is put in a category and stays off until the visitor consents. On Pro, GA4 uses the native Consent Mode integration.
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {templates.map((template) => (
@@ -237,7 +237,7 @@ function MiniScripts() {
           </span>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-muted-foreground">Blocked until consent</p>
+      <p className="mt-3 text-[11px] text-muted-foreground">Off until consent</p>
     </div>
   )
 }

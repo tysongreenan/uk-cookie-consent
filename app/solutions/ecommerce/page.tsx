@@ -35,9 +35,9 @@ export default function EcommerceSolutionPage() {
               E-commerce Cookie Consent — Protect Revenue, Stay Compliant
             </h1>
             <div className="text-xl md:text-2xl text-purple-100 mb-8 space-y-2">
-              <div>✓ Maintain conversion rates while staying compliant</div>
-              <div>✓ Avoid $20K+ GDPR fines automatically</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ Opt-in only for the scripts you add</div>
+              <div>✓ GDPR, PIPEDA and CCPA modes</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-purple-600 hover:bg-purple-50">
@@ -428,7 +428,7 @@ export default function EcommerceSolutionPage() {
                         <CheckCircle className="h-5 w-5 text-green-500" />
                         <div>
                           <h4 className="font-semibold text-gray-900">Full Compliance</h4>
-                          <p className="text-sm text-gray-600">GDPR, PIPEDA, CCPA compliant out of the box</p>
+                          <p className="text-sm text-gray-600">Modes for GDPR, PIPEDA and CCPA</p>
                         </div>
                       </div>
                     </CardContent>
@@ -618,7 +618,7 @@ export default function EcommerceSolutionPage() {
                 E-commerce Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                Get your online store compliant in 5 simple steps
+                Set up your online store in 5 steps
               </p>
             </div>
 
@@ -829,9 +829,9 @@ export default function EcommerceSolutionPage() {
               Paste one script on a store that can edit theme code
             </h2>
             <div className="text-xl text-purple-100 mb-8 space-y-2">
-              <div>✓ Maintain conversion rates while staying compliant</div>
-              <div>✓ Avoid $20K+ GDPR fines automatically</div>
-              <div>✓ 5-minute setup, zero maintenance</div>
+              <div>✓ Opt-in only for the scripts you add</div>
+              <div>✓ GDPR, PIPEDA and CCPA modes</div>
+              <div>✓ Setup takes about 5 minutes</div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-purple-600 hover:bg-purple-50">

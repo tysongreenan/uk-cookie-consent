@@ -9,7 +9,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 
 export const metadata: Metadata = {
   title: 'Multi-Language Cookie Banner — 16 Languages, Auto-Detect | Cookie Banner Generator',
-  description: 'Cookie consent banners that auto-translate into 16 languages including English, French, Spanish, German, Japanese, Chinese, Korean, Arabic, Hindi, Portuguese, Dutch, Swedish, Norwegian, Danish, Italian, and Finnish. GDPR & PIPEDA compliant in every language.',
+  description: 'Cookie consent banners that auto-translate into 16 languages including English, French, Spanish, German, Japanese, Chinese, Korean, Arabic, Hindi, Portuguese, Dutch, Swedish, Norwegian, Danish, Italian, and Finnish. GDPR and PIPEDA modes work in every language.',
   keywords: [
     'multi-language cookie banner',
     'translated cookie banner',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Multi-Language Cookie Banner — 16 Languages with Auto-Detect',
-    description: 'One banner, 16 languages. Auto-detects visitor language. GDPR, PIPEDA, Law 25 compliant in every language.',
+    description: 'One banner, 16 languages. Auto-detects visitor language. GDPR, PIPEDA and Law 25 settings work in every language.',
     type: 'website',
   },
   alternates: {
@@ -64,7 +64,7 @@ const FEATURES = [
   },
   {
     title: 'RTL support for Arabic',
-    description: 'Arabic banners automatically switch to right-to-left layout with dir="rtl" and proper text alignment.',
+    description: 'Arabic banners switch to right-to-left layout with dir="rtl" and proper text alignment.',
   },
   {
     title: 'Geo-targeting override',
@@ -75,8 +75,8 @@ const FEATURES = [
     description: 'Override any translation with your own text. Set your banner to Japanese and customize every string in the builder.',
   },
   {
-    title: 'Legally compliant in every language',
-    description: 'Cookie category names and descriptions are accurately translated per GDPR, PIPEDA, and Law 25 terminology.',
+    title: 'Consent terms in every language',
+    description: 'Cookie category names and descriptions are translated using the terms GDPR, PIPEDA and Law 25 use. Have a native speaker check the final text.',
   },
 ]
 
@@ -87,8 +87,8 @@ export default function MultiLanguagePage() {
         type="faq"
         data={[
           { question: 'How many languages does the cookie banner support?', answer: 'The cookie banner supports 16 languages: English, Spanish, French, German, Portuguese, Japanese, Chinese (Simplified), Korean, Arabic, Hindi, Dutch, Swedish, Norwegian, Danish, Italian, and Finnish.' },
-          { question: 'Does the banner automatically detect the visitor language?', answer: 'Yes. When set to Auto-detect mode, the banner reads the visitor\'s browser language and displays in their native language automatically.' },
-          { question: 'Does the Arabic cookie banner support RTL?', answer: 'Yes. When Arabic is detected, the banner automatically switches to right-to-left layout with proper text alignment.' },
+          { question: 'Does the banner automatically detect the visitor language?', answer: 'Yes. When set to Auto-detect mode, the banner reads the visitor\'s browser language and shows the banner in that language.' },
+          { question: 'Does the Arabic cookie banner support RTL?', answer: 'Yes. When Arabic is detected, the banner switches to right-to-left layout.' },
           { question: 'Can I customize the translated text?', answer: 'Yes. Select a language in the builder and customize every string — title, message, buttons, cookie categories — in your own words.' },
           { question: 'Is the multi-language feature free?', answer: 'Yes. Auto-detect translation is included in the free plan. Geo-targeting language override (force language by country) is a Pro feature.' },
         ]}
@@ -107,12 +107,12 @@ export default function MultiLanguagePage() {
               <span className="text-primary">your visitor&apos;s language</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-              One banner, auto-translated into 16 languages. Japanese visitors see Japanese. German visitors see German.
-              Arabic visitors get full RTL support. Zero configuration needed.
+              One banner, translated into 16 languages. Japanese visitors see Japanese and German visitors see German.
+              Arabic visitors get right-to-left layout. Auto-detect needs no setup.
             </p>
             <div className="flex items-center justify-center gap-4">
               <Link href="/dashboard">
-                <Button size="lg" className="h-12 px-8">Build Your Banner — Free</Button>
+                <Button size="lg" className="h-12 px-8">Build my banner free</Button>
               </Link>
               <Link href="#languages">
                 <Button variant="outline" size="lg" className="h-12 px-8">See All Languages</Button>
@@ -124,7 +124,7 @@ export default function MultiLanguagePage() {
         {/* Language showcase */}
         <section id="languages" className="py-20 border-b border-border">
           <div className="max-w-6xl mx-auto px-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-center mb-12">Every language, fully translated</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-center mb-12">Every language, translated</h2>
             <div className="space-y-6">
               {LANGUAGES.map((lang) => (
                 <div key={lang.code} className="border border-border rounded-xl overflow-hidden">

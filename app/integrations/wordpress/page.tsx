@@ -65,7 +65,7 @@ const faqData = [
   {
     question: 'How do I add a cookie banner to WordPress without a plugin?',
     answer:
-      'Generate your banner with our visual builder, then paste one script tag into WPCode or your theme header. No cookie consent plugin needed — takes under 2 minutes.',
+      'Generate your banner with our visual builder, then paste one script tag into WPCode or your theme header. You don\'t need a cookie consent plugin. It takes about 5 minutes.',
   },
   {
     question: 'Is a cookie banner required on WordPress sites?',
@@ -100,7 +100,7 @@ const painPoints = [
     icon: Shield,
     title: 'GDPR fines are not theoretical',
     description:
-      'Regulators issued over 2 billion euros in GDPR fines in 2024 alone. If your WordPress site sets cookies before getting consent, you are non-compliant. Full stop.',
+      'Regulators issued over 2 billion euros in GDPR fines in 2024. If your WordPress site sets non-essential cookies before getting consent, you are out of step with GDPR.',
   },
   {
     icon: AlertTriangle,
@@ -341,7 +341,7 @@ export default function WordPressIntegrationPage() {
                   </div>
 
                   <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-2xl">
-                    Using a block theme like Twenty Twenty-Four? No plugin needed — just add a Custom HTML block.
+                    Using a block theme like Twenty Twenty-Four? You don't need a plugin. Add a Custom HTML block.
                   </p>
 
                   <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground mb-6">
@@ -598,7 +598,7 @@ style-src: https://fonts.googleapis.com`} />
         {/* ───────────── Final CTA ───────────── */}
         <IntegrationFinalCta
           note="5-minute setup, no plugin needed"
-          title="Stop Overpaying for Cookie Compliance"
+          title="Stop Overpaying for a Cookie Banner"
           body="One script tag. About 28 KB gzipped. Works with every WordPress theme, caching plugin, and CDN. Build your banner in the visual editor and paste it into your site."
           primary={{ label: "Build Your WordPress Banner", href: "/builder" }}
           secondary={{ label: "View Pricing", href: "/pricing" }}

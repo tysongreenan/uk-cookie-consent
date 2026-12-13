@@ -52,31 +52,31 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "What is Quebec Law 25?",
-    answer: "Quebec Law 25 (Loi 25), officially known as An Act to modernize legislative provisions as regards the protection of personal information, is Quebec's privacy law that came into full effect in September 2024. It requires businesses to obtain explicit consent before collecting personal information, provide a bilingual privacy policy, appoint a privacy officer, and implement cookie consent mechanisms — similar to GDPR but specific to Quebec."
+    answer: "Quebec Law 25 (Loi 25), officially known as An Act to modernize legislative provisions as regards the protection of personal information, is Quebec's privacy law that came into full effect in September 2024. It requires businesses to get explicit consent before collecting personal information, publish a privacy policy, appoint a privacy officer, and ask for consent before using non-essential cookies. It is similar to GDPR but applies to Quebec."
   },
   {
     question: "Does Law 25 require a cookie banner?",
-    answer: "Yes. Law 25 requires that businesses obtain consent before collecting personal information through cookies and tracking technologies. You must clearly inform users what data you collect, why, and obtain their explicit consent before non-essential cookies fire. A compliant cookie banner is the standard way to meet this requirement."
+    answer: "Yes, if your site uses cookies or trackers that collect personal information. Law 25 expects you to tell people what you collect and why, and to get their explicit consent before non-essential cookies fire. A cookie banner is the usual way to do that."
   },
   {
     question: "Does my cookie banner need to be in French?",
-    answer: "Yes. Quebec's Charter of the French Language (Bill 96) requires that all commercial communications — including cookie banners — be available in French. Our cookie banner supports bilingual French/English display, automatically showing French to Quebec visitors while supporting English as well. The French version must be at least as prominent as the English version."
+    answer: "Yes. Quebec's Charter of the French Language (Bill 96) requires that commercial communications, including cookie banners, be available in French. Our cookie banner can show French and English, and a Pro geo rule shows French to Quebec visitors. The French version has to be at least as prominent as the English one."
   },
   {
     question: "What are the fines for Law 25 non-compliance?",
-    answer: "Law 25 penalties can reach up to $25 million or 4% of worldwide turnover, whichever is greater. The Commission d'accès à l'information (CAI) du Québec enforces these penalties. Even smaller violations like missing consent mechanisms or inadequate bilingual support can trigger enforcement actions."
+    answer: "Law 25 penalties can reach $25 million or 4% of worldwide turnover, whichever is greater. The Commission d'accès à l'information (CAI) du Québec enforces them. Smaller problems, like a missing consent mechanism, can also lead to enforcement."
   },
   {
     question: "How is Law 25 different from PIPEDA?",
-    answer: "Law 25 is Quebec's provincial privacy law and is stricter than the federal PIPEDA in several ways: it requires explicit consent (not just implied), mandates a designated privacy officer, requires privacy impact assessments for certain data processing, and has higher maximum fines. Businesses operating in Quebec must comply with Law 25 in addition to PIPEDA."
+    answer: "Law 25 is Quebec's provincial privacy law and is stricter than the federal PIPEDA in several ways: it requires explicit consent (not just implied), mandates a designated privacy officer, requires privacy impact assessments for certain data processing, and has higher maximum fines. Businesses operating in Quebec have to follow Law 25 as well as PIPEDA."
   },
   {
     question: "Does this cookie banner support French and English?",
-    answer: "Yes. Our cookie banner includes full bilingual support with professional French translations for all consent text, cookie category descriptions, and preference options. You can customize both language versions independently, and the banner auto-detects Quebec visitors to display French by default."
+    answer: "Yes. The banner comes with French translations for the consent text, cookie category descriptions and preference options. You can edit both language versions, and the Quebec geo rule (a Pro feature) shows French to Quebec visitors by default."
   },
   {
     question: "Who needs to comply with Law 25?",
-    answer: "Any organization that collects, uses, or discloses personal information of Quebec residents must comply with Law 25 — regardless of where the organization is based. This includes businesses with websites accessible to Quebec visitors that use cookies, analytics, or marketing pixels."
+    answer: "Any organization that collects, uses, or discloses personal information of Quebec residents must comply with Law 25 — no matter where the organization is based. That includes any business with Quebec visitors that uses cookies, analytics or marketing pixels."
   },
 ]
 
@@ -98,11 +98,11 @@ export default function Law25CookieBannerPage() {
         {/* Hero Section */}
         <HeroSection
           badge={{
-            text: "Free Plan — Bilingual Support",
+            text: "Free plan, French and English",
           }}
           title="Law 25 Cookie Banner"
           title2="Quebec Privacy Compliance Made Easy"
-          description="Bilingual French/English cookie consent. Meets all Loi 25 requirements. Free plan available. Set up in 5 minutes."
+          description="French and English cookie consent for Loi 25. Start on the free plan. Setup takes about 5 minutes."
           emailCapture={true}
           useGeometricBackground={true}
         />
@@ -116,16 +116,16 @@ export default function Law25CookieBannerPage() {
                   What is Quebec Law 25 (Loi 25)?
                 </h2>
                 <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                  Quebec&apos;s modernized privacy law is the strictest in Canada — and it requires explicit cookie consent.
+                  Quebec&apos;s updated privacy law is the strictest in Canada, and it expects explicit cookie consent.
                 </p>
               </div>
 
               <div className="prose prose-lg max-w-none text-muted-foreground mb-12">
                 <p>
-                  Law 25 (officially <em>An Act to modernize legislative provisions as regards the protection of personal information</em>) came into full effect in <strong>September 2024</strong>. It modernizes Quebec&apos;s privacy framework to be on par with the EU&apos;s GDPR, making it the toughest privacy law in North America.
+                  Law 25 (officially <em>An Act to modernize legislative provisions as regards the protection of personal information</em>) came into full effect in <strong>September 2024</strong>. It brings Quebec&apos;s privacy rules close to the EU&apos;s GDPR, which makes it one of the toughest privacy laws in North America.
                 </p>
                 <p>
-                  For websites, this means you need <strong>explicit, informed consent</strong> before setting non-essential cookies — including analytics (Google Analytics), advertising pixels (Facebook, Google Ads), and any tracking technology that collects personal information from Quebec visitors.
+                  For websites, this means you need <strong>explicit, informed consent</strong> before setting non-essential cookies — such as analytics (Google Analytics), advertising pixels (Facebook, Google Ads), and any other tracking that collects personal information from Quebec visitors.
                 </p>
               </div>
 
@@ -141,7 +141,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Unlike PIPEDA&apos;s implied consent, Law 25 requires <strong>explicit, opt-in consent</strong> before any non-essential cookies are set. Our banner blocks all tracking until the user actively consents.
+                      Unlike PIPEDA&apos;s implied consent, Law 25 requires <strong>explicit, opt-in consent</strong> before any non-essential cookies are set. Scripts you add in our builder stay off until the visitor opts in.
                     </p>
                   </CardContent>
                 </Card>
@@ -157,7 +157,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Cookie banners must be available in French under Bill 96. Our banner auto-detects Quebec visitors and displays <strong>French by default</strong> with English as an option.
+                      Cookie banners must be available in French under Bill 96. With the Pro Quebec geo rule, Quebec visitors see <strong>French by default</strong> and can switch to English.
                     </p>
                   </CardContent>
                 </Card>
@@ -173,7 +173,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Organizations must designate a person responsible for privacy protection. Our consent logs and audit trails help your privacy officer demonstrate compliance.
+                      Organizations must designate a person responsible for privacy protection. Consent logs (Pro Annual and Enterprise) give your privacy officer a record of what visitors chose.
                     </p>
                   </CardContent>
                 </Card>
@@ -189,7 +189,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Users must be able to consent to specific purposes separately — not just &quot;accept all.&quot; Our banner provides granular controls for essential, analytics, and marketing cookies.
+                      Users must be able to consent to specific purposes separately, not only through &quot;accept all.&quot; The banner has separate controls for essential, analytics and marketing cookies.
                     </p>
                   </CardContent>
                 </Card>
@@ -221,7 +221,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Law 25 requires privacy impact assessments for certain data processing activities. Our cookie categorization and consent logging provide the documentation you need.
+                      Law 25 requires privacy impact assessments for certain data processing activities. Our cookie categories and consent logs give you records to work from.
                     </p>
                   </CardContent>
                 </Card>
@@ -239,7 +239,7 @@ export default function Law25CookieBannerPage() {
                   Law 25 vs PIPEDA vs GDPR
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Our cookie banner handles all three automatically — here&apos;s how they compare
+                  Here is how the three laws compare, and which banner mode matches each one
                 </p>
               </div>
 
@@ -302,7 +302,7 @@ export default function Law25CookieBannerPage() {
 
               <div className="mt-8 p-6 bg-primary/5 border border-primary/20 rounded-lg text-center">
                 <p className="text-lg font-medium text-foreground">
-                  Quebec businesses must comply with <strong>both</strong> Law 25 and PIPEDA. Our cookie banner handles both plus GDPR — one installation, every law covered.
+                  Quebec businesses must comply with <strong>both</strong> Law 25 and PIPEDA. Our builder has modes for Canada, the EU and California, plus a custom mode, so one install can follow the rules for each region.
                 </p>
               </div>
             </div>
@@ -315,10 +315,10 @@ export default function Law25CookieBannerPage() {
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-                  Built-In Bilingual Support
+                  Bilingual French and English Support
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  French-first cookie consent that meets Bill 96 language requirements
+                  French and English cookie consent, written with Bill 96 language rules in mind
                 </p>
               </div>
 
@@ -400,8 +400,8 @@ export default function Law25CookieBannerPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Auto-Detect Quebec Visitors</h3>
-                        <p className="text-muted-foreground text-sm">Geolocation shows French by default to Quebec visitors, English to others.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Quebec Visitors Get French</h3>
+                        <p className="text-muted-foreground text-sm">The Quebec geo rule (Pro) shows French by default to Quebec visitors and English to everyone else.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -413,7 +413,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Custom Translations</h3>
-                        <p className="text-muted-foreground text-sm">Edit both French and English text independently in our visual builder.</p>
+                        <p className="text-muted-foreground text-sm">Edit the French and English text separately in the builder.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -424,8 +424,8 @@ export default function Law25CookieBannerPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Bill 96 Compliant</h3>
-                        <p className="text-muted-foreground text-sm">French version is at least as prominent as English, meeting Quebec language requirements.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Bill 96 Language Rules</h3>
+                        <p className="text-muted-foreground text-sm">The French version is shown at least as prominently as the English one.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -444,7 +444,7 @@ export default function Law25CookieBannerPage() {
                   Law 25 Fines Are Among the Highest in Canada
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Quebec&apos;s CAI is actively enforcing — non-compliance is expensive
+                  Quebec&apos;s CAI enforces Law 25, and the fines are large
                 </p>
               </div>
 
@@ -459,7 +459,7 @@ export default function Law25CookieBannerPage() {
                   <CardContent className="text-center">
                     <p className="font-medium text-foreground mb-2">Maximum Fine</p>
                     <p className="text-sm text-muted-foreground">
-                      Or 4% of worldwide turnover, whichever is greater — matching GDPR-level penalties.
+                      Or 4% of worldwide turnover, whichever is greater. That is close to GDPR-level penalties.
                     </p>
                   </CardContent>
                 </Card>
@@ -497,11 +497,11 @@ export default function Law25CookieBannerPage() {
 
               <div className="mt-12 text-center">
                 <p className="text-lg text-muted-foreground mb-6">
-                  Our free cookie banner makes Law 25 compliance effortless — 5 minutes, not $50,000 in legal fees.
+                  Our free cookie banner covers the cookie consent part of Law 25 in about 5 minutes.
                 </p>
                 <Link href="/auth/signup">
                   <Button size="lg" className="px-8">
-                    Get Law 25 Compliant Free
+                    Build my Law 25 banner free
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -519,7 +519,7 @@ export default function Law25CookieBannerPage() {
                   How Our Law 25 Cookie Banner Works
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Get Law 25 compliant in under 5 minutes — no coding required
+                  Set up a Law 25 cookie banner in about 5 minutes, no coding needed
                 </p>
               </div>
 
@@ -533,7 +533,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      We scan your site to detect existing cookies, tracking scripts, and branding. Everything is imported automatically — including identifying scripts that need consent under Law 25.
+                      We scan your site to detect existing cookies, tracking scripts, and branding. Cookies, tracking scripts and branding are picked up for you, so you can see which scripts need consent under Law 25.
                     </p>
                   </CardContent>
                 </Card>
@@ -542,12 +542,12 @@ export default function Law25CookieBannerPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-3">
                       <span className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">2</span>
-                      Law 25 Compliance is Auto-Configured
+                      Law 25 Settings Come Pre-Set
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Our builder automatically enables explicit opt-in consent (required by Law 25), sets up granular cookie categories, adds bilingual French/English text, and configures consent logging for your audit trail.
+                      Pick Law 25 mode and the builder turns on explicit opt-in consent, sets up cookie categories and adds French and English text. Consent logs are available on Pro Annual and Enterprise.
                     </p>
                   </CardContent>
                 </Card>
@@ -561,7 +561,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Match your banner to your brand with custom colors, positioning (13 options), and logo upload. Edit both French and English text independently. Preview changes live.
+                      Set your colours, placement and logo. Edit the French and English text separately. The preview updates as you type.
                     </p>
                   </CardContent>
                 </Card>
@@ -576,7 +576,7 @@ export default function Law25CookieBannerPage() {
                   <CardContent>
                     <div className="grid md:grid-cols-2 gap-6">
                       <p className="text-muted-foreground">
-                        Copy a single script tag into your site&apos;s &lt;head&gt; section. Works on WordPress, Shopify, Squarespace, Wix, or any custom site.
+                        Copy one script tag into your site&apos;s &lt;head&gt; section. It works on WordPress, Shopify, Squarespace, Wix or any custom site.
                       </p>
                       <div className="bg-card border rounded-lg p-4 font-mono text-sm overflow-x-auto">
                         <pre className="text-muted-foreground">{`<!-- Law 25 Cookie Banner -->
@@ -597,7 +597,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Our banner detects visitor location and language. Quebec visitors see the French version with Law 25 opt-in consent. Visitors from Ontario see PIPEDA rules. EU visitors get GDPR. One banner, every jurisdiction, zero maintenance.
+                      With geo rules (Pro), Quebec visitors see the French version with Law 25 opt-in consent. Visitors from Ontario get PIPEDA settings and EU visitors get GDPR settings, all from one banner.
                     </p>
                   </CardContent>
                 </Card>
@@ -615,7 +615,7 @@ export default function Law25CookieBannerPage() {
                   Who Needs Law 25 Compliance?
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  If you have Quebec visitors, Law 25 likely applies to you
+                  If you have Quebec visitors, Law 25 probably applies to you
                 </p>
               </div>
 
@@ -638,7 +638,7 @@ export default function Law25CookieBannerPage() {
                       <Globe className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Businesses With Quebec Customers</h3>
-                        <p className="text-muted-foreground text-sm">Any company — Canadian or international — whose website is accessed by Quebec residents.</p>
+                        <p className="text-muted-foreground text-sm">Any company, Canadian or not, whose website is visited by Quebec residents.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -671,7 +671,7 @@ export default function Law25CookieBannerPage() {
 
               <div className="mt-8 p-6 bg-primary/5 border border-primary/20 rounded-lg">
                 <p className="text-center text-muted-foreground">
-                  <span className="font-medium text-foreground">Quebec has 8.9 million residents</span> — if your website is accessible in Canada, you almost certainly have Quebec visitors. With our free tool, there&apos;s no reason not to comply.
+                  <span className="font-medium text-foreground">Quebec has 8.9 million residents</span>. If your website is open to visitors in Canada, you almost certainly have Quebec visitors. The free plan is a low-cost way to start.
                 </p>
               </div>
             </div>
@@ -695,7 +695,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Explicit Opt-In Consent</h3>
-                        <p className="text-muted-foreground text-sm">Blocks all non-essential cookies until the user actively consents — the core Law 25 requirement.</p>
+                        <p className="text-muted-foreground text-sm">Scripts you add in the builder stay off until the visitor opts in. That is the core Law 25 requirement.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -707,7 +707,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Bilingual French/English</h3>
-                        <p className="text-muted-foreground text-sm">Professional French translations with auto-detection for Quebec visitors. Bill 96 compliant.</p>
+                        <p className="text-muted-foreground text-sm">French translations for all banner text, shown to Quebec visitors with the Pro geo rule.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -719,7 +719,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Granular Cookie Categories</h3>
-                        <p className="text-muted-foreground text-sm">Separate consent for essential, analytics, and marketing cookies — Law 25 requires purpose-specific consent.</p>
+                        <p className="text-muted-foreground text-sm">Separate consent for essential, analytics and marketing cookies, since Law 25 asks for consent by purpose.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -731,7 +731,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Consent Transaction Logging</h3>
-                        <p className="text-muted-foreground text-sm">Every consent event logged with timestamp and details. Supports your privacy officer&apos;s audit requirements.</p>
+                        <p className="text-muted-foreground text-sm">Each consent choice is logged with a timestamp. Available on Pro Annual and Enterprise.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -743,7 +743,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Withdrawal Mechanism</h3>
-                        <p className="text-muted-foreground text-sm">Persistent preferences button lets users change their consent at any time — as easy as giving consent.</p>
+                        <p className="text-muted-foreground text-sm">A preferences button stays on the page so visitors can change their choice at any time.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -755,7 +755,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Google Consent Mode V2</h3>
-                        <p className="text-muted-foreground text-sm">Maintains analytics accuracy while respecting Law 25 opt-in requirements through Google&apos;s consent signals.</p>
+                        <p className="text-muted-foreground text-sm">Sends Google&apos;s consent signals, starting denied until the visitor chooses.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -767,7 +767,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Brand-Matched Design</h3>
-                        <p className="text-muted-foreground text-sm">Custom colors, logo, positioning, and animations. Your banner looks like part of your site.</p>
+                        <p className="text-muted-foreground text-sm">Set your colours, logo, placement and animation so the banner fits your site.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -778,8 +778,8 @@ export default function Law25CookieBannerPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Zero Performance Impact</h3>
-                        <p className="text-muted-foreground text-sm">About 28 KB gzipped script. Loads async with does not block HTML parsing.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Small Script</h3>
+                        <p className="text-muted-foreground text-sm">About 28 KB gzipped. It loads async, so it does not block HTML parsing.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -798,7 +798,7 @@ export default function Law25CookieBannerPage() {
                   Works on Every Platform
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  One script tag — works everywhere, no plugins needed
+                  One script tag, no plugin needed
                 </p>
               </div>
 
@@ -834,7 +834,7 @@ export default function Law25CookieBannerPage() {
                   Law 25 Cookie Banner FAQ
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Common questions about Quebec Law 25 cookie compliance
+                  Common questions about Quebec Law 25 and cookie consent
                 </p>
               </div>
 

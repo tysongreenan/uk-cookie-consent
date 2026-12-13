@@ -57,22 +57,22 @@ export default function AboutPage() {
             
             <div className="space-y-4 text-lg leading-relaxed text-foreground/90">
               <p>We didn&apos;t set out to build a &quot;cookie banner tool.&quot;</p>
-              <p className="font-semibold">We set out to fix a broken space.</p>
+              <p className="font-semibold">We set out to fix something that annoyed us.</p>
               
-              <p>Because let&apos;s be real — most cookie banners?</p>
+              <p>Most cookie banners we found were:</p>
               
               <div className="my-6 rounded-lg border-l-4 border-primary bg-muted/30 p-6">
                 <p className="text-xl font-semibold">
-                  Ugly. Clunky. Overpriced.
+                  Ugly, clunky and overpriced.
                 </p>
                 <p className="mt-2">
-                  Locked behind limits, buried in jargon, and completely out of step with how modern websites are built.
+                  They had tight limits, a lot of jargon, and looked out of place on modern websites.
                 </p>
               </div>
               
-              <p>I looked around and thought:</p>
+              <p>I looked around and wondered:</p>
               <p className="text-2xl font-bold text-brand-red">&quot;Why are we settling for this?&quot;</p>
-              <p>So I built something better.</p>
+              <p>So I built the one I wanted.</p>
             </div>
           </section>
 
@@ -92,51 +92,51 @@ export default function AboutPage() {
               </div>
               
               <div className="space-y-4 text-lg leading-relaxed">
-                <p>Hey — I&apos;m Tyson Greenan, co-founder of Cookie-Banner.ca, along with Emily Trenchard.</p>
+                <p>Hi, I&apos;m Tyson Greenan, co-founder of Cookie-Banner.ca, along with Emily Trenchard.</p>
               
                 <p>
-                  We&apos;re Canadian builders who don&apos;t believe in copying what&apos;s already out there. 
-                  We believe in seeing the gap, challenging the default, and shipping things that make sense.
+                  We&apos;re Canadian builders. We don&apos;t like copying what already exists, 
+                  so we look for what&apos;s missing and build that.
                 </p>
                 
                 <p>
-                  We&apos;re not interested in fake urgency, growth hacks, or legal fear-mongering.<br />
-                  <span className="font-semibold">We&apos;re interested in clarity, creativity, and control.</span>
+                  We don&apos;t do fake urgency, growth hacks or legal scare tactics.<br />
+                  <span className="font-semibold">We care about clear wording, good design and giving you control.</span>
                 </p>
                 
                 <div className="my-8 space-y-4 rounded-lg bg-background/80 p-6">
-                  <p className="font-semibold text-foreground">This product is built on the same values we run on:</p>
+                  <p className="font-semibold text-foreground">These are the values we run on:</p>
                   
                   <div className="space-y-4">
                     <div className="flex items-start gap-4">
                       <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-teal/20 text-brand-teal">✓</div>
                       <div>
-                        <p className="font-semibold">Freedom over fear</p>
-                        <p className="text-muted-foreground">You should never feel boxed in by compliance.</p>
+                        <p className="font-semibold">Control over fear</p>
+                        <p className="text-muted-foreground">Privacy rules shouldn&apos;t box you in.</p>
                       </div>
                     </div>
                     
                     <div className="flex items-start gap-4">
                       <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-teal/20 text-brand-teal">✓</div>
                       <div>
-                        <p className="font-semibold">Creativity over compliance</p>
-                        <p className="text-muted-foreground">Design matters. Brand matters. Your site should still look and feel like you.</p>
+                        <p className="font-semibold">Design matters too</p>
+                        <p className="text-muted-foreground">Your site should still look and feel like you.</p>
                       </div>
                     </div>
                     
                     <div className="flex items-start gap-4">
                       <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-teal/20 text-brand-teal">✓</div>
                       <div>
-                        <p className="font-semibold">Transparency over tricks</p>
-                        <p className="text-muted-foreground">No bait, no switch, no &quot;gotcha&quot; pricing.</p>
+                        <p className="font-semibold">Plain pricing</p>
+                        <p className="text-muted-foreground">The price you see is the price you pay.</p>
                       </div>
                     </div>
                     
                     <div className="flex items-start gap-4">
                       <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-teal/20 text-brand-teal">✓</div>
                       <div>
-                        <p className="font-semibold">Community over clout</p>
-                        <p className="text-muted-foreground">I&apos;d rather serve 1,000 loyal customers than chase vanity downloads.</p>
+                        <p className="font-semibold">Customers over downloads</p>
+                        <p className="text-muted-foreground">I&apos;d rather have 1,000 customers who stick around than a big download count.</p>
                       </div>
                     </div>
                   </div>
@@ -149,29 +149,29 @@ export default function AboutPage() {
             <h2 className="mb-6 text-3xl font-bold">What We Believe</h2>
             
             <div className="space-y-4 text-lg leading-relaxed">
-              <p className="text-xl font-semibold">This is more than a tool — it&apos;s a small rebellion.</p>
+              <p className="text-xl font-semibold">We think cookie banners can be better than most are.</p>
               
               <p>We believe cookie banners can be:</p>
               
               <div className="my-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-lg border bg-card p-4">
                   <p className="flex items-center gap-2 font-semibold">
-                    <span className="text-2xl">✅</span> Branded, not boring
+                    <span className="text-2xl">✅</span> Matched to your brand
                   </p>
                 </div>
                 <div className="rounded-lg border bg-card p-4">
                   <p className="flex items-center gap-2 font-semibold">
-                    <span className="text-2xl">✅</span> Unlimited, not nickel-and-dimed
+                    <span className="text-2xl">✅</span> Not priced per site
                   </p>
                 </div>
                 <div className="rounded-lg border bg-card p-4">
                   <p className="flex items-center gap-2 font-semibold">
-                    <span className="text-2xl">✅</span> Clear, not buried in legalese
+                    <span className="text-2xl">✅</span> Written in plain words
                   </p>
                 </div>
                 <div className="rounded-lg border bg-card p-4">
                   <p className="flex items-center gap-2 font-semibold">
-                    <span className="text-2xl">✅</span> Fast to install, and easy to love
+                    <span className="text-2xl">✅</span> Quick to install
                   </p>
                 </div>
               </div>
@@ -183,23 +183,23 @@ export default function AboutPage() {
           </section>
 
           <section className="rounded-xl border-2 border-brand-teal/20 bg-gradient-to-br from-brand-teal/5 to-brand-purple/5 p-8 md:p-10">
-            <h2 className="mb-6 text-3xl font-bold">Why We Keep It Simple</h2>
+            <h2 className="mb-6 text-3xl font-bold">Why the Pricing Is Simple</h2>
 
             <div className="space-y-4 text-lg leading-relaxed">
-              <p>Most tools charge $9-15/month and lock you into subscriptions.</p>
-              <p className="font-semibold">We&apos;re doing the opposite.</p>
+              <p>Many tools charge $9-15 a month.</p>
+              <p className="font-semibold">We do it differently.</p>
 
               <p>
-                Start free — no credit card. The free plan is one banner. Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.
+                Start free, no credit card. The free plan is one banner. Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.
               </p>
 
               <p className="text-xl font-semibold">Why?</p>
 
-              <p className="text-xl">Because we&apos;re not here to extract. We&apos;re here to build trust.</p>
+              <p className="text-xl">Because we want you to trust us, not feel stuck with us.</p>
 
               <p>
-                If the product&apos;s great, we won&apos;t need clever pricing tricks.<br />
-                You&apos;ll stick around because it&apos;s the right fit — not because we locked you in.
+                If the product is good, we don&apos;t need pricing tricks.<br />
+                You stay because it fits, not because you&apos;re locked in.
               </p>
             </div>
           </section>
@@ -208,10 +208,10 @@ export default function AboutPage() {
             <h2 className="mb-6 text-3xl font-bold">The Vision Moving Forward</h2>
             
             <div className="space-y-4 text-lg leading-relaxed">
-              <p className="text-xl font-semibold">Cookie-Banner.ca is just the start.</p>
+              <p className="text-xl font-semibold">Cookie-Banner.ca is where we&apos;re starting.</p>
               
               <p>
-                We&apos;re building a suite of creative-first, compliance-respecting tools that help brands express themselves without fear — and without compromising speed or style.
+                We want to build more tools that help brands look like themselves and still respect their visitors&apos; privacy.
               </p>
               
               <div className="my-6 rounded-lg border bg-muted/30 p-6">
@@ -232,40 +232,40 @@ export default function AboutPage() {
                 </ul>
               </div>
               
-              <p className="font-semibold">And beyond that?</p>
+              <p className="font-semibold">After that?</p>
               
               <p className="text-xl">
-                We&apos;ll follow the same compass we started with:
+                We&apos;ll keep doing what we started with:
               </p>
               
               <div className="my-6 rounded-lg bg-brand-teal/10 p-6 text-center">
                 <p className="text-xl font-bold">
                   Build what we wish existed.<br />
-                  Ship it with honesty.<br />
-                  Make it impossible to ignore.
+                  Say plainly what it does.<br />
+                  Keep improving it.
                 </p>
               </div>
             </div>
           </section>
 
           <section className="rounded-xl bg-foreground p-8 text-background md:p-10">
-            <h2 className="mb-6 text-3xl font-bold">If You&apos;re Still Reading, You&apos;re One of Us.</h2>
+            <h2 className="mb-6 text-3xl font-bold">If You&apos;re Still Reading, This Is Probably for You.</h2>
             
             <div className="space-y-4 text-lg leading-relaxed">
-              <p>You care about quality. About control. About not being told &quot;just do it this way.&quot;</p>
+              <p>You care about quality and about having control. You don&apos;t like being told &quot;just do it this way.&quot;</p>
               
               <p>
-                You&apos;re not trying to game the system — you&apos;re trying to build something real, and do it right.
+                You&apos;re not trying to game anything. You&apos;re trying to build something real and do it right.
               </p>
               
               <p className="text-xl font-bold">We built Cookie-Banner.ca for people like you.</p>
               
               <div className="my-8 space-y-2">
-                <p className="text-lg">So go ahead —</p>
+                <p className="text-lg">If that sounds like you:</p>
                 <p className="text-xl font-semibold">
-                  Launch your banner.<br />
+                  Build your banner.<br />
                   Keep your brand.<br />
-                  Ditch the BS.
+                  Paste one line.
                 </p>
               </div>
             </div>
@@ -274,11 +274,11 @@ export default function AboutPage() {
           <section className="text-center">
             <div className="inline-block rounded-xl border-2 border-brand-teal bg-brand-teal/5 p-8">
               <p className="mb-4 text-xl font-bold">
-                🧠 Start free — Pro is just $99, one-time.
+                Start free. Pro is $99 one-time or $99 a year.
               </p>
               <Button asChild size="lg" className="text-base bg-brand-red hover:bg-brand-red/90 text-white">
                 <Link href="/builder">
-                  Claim Yours Now
+                  Build my banner
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>

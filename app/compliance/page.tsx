@@ -167,7 +167,7 @@ const faqData = [
   {
     question: 'Can one cookie banner comply with all three laws?',
     answer:
-      'Yes. A well-configured cookie banner can detect visitor location and apply the correct consent model automatically. EU visitors get opt-in (GDPR), California visitors get opt-out with Do Not Sell (CCPA), and Canadian visitors get meaningful consent (PIPEDA) with opt-in for Quebec. Our banner handles this geo-detection automatically.',
+      'One banner can cover all three. With geo rules (Pro) you can set EU visitors to opt-in (GDPR), California visitors to opt-out with Do Not Sell (CCPA), and Canadian visitors to meaningful consent (PIPEDA), with opt-in for Quebec. You choose each mode yourself, and a banner alone doesn\'t make a site compliant.',
   },
   {
     question: 'What happens if I do not have a cookie banner?',
@@ -291,7 +291,7 @@ export default function CompliancePage() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="text-center text-sm text-muted-foreground mt-8 max-w-lg mx-auto"
             >
-              Our cookie banner handles all three frameworks automatically. Build once, use it everywhere.
+              Our cookie banner has modes for all three frameworks. You build one banner and set the mode for each region.
             </motion.p>
           </div>
         </section>
@@ -536,8 +536,8 @@ export default function CompliancePage() {
         {/* Final CTA */}
         <IntegrationFinalCta
           note="One banner covers GDPR, CCPA &amp; PIPEDA"
-          title="Compliance Shouldn&apos;t Be Complicated"
-          body="Our cookie banner detects visitor location and applies the right consent model automatically. GDPR opt-in for Europe. CCPA opt-out for California. PIPEDA meaningful consent for Canada. Build once, use it everywhere."
+          title="Cookie Compliance Doesn&apos;t Have to Be Confusing"
+          body="With geo rules (Pro), our cookie banner can use a different consent model by visitor location: GDPR opt-in for Europe, CCPA opt-out for California, PIPEDA meaningful consent for Canada."
           primary={{ label: 'Build Your Cookie Banner', href: '/builder', icon: <ArrowRight className="ml-2 h-5 w-5" /> }}
         />
       </main>

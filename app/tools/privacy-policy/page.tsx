@@ -64,15 +64,15 @@ export default function PrivacyPolicyPage() {
     },
     {
       question: "Does this privacy policy cover GDPR requirements?",
-      answer: "Yes. The generator creates GDPR-compliant sections covering lawful basis for processing, data subject rights (access, rectification, erasure, portability, restriction, objection), data protection officer details, international data transfers, and cookie disclosures."
+      answer: "Yes. The generator creates sections for GDPR covering lawful basis for processing, data subject rights (access, rectification, erasure, portability, restriction, objection), data protection officer details, international data transfers, and cookie disclosures."
     },
     {
       question: "What privacy laws does this generator cover?",
-      answer: "The generator covers GDPR (EU/EEA/UK), PIPEDA (Canada), CCPA/CPRA (California), and Quebec Law 25. It automatically includes the relevant sections based on your business location and where your users are located."
+      answer: "The generator covers GDPR (EU/EEA/UK), PIPEDA (Canada), CCPA/CPRA (California), and Quebec Law 25. It includes the relevant sections based on your business location and where your users are."
     },
     {
       question: "Can I generate a French privacy policy?",
-      answer: "Yes. Choose Français (Québec / Canada) as the policy language in Step 1. Selecting Quebec as your province also suggests French automatically. The full policy — including PIPEDA and Law 25 sections — is generated in French. You can keep a separate English version by creating another policy."
+      answer: "Yes. Choose Français (Québec / Canada) as the policy language in Step 1. Selecting Quebec as your province also suggests French automatically. The full policy, including the PIPEDA and Law 25 sections, is generated in French. You can keep a separate English version by creating another policy."
     },
     {
       question: "How often should I update my privacy policy?",
@@ -146,7 +146,7 @@ export default function PrivacyPolicyPage() {
                     Privacy Policy Generator
                   </h1>
                   <p className="text-muted-foreground mt-1">
-                    Answer a few questions. Get a GDPR, PIPEDA, CCPA &amp; Law 25 policy in English or French. Copy or download immediately — Pro hosts it for you.
+                    Answer a few questions to get a privacy policy for GDPR, PIPEDA, CCPA and Law 25, in English or French. Copy or download it right away. Pro can host it for you.
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-center sm:text-right">
@@ -316,7 +316,7 @@ export default function PrivacyPolicyPage() {
 
                 <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Quebec Law 25</h3>
                 <p>
-                  Quebec&apos;s Law 25 (formerly Bill 64) modernizes privacy protection in Quebec, Canada. It requires businesses to appoint a privacy officer, conduct privacy impact assessments, obtain explicit consent for collecting sensitive information, and maintain a comprehensive privacy policy. The law imposes some of the strictest consent requirements in North America, particularly for biometric data and data about minors.
+                  Quebec&apos;s Law 25 (formerly Bill 64) modernizes privacy protection in Quebec, Canada. It requires businesses to appoint a privacy officer, conduct privacy impact assessments, obtain explicit consent for collecting sensitive information, and keep a privacy policy. The law imposes some of the strictest consent requirements in North America, particularly for biometric data and data about minors.
                 </p>
               </div>
             </div>
@@ -332,7 +332,7 @@ export default function PrivacyPolicyPage() {
                   What Should a Privacy Policy Include?
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  A comprehensive privacy policy covers these essential sections
+                  A privacy policy covers these sections
                 </p>
               </div>
 

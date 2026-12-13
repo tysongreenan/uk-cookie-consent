@@ -56,7 +56,7 @@ const cardVariants = {
 const faqData = [
   {
     question: "How do I add cookie consent to a Wix site?",
-    answer: "Open your Wix Editor, go to Settings > Custom Code (or use an HTML embed element). Paste the single script tag into the Head section so it loads on every page. Save and publish. The cookie banner appears automatically and blocks tracking scripts until the visitor consents. The whole process takes about 5 minutes."
+    answer: "Open your Wix Editor, go to Settings > Custom Code (or use an HTML embed element). Paste the single script tag into the Head section so it loads on every page. Save and publish. The banner then shows on every page, and scripts you add in the builder stay off until the visitor consents. The whole process takes about 5 minutes."
   },
   {
     question: "Does this work without Velo or coding knowledge?",
@@ -68,11 +68,11 @@ const faqData = [
   },
   {
     question: "Is this Wix cookie banner GDPR and PIPEDA compliant?",
-    answer: "Yes. The banner supports GDPR (EU), PIPEDA (Canada), CCPA/CPRA (California), and other global privacy laws. It blocks analytics and marketing cookies by default and only fires them after the visitor gives consent. You choose the compliance mode in the visual builder based on where your audience is located."
+    answer: "The banner has modes for GDPR (EU), PIPEDA (Canada) and CCPA (California), plus a custom mode. Scripts you add in the builder stay off until the visitor opts in. You pick the mode in the visual builder based on where your audience is. A banner alone doesn't make a site compliant."
   },
   {
     question: "Will this cookie banner work with Wix Stores?",
-    answer: "Yes. The banner works alongside Wix Stores without interfering with essential e-commerce cookies like cart and checkout. It only manages non-essential cookies like analytics and marketing trackers. Conversion tracking and Facebook Pixel fire only after the visitor consents, keeping your store compliant."
+    answer: "Yes. The banner works alongside Wix Stores without interfering with essential e-commerce cookies like cart and checkout. It only manages non-essential cookies like analytics and marketing trackers. Conversion tracking and Facebook Pixel you add in the builder fire only after the visitor consents."
   },
 ]
 
@@ -98,12 +98,12 @@ const features = [
   {
     icon: Zap,
     title: 'About 28 KB gzipped, Async Loading',
-    description: 'Loads from a global CDN without blocking your page. No performance hit. Your Wix site stays fast on every device.',
+    description: 'Loads from a CDN as an async script, so it doesn\'t block your page. About 28 KB gzipped.',
   },
   {
     icon: Shield,
     title: 'GDPR, CCPA, PIPEDA',
-    description: 'Blocks non-essential cookies until consent is given. Supports opt-in (GDPR) and opt-out (CCPA) compliance modes.',
+    description: 'Holds back the scripts you add until consent is given. Has opt-in (GDPR) and opt-out (CCPA) modes.',
   },
   {
     icon: Palette,
@@ -113,7 +113,7 @@ const features = [
   {
     icon: Eye,
     title: 'Update Without Republishing',
-    description: 'Change banner copy, design, or compliance settings from the dashboard. Changes appear instantly. No Wix Editor needed.',
+    description: 'Change banner copy, design or mode from the dashboard. You don\'t need to open the Wix Editor.',
   },
   {
     icon: Settings,
@@ -136,7 +136,7 @@ export default function WixIntegrationPage() {
           eyebrow="Wix Integration"
           logo={<BrandTile brand="wix" size="lg" />}
           title={<>Wix Cookie Banner<br />Skip the App Market. Own It.</>}
-          sub="Wix App Market cookie apps charge monthly and slow down your site. Add a GDPR-compliant cookie banner with 1 script tag instead — about 28 KB gzipped, $99 one-time, works with every Wix template."
+          sub="Wix App Market cookie apps charge monthly. Add a GDPR-mode cookie banner with one script tag instead. About 28 KB gzipped, Pro is $99 one-time, and it works with any Wix template."
           primary={{ label: "Build Your Wix Banner", href: "/builder" }}
           secondary={{ label: "See the Installation Guide", href: "#how-to-add" }}
         />
@@ -165,10 +165,10 @@ export default function WixIntegrationPage() {
                 className="space-y-5 text-muted-foreground leading-relaxed"
               >
                 <p>
-                  <strong className="text-foreground">Yes — even on a basic Wix site.</strong> Wix sets its own analytics cookies by default. If you have added Google Analytics, Facebook Pixel, Wix Stores, or any third-party app from the App Market, your site is dropping tracking cookies on every visitor.
+                  <strong className="text-foreground">Yes, even on a basic Wix site.</strong> Wix sets its own analytics cookies by default. If you have added Google Analytics, Facebook Pixel, Wix Stores, or any third-party app from the App Market, your site is dropping tracking cookies on every visitor.
                 </p>
                 <p>
-                  GDPR requires explicit opt-in consent before non-essential cookies are set. PIPEDA and CCPA have similar requirements. Without a cookie consent banner, your Wix site is not compliant — and regulators are increasingly targeting small and mid-size websites.
+                  GDPR requires explicit opt-in consent before non-essential cookies are set. PIPEDA and CCPA have similar requirements. Without a cookie consent banner, a site that sets these cookies is likely out of line with those rules, and regulators have started looking at smaller sites too.
                 </p>
                 <p>
                   The Wix App Market offers cookie consent apps, but most charge $5-15 per month and inject large scripts that slow your site down. That monthly fee adds up: $60-180 per year, every year, for a problem you can solve once.
@@ -404,7 +404,7 @@ $w.onReady(function () {
                   Frequently Asked Questions
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Common questions about Wix cookie consent and GDPR compliance
+                  Common questions about Wix cookie consent and GDPR
                 </p>
               </motion.div>
 
@@ -436,8 +436,8 @@ $w.onReady(function () {
         {/* Final CTA */}
         <IntegrationFinalCta
           note="$99 one-time &middot; No App Market needed"
-          title="Make Your Wix Site Compliant Today"
-          body="Build your cookie banner in the visual editor, paste the script into Wix custom code or an HTML embed, and publish. Five minutes from now, your Wix site is GDPR compliant."
+          title="Add a Cookie Banner to Your Wix Site"
+          body="Build your cookie banner in the visual editor, paste the script into Wix custom code or an HTML embed, and publish. Setup takes about 5 minutes."
           primary={{ label: "Build Your Wix Banner", href: "/builder" }}
           secondary={{ label: "Browse All Integrations", href: "/integrations" }}
         />

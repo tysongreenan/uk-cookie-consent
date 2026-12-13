@@ -49,11 +49,11 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "Do I need a CCPA cookie banner?",
-    answer: 'If your business collects personal information from California residents and meets CCPA thresholds (annual gross revenue over $26,625,000, buys/sells data of 100,000+ consumers, or derives 50%+ of revenue from selling personal information), you need a CCPA-compliant cookie banner with a "Do Not Sell My Personal Information" link.'
+    answer: 'If your business collects personal information from California residents and meets CCPA thresholds (annual gross revenue over $26,625,000, buys/sells data of 100,000+ consumers, or derives 50%+ of revenue from selling personal information), you need a cookie banner with a "Do Not Sell My Personal Information" link.'
   },
   {
     question: "What is the difference between CCPA and CPRA?",
-    answer: 'The CPRA (California Privacy Rights Act) amended and expanded the CCPA effective January 2023. It added the right to opt out of "sharing" personal information (not just selling), created the California Privacy Protection Agency, and introduced the concept of "sensitive personal information." Our cookie banner handles both CCPA and CPRA requirements automatically.'
+    answer: 'The CPRA (California Privacy Rights Act) amended and expanded the CCPA effective January 2023. It added the right to opt out of "sharing" personal information (not just selling), created the California Privacy Protection Agency, and introduced the concept of "sensitive personal information." Our cookie banner has a CCPA mode that covers the CPRA opt-out of sale and sharing.'
   },
   {
     question: "What are CCPA penalties for non-compliance?",
@@ -65,7 +65,7 @@ const faqItems = [
   },
   {
     question: "Can this cookie banner detect California visitors automatically?",
-    answer: 'Yes. Our cookie banner uses geolocation to detect visitors from California and automatically displays CCPA-specific consent options, including the "Do Not Sell or Share My Personal Information" link. Visitors from other regions see the appropriate consent banner for their jurisdiction (GDPR for EU, PIPEDA for Canada, etc.).'
+    answer: 'Yes, with geo rules (a Pro feature). The banner uses geolocation to spot visitors from California and shows CCPA options, including the "Do Not Sell or Share My Personal Information" link. Visitors from other regions see the mode you set for them (GDPR for the EU, PIPEDA for Canada, and so on).'
   },
   {
     question: "Is this CCPA cookie banner really free?",
@@ -91,7 +91,7 @@ export default function CCPACookieBannerPage() {
         {/* Hero Section */}
         <HeroSection
           badge={{
-            text: "Free Plan — No Credit Card Required",
+            text: "Free plan, no credit card",
           }}
           title="CCPA Cookie Banner"
           title2="California Privacy Compliance Made Easy"
@@ -125,7 +125,7 @@ export default function CCPACookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      CCPA requires a clear &quot;Do Not Sell or Share My Personal Information&quot; link on your website. Our banner includes this automatically.
+                      CCPA requires a clear &quot;Do Not Sell or Share My Personal Information&quot; link on your website. Our banner includes it.
                     </p>
                   </CardContent>
                 </Card>
@@ -220,10 +220,10 @@ export default function CCPACookieBannerPage() {
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-                  CCPA vs GDPR — Key Differences
+                  CCPA vs GDPR: Key Differences
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Our cookie banner handles both automatically based on visitor location
+                  Our cookie banner has a mode for each, and Pro geo rules can pick one by visitor location
                 </p>
               </div>
 
@@ -273,7 +273,7 @@ export default function CCPACookieBannerPage() {
 
               <div className="mt-8 p-6 bg-primary/5 border border-primary/20 rounded-lg text-center">
                 <p className="text-lg font-medium text-foreground">
-                  Our cookie banner automatically switches between CCPA opt-out and GDPR opt-in based on your visitor&apos;s location — so you&apos;re compliant everywhere.
+                  With geo rules (Pro), our cookie banner can switch between CCPA opt-out and GDPR opt-in based on your visitor&apos;s location.
                 </p>
               </div>
             </div>
@@ -289,7 +289,7 @@ export default function CCPACookieBannerPage() {
                   CCPA Fines You Need to Avoid
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  California is actively enforcing CCPA — here&apos;s what non-compliance costs
+                  California enforces CCPA, and here&apos;s what a violation can cost
                 </p>
               </div>
 
@@ -342,11 +342,11 @@ export default function CCPACookieBannerPage() {
 
               <div className="mt-12 text-center">
                 <p className="text-lg text-muted-foreground mb-6">
-                  With our free cookie banner, CCPA compliance takes 5 minutes — not $50,000 in legal fees.
+                  With our free cookie banner, the CCPA opt-out link takes about 5 minutes to set up.
                 </p>
                 <Link href="/auth/signup">
                   <Button size="lg" className="px-8">
-                    Get CCPA Compliant Free
+                    Build my CCPA banner free
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -364,7 +364,7 @@ export default function CCPACookieBannerPage() {
                   How Our CCPA Cookie Banner Works
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Get CCPA compliant in under 5 minutes — no coding required
+                  Set up a CCPA cookie banner in about 5 minutes, no coding needed
                 </p>
               </div>
 
@@ -378,7 +378,7 @@ export default function CCPACookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      We scan your site to detect existing cookies, tracking scripts (Google Analytics, Facebook Pixel, etc.), and branding. Everything is imported automatically so your banner matches your site from day one.
+                      We scan your site to detect existing cookies, tracking scripts (Google Analytics, Facebook Pixel, etc.), and branding. Those details are pulled in so your banner starts out matching your site.
                     </p>
                   </CardContent>
                 </Card>
@@ -392,7 +392,7 @@ export default function CCPACookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Our builder automatically adds the required &quot;Do Not Sell or Share My Personal Information&quot; opt-out link, categorizes your cookies (essential, analytics, marketing), and sets up consent logging for audit trails.
+                      Pick CCPA mode and the builder adds the &quot;Do Not Sell or Share My Personal Information&quot; opt-out link and sorts your cookies into essential, analytics and marketing. Consent logs are on Pro Annual and Enterprise.
                     </p>
                   </CardContent>
                 </Card>
@@ -442,7 +442,7 @@ export default function CCPACookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Our banner detects visitor location and automatically applies the right compliance rules — CCPA opt-out for California, GDPR opt-in for EU, PIPEDA for Canada. One banner, every law, zero maintenance.
+                      With geo rules (Pro), the banner can use CCPA opt-out for California, GDPR opt-in for the EU and PIPEDA for Canada, all from one banner.
                     </p>
                   </CardContent>
                 </Card>
@@ -498,7 +498,7 @@ export default function CCPACookieBannerPage() {
 
               <div className="p-6 bg-primary/5 border border-primary/20 rounded-lg">
                 <p className="text-center text-muted-foreground">
-                  <span className="font-medium text-foreground">Even if you don&apos;t meet these thresholds</span>, many businesses choose to comply proactively. With our free tool, there&apos;s no cost to protect yourself — and your customers will appreciate the transparency.
+                  <span className="font-medium text-foreground">Even if you don&apos;t meet these thresholds</span>, many businesses add an opt-out link anyway. The free plan costs nothing, and visitors can see how you handle their data.
                 </p>
               </div>
             </div>
@@ -546,7 +546,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Cookie Categorization</h3>
-                        <p className="text-muted-foreground text-sm">Automatically categorizes cookies as essential, analytics, or marketing — required for CCPA disclosure.</p>
+                        <p className="text-muted-foreground text-sm">Sorts cookies into essential, analytics and marketing, which helps with CCPA disclosures.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -558,7 +558,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Consent Transaction Logging</h3>
-                        <p className="text-muted-foreground text-sm">Every opt-out is logged with timestamp, IP, and consent details for your audit trail.</p>
+                        <p className="text-muted-foreground text-sm">Each opt-out is logged with a timestamp and consent details. Available on Pro Annual and Enterprise.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -570,7 +570,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Google Consent Mode V2</h3>
-                        <p className="text-muted-foreground text-sm">Integrates with Google Consent Mode V2 to maintain analytics accuracy while respecting opt-outs.</p>
+                        <p className="text-muted-foreground text-sm">Sends Google Consent Mode V2 signals that follow the visitor's choice.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -581,8 +581,8 @@ export default function CCPACookieBannerPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Script Blocking</h3>
-                        <p className="text-muted-foreground text-sm">Blocks Facebook Pixel, Google Ads, and other marketing scripts until the consumer allows them.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Script Control</h3>
+                        <p className="text-muted-foreground text-sm">Facebook Pixel, Google Ads and other marketing scripts you add in the builder stay off until the consumer allows them.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -594,7 +594,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Brand-Matched Design</h3>
-                        <p className="text-muted-foreground text-sm">Custom colors, logo, positioning, and animations. Your CCPA banner looks like part of your site, not an afterthought.</p>
+                        <p className="text-muted-foreground text-sm">Set your colours, logo, placement and animation so the CCPA banner fits your site.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -605,8 +605,8 @@ export default function CCPACookieBannerPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Zero Performance Impact</h3>
-                        <p className="text-muted-foreground text-sm">About 28 KB gzipped script size. Loads asynchronously with does not block HTML parsing.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Small Script</h3>
+                        <p className="text-muted-foreground text-sm">About 28 KB gzipped. It loads async, so it does not block HTML parsing.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -625,7 +625,7 @@ export default function CCPACookieBannerPage() {
                   Works on Every Platform
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  One script tag — works everywhere, no plugins needed
+                  One script tag, no plugin needed
                 </p>
               </div>
 

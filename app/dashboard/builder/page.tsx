@@ -600,17 +600,17 @@ function SectionRail({
               'active:scale-[0.97] motion-reduce:active:scale-100',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background',
               selected
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'bg-primary/10 text-foreground ring-1 ring-inset ring-primary/25'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
-            <Icon className="h-4 w-4 flex-none" aria-hidden="true" />
+            <Icon className={cn('h-4 w-4 flex-none', selected && 'text-primary')} aria-hidden="true" />
             <span className="flex-1 text-left">{item.label}</span>
             {item.done && (
               <>
                 <span
                   aria-hidden="true"
-                  className={cn('h-1.5 w-1.5 flex-none rounded-full', selected ? 'bg-primary-foreground' : 'bg-primary')}
+                  className={cn('h-1.5 w-1.5 flex-none rounded-full', 'bg-primary')}
                 />
                 <span className="sr-only">(done)</span>
               </>
@@ -1631,7 +1631,7 @@ function BannerBuilderContent() {
                           <Badge variant="outline" className="text-xs">Reject</Badge>
                           <Badge variant="secondary" className="text-xs">Customize</Badge>
                         </div>
-                        <div className="mt-2 text-xs text-green-700 dark:text-green-400">✓ GDPR Compliant</div>
+                        <div className="mt-2 text-xs text-green-700 dark:text-green-400">✓ GDPR mode</div>
                       </div>
                       
                       {/* Soft Consent Layout */}
@@ -1690,7 +1690,7 @@ function BannerBuilderContent() {
                         <div className="flex flex-wrap gap-1">
                           <Badge variant="default" className="text-xs">Accept</Badge>
                         </div>
-                        <div className="mt-2 text-xs text-destructive">⚠ May not be compliant</div>
+                        <div className="mt-2 text-xs text-destructive">⚠ No reject button, which GDPR expects</div>
                       </div>
                     </div>
                     
@@ -1773,7 +1773,7 @@ function BannerBuilderContent() {
                           Automatically detect and respect GPC signals. Marketing cookies are blocked when GPC is active.
                         </div>
                         <Badge variant="secondary" className="text-xs">Free</Badge>
-                        <div className="mt-2 text-xs text-primary">Recommended — CCPA compliant</div>
+                        <div className="mt-2 text-xs text-primary">Recommended for CCPA: opt-out link</div>
                       </div>
 
                       {/* Disabled (Pro only) */}
@@ -2212,7 +2212,7 @@ function BannerBuilderContent() {
                     <CardContent className="space-y-4">
                       <div className="rounded-lg border border-border bg-muted/40 px-4 py-3">
                         <p className="text-sm font-medium text-foreground">Your banner inherits fonts from your website</p>
-                        <p className="text-xs text-muted-foreground mt-1">No fonts are loaded from Google or any third-party server — fully GDPR compliant by default.</p>
+                        <p className="text-xs text-muted-foreground mt-1">No fonts are loaded from Google or any third-party server.</p>
                       </div>
                       <div>
                         <Label htmlFor="font-family" className="text-sm font-medium">Fallback Font</Label>

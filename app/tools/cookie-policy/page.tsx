@@ -48,7 +48,7 @@ export default function CookiePolicyPage() {
                     Cookie Policy Generator
                   </h1>
                   <p className="text-muted-foreground mt-1">
-                    Scan your site to auto-detect cookies, then generate a compliant cookie policy. Copy &amp;
+                    Scan your site to auto-detect cookies, then generate a cookie policy. Copy &amp;
                     paste it on your site.
                   </p>
                 </div>
