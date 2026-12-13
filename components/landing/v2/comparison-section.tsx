@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react'
 import { SectionHead } from './section-head'
 
 type Cell =
@@ -86,90 +87,72 @@ const DIFFERENT_RIGHT = [
 
 export function ComparisonSection() {
   return (
-    <section
-      id="compare"
-      className="border-y border-border bg-secondary py-20 lg:py-24"
-    >
+    <section id="compare" className="bg-background py-20 lg:py-24">
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <SectionHead
           title={<>$99 once.<br />They bill every month.</>}
           lede="They charge every month, per website. We charge $99 once."
         />
 
-        <div className="overflow-x-auto border border-rule bg-background">
-          <div className="min-w-[760px]">
-            {/* Header */}
-            <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] border-b border-border bg-muted/40">
-              <div className="px-5 py-5" />
-              <div className="flex items-center gap-2 px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-                cookie-banner.ca
-                <span className="rotate-[2deg] rounded bg-primary px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-primary-foreground">
-                  US
-                </span>
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                Cookiebot
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                OneTrust
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                CookieYes
-              </div>
-            </div>
-
-            {ROWS.map((row, idx) => (
-              <div
-                key={idx}
-                className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] border-b border-border last:border-0"
-              >
-                <div className="px-5 py-4 text-[14.5px] font-medium text-foreground">{row.label}</div>
-                {row.cells.map((cell, i) => (
-                  <div
-                    key={i}
-                    className={`px-5 py-4 text-[14.5px] ${
-                      i === 0
-                        ? 'bg-primary/5 font-semibold text-primary'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    {renderCell(cell, i === 0)}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+        <div className="overflow-x-auto rounded-2xl border border-border bg-background">
+          <table className="w-full min-w-[760px] border-collapse text-left">
+            <caption className="sr-only">Pricing and features compared with Cookiebot, OneTrust and CookieYes</caption>
+            <thead>
+              <tr className="bg-muted/60">
+                <th scope="col" className="px-5 py-4"><span className="sr-only">Feature</span></th>
+                <th scope="col" className="px-5 py-4 text-sm font-semibold text-primary">
+                  <span className="inline-flex items-center gap-2">
+                    cookie-banner.ca
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Us</span>
+                  </span>
+                </th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">Cookiebot</th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">OneTrust</th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">CookieYes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((row) => (
+                <tr key={row.label} className="border-t border-border">
+                  <th scope="row" className="px-5 py-4 text-[14.5px] font-medium text-foreground">{row.label}</th>
+                  {row.cells.map((cell, i) => (
+                    <td
+                      key={i}
+                      className={`px-5 py-4 text-[14.5px] ${
+                        i === 0 ? 'bg-primary/5 font-semibold text-primary' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {renderCell(cell, i === 0)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        <p className="mt-4 text-center font-mono text-[12.5px] text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           Prices from April 2026. Check their sites.
         </p>
 
-        {/* What's different strip */}
-        <div className="mt-px grid grid-cols-1 gap-x-10 gap-y-6 border border-rule bg-mint p-7 lg:grid-cols-2 lg:px-8">
-          <h3 className="col-span-full border-b border-border pb-2 font-heading text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
-            Also
-          </h3>
-          <ul className="flex flex-col gap-2.5">
-            {DIFFERENT_LEFT.map(([head, rest]) => (
-              <li
-                key={head}
-                className="relative pl-6 text-[14.5px] leading-relaxed text-muted-foreground before:absolute before:left-0 before:top-0 before:font-bold before:text-primary before:content-['✓']"
-              >
-                <strong className="font-semibold text-foreground">{head}</strong> {rest}
-              </li>
+        <div className="mt-10 rounded-3xl bg-[linear-gradient(120deg,#e8efff_0%,#fbeefe_50%,#fff8ec_100%)] p-6 sm:p-10 lg:p-12">
+          <h3 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">Also</h3>
+          <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            {[DIFFERENT_LEFT, DIFFERENT_RIGHT].map((list, n) => (
+              <ul key={n} className="flex flex-col gap-4">
+                {list.map(([head, rest]) => (
+                  <li key={head} className="flex items-start gap-3 text-[15px] leading-relaxed text-muted-foreground">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-foreground">{head}</strong> {rest}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
-          <ul className="flex flex-col gap-2.5">
-            {DIFFERENT_RIGHT.map(([head, rest]) => (
-              <li
-                key={head}
-                className="relative pl-6 text-[14.5px] leading-relaxed text-muted-foreground before:absolute before:left-0 before:top-0 before:font-bold before:text-primary before:content-['✓']"
-              >
-                <strong className="font-semibold text-foreground">{head}</strong> {rest}
-              </li>
-            ))}
-          </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -180,7 +163,7 @@ function renderCell(cell: Cell, isUs: boolean) {
   if (cell.kind === 'check') {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className={isUs ? 'text-primary' : 'text-emerald-600'}>●</span>
+        <Check className={`h-4 w-4 ${isUs ? 'text-primary' : 'text-emerald-700'}`} strokeWidth={2.5} aria-hidden="true" />
         {cell.text}
       </span>
     )
@@ -188,13 +171,13 @@ function renderCell(cell: Cell, isUs: boolean) {
   if (cell.kind === 'x') {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className="text-rose-600/55">○</span>
+        <X className="h-4 w-4 text-muted-foreground/70" strokeWidth={2} aria-hidden="true" />
         {cell.text}
       </span>
     )
   }
   if (cell.kind === 'price') {
-    return <span className="font-mono text-[13.5px]">{cell.text}</span>
+    return <span className="tabular-nums">{cell.text}</span>
   }
   return <span>{cell.text}</span>
 }

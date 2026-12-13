@@ -88,14 +88,14 @@ const CARDS: PriceCard[] = [
 
 export function PricingSection() {
   return (
-    <section id="pricing" className="overflow-visible bg-background py-20 lg:py-24">
+    <section id="pricing" className="bg-background py-20 lg:py-24">
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <SectionHead
           title={<>Free forever.<br />Pro is $99 — your call how.</>}
           lede="No per-domain fees. Free is one banner. Pro removes that limit and includes team members."
         />
 
-        <div className="grid grid-cols-1 items-stretch gap-4 overflow-visible pt-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-4">
           {CARDS.map((card) => (
             <PriceCardItem key={card.tier} card={card} />
           ))}
@@ -122,83 +122,62 @@ function PriceCardItem({ card }: { card: PriceCard }) {
   const recommended = card.recommended
 
   const cardClass = enterprise
-    ? 'bg-carbon text-white border-carbon'
+    ? 'border-[#0e1430] bg-[#0e1430] text-white'
     : recommended
-      ? 'bg-mint border-navy'
-      : 'bg-background border-rule'
+      ? 'border-primary bg-background shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] ring-2 ring-primary/30'
+      : 'border-border bg-muted/60'
 
   return (
-    <article
-      className={`relative flex flex-col rounded-none border p-7 ${cardClass}`}
-    >
+    <article className={`relative flex flex-col rounded-2xl border p-6 ${cardClass}`}>
       {recommended ? (
-        <span className="absolute -top-3 left-7 z-10 rounded-sm bg-navy px-2.5 py-1 font-mono text-[11px] font-medium uppercase text-white">
+        <span className="absolute right-5 top-5 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
           Recommended
         </span>
       ) : null}
-      <span
-        className={`text-sm font-semibold uppercase tracking-[0.04em] ${
-          enterprise ? 'text-background/60' : recommended ? 'text-primary' : 'text-muted-foreground'
-        }`}
-      >
+      <span className={`text-base font-semibold ${enterprise ? 'text-white' : 'text-foreground'}`}>
         {card.tier}
       </span>
-      <div className="mt-3.5 flex flex-wrap items-baseline gap-1.5">
+      <div className="mt-3 flex flex-wrap items-baseline gap-1.5">
         <span
-          className={`font-heading font-bold leading-none tracking-[-0.04em] ${
-            enterprise ? 'text-3xl text-background' : recommended ? 'text-[52px] text-primary' : 'text-[52px] text-foreground'
+          className={`font-heading font-semibold leading-none tracking-[-0.03em] ${
+            enterprise ? 'text-4xl text-white' : 'text-5xl text-foreground'
           }`}
         >
           {card.price}
         </span>
         {card.unit ? (
-          <span
-            className={`whitespace-nowrap text-[13.5px] ${enterprise ? 'text-background/70' : 'text-muted-foreground'}`}
-          >
+          <span className={`whitespace-nowrap text-sm ${enterprise ? 'text-white/70' : 'text-muted-foreground'}`}>
             {card.unit}
           </span>
         ) : null}
       </div>
-      <p
-        className={`mt-1.5 min-h-[42px] text-sm ${
-          enterprise ? 'text-background/70' : 'text-muted-foreground'
-        }`}
-      >
+      <p className={`mt-2 min-h-[42px] text-sm ${enterprise ? 'text-white/75' : 'text-muted-foreground'}`}>
         {card.desc}
       </p>
 
-      <ul className="mt-5 flex flex-1 flex-col gap-2.5 text-[13.5px] leading-snug">
+      <ul className="mt-5 flex flex-1 flex-col gap-2.5 text-[14px] leading-snug">
         {card.features.map((f) => (
           <li
             key={f.text}
             className={`flex items-start gap-2 ${
               f.muted
                 ? enterprise
-                  ? 'text-background/55'
+                  ? 'text-white/60'
                   : 'text-muted-foreground'
                 : enterprise
-                  ? 'text-background/85'
-                  : 'text-foreground/85'
+                  ? 'text-white/90'
+                  : 'text-foreground'
             }`}
           >
             <span
-              className={`flex-none font-bold ${
-                f.muted
-                  ? 'text-muted-foreground'
-                  : enterprise
-                    ? 'text-[#6FCDDC]'
-                    : 'text-primary'
+              aria-hidden="true"
+              className={`flex-none font-semibold ${
+                f.muted ? (enterprise ? 'text-white/60' : 'text-muted-foreground') : enterprise ? 'text-[#8fbcff]' : 'text-primary'
               }`}
             >
               {f.muted ? '–' : '✓'}
             </span>
-            {f.emphasized ? (
-              <strong className={`font-semibold ${enterprise ? 'text-background' : 'text-foreground'}`}>
-                {f.text}
-              </strong>
-            ) : (
-              <span>{f.text}</span>
-            )}
+            {f.emphasized ? <strong className="font-semibold">{f.text}</strong> : <span>{f.text}</span>}
           </li>
         ))}
       </ul>
@@ -206,12 +185,8 @@ function PriceCardItem({ card }: { card: PriceCard }) {
       {card.roadmapNote ? (
         <Link
           href="/roadmap"
-          className={`mt-4 text-center text-[12.5px] font-medium underline-offset-2 hover:underline ${
-            enterprise
-              ? 'text-background/70 hover:text-background'
-              : recommended
-                ? 'text-primary'
-                : 'text-muted-foreground hover:text-foreground'
+          className={`mt-4 text-center text-[13px] font-medium underline-offset-2 hover:underline ${
+            enterprise ? 'text-white/75 hover:text-white' : 'text-primary'
           }`}
         >
           {card.roadmapNote}
@@ -220,12 +195,12 @@ function PriceCardItem({ card }: { card: PriceCard }) {
 
       <Link
         href={card.ctaHref}
-        className={`${card.roadmapNote ? 'mt-3' : 'mt-6'} inline-flex h-[52px] w-full items-center justify-center rounded-md px-5 font-mono text-[14px] font-medium uppercase transition-colors ${
+        className={`${card.roadmapNote ? 'mt-3' : 'mt-6'} inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[15px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           enterprise
-            ? 'bg-white text-black hover:bg-sky'
+            ? 'bg-white text-[#0e1430] hover:bg-white/90'
             : recommended
               ? 'bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]'
-              : 'border border-input bg-background text-foreground hover:border-foreground'
+              : 'border border-border bg-background text-foreground hover:bg-muted'
         }`}
       >
         {card.ctaLabel}

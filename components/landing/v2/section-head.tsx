@@ -1,22 +1,27 @@
 import { ReactNode } from 'react'
 
-/** Section opener: serif statement on the left, a short lede on the right. */
+/** Section opener: sentence-case Inter Tight heading with a short lede. Centered by default. */
 export function SectionHead({
   title,
   lede,
+  align = 'center',
   className = '',
 }: {
   title: ReactNode
   lede?: ReactNode
+  align?: 'center' | 'left'
   className?: string
 }) {
+  const centered = align === 'center'
   return (
-    <div className={`mb-10 flex flex-col gap-6 border-t border-foreground pt-6 lg:mb-14 lg:flex-row lg:items-start lg:justify-between lg:gap-10 ${className}`}>
-      <h2 className="max-w-[18ch] font-heading text-4xl font-[515] leading-[1.06] tracking-[-0.01em] text-foreground sm:text-5xl">
+    <div className={`mb-10 lg:mb-14 ${centered ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl'} ${className}`}>
+      <h2 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
         {title}
       </h2>
       {lede ? (
-        <p className="max-w-[400px] text-lg leading-relaxed text-muted-foreground lg:pt-2">{lede}</p>
+        <p className={`mt-4 text-pretty text-lg leading-relaxed text-muted-foreground ${centered ? 'mx-auto max-w-[56ch]' : 'max-w-[56ch]'}`}>
+          {lede}
+        </p>
       ) : null}
     </div>
   )

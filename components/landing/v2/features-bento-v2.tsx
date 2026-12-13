@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { SectionHead } from './section-head'
 
 const MODES = [
@@ -15,7 +16,40 @@ const STATS = [
   { label: 'Custom', value: '13.5%' },
 ]
 
-/** Six capabilities in one joined grid: 1px rules between cells, no gaps, no rounding. */
+const MORE = [
+  'Google Consent Mode v2',
+  'Google Tag Manager template',
+  'Script blocking until opt-in',
+  'Privacy policy generator',
+  'Consent analytics',
+  'Geo rules',
+  'Consent logs',
+  'Accessibility menu',
+  'Team members',
+  'Cookie scanner',
+]
+
+function Card({
+  title,
+  children,
+  visual,
+  className = '',
+}: {
+  title: string
+  children: ReactNode
+  visual: ReactNode
+  className?: string
+}) {
+  return (
+    <article className={`flex flex-col rounded-2xl border border-border bg-muted/60 p-6 text-center md:p-7 ${className}`}>
+      <h3 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+      <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-muted-foreground">{children}</p>
+      <div className="mt-6 flex flex-1 items-center justify-center md:pt-6">{visual}</div>
+    </article>
+  )
+}
+
+/** Six capabilities as light cards, each with a tiny illustration, then a pill strip of more. */
 export function FeaturesBentoV2() {
   return (
     <section id="features" className="bg-background py-20 lg:py-28">
@@ -25,92 +59,123 @@ export function FeaturesBentoV2() {
           lede="Consent modes, one hosted script, 16 languages, and an accessibility menu. Consent logs are on Pro Annual and Enterprise."
         />
 
-        <div className="grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-6">
-          {/* Compliance modes: the large teal capability surface */}
-          <article className="flex flex-col bg-teal p-6 text-white md:col-span-3 md:row-span-2 md:p-8">
-            <h3 className="font-heading text-3xl font-[515] leading-[1.1] tracking-[-0.01em] text-white">
-              Four privacy laws. One toggle each.
-            </h3>
-            <p className="mt-3 max-w-[46ch] text-white/85">
-              Modes for Canada, the EU, and California change the default copy and whether the banner waits for opt-in. Quebec Law 25 is a Pro geo rule you set. You choose how long the choice is stored. A mode is not a legal opinion.
-            </p>
-            <dl className="mt-8 border-t border-white/30 md:mt-auto">
-              {MODES.map((m) => (
-                <div key={m.law} className="flex items-baseline justify-between gap-4 border-b border-white/30 py-4">
-                  <dt className="font-mono text-sm font-medium uppercase">{m.law}</dt>
-                  <dd className="text-[15px] text-white/90">{m.where}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
+          <Card
+            className="md:col-span-3"
+            title="Four privacy laws. One toggle each."
+            visual={
+              <dl className="w-full max-w-[380px] rounded-xl bg-background p-1.5 text-left shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
+                {MODES.map((m, i) => (
+                  <div key={m.law} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2">
+                    <div>
+                      <dt className="text-sm font-medium text-foreground">{m.law}</dt>
+                      <dd className="text-xs text-muted-foreground">{m.where}</dd>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className={`relative h-5 w-9 shrink-0 rounded-full ${i === 1 ? 'bg-primary' : 'bg-border'}`}
+                    >
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm ${i === 1 ? 'right-0.5' : 'left-0.5'}`} />
+                    </span>
+                  </div>
+                ))}
+              </dl>
+            }
+          >
+            Modes for Canada, the EU, and California change the default copy and whether the banner waits for opt-in. Quebec Law 25 is a Pro geo rule you set. You choose how long the choice is stored. A mode is not a legal opinion.
+          </Card>
 
-          {/* Install: carbon card with the real snippet */}
-          <article className="flex flex-col bg-carbon p-6 text-white md:col-span-3 md:p-8">
-            <h3 className="text-2xl font-medium text-white">Paste one line. Done.</h3>
-            <p className="mt-2 max-w-[46ch] text-white/75">
-              Drop the snippet before <code className="font-mono text-sm text-sky">&lt;/body&gt;</code>. Works on WordPress, Shopify, raw HTML.
-            </p>
-            <pre
-              aria-label="Install snippet"
-              className="mt-6 overflow-x-auto border border-white/15 p-4 font-mono text-[13px] leading-relaxed text-sky md:mt-auto"
-            >
+          <Card
+            className="md:col-span-3"
+            title="Paste one line. Done."
+            visual={
+              <pre
+                aria-label="Install snippet"
+                className="w-full max-w-[420px] whitespace-pre-wrap break-all rounded-xl bg-[#0e1430] p-4 text-left font-mono text-[12.5px] leading-relaxed text-[#cfe0ff]"
+              >
 {`<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`}
-            </pre>
-          </article>
+              </pre>
+            }
+          >
+            Drop the snippet before <code className="rounded bg-background px-1 py-px font-mono text-[13px] text-foreground">&lt;/body&gt;</code>. Works on WordPress, Shopify, raw HTML.
+          </Card>
 
-          {/* Analytics: mint metric tiles, labelled as example data */}
-          <article className="flex flex-col bg-mint p-6 md:col-span-3 md:p-8">
-            <h3 className="text-2xl font-medium">See what&apos;s working.</h3>
-            <p className="mt-2 max-w-[46ch] text-muted-foreground">
-              Example only, not live customer data. Pro analytics can split accepts and rejects by country and device. There is no banner A/B test.
-            </p>
-            <dl className="mt-6 grid grid-cols-3 gap-px border border-rule bg-rule md:mt-auto">
-              {STATS.map((s) => (
-                <div key={s.label} className="bg-white p-4">
-                  <dt className="font-mono text-[11px] font-medium uppercase text-muted-foreground">{s.label}</dt>
-                  <dd className="mt-2 font-heading text-3xl font-[515] tracking-[-0.01em]">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
+          <Card
+            className="md:col-span-3"
+            title="See what's working."
+            visual={
+              <div className="w-full max-w-[420px]">
+                <dl className="grid grid-cols-3 gap-2">
+                  {STATS.map((s) => (
+                    <div key={s.label} className="rounded-xl bg-background p-3 text-left shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
+                      <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                      <dd className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-foreground">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-right font-mono text-[10px] uppercase tracking-wide text-muted-foreground">Example</p>
+              </div>
+            }
+          >
+            Example only, not live customer data. Pro analytics can split accepts and rejects by country and device. There is no banner A/B test.
+          </Card>
 
-          <article className="flex flex-col bg-white p-6 md:col-span-2 md:p-8">
-            <h3 className="text-2xl font-medium">Right banner, right region.</h3>
-            <p className="mt-2 text-muted-foreground">
-              Pro only. You write the rule, for example Quebec, the EU, or California. The banner does not detect a statute on its own.
-            </p>
-            <ul className="mt-6 font-mono text-xs uppercase md:mt-auto">
-              {['Quebec → Law 25, French', 'EU → GDPR opt-in', 'California → CCPA'].map((r) => (
-                <li key={r} className="flex items-center gap-3 border-t border-rule py-2.5">
-                  <span aria-hidden="true" className="text-registry">+</span>
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </article>
+          <Card
+            className="md:col-span-3"
+            title="Right banner, right region."
+            visual={
+              <ul className="w-full max-w-[380px] space-y-2 text-left text-sm">
+                {['Quebec → Law 25, French', 'EU → GDPR opt-in', 'California → CCPA'].map((r) => (
+                  <li key={r} className="flex items-center gap-2.5 rounded-full bg-background px-4 py-2 text-foreground shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            }
+          >
+            Pro only. You write the rule, for example Quebec, the EU, or California. The banner does not detect a statute on its own.
+          </Card>
 
-          <article className="flex flex-col bg-sky p-6 md:col-span-2 md:p-8">
-            <h3 className="text-2xl font-medium">EN, FR, plus 14 languages.</h3>
-            <p className="mt-2 text-black/75">
-              English, French, and 14 more. The banner can follow the browser language. French text alone does not satisfy Law 25.
-            </p>
-            <ul className="mt-6 grid grid-cols-8 gap-px border border-navy/20 bg-navy/20 font-mono text-[11px] font-medium md:mt-auto" aria-label="Banner languages">
-              {LANGS.map((l, i) => (
-                <li key={l} className={`py-1.5 text-center ${i < 2 ? 'bg-navy text-white' : 'bg-sky'}`}>{l}</li>
-              ))}
-            </ul>
-          </article>
+          <Card
+            className="md:col-span-3"
+            title="EN, FR, plus 14 languages."
+            visual={
+              <ul className="flex max-w-[420px] flex-wrap justify-center gap-1.5" aria-label="Banner languages">
+                {LANGS.map((l, i) => (
+                  <li
+                    key={l}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${i < 2 ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground ring-1 ring-border'}`}
+                  >
+                    {l}
+                  </li>
+                ))}
+              </ul>
+            }
+          >
+            English, French, and 14 more. The banner can follow the browser language. French text alone does not satisfy Law 25.
+          </Card>
 
-          <article className="flex flex-col bg-white p-6 md:col-span-2 md:p-8">
-            <h3 className="text-2xl font-medium">About 28 KB, loaded async.</h3>
-            <p className="mt-2 text-muted-foreground">
-              One script tag, so it does not block HTML parsing. Scripts you add stay gated by consent.
-            </p>
-            <p className="mt-6 flex items-baseline gap-1 font-heading text-[72px] font-[515] leading-none tracking-[-0.02em] md:mt-auto">
-              28<span className="font-mono text-base font-medium uppercase text-muted-foreground">kb</span>
-            </p>
-          </article>
+          <Card
+            className="md:col-span-3"
+            title="About 28 KB, loaded async."
+            visual={
+              <p className="flex items-baseline gap-1 text-[64px] font-semibold leading-none tracking-[-0.03em] text-foreground">
+                28<span className="text-lg font-medium text-muted-foreground">KB</span>
+              </p>
+            }
+          >
+            One script tag, so it does not block HTML parsing. Scripts you add stay gated by consent.
+          </Card>
         </div>
+
+        <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="More features">
+          {MORE.map((f) => (
+            <li key={f} className="rounded-full border border-border bg-background px-4 py-2 text-sm text-foreground">
+              {f}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

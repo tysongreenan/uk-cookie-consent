@@ -87,20 +87,17 @@ export function FaqV2() {
   const [openIdx, setOpenIdx] = useState(0)
 
   return (
-    <section
-      id="faq"
-      className="bg-background py-20 lg:py-28"
-    >
+    <section id="faq" className="bg-background py-20 lg:py-28">
       <StructuredData type="faq" data={FAQ_DATA} />
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
-          <div>
-            <h2 className="border-t border-foreground pt-6 font-heading text-4xl font-[515] leading-[1.06] tracking-[-0.01em] text-foreground sm:text-5xl">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
               Frequently
               <br />
               asked.
             </h2>
-            <p className="mt-3.5 max-w-[300px] text-[15.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[300px] text-[15.5px] leading-relaxed text-muted-foreground">
               Don't see yours? Email{' '}
               <Link
                 href="mailto:hi@cookie-banner.ca"
@@ -112,32 +109,40 @@ export function FaqV2() {
             </p>
           </div>
 
-          <div className="flex flex-col border-t border-foreground">
+          <div className="flex flex-col gap-2">
             {FAQ_DATA.map((item, i) => {
               const open = openIdx === i
               return (
                 <article
                   key={item.question}
-                  className={`overflow-hidden border-b border-rule ${
-                    open ? '' : ''
-                  }`}
+                  className={`overflow-hidden rounded-2xl border border-border transition-colors ${open ? 'bg-muted/60' : 'bg-background'}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenIdx(open ? -1 : i)}
-                    aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg font-medium text-foreground"
-                  >
-                    {item.question}
-                    <Plus
-                      className={`h-5 w-5 flex-none transition-transform ${
-                        open ? 'rotate-45 text-primary' : 'text-muted-foreground'
-                      }`}
-                      strokeWidth={1.75}
-                    />
-                  </button>
+                  <h3 className="text-lg">
+                    <button
+                      type="button"
+                      onClick={() => setOpenIdx(open ? -1 : i)}
+                      aria-expanded={open}
+                      aria-controls={`faq-panel-${i}`}
+                      id={`faq-btn-${i}`}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {item.question}
+                      <Plus
+                        aria-hidden="true"
+                        className={`h-5 w-5 flex-none transition-transform ${
+                          open ? 'rotate-45 text-primary' : 'text-muted-foreground'
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  </h3>
                   {open ? (
-                    <div className="max-w-[70ch] pb-6 pr-10 text-[15.5px] leading-relaxed text-muted-foreground">
+                    <div
+                      id={`faq-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`faq-btn-${i}`}
+                      className="max-w-[70ch] px-5 pb-5 pr-10 text-[15.5px] leading-relaxed text-muted-foreground"
+                    >
                       {item.answer}
                     </div>
                   ) : null}

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { SectionHead } from './section-head'
 
 const LANGUAGES = [
@@ -19,38 +20,55 @@ const LANGUAGES = [
   { code: 'FI', name: 'Suomi', sample: 'Käytämme evästeitä' },
 ] as const
 
+const POINTS = [
+  'Detects the visitor’s browser language',
+  'English and French plus 14 more',
+  'Right-to-left text supported',
+]
+
 export function LanguageSectionV2() {
   return (
-    <section
-      id="languages"
-      className="border-y border-border bg-secondary py-20 lg:py-24"
-    >
+    <section id="languages" className="bg-background py-10 lg:py-14">
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
-        <SectionHead
-          title={<>One banner,<br />16 languages.</>}
-          lede="Your cookie banner automatically detects your visitor's browser language and displays in their native tongue. No configuration needed — it just works."
-        />
-
-        <div className="grid grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-4">
-          {LANGUAGES.map((lang) => (
-            <div
-              key={lang.code}
-              className="flex flex-col gap-1 bg-background p-5 hover:bg-sky"
-            >
-              <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
-                {lang.code}
-              </span>
-              <span className="mb-1 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-                {lang.name}
-              </span>
-              <span
-                className="text-[12.5px] leading-snug text-muted-foreground"
-                dir={'rtl' in lang && lang.rtl ? 'rtl' : undefined}
-              >
-                {lang.sample}
-              </span>
+        <div className="rounded-3xl bg-[linear-gradient(120deg,#e8efff_0%,#fbeefe_50%,#fff8ec_100%)] p-6 sm:p-10 lg:p-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+            <div>
+              <SectionHead
+                align="left"
+                className="!mb-6 lg:!mb-6"
+                title={<>One banner,<br />16 languages.</>}
+                lede="Your cookie banner automatically detects your visitor's browser language and displays in their native tongue. No configuration needed — it just works."
+              />
+              <ul className="space-y-3">
+                {POINTS.map((t) => (
+                  <li key={t} className="flex items-center gap-3 text-[15px] text-foreground">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
+              {LANGUAGES.map((lang) => (
+                <div
+                  key={lang.code}
+                  className="flex flex-col gap-0.5 rounded-xl bg-white/90 p-3.5 shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]"
+                >
+                  <span className="font-mono text-[11px] tracking-wide text-muted-foreground">{lang.code}</span>
+                  <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{lang.name}</span>
+                  <span
+                    className="text-[12.5px] leading-snug text-muted-foreground"
+                    dir={'rtl' in lang && lang.rtl ? 'rtl' : undefined}
+                  >
+                    {lang.sample}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

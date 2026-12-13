@@ -28,7 +28,7 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <div className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">
+      <div className="sticky top-0 hidden h-screen w-64 shrink-0 bg-background lg:block">
         <Sidebar />
       </div>
 
@@ -41,7 +41,7 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
           if (e.target === e.currentTarget) closeMenu()
         }}
       >
-        <div className="relative h-full">
+        <div className="relative h-full bg-background shadow-xl">
           <Sidebar />
           <button
             type="button"

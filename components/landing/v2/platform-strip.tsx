@@ -82,22 +82,20 @@ export const PLATFORMS = [
 
 export function PlatformStrip() {
   return (
-    <section aria-label="Platforms supported" className="bg-background">
-      <div className="mx-auto grid max-w-[1312px] px-5 md:grid-cols-[200px_1fr] md:px-8">
-        <p className="flex items-center border-t border-rule py-5 font-mono text-xs font-medium uppercase md:border-y md:py-0">
-          Works on
-        </p>
-        <ul className="grid grid-cols-2 gap-px border-y border-rule bg-rule sm:grid-cols-3 md:grid-cols-6">
+    <section aria-label="Platforms supported" className="bg-background py-10">
+      <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-4 px-5 md:px-8">
+        <p className="text-sm text-muted-foreground">Works on</p>
+        <ul className="flex flex-wrap justify-center gap-2">
           {PLATFORMS.map((p) => (
-            <li key={p.name} className="bg-background">
+            <li key={p.name}>
               <Link
                 href={p.href}
-                className="flex h-24 flex-col items-center justify-center gap-2.5 text-sm font-medium text-foreground hover:bg-mint"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
                   {p.icon}
                 </span>
-                <span>{p.name}</span>
+                {p.name}
               </Link>
             </li>
           ))}
