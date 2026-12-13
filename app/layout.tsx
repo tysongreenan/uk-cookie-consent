@@ -1,13 +1,24 @@
 import type { Metadata } from 'next'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import { Bricolage_Grotesque } from 'next/font/google'
+import { DM_Sans, Cormorant_Garamond, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 
-const bricolage = Bricolage_Grotesque({
+// Free stand-ins for the design's licensed faces: DM Sans for UI and body,
+// Cormorant Garamond for display headings, IBM Plex Mono for labels and actions.
+const sans = DM_Sans({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-bricolage',
+  variable: '--font-sans',
+  display: 'swap',
+})
+const display = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-display',
+  display: 'swap',
+})
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 })
 import { Providers } from './providers'
@@ -166,7 +177,7 @@ export default function RootLayout({
         {/* Google Analytics removed - should be configured per-banner via banner builder */}
         {/* This prevents "Invalid domain for site key" errors when testing banners */}
       </head>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} ${bricolage.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${display.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe 

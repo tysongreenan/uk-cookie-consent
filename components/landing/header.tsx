@@ -9,6 +9,15 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { buildSignupHref, handleSignupCtaClick } from '@/lib/signup-navigation'
 
+const NAV = [
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/integrations', label: 'Integrations' },
+  { href: '/compliance', label: 'Compliance' },
+  { href: '/features', label: 'Features' },
+  { href: '/support', label: 'Support' },
+  { href: '/status', label: 'Status' },
+]
+
 export function Header() {
   const { data: session } = useSession()
   const router = useRouter()
@@ -28,10 +37,9 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-300">
-      <div className="container flex h-16 items-center justify-between px-4 sm:px-6 md:h-14">
-        {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2">
+    <header className="sticky top-0 z-40 w-full border-b border-rule bg-background">
+      <div className="mx-auto flex h-16 max-w-[1312px] items-center justify-between gap-8 px-5 md:h-20 md:px-8">
+        <Link href="/" className="flex shrink-0 items-center rounded-md">
           <Image
             src="/logos/logo.svg"
             alt="Cookie Banner Generator"
@@ -49,59 +57,32 @@ export function Header() {
             className="h-7 w-auto sm:h-8 hidden dark:block"
           />
         </Link>
-        
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex md:flex-1 md:items-center md:justify-end md:space-x-6">
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            <Link
-              href="/pricing"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/integrations"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Integrations
-            </Link>
-            <Link
-              href="/compliance"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Compliance
-            </Link>
-            <Link
-              href="/features"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Features
-            </Link>
-            <Link
-              href="/support"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Support
-            </Link>
-            <Link
-              href="/status"
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              Status
-            </Link>
+
+        <div className="hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-8">
+          <nav aria-label="Main" className="flex items-center gap-7 text-[15px] font-medium">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className="rounded-md py-1 text-foreground underline-offset-[6px] decoration-registry decoration-1 hover:underline aria-[current=page]:underline"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-          
-          <div className="flex items-center space-x-2">
+
+          <div className="flex items-center gap-3">
             {session ? (
-              <Button asChild size="sm">
+              <Button asChild>
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
             ) : (
               <>
-                <Button variant="ghost" asChild size="sm">
+                <Button variant="outline" asChild>
                   <Link href={`/auth/signin${authCallback}`}>Sign In</Link>
                 </Button>
-                <Button asChild size="sm">
+                <Button asChild>
                   <Link href={signupHref} onClick={onSignupClick}>Sign up for free</Link>
                 </Button>
               </>
@@ -109,64 +90,33 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile Menu Button */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden flex h-10 w-10 items-center justify-center rounded-lg border bg-background hover:bg-accent"
-          aria-label="Toggle menu"
+          className="flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background md:hidden"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background">
-          <nav className="container space-y-1 px-4 py-4">
-            <Link
-              href="/pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/integrations"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Integrations
-            </Link>
-            <Link
-              href="/compliance"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Compliance
-            </Link>
-            <Link
-              href="/features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Features
-            </Link>
-            <Link
-              href="/support"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Support
-            </Link>
-            <Link
-              href="/status"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-lg px-4 py-3 text-base font-medium hover:bg-accent"
-            >
-              Status
-            </Link>
-            
-            <div className="flex flex-col gap-2 pt-4">
+        <div className="border-t border-rule bg-background md:hidden">
+          <nav aria-label="Main" className="mx-auto max-w-[1312px] px-5 pb-6">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between border-b border-rule py-4 text-lg font-medium"
+              >
+                {item.label}
+                <span aria-hidden="true" className="font-mono text-sm text-registry">+</span>
+              </Link>
+            ))}
+
+            <div className="flex flex-col gap-3 pt-6">
               {session ? (
                 <Button asChild size="lg" className="w-full">
                   <Link href="/dashboard">Dashboard</Link>

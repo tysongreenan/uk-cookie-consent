@@ -18,9 +18,9 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        heading: ['var(--font-bricolage)', 'var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-geist-mono)', 'monospace'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        heading: ['var(--font-display)', 'Georgia', 'serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -64,12 +64,36 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Design-system names (DESIGN.md). Use these for brand surfaces;
+        // the shadcn roles above map onto them.
+        navy: "hsl(var(--navy))",
+        registry: "hsl(var(--registry))",
+        // Object form keeps Tailwind's default teal-*/sky-* scales intact.
+        teal: { DEFAULT: "hsl(var(--teal))" },
+        carbon: "hsl(var(--carbon))",
+        mint: "hsl(var(--mint))",
+        sky: { DEFAULT: "hsl(var(--sky))" },
+        rule: "hsl(var(--rule))",
+        steel: "hsl(var(--steel))",
       },
+      // 4px is the ceiling for controls; content cards are square (Card sets
+      // rounded-none). xl/2xl are capped so older rounded panels fall in line.
       borderRadius: {
+        "2xl": "var(--radius)",
+        xl: "var(--radius)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius)",
+        sm: "2px",
         none: "0",
+      },
+      // Depth comes from 1px rules and opposing surfaces, not shadows.
+      boxShadow: {
+        sm: "none",
+        DEFAULT: "none",
+        md: "none",
+        lg: "none",
+        xl: "none",
+        "2xl": "none",
       },
       keyframes: {
         "accordion-down": {
