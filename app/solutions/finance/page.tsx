@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/finance',
   },
-  title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-  description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance, fraud prevention, security-focused cookie management.',
+  title: 'Cookie Consent for Banks and Financial Websites (2027)',
+  description: 'Cookie consent for banks, fintech and investment platforms: which cookies need consent, how GLBA and PCI DSS fit, and which security cookies can stay on.',
   keywords: 'financial website cookies, banking gdpr compliance, fintech privacy, investment platform cookies, financial data protection',
   openGraph: {
-    title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-    description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance.',
+    title: 'Cookie Consent for Banks and Financial Websites (2027)',
+    description: 'Cookie consent for banks, fintech and investment platforms, and how GLBA and PCI DSS fit.',
     type: 'article',
   },
 }

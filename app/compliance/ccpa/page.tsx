@@ -357,7 +357,7 @@ export default function CCPACompliancePage() {
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Complete Requirements Guide (2026)
+                    Complete Requirements Guide (2027)
                   </span>
                 </h1>
 

@@ -6,13 +6,13 @@ import { Footer } from '@/components/landing/footer'
 import { ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2026',
+  title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2027',
   description:
     'UK cookie consent after the Data (Use and Access) Act 2025. What PECR still requires, which cookies can use an opt-out, and how UK GDPR differs from EU GDPR.',
   keywords:
     'uk cookie consent, uk gdpr, pecr compliance, data use and access act, ico guidance, uk privacy law, uk cookie law',
   openGraph: {
-    title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2026',
+    title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2027',
     description:
       'UK cookie consent after the Data (Use and Access) Act 2025. PECR consent rules, the new cookie exceptions, and ICO guidance.',
     type: 'article',

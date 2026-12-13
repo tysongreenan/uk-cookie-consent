@@ -429,7 +429,7 @@ export default function GTMIntegrationPage() {
                 },
                 {
                   icon: Shield,
-                  title: 'GDPR + CCPA Compliant',
+                  title: 'Modes for GDPR, CCPA and PIPEDA',
                   desc: 'Modes for Canada, the EU, and California. Pro can show a different mode to a country you pick. There is no Brazil mode. Not a Google-certified CMP.',
                 },
                 {

@@ -12,13 +12,13 @@ import { BilingualBannerToggle } from '@/components/landing/visuals/compliance/B
 import { ThreeStepAnimation } from '@/components/landing/visuals/core/ThreeStepAnimation'
 
 export const metadata: Metadata = {
-  title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2026',
+  title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2027',
   description:
     'Complete guide to Canadian cookie consent compliance. PIPEDA requirements, provincial privacy laws (Quebec Law 25, Alberta PIPA, BC PIPA), French-language support, and free banner setup.',
   keywords:
     'canada cookie consent, pipeda compliance, quebec law 25, alberta pipa, bc pipa, canadian privacy law, french language cookie banner',
   openGraph: {
-    title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2026',
+    title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2027',
     description:
       'Complete guide to Canadian cookie consent compliance. PIPEDA requirements, provincial privacy laws, and French-language support.',
     type: 'article',

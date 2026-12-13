@@ -80,7 +80,7 @@ export default function ReactIntegrationPage() {
   ]
 
   const articleData = {
-    title: "React Cookie Banner: Free Copy-Paste Example (2026)",
+    title: "React Cookie Banner: Free Copy-Paste Example (2027)",
     description:
       "Copy-paste a free React or Next.js cookie banner: one script tag, no npm install, about 28 KB gzipped. App Router, Vite, and CRA examples. GDPR and PIPEDA.",
     datePublished: "2025-01-15",

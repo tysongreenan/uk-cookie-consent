@@ -17,13 +17,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Use a fixed date for static pages so crawlers don't re-crawl unchanged content.
   // Update this date when you actually modify these pages.
   const staticDate = new Date('2026-08-22')
-  const now = new Date()
+  // Real edit dates only: a lastmod that moves on every deploy tells Google nothing
+  // and can get the whole sitemap's dates ignored.
+  let latestPostDate = staticDate
+  try {
+    for (const post of getAllPosts()) {
+      const d = new Date(post.updatedDate || post.date || '')
+      if (!isNaN(d.getTime()) && d > latestPostDate) latestPostDate = d
+    }
+  } catch {
+    // Blog unavailable: keep staticDate
+  }
 
   // Priority 1.0 - Homepage (most important)
   const homepage: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: now,
+      lastModified: new Date('2026-11-21'),
       changeFrequency: 'weekly',
       priority: 1.0,
     },
@@ -51,7 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/features`,
-      lastModified: now,
+      lastModified: new Date('2026-12-13'),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
@@ -75,7 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/features/multi-language`,
-      lastModified: now,
+      lastModified: new Date('2026-04-05'),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
@@ -115,7 +125,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: now,
+      lastModified: latestPostDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
@@ -163,7 +173,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/compare`,
-      lastModified: now,
+      lastModified: new Date('2026-10-11'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -175,19 +185,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/compare/onetrust-alternative`,
-      lastModified: now,
+      lastModified: new Date('2026-12-13'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/compare/cookieyes-alternative`,
-      lastModified: now,
+      lastModified: new Date('2026-10-11'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/compare/termly-alternative`,
-      lastModified: now,
+      lastModified: new Date('2026-10-11'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -199,7 +209,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/changelog`,
-      lastModified: now,
+      lastModified: new Date('2026-09-15'),
       changeFrequency: 'weekly',
       priority: 0.6,
     },
@@ -223,7 +233,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/roadmap`,
-      lastModified: now,
+      lastModified: new Date('2026-09-17'),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
@@ -317,7 +327,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/integrations/ai`,
-      lastModified: now,
+      lastModified: new Date('2026-10-11'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -361,7 +371,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const locationPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/locations`,
-      lastModified: now,
+      lastModified: new Date('2026-10-11'),
       changeFrequency: 'monthly',
       priority: 0.7,
     },
@@ -395,7 +405,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const legalPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: now,
+      lastModified: new Date('2026-09-21'),
       changeFrequency: 'monthly',
       priority: 0.5,
     },

@@ -23,7 +23,7 @@ import {
 import { StructuredData } from '@/components/seo/structured-data'
 
 export const metadata: Metadata = {
-  title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2026)',
+  title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
   description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. Avoid $25M fines — no coding required.',
   keywords: [
     'law 25 cookie banner',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     'loi 25 quebec',
   ],
   openGraph: {
-    title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2026)',
+    title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
     description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.',
     type: 'website',
     url: 'https://www.cookie-banner.ca/law-25-cookie-banner',

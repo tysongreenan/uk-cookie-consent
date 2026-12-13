@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2026)',
+  title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
   description:
     'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.',
   keywords: [
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     'wordpress cookie banner no plugin',
   ],
   openGraph: {
-    title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2026)',
+    title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
     description:
       'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant.',
     type: 'article',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free WordPress Cookie Banner — No Plugin Needed (2026)',
+    title: 'Free WordPress Cookie Banner — No Plugin Needed (2027)',
     description:
       'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme.',
   },

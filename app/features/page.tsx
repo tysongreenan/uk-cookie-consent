@@ -15,14 +15,14 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Cookie Banner Features — Compliance, Languages & Verification (2026)',
+  title: 'Cookie Banner Features — Compliance, Languages & Verification (2027)',
   description:
     'Explore Cookie Banner features: multi-law compliance, multi-language banners, verification tools, and everything included free or with Pro.',
   alternates: {
     canonical: 'https://www.cookie-banner.ca/features',
   },
   openGraph: {
-    title: 'Cookie Banner Features (2026)',
+    title: 'Cookie Banner Features (2027)',
     description:
       'Compliance, languages, verification, and more — free plan available, Pro for unlimited banners and hosted privacy policies.',
     type: 'website',

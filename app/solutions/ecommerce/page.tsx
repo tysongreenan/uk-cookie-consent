@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/ecommerce',
   },
-  title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-  description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization. Cart tracking, payment processors, advertising pixels.',
+  title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+  description: 'Cookie consent for online stores on Shopify, WooCommerce and Magento: cart cookies, payment processors and ad pixels, and which ones need a choice first.',
   keywords: 'ecommerce cookie consent, shopify gdpr compliance, woocommerce cookie banner, online store privacy compliance, e-commerce cookie tracking',
   openGraph: {
-    title: 'E-commerce Cookie Consent | Shopify GDPR Compliance Solution 2025',
-    description: 'Complete e-commerce cookie consent solution for online stores. Shopify, WooCommerce, Magento compliance with conversion optimization.',
+    title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
+    description: 'Cookie consent for Shopify, WooCommerce and Magento stores: cart cookies, payment processors and ad pixels.',
     type: 'article',
   },
 }

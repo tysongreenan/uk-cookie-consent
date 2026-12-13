@@ -98,7 +98,7 @@ export default function OneTrustAlternativePage() {
       <StructuredData
         type="article"
         data={{
-          title: "OneTrust Alternative 2026: Same Compliance, 99% Less Cost",
+          title: "OneTrust Alternative: Cookie Consent Free or $99 Once",
           description: "Compare OneTrust vs Cookie-Banner.ca. Enterprise-grade cookie consent without enterprise pricing. Full feature comparison, migration guide, and FAQ.",
           datePublished: "2025-06-01",
           dateModified: "2026-05-20",
@@ -153,12 +153,12 @@ export default function OneTrustAlternativePage() {
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Same Compliance, 99% Less Cost
+                    Cookie Consent Without an Enterprise Contract
                   </span>
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca delivers GDPR, CCPA, and PIPEDA compliance with a free plan or a one-time $99 Pro upgrade. Lightweight script about 28 KB gzipped. No sales calls, no enterprise contracts.
+                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca gives you a cookie banner for GDPR, CCPA and PIPEDA with a free plan or a one-time $99 Pro upgrade. Lightweight script about 28 KB gzipped. No sales calls, no enterprise contracts.
                 </p>
               </motion.div>
 
