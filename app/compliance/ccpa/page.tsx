@@ -228,7 +228,7 @@ const faqData = [
   {
     question: 'Does CCPA apply to my business?',
     answer:
-      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $28,488,750 from January 1, 2027 ($26,625,000 before), (2) buy, sell, or share personal information of 100,000 or more consumers, households, or devices, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
+      'CCPA applies to for-profit businesses that collect California residents\' personal information AND meet at least one of these thresholds: (1) annual gross revenue over $28,488,750 in the preceding calendar year (the threshold from January 1, 2027; $26,625,000 before), (2) annually buy, sell, or share the personal information of 100,000 or more consumers or households, or (3) derive 50% or more of annual revenue from selling or sharing personal information. If you meet any one of these, CCPA applies.',
   },
   {
     question: 'Do advertising cookies count as "selling" personal information?',
@@ -253,7 +253,7 @@ const faqData = [
   {
     question: 'What CCPA cookie requirements apply to small businesses?',
     answer:
-      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $28,488,750 in annual gross revenue (from January 1, 2027; $26,625,000 before), processing data of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
+      'CCPA only applies to for-profit businesses meeting at least one of three thresholds: $28,488,750 in annual gross revenue in the preceding calendar year (from January 1, 2027; $26,625,000 before), annually buying, selling, or sharing the personal information of 100,000 or more consumers or households, or earning 50% or more of revenue from selling or sharing personal information. If your business falls below all three thresholds, CCPA does not apply to you directly. However, if you use advertising cookies on a website that receives significant California traffic, you may be approaching the 100,000 consumer threshold faster than you think — CCPA counts devices, not just people.',
   },
   {
     question: 'How do I detect California visitors for CCPA cookie compliance?',

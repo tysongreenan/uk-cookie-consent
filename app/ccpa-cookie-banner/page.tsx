@@ -57,7 +57,7 @@ const faqItems = [
   },
   {
     question: "What are CCPA penalties for non-compliance?",
-    answer: "From January 1, 2027, CCPA violations can result in fines of $2,849 per unintentional violation and $8,547 per intentional violation ($2,663 and $7,988 before). The California Attorney General and the California Privacy Protection Agency (CPPA) can enforce these penalties. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $114–$855 per consumer per incident from 2027 ($107–$799 before)."
+    answer: "From January 1, 2027, CCPA fines are capped at $2,849 per violation, and $8,547 per intentional violation or violation involving consumers known to be under 16 ($2,663 and $7,988 before). The California Attorney General and the California Privacy Protection Agency (CPPA) can enforce these penalties. Consumers can also sue under § 1798.150 over a qualifying data breach of certain personal information caused by a failure to keep reasonable security, with statutory damages of $114–$855 per consumer per incident from 2027 ($107–$799 before)."
   },
   {
     question: "Does the CCPA require opt-in or opt-out consent?",
