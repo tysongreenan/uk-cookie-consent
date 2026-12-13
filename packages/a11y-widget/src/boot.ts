@@ -7,7 +7,7 @@
  * Everything is wrapped so a failure here can never affect the host page or the
  * cookie banner that loaded us.
  */
-import { applyAll } from './apply'
+import { applyAll, applyPageClasses } from './apply'
 import { HOST_ID, prefersDark, Z_HOST } from './dom'
 import { buildMenuFontStack, samplePageFontFamily } from './font'
 import panelCss from './panel.css'
@@ -55,6 +55,16 @@ function boot(): void {
   if (!cfg || !cfg.strings || !cfg.trigger) return
   window.__cbA11yBooted = true
 
+  // Saved preferences: put the CSS-only adjustments on <html> right away, so
+  // each new page doesn't render unadjusted while the DOM finishes loading.
+  // Font scaling and the JS features still wait for mount (they need styles).
+  const prefs = loadPrefs()
+  try {
+    applyPageClasses(prefs, cfg.assetsBase)
+  } catch {
+    /* mount() will try again */
+  }
+
   const mount = () => {
     if (!document.body) {
       setTimeout(mount, 50)
@@ -81,7 +91,6 @@ function boot(): void {
     host.style.setProperty('--trigger-border', cfg.trigger.colors.border)
     host.style.setProperty('--font', fontStack)
 
-    const prefs = loadPrefs()
     const ctx: Ctx = {
       cfg,
       prefs,
@@ -106,6 +115,20 @@ function boot(): void {
     const ui = mountUi(ctx)
     ui.render()
     applyAll(ctx)
+
+    // Page changes that don't reload (Turbo, Swup, Astro view transitions, React
+    // hydration recovery) can drop our host from <body> or reset <html class>.
+    // Put both back; settings were never lost, only their effects.
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => {
+        try {
+          if (!host.isConnected && document.body) document.body.appendChild(host)
+          applyPageClasses(prefs, cfg.assetsBase)
+        } catch {
+          /* ignore */
+        }
+      }).observe(document.documentElement, { childList: true, attributes: true, attributeFilter: ['class'] })
+    }
 
     if (cfg.panel.theme === 'auto' && !cfg.panel.surface) {
       try {

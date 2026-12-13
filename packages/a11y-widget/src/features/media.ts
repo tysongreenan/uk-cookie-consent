@@ -1,4 +1,5 @@
-/** Pause media, CSS/WAAPI motion, and a few known animation runtimes.
+/** Stop media, CSS/WAAPI motion, and a few known animation runtimes.
+ *  Finite animations finish (end state, content visible); loops pause.
  *  Do not set animation-duration: 0s on `body *` — that completes every
  *  animation at once (animationend storms) and tanks GSAP/Lottie/Framer sites.
  */
@@ -42,6 +43,7 @@ function cancelSlot(slot: { id: number }): void {
 
 const muteSlot = { id: 0 }
 const stopSlot = { id: 0 }
+const settleSlot = { id: 0 }
 
 export function applyMuteSounds(on: boolean): void {
   if (on) {
@@ -69,11 +71,47 @@ export function applyMuteSounds(on: boolean): void {
   }
 }
 
-function pauseWebAnimations(): void {
+/** Web Animations we paused, so turning the toggle off resumes only those. */
+const pausedAnims = new Set<Animation>()
+
+function isLoop(a: Animation): boolean {
   try {
-    document.getAnimations?.().forEach((a) => {
-      if (!ours(a) && a.playState === 'running') a.pause()
-    })
+    const t = a.effect?.getComputedTiming()
+    return !t || t.endTime === Infinity || t.iterations === Infinity
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Finite motion (fade-ins, slide-ins, CSS transitions, Framer/Motion WAAPI
+ * tweens) jumps to its end state, so content is visible and end events still
+ * fire. Loops (spinners, marquees, carousels) are paused where they are.
+ */
+function settle(a: Animation): void {
+  if (ours(a) || a.playState === 'finished' || a.playState === 'idle') return
+  try {
+    if (isLoop(a)) {
+      if (a.playState !== 'paused') {
+        a.pause()
+        pausedAnims.add(a)
+      }
+    } else {
+      a.finish()
+    }
+  } catch {
+    try {
+      a.pause()
+      pausedAnims.add(a)
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function settleWebAnimations(): void {
+  try {
+    document.getAnimations?.().forEach(settle)
   } catch {
     /* older browsers */
   }
@@ -97,6 +135,25 @@ function pauseGsap(on: boolean): void {
   }
 }
 
+let lottieFrozenByUs = false
+
+function freezeLottieWeb(on: boolean): void {
+  try {
+    const w = window as unknown as Record<string, { freeze?: () => void; unfreeze?: () => void } | undefined>
+    const lottie = w.lottie || w.bodymovin
+    if (!lottie || typeof lottie.freeze !== 'function') return
+    if (on && !lottieFrozenByUs) {
+      lottie.freeze()
+      lottieFrozenByUs = true
+    } else if (!on && lottieFrozenByUs) {
+      lottie.unfreeze?.()
+      lottieFrozenByUs = false
+    }
+  } catch {
+    /* page has no lottie-web */
+  }
+}
+
 function pauseLottie(): void {
   document.querySelectorAll('lottie-player, dotlottie-player').forEach((el) => {
     const player = el as HTMLElement & { pause?: () => void }
@@ -116,30 +173,55 @@ function pauseNow(): void {
     }
     m.removeAttribute('autoplay')
   })
-  pauseWebAnimations()
+  settleWebAnimations()
   pauseGsap(true)
   pauseLottie()
+  freezeLottieWeb(true)
 }
 
+/** New CSS animations/transitions announce themselves; WAAPI (element.animate)
+ *  does not, so a light poll catches those (Framer Motion, Motion One, GSAP's
+ *  WAAPI mode). Each run is one getAnimations() call. */
+const POLL_MS = 250
+let pollTimer: ReturnType<typeof setInterval> | null = null
+const onMotionEvent = () => schedule(settleWebAnimations, settleSlot)
+const MOTION_EVENTS = ['animationstart', 'transitionrun', 'transitionstart']
+
 export function applyStopAnimations(on: boolean): void {
+  const html = document.documentElement
+  const canSettle = typeof document.getAnimations === 'function'
+  // No getAnimations() (very old browsers): fall back to a CSS play-state pause.
+  html.classList.toggle('cb-a11y-stopAnimationsCss', on && !canSettle)
   if (on) {
     pauseNow()
     if (!stopObserver && typeof MutationObserver !== 'undefined') {
       stopObserver = new MutationObserver(() => schedule(pauseNow, stopSlot))
       stopObserver.observe(document.documentElement, { childList: true, subtree: true })
     }
+    if (canSettle && !pollTimer) {
+      for (const type of MOTION_EVENTS) document.addEventListener(type, onMotionEvent, true)
+      pollTimer = setInterval(settleWebAnimations, POLL_MS)
+    }
   } else {
     stopObserver?.disconnect()
     stopObserver = null
     cancelSlot(stopSlot)
-    pauseGsap(false)
-    try {
-      document.getAnimations?.().forEach((a) => {
-        if (a.playState === 'paused' && !ours(a)) a.play()
-      })
-    } catch {
-      /* ignore */
+    cancelSlot(settleSlot)
+    if (pollTimer) {
+      clearInterval(pollTimer)
+      pollTimer = null
+      for (const type of MOTION_EVENTS) document.removeEventListener(type, onMotionEvent, true)
     }
+    pauseGsap(false)
+    freezeLottieWeb(false)
+    pausedAnims.forEach((a) => {
+      try {
+        if (a.playState === 'paused') a.play()
+      } catch {
+        /* ignore */
+      }
+    })
+    pausedAnims.clear()
     media().forEach((m) => {
       if (pausedByUs.has(m)) {
         m.play().catch(() => {})

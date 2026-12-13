@@ -79,12 +79,15 @@ html.cb-a11y-bigCursor, html.cb-a11y-bigCursor body *${H}{cursor:${CURSOR_ARROW}
 html.cb-a11y-bigCursor body :is(a,button,[role="button"],input[type="submit"],input[type="button"],label,select,summary)${H}, html.cb-a11y-bigCursor body :is(a,button,[role="button"])${H} *{cursor:${CURSOR_HAND}!important}
 
 /* Stop animations.
-   Pause playback only. Do NOT zero animation-duration on every node — that
-   completes every running animation at once (animationend storms) and freezes
-   style recalc on GSAP/Lottie/Framer pages. ::before/::after still need a match
-   because their animations live on the pseudo, not the host. */
+   The widget settles motion in JS (media.ts): finite animations and
+   transitions jump to their end state, loops pause. A blanket CSS pause would
+   freeze fade-ins on their first frame and leave content invisible, so the
+   play-state rule is only a fallback for browsers without getAnimations().
+   Do NOT zero animation-duration/transition-duration on every node — sites
+   that wait for animationend/transitionend can hang. ::before/::after still
+   need a match because their animations live on the pseudo, not the host. */
 html.cb-a11y-stopAnimations{scroll-behavior:auto!important}
-html.cb-a11y-stopAnimations body *${H}, html.cb-a11y-stopAnimations body *${H}::before, html.cb-a11y-stopAnimations body *${H}::after{animation-play-state:paused!important}
+html.cb-a11y-stopAnimationsCss body *${H}, html.cb-a11y-stopAnimationsCss body *${H}::before, html.cb-a11y-stopAnimationsCss body *${H}::after{animation-play-state:paused!important}
 
 /* Hide images (alt text is surfaced by the widget's tooltip feature).
    Icon SVGs inside links/buttons stay: hiding them removes the only visible

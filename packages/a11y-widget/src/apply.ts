@@ -10,7 +10,7 @@ import { applyFontSize } from './features/font-size'
 import { applyMuteSounds, applyStopAnimations } from './features/media'
 import { applyImageTooltips, applyReadingGuide, applySuperFocus } from './features/pointer-aids'
 import { applyReadAloud } from './features/read-aloud'
-import type { Ctx, ToggleKey } from './types'
+import type { Ctx, Prefs, ToggleKey } from './types'
 
 const CLASS_TOGGLES: ToggleKey[] = [
   'dyslexiaFont',
@@ -43,8 +43,14 @@ function setLevelClass(prefix: string, level: number): void {
   for (let i = 1; i <= 3; i++) html.classList.toggle(`${prefix}-${i}`, level === i)
 }
 
-export function applyAll(ctx: Ctx): void {
-  const { prefs } = ctx
+/**
+ * The cheap, CSS-only part: the adjust stylesheet and the classes on <html>.
+ * Safe before <body> exists, so boot runs it as soon as the script loads and
+ * the page doesn't paint unadjusted first. Idempotent and mutation-free when
+ * nothing changed (classList.toggle with the current state is a no-op), so the
+ * navigation watchdog can call it on every <html> class change.
+ */
+export function applyPageClasses(prefs: Prefs, assetsBase: string): void {
   const html = document.documentElement
   const t = prefs.toggles
 
@@ -52,13 +58,19 @@ export function applyAll(ctx: Ctx): void {
   // so a visitor who never touches the menu never downloads any of it.
   const anythingOn =
     prefs.fontSize !== 100 || prefs.fontWeight || prefs.lineHeight || prefs.letterSpacing || Object.keys(t).some((k) => t[k as ToggleKey])
-  if (anythingOn) ensureAdjustStylesheet(ctx.cfg.assetsBase)
+  if (anythingOn) ensureAdjustStylesheet(assetsBase)
 
   for (const key of CLASS_TOGGLES) html.classList.toggle(`cb-a11y-${key}`, Boolean(t[key]))
   setLevelClass('cb-a11y-fw', prefs.fontWeight)
   setLevelClass('cb-a11y-lh', prefs.lineHeight)
   setLevelClass('cb-a11y-ls', prefs.letterSpacing)
   html.classList.toggle('cb-a11y-enlarge', prefs.fontSize > 100)
+}
+
+export function applyAll(ctx: Ctx): void {
+  const { prefs } = ctx
+  const t = prefs.toggles
+  applyPageClasses(prefs, ctx.cfg.assetsBase)
 
   safe(() => applyFontSize(prefs.fontSize))
   safe(() => applyColorFilters(ctx.root, Object.fromEntries(FILTER_KEYS.map((k) => [k, t[k as ToggleKey]]))))
