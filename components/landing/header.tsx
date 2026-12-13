@@ -37,8 +37,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-rule bg-background">
-      <div className="mx-auto flex h-16 max-w-[1312px] items-center justify-between gap-8 px-5 md:h-20 md:px-8">
+    <header className="sticky top-0 z-40 w-full px-3 pt-3">
+      <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-6 rounded-2xl border border-black/5 bg-white/95 pl-4 pr-2 shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur md:rounded-full md:pl-5">
         <Link href="/" className="flex shrink-0 items-center rounded-md">
           <Image
             src="/logos/logo.svg"
@@ -46,7 +46,7 @@ export function Header() {
             width={120}
             height={32}
             priority
-            className="h-7 w-auto sm:h-8 dark:hidden"
+            className="h-6 w-auto sm:h-7 dark:hidden"
           />
           <Image
             src="/logos/logo-dark.svg"
@@ -54,35 +54,35 @@ export function Header() {
             width={120}
             height={32}
             priority
-            className="h-7 w-auto sm:h-8 hidden dark:block"
+            className="h-6 w-auto sm:h-7 hidden dark:block"
           />
         </Link>
 
-        <div className="hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-8">
-          <nav aria-label="Main" className="flex items-center gap-7 text-[15px] font-medium">
+        <div className="hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-6">
+          <nav aria-label="Main" className="flex items-center gap-1 text-sm font-medium">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={pathname === item.href ? 'page' : undefined}
-                className="rounded-md py-1 text-foreground underline-offset-[6px] decoration-registry decoration-1 hover:underline aria-[current=page]:underline"
+                className="rounded-full px-3 py-1.5 text-foreground/75 transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {session ? (
-              <Button asChild>
+              <Button asChild size="sm" className="rounded-full">
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
             ) : (
               <>
-                <Button variant="outline" asChild>
+                <Button variant="ghost" size="sm" asChild className="rounded-full">
                   <Link href={`/auth/signin${authCallback}`}>Sign In</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild size="sm" className="rounded-full">
                   <Link href={signupHref} onClick={onSignupClick}>Sign up for free</Link>
                 </Button>
               </>
@@ -93,7 +93,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl md:hidden"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
         >
@@ -102,17 +102,17 @@ export function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-rule bg-background md:hidden">
-          <nav aria-label="Main" className="mx-auto max-w-[1312px] px-5 pb-6">
+        <div className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-white shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] md:hidden">
+          <nav aria-label="Main" className="px-5 pb-5">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between border-b border-rule py-4 text-lg font-medium"
+                className="flex items-center justify-between border-b border-border py-3.5 text-base font-medium"
               >
                 {item.label}
-                <span aria-hidden="true" className="font-mono text-sm text-registry">+</span>
+                <span aria-hidden="true" className="text-muted-foreground">→</span>
               </Link>
             ))}
 

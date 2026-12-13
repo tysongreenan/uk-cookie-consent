@@ -1,19 +1,24 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Source_Serif_4, IBM_Plex_Mono } from 'next/font/google'
+import { Inter, Inter_Tight, IBM_Plex_Mono, Caveat } from 'next/font/google'
 import './globals.css'
 
-// Free stand-ins for the design's licensed faces: DM Sans for UI and body,
-// Source Serif 4 (variable, with an optical-size axis) for display headings,
-// IBM Plex Mono for labels and actions.
-const sans = DM_Sans({
+// ToDesktop-style system (Mobbin reference): Inter for UI and body, Inter Tight
+// for headings, IBM Plex Mono for small badges, Caveat for hand-written notes.
+const sans = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
 })
-const display = Source_Serif_4({
+const display = Inter_Tight({
   subsets: ['latin'],
-  axes: ['opsz'],
+  weight: ['500', '600'],
   variable: '--font-display',
+  display: 'swap',
+})
+const hand = Caveat({
+  subsets: ['latin'],
+  weight: ['500'],
+  variable: '--font-hand',
   display: 'swap',
 })
 const mono = IBM_Plex_Mono({
@@ -178,7 +183,7 @@ export default function RootLayout({
         {/* Google Analytics removed - should be configured per-banner via banner builder */}
         {/* This prevents "Invalid domain for site key" errors when testing banners */}
       </head>
-      <body className={`${sans.variable} ${display.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${display.variable} ${mono.variable} ${hand.variable} font-sans antialiased`} suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe 

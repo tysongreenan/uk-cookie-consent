@@ -12,14 +12,12 @@
     font-weight: 400;
     letter-spacing: -0.01em;
   }
-  /* Display and section headings are set in the serif at the reference's
-     515 weight; panel headings (h3 and below) stay in the sans at medium. */
+  /* Display and section headings in Inter Tight, tight tracking (ToDesktop reference). */
   h1, h2 {
     @apply text-foreground font-heading;
-    font-weight: 515;
-    font-optical-sizing: auto;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
     text-wrap: balance;
   }
   h3, h4, h5, h6 {
@@ -200,26 +198,26 @@
     --steel: 219 17% 83%;     /* Steel Rule #ced3dc */
 
     --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
-    --primary: var(--navy);
+    --foreground: 222 47% 9%;
+    --primary: var(--registry);
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 218 70% 25%;
-    --secondary: var(--mint);
-    --secondary-foreground: 0 0% 0%;
+    --primary-hover: 233 70% 48%;
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 222 47% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
+    --card-foreground: 222 47% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
-    --muted: var(--mint);
-    --muted-foreground: 0 0% 35%; /* Quiet Gray #595959 */
-    --accent: var(--mint);
-    --accent-foreground: 0 0% 0%;
+    --popover-foreground: 222 47% 9%;
+    --muted: 220 20% 97%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 220 20% 96%;
+    --accent-foreground: 222 47% 9%;
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: var(--rule);
-    --input: var(--steel);
+    --border: 220 14% 91%;
+    --input: 220 13% 86%;
     --ring: var(--registry);
-    --radius: 4px;
+    --radius: 10px;
 
     /* Older CTA tokens, remapped so existing pages pick up the system. */
     --accent-warm: var(--registry);
