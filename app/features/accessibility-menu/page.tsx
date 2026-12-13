@@ -51,18 +51,18 @@ const GROUPS: Array<{ title: StringKey; keys: StringKey[] }> = [
 ]
 
 const POINTS = [
-  { title: 'Remembers each visitor', body: 'Settings follow the visitor from page to page on your site. They are saved in the visitor’s own browser, not on our servers.' },
+  { title: 'Remembers each visitor', body: 'Settings follow the visitor from page to page on your site. Their choices are saved in their own browser. We only count how often each tool is used.' },
   { title: 'Nothing extra to install', body: 'Turn it on in the Accessibility tab of the banner builder. The banner script you already pasted loads it.' },
   { title: 'Light on your pages', body: 'It loads after the banner, so it never holds up consent. Extra styles and the dyslexia font only download when a visitor turns something on.' },
   { title: 'English and French', body: 'The menu follows your banner’s language, including French for Quebec visitors when you use a geo rule.' },
   { title: 'Stops motion properly', body: 'Stop Animations ends fade-ins on their final frame and pauses loops, so content stays visible instead of freezing half-drawn.' },
-  { title: 'Your colours on paid plans', body: 'Free gets the full menu with the default look. Paid plans pick colours, position and which tools show, and remove “Powered by”.' },
+  { title: 'Your colours on Pro Annual', body: 'Free gets the full menu with the default look. Pro Annual and Enterprise pick colours, position and which tools show, and remove “Powered by”.' },
 ]
 
 const FAQ = [
   {
     q: 'Is the accessibility menu free?',
-    a: 'Yes. Every plan, including free, gets every tool in the menu. Paid plans can change its colours, position and tools, add a keyboard shortcut, and remove the “Powered by” link.',
+    a: 'Yes. Every plan, including free, gets every tool in the menu. Pro Annual and Enterprise can also change its colours, position and tools, add a keyboard shortcut, and remove the “Powered by” link.',
   },
   {
     q: 'Will it make my website ADA, AODA or WCAG compliant?',
