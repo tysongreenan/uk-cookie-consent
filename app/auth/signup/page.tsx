@@ -278,8 +278,8 @@ function SignUpContent() {
       <div className="flex-1 flex items-center justify-center p-5 sm:p-8 bg-white overflow-y-auto">
         <div className="w-full max-w-md space-y-5 py-4 sm:space-y-8 sm:py-8">
           <div className="text-center lg:text-left">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Create an account</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Create an account</h1>
+            <p className="mt-2 text-muted-foreground">
               {product === 'privacy'
                 ? 'You\'ll return to your privacy policy so you can copy it, then create a cookie banner.'
                 : 'Get started with your free account'}
@@ -290,7 +290,7 @@ function SignUpContent() {
             {/* Google Sign Up */}
             <Button
               variant="outline"
-              className="w-full h-12 sm:h-14 text-base font-semibold border-gray-200 hover:bg-gray-50 hover:text-gray-900 relative shadow-sm"
+              className="w-full h-12 sm:h-14 text-base font-semibold border-border hover:bg-muted hover:text-foreground relative shadow-sm"
               onClick={handleGoogleSignUp}
               disabled={isLoading || isGoogleLoading}
             >
@@ -323,10 +323,10 @@ function SignUpContent() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-200" />
+                <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-gray-500">Or use email</span>
+                <span className="bg-white px-2 text-muted-foreground">Or use email</span>
               </div>
             </div>
 
@@ -340,7 +340,7 @@ function SignUpContent() {
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <User className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="name"
                     type="text"
@@ -352,7 +352,7 @@ function SignUpContent() {
                     }}
                     autoComplete="name"
                     autoFocus
-                    className={`pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.name ? 'border-red-400' : ''}`}
+                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.name ? 'border-red-400' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.name}
@@ -364,7 +364,7 @@ function SignUpContent() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Mail className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="email"
                     type="email"
@@ -375,7 +375,7 @@ function SignUpContent() {
                       if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
                     }}
                     autoComplete="email"
-                    className={`pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.email ? 'border-red-400' : ''}`}
+                    className={`pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.email ? 'border-red-400' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-invalid={!!fieldErrors.email}
@@ -387,7 +387,7 @@ function SignUpContent() {
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Lock className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -398,7 +398,7 @@ function SignUpContent() {
                       if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                     }}
                     autoComplete="new-password"
-                    className={`pl-10 pr-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors ${fieldErrors.password ? 'border-red-400' : ''}`}
+                    className={`pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors ${fieldErrors.password ? 'border-red-400' : ''}`}
                     required
                     disabled={isLoading || isGoogleLoading}
                     aria-describedby="password-requirements"
@@ -407,14 +407,14 @@ function SignUpContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-muted-foreground"
                     disabled={isLoading || isGoogleLoading}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
-                <ul id="password-requirements" className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600 pt-1">
+                <ul id="password-requirements" className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground pt-1">
                   {passwordRules.map((rule) => (
                     <li key={rule.id} className={rule.met ? 'text-green-600' : fieldErrors.password ? 'text-red-600' : ''}>
                       {rule.met ? '✓' : '○'} {rule.label}
@@ -428,20 +428,20 @@ function SignUpContent() {
                 )}
                 {password && (
                   <div className="flex items-center space-x-2">
-                    <div className="flex-1 bg-gray-100 rounded-full h-1.5">
+                    <div className="flex-1 bg-muted rounded-full h-1.5">
                       <div
                         className={`h-1.5 rounded-full transition-all duration-300 ${getPasswordStrengthColor()}`}
                         style={{ width: `${(passwordStrength / 5) * 100}%` }}
                       />
                     </div>
-                    <span className="text-xs text-gray-500 font-medium">{getPasswordStrengthText()}</span>
+                    <span className="text-xs text-muted-foreground font-medium">{getPasswordStrengthText()}</span>
                   </div>
                 )}
               </div>
 
               <div
                 className={`flex items-start gap-3 rounded-lg border p-3 ${
-                  fieldErrors.terms || error.toLowerCase().includes('terms') ? 'border-red-300 bg-red-50' : 'border-gray-200'
+                  fieldErrors.terms || error.toLowerCase().includes('terms') ? 'border-red-300 bg-red-50' : 'border-border'
                 }`}
               >
                 <Checkbox
@@ -455,13 +455,13 @@ function SignUpContent() {
                   className="mt-0.5 size-5"
                   aria-invalid={!!fieldErrors.terms}
                 />
-                <Label htmlFor="terms" className="font-normal text-sm text-gray-600 leading-snug cursor-pointer">
+                <Label htmlFor="terms" className="font-normal text-sm text-muted-foreground leading-snug cursor-pointer">
                   I agree to the{' '}
-                  <Link href="/terms" className="text-blue-600 hover:text-blue-500" onClick={(e) => e.stopPropagation()}>
+                  <Link href="/terms" className="text-registry hover:text-registry" onClick={(e) => e.stopPropagation()}>
                     Terms of Service
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy-policy" className="text-blue-600 hover:text-blue-500" onClick={(e) => e.stopPropagation()}>
+                  <Link href="/privacy-policy" className="text-registry hover:text-registry" onClick={(e) => e.stopPropagation()}>
                     Privacy Policy
                   </Link>
                 </Label>
@@ -488,11 +488,11 @@ function SignUpContent() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{' '}
               <Link
                 href={`/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-                className="font-medium text-blue-600 hover:text-blue-500"
+                className="font-medium text-registry hover:text-registry"
               >
                 Sign in
               </Link>
@@ -506,7 +506,7 @@ function SignUpContent() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
       <SignUpContent />
     </Suspense>
   )

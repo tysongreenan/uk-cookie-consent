@@ -94,16 +94,16 @@ export default function ForgotPasswordPage() {
           <div>
             <Link
               href="/auth/signin"
-              className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-6"
+              className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
             >
               <ArrowLeft className="w-4 h-4 mr-1" />
               Back to sign in
             </Link>
 
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-3xl font-bold text-foreground tracking-tight">
               Reset your password
             </h1>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-muted-foreground">
               Enter your email address and we'll send you a reset link.
             </p>
           </div>
@@ -112,14 +112,14 @@ export default function ForgotPasswordPage() {
             <div className="space-y-6">
               <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center">
                 <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Check your email</h2>
-                <p className="text-gray-600 text-sm">
+                <h2 className="text-lg font-semibold text-foreground mb-2">Check your email</h2>
+                <p className="text-muted-foreground text-sm">
                   If an account exists for <strong>{email}</strong>, you'll receive a password reset link shortly. The link expires in 1 hour.
                 </p>
               </div>
 
               <div className="text-center space-y-3">
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Didn't receive an email? Check your spam folder or try again.
                 </p>
                 <Button
@@ -147,7 +147,7 @@ export default function ForgotPasswordPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
@@ -169,9 +169,9 @@ export default function ForgotPasswordPage() {
                 )}
               </Button>
 
-              <p className="text-center text-sm text-gray-500">
+              <p className="text-center text-sm text-muted-foreground">
                 Remember your password?{' '}
-                <Link href="/auth/signin" className="font-medium text-blue-600 hover:text-blue-500">
+                <Link href="/auth/signin" className="font-medium text-registry hover:text-registry">
                   Sign in
                 </Link>
               </p>

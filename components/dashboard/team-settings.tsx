@@ -213,13 +213,13 @@ export function TeamSettings() {
       case 'owner':
         return <Crown className="h-4 w-4 text-purple-600" />
       case 'admin':
-        return <Shield className="h-4 w-4 text-blue-600" />
+        return <Shield className="h-4 w-4 text-registry" />
       case 'editor':
         return <Edit className="h-4 w-4 text-green-600" />
       case 'viewer':
-        return <Eye className="h-4 w-4 text-gray-600" />
+        return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
-        return <Users className="h-4 w-4 text-gray-600" />
+        return <Users className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -228,13 +228,13 @@ export function TeamSettings() {
       case 'owner':
         return 'bg-purple-100 text-purple-800 border-purple-200'
       case 'admin':
-        return 'bg-blue-100 text-blue-800 border-blue-200'
+        return 'bg-sky/50 text-foreground border-sky'
       case 'editor':
         return 'bg-green-100 text-green-800 border-green-200'
       case 'viewer':
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
     }
   }
 
@@ -247,7 +247,7 @@ export function TeamSettings() {
       case 'expired':
         return <XCircle className="h-4 w-4 text-red-600" />
       default:
-        return <Clock className="h-4 w-4 text-gray-600" />
+        return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -260,7 +260,7 @@ export function TeamSettings() {
       case 'expired':
         return 'bg-red-100 text-red-800 border-red-200'
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-muted text-foreground border-border'
     }
   }
 
@@ -270,7 +270,7 @@ export function TeamSettings() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Team Settings</h1>
-            <p className="text-gray-600">Manage your workspace members and invitations</p>
+            <p className="text-muted-foreground">Manage your workspace members and invitations</p>
           </div>
         </div>
         <div className="grid gap-4">
@@ -293,7 +293,7 @@ export function TeamSettings() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Team Settings</h1>
-          <p className="text-gray-600">Manage your workspace members and invitations</p>
+          <p className="text-muted-foreground">Manage your workspace members and invitations</p>
         </div>
         <Button 
           onClick={() => setShowInviteModal(true)}
@@ -329,8 +329,8 @@ export function TeamSettings() {
         </CardHeader>
         <CardContent>
           {members.length === 0 ? (
-            <div className="text-center py-6 text-gray-500">
-              <Users className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+            <div className="text-center py-6 text-muted-foreground">
+              <Users className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm">No members loaded</p>
             </div>
           ) : (
@@ -338,15 +338,15 @@ export function TeamSettings() {
               {members.map((member) => (
               <div key={member.id} className="flex items-center justify-between p-4 border rounded-lg">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center">
-                    <span className="text-sm font-medium text-gray-600">
+                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                    <span className="text-sm font-medium text-muted-foreground">
                       {member.user.name?.charAt(0) || member.user.email.charAt(0)}
                     </span>
                   </div>
                   <div>
                     <p className="font-medium">{member.user.name || 'Unknown User'}</p>
-                    <p className="text-sm text-gray-600">{member.user.email}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-sm text-muted-foreground">{member.user.email}</p>
+                    <p className="text-xs text-muted-foreground">
                       Joined {new Date(member.joined_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -404,8 +404,8 @@ export function TeamSettings() {
         </CardHeader>
         <CardContent>
           {pendingInvitations.length === 0 ? (
-            <div className="text-center py-6 text-gray-500">
-              <UserPlus className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+            <div className="text-center py-6 text-muted-foreground">
+              <UserPlus className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm">No pending invitations</p>
               <Button
                 variant="link"
@@ -421,15 +421,15 @@ export function TeamSettings() {
               {pendingInvitations.map((invitation) => (
                 <div key={invitation.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border rounded-lg gap-3">
                   <div className="flex items-center space-x-3 min-w-0">
-                    <div className="h-10 w-10 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <UserPlus className="h-5 w-5 text-gray-600" />
+                    <div className="h-10 w-10 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                      <UserPlus className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium truncate">{invitation.email}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         Invited {new Date(invitation.created_at).toLocaleDateString()}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         Expires {new Date(invitation.expires_at).toLocaleDateString()}
                       </p>
                     </div>

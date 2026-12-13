@@ -100,8 +100,8 @@ function PrivacySignUpContent() {
           <div className="inline-flex items-center justify-center w-14 h-14 bg-[#0E768C] rounded-2xl mb-4">
             <Shield className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Privacy Manager</h1>
-          <p className="text-slate-500 mt-2">
+          <h1 className="text-2xl font-bold text-foreground">Privacy Manager</h1>
+          <p className="text-muted-foreground mt-2">
             Take control of cookie banners with our Chrome extension.
             <br />
             Set your preferences once, browse freely.
@@ -114,49 +114,49 @@ function PrivacySignUpContent() {
             { icon: Chrome, text: 'Chrome Extension' },
             { icon: Shield, text: 'Auto-manage banners' },
           ].map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-slate-200">
+            <div key={text} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-border">
               <Icon className="h-4 w-4 text-[#0E768C]" />
-              <span className="text-xs text-slate-600">{text}</span>
+              <span className="text-xs text-muted-foreground">{text}</span>
             </div>
           ))}
         </div>
 
         {/* Form */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-border p-6">
           <form onSubmit={handleSignUp} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700 block mb-1">Name</label>
+              <label className="text-sm font-medium text-foreground block mb-1">Name</label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
-                  className="w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
+                  className="w-full pl-10 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-700 block mb-1">Email</label>
+              <label className="text-sm font-medium text-foreground block mb-1">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
+                  className="w-full pl-10 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-700 block mb-1">Password</label>
+              <label className="text-sm font-medium text-foreground block mb-1">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="password"
                   value={password}
@@ -164,7 +164,7 @@ function PrivacySignUpContent() {
                   placeholder="8+ characters"
                   required
                   minLength={8}
-                  className="w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
+                  className="w-full pl-10 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0E768C]/20 focus:border-[#0E768C]"
                 />
               </div>
             </div>
@@ -174,9 +174,9 @@ function PrivacySignUpContent() {
                 type="checkbox"
                 checked={agreeToTerms}
                 onChange={(e) => setAgreeToTerms(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300"
+                className="mt-0.5 rounded border-border"
               />
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted-foreground">
                 I agree to the <Link href="/terms" className="text-[#0E768C] hover:underline">Terms of Service</Link> and <Link href="/privacy-policy" className="text-[#0E768C] hover:underline">Privacy Policy</Link>
               </span>
             </label>
@@ -204,10 +204,10 @@ function PrivacySignUpContent() {
 
         {/* Footer links */}
         <div className="text-center mt-4 space-y-2">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Already have an account? <Link href="/auth/signin" className="text-[#0E768C] font-medium hover:underline">Sign in</Link>
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted-foreground">
             Need cookie banner tools instead? <Link href="/auth/signup" className="text-[#0E768C] hover:underline">Sign up for Banner Tools</Link>
           </p>
         </div>

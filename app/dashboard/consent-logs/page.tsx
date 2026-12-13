@@ -46,7 +46,7 @@ interface Banner {
 const DECISION_BADGE: Record<string, { label: string; className: string }> = {
   accept: { label: 'Accept', className: 'bg-green-100 text-green-800' },
   reject: { label: 'Reject', className: 'bg-red-100 text-red-800' },
-  custom: { label: 'Custom', className: 'bg-blue-100 text-blue-800' },
+  custom: { label: 'Custom', className: 'bg-sky/50 text-foreground' },
 }
 
 const DECISION_TABS = ['all', 'accept', 'reject', 'custom'] as const
@@ -366,7 +366,7 @@ export default function ConsentLogsPage() {
                     {logs.map((log, i) => {
                       const badge = DECISION_BADGE[log.decision] || {
                         label: log.decision,
-                        className: 'bg-gray-100 text-gray-800',
+                        className: 'bg-muted text-foreground',
                       }
 
                       return (

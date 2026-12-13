@@ -115,26 +115,26 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
   const getRoleIcon = (role: TeamRole) => {
     switch (role) {
       case 'admin':
-        return <Shield className="h-4 w-4 text-blue-600" />
+        return <Shield className="h-4 w-4 text-registry" />
       case 'editor':
         return <Edit className="h-4 w-4 text-green-600" />
       case 'viewer':
-        return <Eye className="h-4 w-4 text-gray-600" />
+        return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
-        return <LinkIcon className="h-4 w-4 text-gray-600" />
+        return <LinkIcon className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   const getRoleBadgeColor = (role: TeamRole) => {
     switch (role) {
       case 'admin':
-        return 'bg-blue-100 text-blue-800'
+        return 'bg-sky/50 text-foreground'
       case 'editor':
         return 'bg-green-100 text-green-800'
       case 'viewer':
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
       default:
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
     }
   }
 
@@ -218,7 +218,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-muted-foreground">
                 {emailSent
                   ? 'Copy this link if they do not receive the email.'
                   : 'Email was not sent. Copy this link and share it yourself.'}
@@ -279,7 +279,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('admin')}
                     <div>
                       <div className="font-medium">Admin</div>
-                      <div className="text-xs text-gray-600">Manage team and all banners</div>
+                      <div className="text-xs text-muted-foreground">Manage team and all banners</div>
                     </div>
                   </div>
                 </SelectItem>
@@ -288,7 +288,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('editor')}
                     <div>
                       <div className="font-medium">Editor</div>
-                      <div className="text-xs text-gray-600">Create and edit banners</div>
+                      <div className="text-xs text-muted-foreground">Create and edit banners</div>
                     </div>
                   </div>
                 </SelectItem>
@@ -297,13 +297,13 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('viewer')}
                     <div>
                       <div className="font-medium">Viewer</div>
-                      <div className="text-xs text-gray-600">View banners and analytics</div>
+                      <div className="text-xs text-muted-foreground">View banners and analytics</div>
                     </div>
                   </div>
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-muted-foreground">
               {getRoleDescription(role)}
             </p>
           </div>

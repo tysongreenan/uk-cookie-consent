@@ -22,7 +22,7 @@ import type { DataAccessRequest, DSARStatus } from '@/types'
 
 const STATUS_CONFIG: Record<DSARStatus, { label: string; color: string; icon: typeof Clock }> = {
   pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
-  identity_verified: { label: 'Verified', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
+  identity_verified: { label: 'Verified', color: 'bg-sky/50 text-foreground', icon: CheckCircle },
   processing: { label: 'Processing', color: 'bg-purple-100 text-purple-800', icon: Loader2 },
   completed: { label: 'Completed', color: 'bg-green-100 text-green-800', icon: CheckCircle },
   partially_refused: { label: 'Partial', color: 'bg-orange-100 text-orange-800', icon: AlertTriangle },
@@ -285,8 +285,8 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
         </p>
 
         {/* Info box */}
-        <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 mb-5">
-          <p className="text-xs text-blue-800 dark:text-blue-300">
+        <div className="p-3 rounded-lg bg-sky/30 dark:bg-blue-950/30 border border-sky dark:border-blue-800 mb-5">
+          <p className="text-xs text-foreground dark:text-blue-300">
             <strong>Note:</strong> Our cookie banner collects only aggregate, anonymized data (total accept/reject counts). No personal information such as IP addresses, names, or emails is stored. The generated response will confirm this to the requester.
           </p>
         </div>

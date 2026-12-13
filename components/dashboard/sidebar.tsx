@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
@@ -107,29 +108,36 @@ export function Sidebar({ className }: SidebarProps) {
       <div key={item.title}>
         <div
           className={cn(
-            'flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+            'group flex items-center justify-between rounded-md text-sm transition-colors',
             level > 0 && 'ml-4',
-            isActive 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+            isActive
+              ? 'bg-background font-medium text-foreground ring-1 ring-border'
+              : 'text-muted-foreground hover:bg-background/70 hover:text-foreground'
           )}
         >
           {item.href ? (
-            <Link href={item.href} className="flex items-center space-x-3 flex-1">
-              <item.icon className="h-4 w-4" />
-              <span>{item.title}</span>
+            <Link
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              className="flex h-9 flex-1 items-center gap-3 rounded-md px-3"
+            >
+              <item.icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-registry' : 'text-muted-foreground group-hover:text-foreground')} />
+              <span className="truncate">{item.title}</span>
             </Link>
           ) : (
-            <div className="flex items-center space-x-3 flex-1">
-              <item.icon className="h-4 w-4" />
-              <span>{item.title}</span>
+            <div className="flex h-9 flex-1 items-center gap-3 px-3">
+              <item.icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{item.title}</span>
             </div>
           )}
-          
+
           {hasChildren && (
             <button
+              type="button"
               onClick={() => toggleExpanded(item.title)}
-              className="p-1 hover:bg-accent rounded"
+              aria-expanded={isExpanded}
+              aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${item.title}`}
+              className="mr-1 rounded p-1 hover:bg-muted"
             >
               {isExpanded ? (
                 <ChevronDown className="h-3 w-3" />
@@ -139,7 +147,7 @@ export function Sidebar({ className }: SidebarProps) {
             </button>
           )}
         </div>
-        
+
         {hasChildren && isExpanded && (
           <div className="mt-1 space-y-1">
             {item.children?.map(child => renderNavItem(child, level + 1))}
@@ -149,42 +157,40 @@ export function Sidebar({ className }: SidebarProps) {
     )
   }
 
+  const groupLabel = 'mb-1.5 px-3 text-xs font-medium text-muted-foreground'
+
   return (
-    <aside className={cn('w-64 bg-background border-r border-border flex flex-col', className)}>
+    <aside className={cn('flex h-full w-full flex-col border-r border-border bg-muted/60', className)}>
       {/* Logo */}
-      <div className="p-6 border-b border-border">
-        <Link href="/" className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold">CookieBanner</h1>
-            <p className="text-xs text-muted-foreground">{isPro ? <span className="text-amber-600 font-medium">Pro Dashboard</span> : 'Dashboard'}</p>
-          </div>
+      <div className="flex h-16 items-center gap-2 px-5">
+        <Link href="/" className="flex items-center rounded-md" aria-label="Cookie Banner Generator home">
+          <Image src="/logos/logo.svg" alt="" width={120} height={32} className="h-7 w-auto dark:hidden" />
+          <Image src="/logos/logo-dark.svg" alt="" width={120} height={32} className="hidden h-7 w-auto dark:block" />
         </Link>
+        {isPro && (
+          <span className="rounded-sm border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-foreground">
+            Pro
+          </span>
+        )}
       </div>
 
       {/* Workspace Switcher */}
-      <div className="px-4 py-3 border-b border-border">
+      <div className="px-3 pb-3">
         <WorkspaceSwitcher />
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-4 py-3 space-y-1">
+      <nav aria-label="Dashboard" className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
         {hasBanner && (
           <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {hasPrivacy ? 'Banner Tools' : 'Main Menu'}
-            </p>
+            <p className={groupLabel}>{hasPrivacy ? 'Banner tools' : 'Main menu'}</p>
             {navigationItems.map(item => renderNavItem(item))}
           </div>
         )}
 
         {hasBanner && (
-          <div className="space-y-0.5 pt-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Compliance
-            </p>
+          <div className="space-y-0.5">
+            <p className={groupLabel}>Compliance</p>
             {[
               { title: 'Privacy Policy', href: '/dashboard/privacy-policy', icon: FileText },
               ...(isPro ? [
@@ -196,10 +202,8 @@ export function Sidebar({ className }: SidebarProps) {
         )}
 
         {hasPrivacy && (
-          <div className="space-y-0.5 pt-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-l-2 border-[#0E768C] pl-2">
-              My Privacy
-            </p>
+          <div className="space-y-0.5">
+            <p className={groupLabel}>My privacy</p>
             {[
               { title: 'Overview', href: '/dashboard/privacy', icon: Shield },
               { title: 'Preferences', href: '/dashboard/privacy/preferences', icon: SlidersHorizontal },
@@ -209,33 +213,32 @@ export function Sidebar({ className }: SidebarProps) {
           </div>
         )}
 
-        <div className="space-y-0.5 pt-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            Support
-          </p>
+        <div className="space-y-0.5">
+          <p className={groupLabel}>Support</p>
           {getSupportItems(isPro).map(item => renderNavItem(item))}
         </div>
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-border space-y-2">
+      <div className="space-y-2 border-t border-border p-3">
         {showUpgradeCta && (
-          <Link href="/upgrade" className="flex items-center space-x-3 p-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
-            <Crown className="w-4 h-4 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold">Upgrade to Pro</p>
-              <p className="text-xs opacity-80">$99 USD/year — all features</p>
-            </div>
+          <Link
+            href="/upgrade"
+            className="block rounded-md border border-border bg-background p-3 transition-colors hover:border-registry"
+          >
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Crown className="h-4 w-4 text-registry" aria-hidden="true" />
+              Upgrade to Pro
+            </span>
+            <span className="mt-1 block text-xs text-muted-foreground">$99 USD/year, all features</span>
           </Link>
         )}
-        <Link href="/roadmap" className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50 hover:bg-muted/70 transition-colors">
-          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-            <Globe className="w-4 h-4 text-primary-foreground" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium">New Updates</p>
-            <p className="text-xs text-muted-foreground">See our roadmap</p>
-          </div>
+        <Link
+          href="/roadmap"
+          className="flex h-9 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+        >
+          <Globe className="h-4 w-4" aria-hidden="true" />
+          What&apos;s new
         </Link>
       </div>
     </aside>

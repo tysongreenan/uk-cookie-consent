@@ -154,13 +154,13 @@ export function WorkspaceSwitcher() {
       case 'owner':
         return <Crown className="h-4 w-4 text-yellow-600" />
       case 'admin':
-        return <Building2 className="h-4 w-4 text-blue-600" />
+        return <Building2 className="h-4 w-4 text-registry" />
       case 'editor':
         return <Edit className="h-4 w-4 text-green-600" />
       case 'viewer':
-        return <Eye className="h-4 w-4 text-gray-600" />
+        return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
-        return <Users className="h-4 w-4 text-gray-600" />
+        return <Users className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -169,13 +169,13 @@ export function WorkspaceSwitcher() {
       case 'owner':
         return 'bg-yellow-100 text-yellow-800'
       case 'admin':
-        return 'bg-blue-100 text-blue-800'
+        return 'bg-sky/50 text-foreground'
       case 'editor':
         return 'bg-green-100 text-green-800'
       case 'viewer':
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
       default:
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
     }
   }
 

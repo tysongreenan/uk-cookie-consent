@@ -131,10 +131,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (loading || isAuthLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading invitation...</p>
+          <p className="text-muted-foreground">Loading invitation...</p>
         </div>
       </div>
     )
@@ -142,7 +142,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
@@ -161,7 +161,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
@@ -175,7 +175,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
             <Button onClick={() => router.push('/dashboard')} className="w-full">
               Go to Dashboard
             </Button>
-            <p className="text-xs text-gray-400 text-center mt-2">Redirecting automatically...</p>
+            <p className="text-xs text-muted-foreground text-center mt-2">Redirecting automatically...</p>
           </CardContent>
         </Card>
       </div>
@@ -184,7 +184,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
 
   if (!invitation) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
@@ -202,10 +202,10 @@ export default function InvitePage({ params }: { params: { token: string } }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-muted flex items-center justify-center p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <Users className="h-12 w-12 text-blue-500 mx-auto mb-4" />
+          <Users className="h-12 w-12 text-registry mx-auto mb-4" />
           <CardTitle className="text-2xl">Workspace Invitation</CardTitle>
           <CardDescription>
             You&apos;ve been invited to join a workspace
@@ -213,15 +213,15 @@ export default function InvitePage({ params }: { params: { token: string } }) {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Workspace Info */}
-          <div className="bg-blue-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-blue-900 mb-2">Workspace Details</h3>
-            <p className="text-blue-800">
+          <div className="bg-sky/30 p-4 rounded-lg">
+            <h3 className="font-semibold text-foreground mb-2">Workspace Details</h3>
+            <p className="text-foreground">
               <strong>Workspace:</strong> {invitation.Team?.name || 'Unknown Workspace'}
             </p>
-            <p className="text-blue-800">
+            <p className="text-foreground">
               <strong>Invited by:</strong> {invitation.InvitedBy?.name || invitation.InvitedBy?.email || 'Unknown'}
             </p>
-            <p className="text-blue-800">
+            <p className="text-foreground">
               <strong>Your role:</strong> {invitation.role}
             </p>
           </div>
@@ -262,7 +262,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
               </div>
             ) : invitation.status !== 'pending' ? (
               <div className="text-center">
-                <p className="text-gray-600 mb-4">This invitation has already been processed.</p>
+                <p className="text-muted-foreground mb-4">This invitation has already been processed.</p>
                 <Button onClick={() => router.push('/')} variant="outline" className="w-full">
                   Go to Homepage
                 </Button>
@@ -286,7 +286,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
               </div>
             ) : !isAuthenticated ? (
               <div className="space-y-3">
-                <p className="text-sm text-gray-600 text-center">
+                <p className="text-sm text-muted-foreground text-center">
                   You need to sign in to accept this invitation.
                 </p>
                 <Button
@@ -332,7 +332,7 @@ export default function InvitePage({ params }: { params: { token: string } }) {
           </div>
 
           {/* Info */}
-          <div className="text-xs text-gray-500 text-center">
+          <div className="text-xs text-muted-foreground text-center">
             By accepting this invitation, you&apos;ll gain access to collaborate on banners and projects in this workspace.
           </div>
         </CardContent>

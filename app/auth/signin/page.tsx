@@ -172,8 +172,8 @@ function SignInContent() {
       <div className="flex-1 flex items-center justify-center p-8 bg-white">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center lg:text-left">
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome back</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="text-3xl font-bold text-foreground tracking-tight">Welcome back</h1>
+            <p className="mt-2 text-muted-foreground">
               Enter your details to access your account
             </p>
           </div>
@@ -182,7 +182,7 @@ function SignInContent() {
             {/* Google Sign In */}
             <Button
               variant="outline"
-              className="w-full h-12 font-medium border-gray-200 hover:bg-gray-50 hover:text-gray-900 relative"
+              className="w-full h-12 font-medium border-border hover:bg-muted hover:text-foreground relative"
               onClick={handleGoogleSignIn}
               disabled={isLoading || isGoogleLoading}
             >
@@ -215,10 +215,10 @@ function SignInContent() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-200" />
+                <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-sm uppercase">
-                <span className="bg-white px-2 text-gray-500">Or continue with email</span>
+                <span className="bg-white px-2 text-muted-foreground">Or continue with email</span>
               </div>
             </div>
 
@@ -232,14 +232,14 @@ function SignInContent() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Mail className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
+                    className="pl-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />
@@ -251,27 +251,27 @@ function SignInContent() {
                   <Label htmlFor="password">Password</Label>
                   <Link 
                     href="/auth/forgot-password" 
-                    className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                    className="text-sm font-medium text-registry hover:text-registry"
                   >
                     Forgot password?
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                  <Lock className="absolute left-3 top-3 text-muted-foreground w-5 h-5" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 h-11 bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
+                    className="pl-10 pr-10 h-11 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:bg-white transition-colors"
                     required
                     disabled={isLoading || isGoogleLoading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-muted-foreground"
                     disabled={isLoading || isGoogleLoading}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -286,7 +286,7 @@ function SignInContent() {
                   onCheckedChange={setRememberMe}
                   disabled={isLoading || isGoogleLoading}
                 />
-                <Label htmlFor="remember-me" className="font-normal text-gray-600">
+                <Label htmlFor="remember-me" className="font-normal text-muted-foreground">
                   Remember for 30 days
                 </Label>
               </div>
@@ -307,7 +307,7 @@ function SignInContent() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?
             </p>
             <Button variant="outline" className="w-full h-11 font-medium" asChild>
@@ -322,7 +322,7 @@ function SignInContent() {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
       <SignInContent />
     </Suspense>
   )

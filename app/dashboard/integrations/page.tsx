@@ -205,7 +205,7 @@ export default function IntegrationsPage() {
           {banners.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center">
-                <BarChart3 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-semibold mb-2">No Banners Found</h3>
                 <p className="text-muted-foreground">
                   Create a banner first to configure Google Analytics integration.
@@ -218,8 +218,8 @@ export default function IntegrationsPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-100 rounded-lg">
-                        <BarChart3 className="w-6 h-6 text-blue-600" />
+                      <div className="p-2 bg-sky/50 rounded-lg">
+                        <BarChart3 className="w-6 h-6 text-registry" />
                       </div>
                       <div>
                         <CardTitle className="flex items-center gap-2">

@@ -27,8 +27,8 @@ function ResetPasswordContent() {
       <div className="flex-1 flex items-center justify-center p-8 bg-white">
         <div className="w-full max-w-md space-y-6 text-center">
           <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Invalid reset link</h2>
-            <p className="text-gray-600 text-sm">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Invalid reset link</h2>
+            <p className="text-muted-foreground text-sm">
               This password reset link is invalid or has expired. Please request a new one.
             </p>
           </div>
@@ -84,16 +84,16 @@ function ResetPasswordContent() {
         <div>
           <Link
             href="/auth/signin"
-            className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-6"
+            className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
             Back to sign in
           </Link>
 
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Choose a new password
           </h1>
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-muted-foreground">
             Enter your new password below. Make it strong and unique.
           </p>
         </div>
@@ -102,8 +102,8 @@ function ResetPasswordContent() {
           <div className="space-y-6">
             <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center">
               <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Password updated</h2>
-              <p className="text-gray-600 text-sm">
+              <h2 className="text-lg font-semibold text-foreground mb-2">Password updated</h2>
+              <p className="text-muted-foreground text-sm">
                 Your password has been reset successfully. You can now sign in with your new password.
               </p>
             </div>
@@ -122,7 +122,7 @@ function ResetPasswordContent() {
             <div className="space-y-2">
               <Label htmlFor="password">New password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -136,7 +136,7 @@ function ResetPasswordContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -147,7 +147,7 @@ function ResetPasswordContent() {
             <div className="space-y-2">
               <Label htmlFor="confirm-password">Confirm new password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="confirm-password"
                   type={showPassword ? 'text' : 'password'}
@@ -160,7 +160,7 @@ function ResetPasswordContent() {
               </div>
             </div>
 
-            <div className="text-xs text-gray-500 space-y-1">
+            <div className="text-xs text-muted-foreground space-y-1">
               <p className={password.length >= 8 ? 'text-green-600' : ''}>
                 {password.length >= 8 ? '✓' : '○'} At least 8 characters
               </p>
@@ -243,7 +243,7 @@ export default function ResetPasswordPage() {
       {/* Right Side - Form */}
       <Suspense fallback={
         <div className="flex-1 flex items-center justify-center p-8 bg-white">
-          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
         </div>
       }>
         <ResetPasswordContent />
