@@ -6,7 +6,7 @@ export function BuilderHeader() {
       aria-label="Banner builder introduction"
     >
       <div className="container mx-auto max-w-[1320px] px-6 pb-10 text-center">
-        <h2 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
+        <h2 className="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
           Build your first cookie banner in 60 seconds.
         </h2>
         <p className="mx-auto mt-4 max-w-[520px] text-base leading-relaxed text-muted-foreground">

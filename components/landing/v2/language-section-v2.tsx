@@ -30,7 +30,7 @@ export function LanguageSectionV2() {
   return (
     <section id="languages" className="bg-background py-10 lg:py-14">
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
-        <div className="rounded-3xl bg-[linear-gradient(120deg,#e8efff_0%,#fbeefe_50%,#fff8ec_100%)] p-6 sm:p-10 lg:p-14">
+        <div className="rounded-3xl bg-[linear-gradient(120deg,#e3f2f4_0%,#eef7f2_50%,#fdf8ef_100%)] p-6 sm:p-10 lg:p-14">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
             <div>
               <SectionHead

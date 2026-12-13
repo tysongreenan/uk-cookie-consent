@@ -28,7 +28,7 @@ export function HeroV2() {
   }
 
   return (
-    <section className="relative -mt-[68px] overflow-hidden bg-[linear-gradient(180deg,#1b38d4_0%,#3463ee_28%,#8fbcff_58%,#dcecff_78%,#ffffff_100%)]">
+    <section className="relative -mt-[68px] overflow-hidden bg-[linear-gradient(180deg,#143c46_0%,#176576_30%,#3f8f9e_48%,#bfe0e6_64%,#eef7f8_80%,#ffffff_100%)]">
       {/* Faint frame lines, as on the reference */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
         <div className="absolute inset-x-[max(16px,calc(50%-600px))] bottom-40 top-24 rounded-[28px] border border-white/15" />
@@ -36,12 +36,12 @@ export function HeroV2() {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-5 pt-[124px] text-center md:px-8 md:pt-[148px]">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wide text-white">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.03em] text-white">
           <span className="h-1.5 w-1.5 rounded-full bg-[#7CF0B1]" aria-hidden="true" />
           Built in Canada · 16 banner languages
         </p>
 
-        <h1 className="mx-auto mt-6 max-w-[21ch] text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl lg:text-[64px]">
+        <h1 className="mx-auto mt-6 max-w-[21ch] text-[40px] font-medium leading-[1.08] tracking-[-0.015em] text-white sm:text-6xl lg:text-[74px]">
           Free Cookie Banner Generator for Canada.
         </h1>
 
@@ -56,7 +56,7 @@ export function HeroV2() {
 
         <form
           onSubmit={handleSubmit}
-          className="mx-auto mt-8 flex max-w-[560px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_40px_-12px_rgba(10,25,90,0.45)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
+          className="mx-auto mt-8 flex max-w-[560px] flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_40px_-12px_rgba(8,45,55,0.45)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
         >
           <input
             type="text"
@@ -70,7 +70,7 @@ export function HeroV2() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 text-[15px] font-medium text-white transition-colors hover:bg-[hsl(var(--primary-hover))] disabled:opacity-60 sm:rounded-full"
+            className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-white shadow-cta transition-colors hover:bg-[hsl(var(--primary-hover))] disabled:opacity-60"
           >
             {submitting ? 'Loading…' : 'Build my banner — free'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -93,7 +93,7 @@ export function HeroV2() {
         <div className="relative z-10 -mt-7 flex flex-col items-center">
           <nav
             aria-label="Install guides"
-            className="flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#0e1430]/95 p-2 shadow-[0_18px_40px_-16px_rgba(10,20,60,0.6)]"
+            className="flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#0f2a31]/95 p-2 shadow-[0_18px_40px_-16px_rgba(8,40,48,0.6)]"
           >
             {PLATFORMS.map((p) => (
               <Link
@@ -101,7 +101,7 @@ export function HeroV2() {
                 href={p.href}
                 title={`Install on ${p.name}`}
                 aria-label={`Install on ${p.name}`}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#0e1430] transition-transform hover:-translate-y-0.5 [&_svg]:h-5 [&_svg]:w-5"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#0f2a31] transition-transform hover:-translate-y-0.5 [&_svg]:h-5 [&_svg]:w-5"
               >
                 {p.icon}
               </Link>
@@ -138,7 +138,7 @@ function Note({
   arrow: 'left' | 'right'
 }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute z-20 hidden w-40 font-hand text-[22px] leading-tight text-[#0e1a4a] min-[1380px]:block ${className}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute z-20 hidden w-40 font-hand text-[22px] leading-tight text-[#12343d] min-[1380px]:block ${className}`}>
       {children}
       <svg
         viewBox="0 0 80 40"
@@ -201,7 +201,7 @@ function BuilderWindow() {
   const copy = COPY[law]
 
   return (
-    <figure className="relative overflow-hidden rounded-2xl border border-white/60 bg-white text-left shadow-[0_40px_80px_-30px_rgba(10,25,90,0.55)]">
+    <figure className="relative overflow-hidden rounded-3xl border border-white/60 bg-white p-0 text-left shadow-[0_40px_80px_-30px_rgba(8,45,55,0.55)]">
       <figcaption className="sr-only">Example of the cookie banner builder</figcaption>
 
       {/* Window chrome */}
@@ -288,16 +288,16 @@ function BuilderWindow() {
         </div>
 
         {/* Live preview */}
-        <div className="relative min-h-[300px] bg-[#eef2f8] p-4 md:min-h-[360px] md:p-6">
+        <div className="relative min-h-[300px] bg-[#eef4f5] p-4 md:min-h-[360px] md:p-6">
           <div aria-hidden="true" className="space-y-3 rounded-xl bg-white p-4">
-            <div className="h-3 w-24 rounded-full bg-[#dfe5ef]" />
-            <div className="h-6 w-3/4 rounded-md bg-[#e8edf5]" />
-            <div className="h-3 w-full rounded-full bg-[#eef2f8]" />
-            <div className="h-3 w-5/6 rounded-full bg-[#eef2f8]" />
+            <div className="h-3 w-24 rounded-full bg-[#dde8ea]" />
+            <div className="h-6 w-3/4 rounded-md bg-[#e6eff0]" />
+            <div className="h-3 w-full rounded-full bg-[#eef4f5]" />
+            <div className="h-3 w-5/6 rounded-full bg-[#eef4f5]" />
             <div className="grid grid-cols-3 gap-2 pt-2">
-              <div className="h-14 rounded-lg bg-[#eef2f8]" />
-              <div className="h-14 rounded-lg bg-[#eef2f8]" />
-              <div className="h-14 rounded-lg bg-[#eef2f8]" />
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
+              <div className="h-14 rounded-lg bg-[#eef4f5]" />
             </div>
           </div>
 

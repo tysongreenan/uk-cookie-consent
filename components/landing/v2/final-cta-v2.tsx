@@ -3,10 +3,10 @@ import Link from 'next/link'
 export function FinalCtaV2() {
   return (
     <section className="bg-background px-5 pb-20 pt-10 md:px-8 lg:pb-28">
-      <div className="mx-auto max-w-[1312px] overflow-hidden rounded-3xl bg-[#0e1430] text-white">
+      <div className="mx-auto max-w-[1312px] overflow-hidden rounded-3xl bg-[#0f2a31] text-white">
         <div className="grid items-center gap-10 p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:p-14">
           <div>
-            <h2 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-white sm:text-5xl">
+            <h2 className="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-white sm:text-5xl">
               Stop renting compliance. Build it once, in 5&nbsp;minutes.
             </h2>
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-white/75">

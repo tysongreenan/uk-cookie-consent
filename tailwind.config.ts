@@ -80,21 +80,22 @@ const config: Config = {
       // 4px is the ceiling for controls; content cards are square (Card sets
       // rounded-none). xl/2xl are capped so older rounded panels fall in line.
       borderRadius: {
-        "2xl": "var(--radius)",
-        xl: "var(--radius)",
+        "3xl": "32px",
+        "2xl": "24px",
+        xl: "20px",
         lg: "var(--radius)",
-        md: "var(--radius)",
-        sm: "2px",
+        md: "6px",
+        sm: "4px",
         none: "0",
       },
-      // Depth comes from 1px rules and opposing surfaces, not shadows.
       boxShadow: {
-        sm: "none",
-        DEFAULT: "none",
-        md: "none",
-        lg: "none",
-        xl: "none",
-        "2xl": "none",
+        // ToDesktop elevation: near-invisible, layered
+        sm: "rgba(0,0,0,0.02) 0px 6px 6px -3px, rgba(0,0,0,0.02) 0px 3px 3px -1.5px, rgba(0,0,0,0.03) 0px 1px 1px -0.5px, rgba(0,0,0,0.04) 0px 12px 12px -3px",
+        md: "rgba(0,0,0,0.04) 0px 12px 12px -3px, rgba(0,0,0,0.02) 0px 6px 6px -3px, rgba(0,0,0,0.02) 0px 3px 3px -1.5px, rgba(0,0,0,0.03) 0px 1px 1px -0.5px, rgba(0,0,0,0.04) 0px 0px 0px 1px",
+        lg: "rgba(0,0,0,0.08) 0px 12px 24px -3px, rgba(0,0,0,0.04) 0px 6px 6px -3px, rgba(0,0,0,0.04) 0px 3px 3px -1.5px, rgba(0,0,0,0.03) 0px 1px 1px -0.5px",
+        xl: "rgba(0,0,0,0.04) 0px 24px 32px -3px, rgba(0,0,0,0.06) 0px 12px 24px -3px, rgba(0,0,0,0.04) 0px 6px 6px -3px, rgba(0,0,0,0.04) 0px 3px 3px -1.5px, rgba(0,0,0,0.03) 0px 1px 1px -0.5px",
+        float: "rgba(0,0,0,0.06) 0px 12px 12px -3px, rgba(0,0,0,0.04) 0px 6px 6px -3px, rgba(0,0,0,0.02) 0px 3px 3px -1.5px, rgba(0,0,0,0.03) 0px 1px 1px -0.5px",
+        cta: "rgba(255,255,255,0.12) 0px 1px 2px -0.5px inset, rgba(255,255,255,0.16) 0px 0.5px 0.5px 0px inset, rgba(255,255,255,0.16) 0px 8px 24px -4px inset",
       },
       keyframes: {
         "accordion-down": {

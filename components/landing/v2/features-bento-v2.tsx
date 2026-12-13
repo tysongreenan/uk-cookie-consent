@@ -42,7 +42,7 @@ function Card({
 }) {
   return (
     <article className={`flex flex-col rounded-2xl border border-border bg-muted/60 p-6 text-center md:p-7 ${className}`}>
-      <h3 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+      <h3 className="text-xl font-medium tracking-[-0.015em] text-foreground">{title}</h3>
       <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-muted-foreground">{children}</p>
       <div className="mt-6 flex flex-1 items-center justify-center md:pt-6">{visual}</div>
     </article>
@@ -91,7 +91,7 @@ export function FeaturesBentoV2() {
             visual={
               <pre
                 aria-label="Install snippet"
-                className="w-full max-w-[420px] whitespace-pre-wrap break-all rounded-xl bg-[#0e1430] p-4 text-left font-mono text-[12.5px] leading-relaxed text-[#cfe0ff]"
+                className="w-full max-w-[420px] whitespace-pre-wrap break-all rounded-xl bg-[#0f2a31] p-4 text-left font-mono text-[12.5px] leading-relaxed text-[#cfe0ff]"
               >
 {`<script src="https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID" async></script>`}
               </pre>
@@ -109,7 +109,7 @@ export function FeaturesBentoV2() {
                   {STATS.map((s) => (
                     <div key={s.label} className="rounded-xl bg-background p-3 text-left shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)]">
                       <dt className="text-xs text-muted-foreground">{s.label}</dt>
-                      <dd className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-foreground">{s.value}</dd>
+                      <dd className="mt-1 text-2xl font-semibold tracking-[-0.015em] text-foreground">{s.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -160,7 +160,7 @@ export function FeaturesBentoV2() {
             className="md:col-span-3"
             title="About 28 KB, loaded async."
             visual={
-              <p className="flex items-baseline gap-1 text-[64px] font-semibold leading-none tracking-[-0.03em] text-foreground">
+              <p className="flex items-baseline gap-1 text-[64px] font-semibold leading-none tracking-[-0.015em] text-foreground">
                 28<span className="text-lg font-medium text-muted-foreground">KB</span>
               </p>
             }

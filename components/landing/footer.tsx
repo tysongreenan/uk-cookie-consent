@@ -28,50 +28,50 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
           {/* Product & Tools */}
           <div>
-            <h3 className="mb-4 text-sm font-normal text-muted-foreground">Product & Tools</h3>
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Product & Tools</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="/dashboard" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/dashboard" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Dashboard
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/builder" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/dashboard/builder" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Banner Builder
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/analytics" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/dashboard/analytics" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Analytics
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/integrations" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/dashboard/integrations" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Integrations
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/features" className="text-muted-foreground transition-colors hover:text-foreground">
                   Features
                 </Link>
               </li>
               <li>
-                <Link href="/tools" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/tools" className="text-muted-foreground transition-colors hover:text-foreground">
                   Free Tools
                 </Link>
               </li>
               <li>
-                <Link href="/tools/cookie-scanner" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/tools/cookie-scanner" className="text-muted-foreground transition-colors hover:text-foreground">
                   Cookie Scanner
                 </Link>
               </li>
               <li>
-                <Link href="/tools/privacy-policy" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/tools/privacy-policy" className="text-muted-foreground transition-colors hover:text-foreground">
                   Privacy Policy Generator
                 </Link>
               </li>
               <li>
-                <Link href="/demo" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/demo" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Live Demo
                 </Link>
               </li>
@@ -80,50 +80,50 @@ export function Footer() {
 
           {/* Compliance & Legal */}
           <div>
-            <h3 className="mb-4 text-sm font-normal text-muted-foreground">Compliance & Legal</h3>
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Compliance & Legal</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="/compliance" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/compliance" className="text-muted-foreground transition-colors hover:text-foreground">
                   Compliance Overview
                 </Link>
               </li>
               <li>
-                <Link href="/compliance/gdpr" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/compliance/gdpr" className="text-muted-foreground transition-colors hover:text-foreground">
                   GDPR Compliance
                 </Link>
               </li>
               <li>
-                <Link href="/compliance/pipeda" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/compliance/pipeda" className="text-muted-foreground transition-colors hover:text-foreground">
                   PIPEDA Compliance
                 </Link>
               </li>
               <li>
-                <Link href="/compliance/ccpa" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/compliance/ccpa" className="text-muted-foreground transition-colors hover:text-foreground">
                   CCPA Compliance
                 </Link>
               </li>
               <li>
-                <Link href="/locations/canada" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/locations/canada" className="text-muted-foreground transition-colors hover:text-foreground">
                   Canada Privacy Laws
                 </Link>
               </li>
               <li>
-                <Link href="/locations/eu" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/locations/eu" className="text-muted-foreground transition-colors hover:text-foreground">
                   EU Privacy Laws
                 </Link>
               </li>
               <li>
-                <Link href="/locations/us" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/locations/us" className="text-muted-foreground transition-colors hover:text-foreground">
                   US Privacy Laws
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/privacy-policy" className="text-muted-foreground transition-colors hover:text-foreground">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/terms" className="text-muted-foreground transition-colors hover:text-foreground">
                   Terms of Service
                 </Link>
               </li>
@@ -132,45 +132,45 @@ export function Footer() {
 
           {/* Integrations */}
           <div>
-            <h3 className="mb-4 text-sm font-normal text-muted-foreground">Integrations</h3>
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Integrations</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="/integrations" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations" className="text-muted-foreground transition-colors hover:text-foreground">
                   All Platforms
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/wordpress" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/wordpress" className="text-muted-foreground transition-colors hover:text-foreground">
                   WordPress
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/shopify" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/shopify" className="text-muted-foreground transition-colors hover:text-foreground">
                   Shopify
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/squarespace" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/squarespace" className="text-muted-foreground transition-colors hover:text-foreground">
                   Squarespace
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/wix" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/wix" className="text-muted-foreground transition-colors hover:text-foreground">
                   Wix
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/react" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/react" className="text-muted-foreground transition-colors hover:text-foreground">
                   React
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/google-tag-manager" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/google-tag-manager" className="text-muted-foreground transition-colors hover:text-foreground">
                   Google Tag Manager
                 </Link>
               </li>
               <li>
-                <Link href="/integrations/ai" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/integrations/ai" className="text-muted-foreground transition-colors hover:text-foreground">
                   Set up with AI
                 </Link>
               </li>
@@ -179,35 +179,35 @@ export function Footer() {
 
           {/* Solutions */}
           <div>
-            <h3 className="mb-4 text-sm font-normal text-muted-foreground">Solutions</h3>
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Solutions</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="/solutions/ecommerce" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/solutions/ecommerce" className="text-muted-foreground transition-colors hover:text-foreground">
                   E-commerce
                 </Link>
               </li>
               <li>
-                <Link href="/solutions/saas" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/solutions/saas" className="text-muted-foreground transition-colors hover:text-foreground">
                   SaaS Platforms
                 </Link>
               </li>
               <li>
-                <Link href="/solutions/healthcare" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/solutions/healthcare" className="text-muted-foreground transition-colors hover:text-foreground">
                   Healthcare
                 </Link>
               </li>
               <li>
-                <Link href="/solutions/finance" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/solutions/finance" className="text-muted-foreground transition-colors hover:text-foreground">
                   Finance
                 </Link>
               </li>
               <li>
-                <Link href="/solutions/education" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/solutions/education" className="text-muted-foreground transition-colors hover:text-foreground">
                   Education
                 </Link>
               </li>
               <li>
-                <Link href="/compare/cookiebot-alternative" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/compare/cookiebot-alternative" className="text-muted-foreground transition-colors hover:text-foreground">
                   Cookiebot Alternative
                 </Link>
               </li>
@@ -216,45 +216,45 @@ export function Footer() {
 
           {/* Company & Support */}
           <div>
-            <h3 className="mb-4 text-sm font-normal text-muted-foreground">Company & Support</h3>
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Company & Support</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="/about" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/about" className="text-muted-foreground transition-colors hover:text-foreground">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/blog" className="text-muted-foreground transition-colors hover:text-foreground">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/help" className="text-muted-foreground transition-colors hover:text-foreground">
                   Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/docs" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/docs" className="text-muted-foreground transition-colors hover:text-foreground">
                   Documentation
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/support" className="text-muted-foreground transition-colors hover:text-foreground">
                   Support
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/pricing" className="text-muted-foreground transition-colors hover:text-foreground">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/roadmap" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/roadmap" className="text-muted-foreground transition-colors hover:text-foreground">
                   Roadmap
                 </Link>
               </li>
               <li>
-                <Link href="/upgrade" rel="nofollow" className="text-foreground/85 transition-colors hover:text-primary">
+                <Link href="/upgrade" rel="nofollow" className="text-muted-foreground transition-colors hover:text-foreground">
                   Upgrade
                 </Link>
               </li>

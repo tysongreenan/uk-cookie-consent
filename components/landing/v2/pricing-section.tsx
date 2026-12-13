@@ -122,7 +122,7 @@ function PriceCardItem({ card }: { card: PriceCard }) {
   const recommended = card.recommended
 
   const cardClass = enterprise
-    ? 'border-[#0e1430] bg-[#0e1430] text-white'
+    ? 'border-[#0f2a31] bg-[#0f2a31] text-white'
     : recommended
       ? 'border-primary bg-background shadow-[0_10px_30px_-15px_rgba(15,23,60,0.25)] ring-2 ring-primary/30'
       : 'border-border bg-muted/60'
@@ -139,7 +139,7 @@ function PriceCardItem({ card }: { card: PriceCard }) {
       </span>
       <div className="mt-3 flex flex-wrap items-baseline gap-1.5">
         <span
-          className={`font-heading font-semibold leading-none tracking-[-0.03em] ${
+          className={`font-heading font-semibold leading-none tracking-[-0.015em] ${
             enterprise ? 'text-4xl text-white' : 'text-5xl text-foreground'
           }`}
         >
@@ -197,7 +197,7 @@ function PriceCardItem({ card }: { card: PriceCard }) {
         href={card.ctaHref}
         className={`${card.roadmapNote ? 'mt-3' : 'mt-6'} inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[15px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           enterprise
-            ? 'bg-white text-[#0e1430] hover:bg-white/90'
+            ? 'bg-white text-[#0f2a31] hover:bg-white/90'
             : recommended
               ? 'bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]'
               : 'border border-border bg-background text-foreground hover:bg-muted'

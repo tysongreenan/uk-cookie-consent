@@ -15,7 +15,7 @@ export function SectionHead({
   const centered = align === 'center'
   return (
     <div className={`mb-10 lg:mb-14 ${centered ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl'} ${className}`}>
-      <h2 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
+      <h2 className="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
         {title}
       </h2>
       {lede ? (

@@ -38,11 +38,11 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between bg-[linear-gradient(120deg,#e8efff_0%,#fbeefe_50%,#fff8ec_100%)] p-12 lg:flex xl:p-16">
+      <aside className="relative hidden flex-col justify-between bg-[linear-gradient(120deg,#e3f2f4_0%,#eef7f2_50%,#fdf8ef_100%)] p-12 lg:flex xl:p-16">
         <Logo />
 
         <div className="max-w-md">
-          <p className="font-heading text-[40px] font-semibold leading-[1.08] tracking-[-0.025em] text-foreground">
+          <p className="font-heading text-[40px] font-semibold leading-[1.08] tracking-[-0.015em] text-foreground">
             {heading}
           </p>
           {intro && <p className="mt-4 text-base leading-relaxed text-muted-foreground">{intro}</p>}

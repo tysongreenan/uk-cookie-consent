@@ -11,12 +11,13 @@
     @apply bg-background text-foreground;
     font-weight: 400;
     letter-spacing: -0.01em;
+    font-feature-settings: "cv01", "ss01";
   }
-  /* Display and section headings in Inter Tight, tight tracking (ToDesktop reference). */
+  /* ToDesktop DESIGN.md: display sans at weight 500 (never bold), -0.015em tracking. */
   h1, h2 {
     @apply text-foreground font-heading;
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
     line-height: 1.08;
     text-wrap: balance;
   }
@@ -189,7 +190,7 @@
     /* Design system (DESIGN.md): electric ledger. Raw palette first, then the
        shadcn roles mapped onto it. HSL channels, no hsl() wrapper. */
     --navy: 218 80% 17%;      /* Ledger Navy #09234f */
-    --registry: 233 75% 55%;  /* Registry Blue #384ce3 */
+    --registry: 191 82% 30%;  /* Brand teal #0E768C, from the logo gradient */
     --teal: 191 74% 36%;      /* Network Teal #1888a2 */
     --carbon: 300 6% 7%;      /* Carbon #121012 */
     --mint: 130 23% 95%;      /* Mint Paper #eff5f0 */
@@ -198,26 +199,26 @@
     --steel: 219 17% 83%;     /* Steel Rule #ced3dc */
 
     --background: 0 0% 100%;
-    --foreground: 222 47% 9%;
+    --foreground: 0 0% 8%;          /* Ink #141414 */
     --primary: var(--registry);
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 233 70% 48%;
-    --secondary: 220 20% 96%;
-    --secondary-foreground: 222 47% 9%;
+    --primary-hover: 191 82% 24%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 9%;
+    --card-foreground: 0 0% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 9%;
-    --muted: 220 20% 97%;
-    --muted-foreground: 220 9% 40%;
-    --accent: 220 20% 96%;
-    --accent-foreground: 222 47% 9%;
+    --popover-foreground: 0 0% 8%;
+    --muted: 0 0% 96.5%;
+    --muted-foreground: 0 0% 40%;   /* Dim Steel #656565 */
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 8%;
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 91%;
-    --input: 220 13% 86%;
+    --border: 220 13% 91%;          /* Hairline #e5e7eb */
+    --input: 220 13% 91%;
     --ring: var(--registry);
-    --radius: 10px;
+    --radius: 14px;                  /* cards 14, large 20, hero 24, blocks 32, inputs 6 */
 
     /* Older CTA tokens, remapped so existing pages pick up the system. */
     --accent-warm: var(--registry);
@@ -235,7 +236,7 @@
     --popover-foreground: 0 0% 98%;
     --primary: var(--registry);
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 233 75% 62%;
+    --primary-hover: 191 70% 40%;
     --secondary: 218 45% 15%;
     --secondary-foreground: 0 0% 98%;
     --muted: 218 45% 15%;

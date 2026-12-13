@@ -92,7 +92,7 @@ export function FaqV2() {
       <div className="mx-auto max-w-[1312px] px-5 md:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
+            <h2 className="text-4xl font-medium leading-[1.06] tracking-[-0.015em] text-foreground sm:text-5xl">
               Frequently
               <br />
               asked.
