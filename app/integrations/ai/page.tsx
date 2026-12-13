@@ -117,7 +117,7 @@ export default function AiIntegrationPage() {
             <p className="text-muted-foreground mb-8 max-w-xl text-pretty">
               One prompt. The MCP creates the hosted banner, wires consent-gated scripts, and hands back the snippet.
             </p>
-            <ul className="grid gap-3 sm:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <li className="rounded-lg border border-border wash-pastel p-3 sm:p-4">
                 <div aria-hidden>
                   <MiniBanner />

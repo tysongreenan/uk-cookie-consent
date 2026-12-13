@@ -110,7 +110,7 @@ export default function MultiLanguagePage() {
               One banner, translated into 16 languages. Japanese visitors see Japanese and German visitors see German.
               Arabic visitors get right-to-left layout. Auto-detect needs no setup.
             </p>
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Link href="/dashboard">
                 <Button size="lg" className="h-12 px-8">Build my banner free</Button>
               </Link>

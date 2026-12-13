@@ -308,7 +308,7 @@ export default function SquarespaceIntegrationPage() {
                         <div className="w-px h-full bg-border mt-2" />
                       )}
                     </div>
-                    <div className="flex-1 pb-8">
+                    <div className="min-w-0 flex-1 pb-8">
                       <div className="text-xs font-medium text-muted-foreground mb-1">Step {parseInt(String(step.number), 10)}</div>
                       <h3 className="font-heading text-lg font-medium text-foreground mb-2">
                         {step.title}

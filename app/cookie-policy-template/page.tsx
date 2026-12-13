@@ -301,7 +301,7 @@ export default function CookiePolicyTemplatePage() {
                       <p className="text-muted-foreground mb-3">
                         You can manage your cookie preferences in the following ways:
                       </p>
-                      <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                      <ul className="list-disc pl-6 text-muted-foreground space-y-2 [overflow-wrap:anywhere]">
                         <li><span className="font-medium text-foreground">Cookie banner:</span> When you first visit our site, you can accept or reject non-essential cookies through our consent banner. You can change your preferences at any time by clicking the cookie settings icon.</li>
                         <li><span className="font-medium text-foreground">Browser settings:</span> Most browsers allow you to block or delete cookies through their settings. Note that blocking essential cookies may affect site functionality.</li>
                         <li><span className="font-medium text-foreground">Opt-out links:</span> For specific third-party cookies, you can use the opt-out mechanisms provided by those services (see Section 4).</li>
@@ -313,7 +313,7 @@ export default function CookiePolicyTemplatePage() {
                       <p className="text-muted-foreground mb-3">
                         We use the following third-party services that may set cookies on your device:
                       </p>
-                      <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                      <ul className="list-disc pl-6 text-muted-foreground space-y-2 [overflow-wrap:anywhere]">
                         <li><span className="font-medium text-foreground">Google Analytics</span> — Website traffic analysis. <span className="text-primary">[Privacy Policy: https://policies.google.com/privacy]</span></li>
                         <li><span className="font-medium text-foreground">Facebook/Meta Pixel</span> — Advertising and conversion tracking. <span className="text-primary">[Privacy Policy: https://www.facebook.com/privacy/policy]</span></li>
                         <li><span className="font-medium text-foreground">[Other services you use]</span> — [Purpose]. <span className="text-primary">[Privacy Policy URL]</span></li>
