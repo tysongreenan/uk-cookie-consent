@@ -160,7 +160,7 @@ export function TableOfContents({ className }: TableOfContentsProps) {
 
   return (
     <div className={cn("space-y-2", className)}>
-      <h4 className="text-sm font-semibold text-foreground mb-4">
+      <h4 className="text-sm font-medium text-foreground mb-4">
         On this page
       </h4>
       <nav>
@@ -172,7 +172,7 @@ export function TableOfContents({ className }: TableOfContentsProps) {
                 className={cn(
                   "block w-full text-left text-sm transition-colors hover:text-foreground text-muted-foreground",
                   {
-                    "text-foreground font-medium underline underline-offset-4":
+                    "text-primary font-medium":
                       activeId === heading.id,
                   }
                 )}

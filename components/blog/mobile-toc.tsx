@@ -9,13 +9,13 @@ import { BlogCTA } from "@/components/blog/blog-cta";
 export function MobileTableOfContents() {
   return (
     <Drawer>
-      <DrawerTrigger className="lg:hidden fixed bottom-6 right-6 z-50 bg-foreground text-background p-3 rounded-full shadow-lg hover:bg-foreground/90 transition-colors">
+      <DrawerTrigger aria-label="On this page" className="lg:hidden fixed bottom-6 right-6 z-50 bg-foreground text-background p-3 rounded-full shadow-lg hover:bg-foreground/90 transition-colors">
         <List size={20} />
       </DrawerTrigger>
 
       <DrawerContent className="lg:hidden">
         <DrawerHeader>
-          <h3 className="font-semibold">Table of Contents</h3>
+          <h3 className="font-medium">On this page</h3>
         </DrawerHeader>
 
         <DrawerBody>

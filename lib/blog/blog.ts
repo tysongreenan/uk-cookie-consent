@@ -41,6 +41,32 @@ function remarkHeadingIds() {
   }
 }
 
+// Drop the hand-written "Table of Contents" section from post bodies. The page
+// already shows the same list in the sidebar (and a drawer on phones), so the
+// in-article copy only repeated it.
+function remarkStripInlineToc() {
+  return (tree: any) => {
+    const nodes: any[] = tree.children || []
+    const i = nodes.findIndex(
+      (node) =>
+        node.type === 'heading' &&
+        node.depth === 2 &&
+        /^table of contents$/i.test(
+          (node.children || [])
+            .filter((child: any) => child.type === 'text')
+            .map((child: any) => child.value)
+            .join('')
+            .trim()
+        )
+    )
+    if (i === -1) return
+    let end = i + 1
+    if (nodes[end]?.type === 'list') end++
+    if (nodes[end]?.type === 'thematicBreak') end++
+    nodes.splice(i, end - i)
+  }
+}
+
 const postsDirectory = path.join(process.cwd(), 'content/blog')
 
 /** Published blog slugs are lowercase kebab-case. Rejects `.md` suffixes and path traversal. */
@@ -240,6 +266,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 
   // Convert markdown to HTML with heading IDs
   const processedContent = await remark()
+    .use(remarkStripInlineToc)
     .use(remarkHeadingIds)
     .use(html, { sanitize: false })
     .process(content)

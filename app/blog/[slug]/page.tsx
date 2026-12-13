@@ -248,7 +248,7 @@ export default async function BlogPostPage({
               </div>
             )}
             <div className="p-6 lg:p-10">
-              <div className="prose dark:prose-invert max-w-none prose-headings:scroll-mt-8 prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-balance prose-p:tracking-tight prose-p:text-balance prose-lg">
+              <div className="prose dark:prose-invert max-w-[44rem]">
                 {/* Blog content rendered from markdown — trusted source, not user input */}
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
               </div>
