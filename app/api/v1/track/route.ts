@@ -13,6 +13,7 @@ const CORS_HEADERS = {
 
 const VALID_EVENT_TYPES = ['impression', 'accept', 'reject', 'dismiss', 'custom']
 const VALID_DEVICES = new Set(['mobile', 'tablet', 'desktop'])
+const MAX_WEIGHTED_EVENTS_PER_REQUEST = 3
 
 // 30 requests per minute per IP (one page load = ~2 requests max)
 const trackRateLimit = new RateLimit({
@@ -74,6 +75,17 @@ export async function POST(request: NextRequest) {
       const safeFreeBannerId = bannerId && isValidUuid(bannerId) ? bannerId : null
       const view = events.find((e: { type?: unknown }) => e?.type === FREE_VIEW_EVENT)
       if (view && safeFreeBannerId) {
+        // Only count a banner that really belongs to this account, so a made-up
+        // request cannot create rows or add to someone else's count.
+        const { data: ownBanner } = await supabase
+          .from('SimpleBanners')
+          .select('id')
+          .eq('id', safeFreeBannerId)
+          .eq('userId', userId)
+          .maybeSingle()
+        if (!ownBanner) {
+          return NextResponse.json({ success: false, reason: 'unknown_banner' }, { status: 200, headers: CORS_HEADERS })
+        }
         const { error } = await supabase.rpc('increment_free_view', {
           p_user_id: userId,
           p_banner_id: safeFreeBannerId,
@@ -102,6 +114,11 @@ export async function POST(request: NextRequest) {
 
     // Build all RPC calls first, then fire in parallel
     const rpcCalls: PromiseLike<{ event: string; type: 'stat' | 'visitor' | 'a11y'; error: any }>[] = []
+
+    // A sampled page view sends at most an impression and a decision. Capping
+    // weighted events per request limits how far a forged request can inflate
+    // an account's numbers.
+    let weightedEvents = 0
 
     for (const event of events) {
       if (!event.type || (!VALID_EVENT_TYPES.includes(event.type) && !isA11yTrackEvent(event.type))) {
@@ -144,7 +161,8 @@ export async function POST(request: NextRequest) {
         ? event.pagePath.replace(/[<>"']/g, '').slice(0, 200) : '/'
       // High-traffic banners report 1 page view in N; each event counts for N
       // and pages are stored by section so the table stays small.
-      const weight = safeViewWeight(event.weight)
+      let weight = safeViewWeight(event.weight)
+      if (weight > 1 && ++weightedEvents > MAX_WEIGHTED_EVENTS_PER_REQUEST) weight = 1
       const safePagePath = weight > 1 ? sectionPath(cleanPagePath) : cleanPagePath
 
       rpcCalls.push(

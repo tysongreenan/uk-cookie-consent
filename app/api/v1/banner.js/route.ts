@@ -399,6 +399,7 @@ export async function GET(request: NextRequest) {
         const { data: statRows } = await supabase
           .from('banner_stats')
           .select('impressions')
+          .eq('user_id', analyticsUserId)
           .eq('banner_id', bannerId)
           .gte('date', since)
         const views30d = (statRows || []).reduce((sum: number, r: { impressions: number | null }) => sum + (Number(r.impressions) || 0), 0)
