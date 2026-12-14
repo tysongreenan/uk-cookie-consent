@@ -46,13 +46,22 @@ export function buildFreeViewCounterJs(opts: {
   bannerId: string
   weight: number
   trackUrl: string
+  /** UTC month (YYYY-MM-01) the weight was decided for. Defaults to the current month. */
+  month?: string
 }): string {
   const weight = safeViewWeight(opts.weight)
+  const month = opts.month ?? viewMonth()
   return `
   // Free plan: count banner views (no visitor details are sent)
   function _cbCountFreeView() {
     try {
       var weight = ${weight};
+      // The weight was decided for one UTC month. In a later month this cached
+      // script may be stale, so report every view until banner.js is refreshed.
+      var d = new Date();
+      var m = d.getUTCMonth() + 1;
+      var month = d.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-01';
+      if (month !== ${JSON.stringify(month)}) weight = 1;
       if (weight > 1 && Math.random() * weight >= 1) return;
       var payload = JSON.stringify({
         userId: ${JSON.stringify(opts.userId)},
