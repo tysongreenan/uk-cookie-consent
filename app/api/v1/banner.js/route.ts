@@ -8,6 +8,7 @@ import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
+import { buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
@@ -362,7 +363,43 @@ export async function GET(request: NextRequest) {
     const secGpc = request.headers.get('sec-gpc') === '1'
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
-    const internalAnalyticsJs = `
+
+    // Free owners: count banner views against the monthly allowance. Busy sites
+    // that are already far past it are sampled, so they cost fewer requests.
+    // A failed lookup is not an error for the visitor: count every view.
+    let freeViewCounterJs = ''
+    if (ownerPlanTier === 'free' && bannerUserId && !planLookupFailed) {
+      const freeViewMonth = viewMonth()
+      let viewsThisMonth = 0
+      try {
+        const { data: viewRow } = await supabase
+          .from('free_view_counts')
+          .select('views')
+          .eq('user_id', bannerUserId)
+          .eq('banner_id', bannerId)
+          .eq('month', freeViewMonth)
+          .maybeSingle()
+        viewsThisMonth = Number(viewRow?.views) || 0
+      } catch {
+        viewsThisMonth = 0
+      }
+      freeViewCounterJs = buildFreeViewCounterJs({
+        userId: bannerUserId,
+        bannerId,
+        weight: viewWeightFor(viewsThisMonth),
+        trackUrl: baseUrl + '/api/v1/track',
+        month: freeViewMonth,
+      })
+    }
+
+    // Paid owners: a banner with very high traffic reports 1 page view in N.
+    // A failed lookup means no sampling (every event is reported, as before).
+    let paidSampleWeight = 1
+    if (analyticsUserId) {
+      paidSampleWeight = paidSampleWeightFor(await paidViewsLast30Days(supabase, analyticsUserId, bannerId))
+    }
+
+    const internalAnalyticsJs = `${freeViewCounterJs}
   // Server-side GPC detection (Sec-GPC header) — defense-in-depth alongside client-side navigator.globalPrivacyControl
   window.__cbServerGpc = ${secGpc};
 
@@ -372,6 +409,10 @@ export async function GET(request: NextRequest) {
   var _cbTrackUrl = ${JSON.stringify(baseUrl + '/api/v1/track')};
   var _cbBannerShownAt = 0;
   var _cbEventQueue = [];
+  // High-traffic banners: this page view is either reported in full (each event
+  // counting for _cbSampleWeight) or not at all, so accept/reject rates stay true.
+  var _cbSampleWeight = ${paidSampleWeight};
+  var _cbSampled = _cbSampleWeight <= 1 || Math.random() * _cbSampleWeight < 1;
 
   // Visitor dimension collection
   var _cbSource = (function() {
@@ -404,8 +445,12 @@ export async function GET(request: NextRequest) {
       console.warn('[CookieBanner] Analytics skipped: no bannerId');
       return;
     }
+    // Accessibility Menu events are rare and counted one by one: never sampled.
+    var isA11yEvent = String(type).indexOf('a11y_') === 0;
+    if (!_cbSampled && !isA11yEvent) return;
     console.debug('[CookieBanner] Queuing event:', type, 'banner:', _cbAnalyticsBannerId);
     var evt = { type: type, source: _cbSource, device: _cbDevice, country: _cbCountry, pagePath: _cbPagePath, gpc: !!window.__cbGpcActive };
+    if (_cbSampleWeight > 1 && !isA11yEvent) evt.weight = _cbSampleWeight;
     if (extra) {
       if (extra.decisionTime) evt.decisionTime = extra.decisionTime;
       if (extra.isReturning) evt.isReturning = true;
@@ -617,6 +662,7 @@ export async function GET(request: NextRequest) {
       _cbBannerShownAt = Date.now();
       var isReturning = document.cookie.indexOf('cookie_consent=') !== -1;
       _cbQueueEvent('impression', { isReturning: isReturning });
+      if (typeof _cbCountFreeView === 'function') _cbCountFreeView();
     } else if (action === 'accept' || action === 'reject' || action === 'dismiss' || action === 'custom') {
       var decisionTime = _cbBannerShownAt > 0 ? Date.now() - _cbBannerShownAt : null;
       // Stats store custom as accept, so Confirm with every optional category off counts as a reject.

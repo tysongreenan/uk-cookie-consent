@@ -14,3 +14,4 @@ How to prove a change works in the running app. One feature file per area; the m
 ## Feature files
 - [ui-shell-and-builder.md](ui-shell-and-builder.md): marketing pages, auth pages, public and dashboard banner builder, dashboard pages, docs (Dec 2026 teal redesign).
 - [accessibility-menu.md](accessibility-menu.md): the visitor Accessibility Menu widget (Stop Animations, text size, page-to-page behaviour).
+- [free-view-counting.md](free-view-counting.md): monthly banner view counts for free accounts (counting only).
