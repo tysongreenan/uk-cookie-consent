@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Cookie Consent for Healthcare Websites and Tracking Pixels (2027)',
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     canonical: '/solutions/healthcare',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Consent for Healthcare Websites and Tracking Pixels (2027)',
     description:
       'A free cookie banner for clinics, telehealth and patient portals, so tracking waits for a choice. Set up in 5 minutes, no code needed.',

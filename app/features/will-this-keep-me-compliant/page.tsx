@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Will This Cookie Banner Keep Me Compliant?',
   description: 'What the banner does, and what it does not. Consent tools for GDPR, UK PECR, PIPEDA, and Quebec Law 25. A banner is not a legal opinion and does not make a site compliant by itself.',
   keywords: 'will cookie banner keep me compliant, cookie consent compliance verification, how to know if cookie banner is compliant, cookie banner compliance check, GDPR compliance verification, PIPEDA compliance check',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Will This Cookie Banner Keep Me Compliant?',
     description: 'What the banner does for GDPR, UK PECR, PIPEDA, and Quebec Law 25, and what still sits with you.',
     type: 'article',

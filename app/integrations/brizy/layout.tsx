@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Brizy Cookie Consent | Cookie Banner for Brizy',
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     'brizy html widget cookie consent',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Brizy Cookie Consent | Cookie Banner for Brizy',
     description:
       'Add a GDPR-compliant cookie banner to your Brizy WordPress site. Three install methods, about 28 KB gzipped, 3-minute setup.',

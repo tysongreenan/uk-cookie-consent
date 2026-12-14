@@ -7,11 +7,13 @@ import { BlogCard } from '@/components/blog/blog-card'
 import { TagFilter } from '@/components/blog/tag-filter'
 import { FlickeringGrid } from '@/components/magicui/flickering-grid'
 import { formatDate } from '@/lib/utils'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Blog - Cookie Banner Insights | Cookie Banner Generator',
   description: 'Learn about cookie compliance, GDPR, PIPEDA, CASL, and web privacy best practices. Expert insights on cookie consent management for your website.',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Blog - Cookie Banner Insights',
     description: 'Expert insights on cookie compliance, GDPR, PIPEDA, and web privacy.',
     type: 'website',

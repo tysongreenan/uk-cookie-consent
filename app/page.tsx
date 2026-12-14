@@ -13,6 +13,7 @@ import { ComparisonSection } from '@/components/landing/v2/comparison-section'
 import { PricingSection } from '@/components/landing/v2/pricing-section'
 import { FaqV2 } from '@/components/landing/v2/faq-v2'
 import { FinalCtaV2 } from '@/components/landing/v2/final-cta-v2'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
@@ -40,6 +41,7 @@ export const metadata: Metadata = {
     'no code cookie banner',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
     description: 'Build a free cookie banner for Canadian sites. PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices. Paste one script on any site.',
     type: 'website',

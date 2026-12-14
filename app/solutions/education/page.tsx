@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { GraduationCap, Shield, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, BookOpen, Laptop, UserCheck } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   alternates: {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   description: 'Cookie consent for schools, universities and EdTech platforms: what FERPA and COPPA mean for cookies, children under 13, and LMS tracking.',
   keywords: 'school website cookies, edtech privacy compliance, FERPA cookie consent, COPPA compliance, student data protection, university privacy',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Consent for Schools and EdTech: FERPA and COPPA (2027)',
     description: 'Cookie consent for schools, universities and EdTech platforms, and what FERPA and COPPA mean for cookies.',
     type: 'article',

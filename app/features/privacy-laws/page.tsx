@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Privacy Laws Covered: GDPR, CCPA, PIPEDA & More',
   description: 'Cookie banner modes for GDPR, PIPEDA, Quebec Law 25, and CCPA. Pro can vary the banner by country. Not a Google-certified CMP, and not a CASL email tool.',
   keywords: 'cookie consent laws, cookie banner privacy laws, GDPR PIPEDA cookie banner, multi-jurisdiction cookie consent, cookie consent compliance, cookie compliance, eu cookie compliance',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Privacy Laws Covered: GDPR, CCPA, PIPEDA & More',
     description: 'Cookie banner modes for GDPR, PIPEDA, Quebec Law 25, and CCPA. A banner does not make a site legally compliant.',
     type: 'article',

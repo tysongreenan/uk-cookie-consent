@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { ArrowRight } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2027',
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   keywords:
     'uk cookie consent, uk gdpr, pecr compliance, data use and access act, ico guidance, uk privacy law, uk cookie law',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'UK Cookie Consent | GDPR & PECR Compliance Guide 2027',
     description:
       'UK cookie consent after the Data (Use and Access) Act 2025. PECR consent rules, the new cookie exceptions, and ICO guidance.',

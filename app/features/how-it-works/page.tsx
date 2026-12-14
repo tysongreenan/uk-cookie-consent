@@ -5,12 +5,14 @@ import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, VerificationSkeleton } from '@/components/landing/modern-features-section'
 import { HowItWorksDemo } from '@/components/features/how-it-works-demo'
 import { CheckCircle } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'How to Verify Your Cookie Banner Is Working (2027 Guide)',
   description: 'Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on Pro Annual and Enterprise. There is no compliance grade.',
   keywords: 'how to verify cookie banner is working, cookie consent verification, check if cookie banner is blocking cookies, cookie banner testing, cookie consent logs, verify cookie compliance',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'How to Verify Your Cookie Banner Is Working (2027 Guide)',
     description: 'Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. There is no compliance grade.',
     type: 'article',

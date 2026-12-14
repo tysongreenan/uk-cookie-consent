@@ -7,6 +7,7 @@ import { ShoppingCart, TrendingUp, Shield, Zap, Users, Globe, BarChart3, CheckCi
 import { ROICalculator } from '@/components/landing/visuals/solution/ROICalculator'
 import { EcommerceBannerDemo } from '@/components/landing/visuals/solution/EcommerceBannerDemo'
 import { SetupSpeedometer } from '@/components/landing/visuals/core/SetupSpeedometer'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   alternates: {
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   description: 'Cookie consent for online stores on Shopify, WooCommerce and Magento: cart cookies, payment processors and ad pixels, and which ones need a choice first.',
   keywords: 'ecommerce cookie consent, shopify gdpr compliance, woocommerce cookie banner, online store privacy compliance, e-commerce cookie tracking',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'E-commerce Cookie Consent for Shopify and Online Stores (2027)',
     description: 'Cookie consent for Shopify, WooCommerce and Magento stores: cart cookies, payment processors and ad pixels.',
     type: 'article',

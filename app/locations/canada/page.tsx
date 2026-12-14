@@ -10,6 +10,7 @@ import { MapPin, Shield, Users, Globe, CheckCircle, AlertTriangle, ExternalLink,
 import { CanadaMapCompliance } from '@/components/landing/visuals/location/CanadaMapCompliance'
 import { BilingualBannerToggle } from '@/components/landing/visuals/compliance/BilingualBannerToggle'
 import { ThreeStepAnimation } from '@/components/landing/visuals/core/ThreeStepAnimation'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2027',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   keywords:
     'canada cookie consent, pipeda compliance, quebec law 25, alberta pipa, bc pipa, canadian privacy law, french language cookie banner',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2027',
     description:
       'Complete guide to Canadian cookie consent compliance. PIPEDA requirements, provincial privacy laws, and French-language support.',

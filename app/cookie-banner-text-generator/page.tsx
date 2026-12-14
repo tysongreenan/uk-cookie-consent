@@ -21,6 +21,7 @@ import {
   Palette,
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Cookie Banner Text Generator — Free Copy-Paste Templates',
@@ -38,6 +39,7 @@ export const metadata: Metadata = {
     'free cookie banner text',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Banner Text Generator — Free Copy-Paste Templates',
     description: 'Free cookie banner text templates for GDPR, CCPA, PIPEDA & Law 25. Ready-to-copy consent text in English and French. Customizable for any website.',
     type: 'website',

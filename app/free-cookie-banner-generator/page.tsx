@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   // Intent: tool / “how do I generate” long-tail (distinct from home + alternative page)
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     'cookie consent banner generator free',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Generate a Free Cookie Banner — No Credit Card (2027)',
     description:
       'Create your free compliant cookie banner step by step. Free plan: 1 banner. Pro: unlimited.',

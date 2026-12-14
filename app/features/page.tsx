@@ -14,6 +14,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Cookie Banner Features — Compliance, Languages & Verification (2027)',
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.cookie-banner.ca/features',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Cookie Banner Features (2027)',
     description:
       'Compliance, languages, verification, and more — free plan available, Pro for unlimited banners and hosted privacy policies.',

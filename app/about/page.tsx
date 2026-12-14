@@ -4,6 +4,7 @@ import { Footer } from '@/components/landing/footer'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'About Cookie-Banner.ca — The Rebellious Cookie Banner Tool Built in Canada',
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     'creative-first compliance',
   ],
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'About Cookie-Banner.ca — Built in Canada',
     description: 'A no-BS, unlimited, branded cookie banner generator from a Canadian founder who believes compliance should empower creativity.',
     type: 'website',

@@ -5,6 +5,7 @@ import { Footer } from '@/components/landing/footer'
 import { FinalCTA } from '@/components/landing/final-cta'
 import { CheckCircle } from 'lucide-react'
 import { CookiePolicyGenerator } from './cookie-policy-generator'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Free Cookie Policy Generator | GDPR, CCPA, PIPEDA & Law 25',
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   keywords:
     'cookie policy generator, free cookie policy, GDPR cookie policy, CCPA cookie policy, PIPEDA cookie policy, Law 25 cookie policy, cookie policy template',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Free Cookie Policy Generator | GDPR, CCPA, PIPEDA & Law 25',
     description:
       'Generate a free cookie policy draft. Scan your site to auto-detect cookies. No signup required.',

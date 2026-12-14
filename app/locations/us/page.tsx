@@ -9,6 +9,7 @@ import { UsCompare, UsHowItWorks, UsStateLaws } from '@/components/locations/us/
 import { UsLawsBento } from '@/components/locations/us/laws-bento'
 import { FaqUs } from '@/components/locations/us/faq-us'
 import { CtaUs } from '@/components/locations/us/cta-us'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2027',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   keywords:
     'us cookie consent, ccpa compliance, cpra california, state privacy laws, vcdpa virginia, cpa colorado, ctdpa connecticut, us privacy law, do not sell my personal information, global privacy control',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'US Cookie Consent | CCPA, CPRA & State Privacy Laws Guide 2027',
     description:
       'One cookie banner for CCPA, CPRA, and the US state privacy patchwork. Do Not Sell, GPC, geo-targeting.',

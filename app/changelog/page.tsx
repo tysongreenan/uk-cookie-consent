@@ -3,11 +3,13 @@ import Link from 'next/link'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { Badge } from '@/components/ui/badge'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Changelog — Cookie Banner Generator Updates',
   description: 'Latest updates, features, and improvements to the Cookie Banner Generator. See what\'s new.',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Changelog — Cookie Banner Generator',
     description: 'Latest updates and improvements.',
     type: 'website',
