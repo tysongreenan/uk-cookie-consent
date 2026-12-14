@@ -29,6 +29,7 @@ import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
+import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -189,6 +190,10 @@ export default function SquarespaceIntegrationPage() {
       question: 'Does this work with Squarespace Commerce and member areas?',
       answer:
         'Yes. The cookie banner works across your entire Squarespace site, including product pages, cart, checkout, and member-only areas. It does not interfere with Squarespace Commerce functionality, customer accounts, or Digital Products delivery.',
+    },
+    {
+      question: 'Can I add an accessibility widget to my Squarespace site?',
+      answer: 'Yes, for free. The banner script also loads our Accessibility Menu, which lets visitors enlarge text, raise contrast, stop animations and have the page read aloud. Turn it on in the builder under Accessibility. It does not make a site ADA, AODA or WCAG compliant on its own.',
     },
   ]
 
@@ -475,6 +480,7 @@ export default function SquarespaceIntegrationPage() {
                   </motion.div>
                 ))}
               </div>
+              <AccessibilityWidgetLink platform="Squarespace" />
             </div>
           </div>
         </section>

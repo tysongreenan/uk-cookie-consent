@@ -63,6 +63,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/features/accessibility-widget" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Accessibility Widget
+                </Link>
+              </li>
+              <li>
                 <Link href="/tools" className="text-muted-foreground transition-colors hover:text-foreground">
                   Free Tools
                 </Link>

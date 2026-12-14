@@ -36,6 +36,12 @@ interface A11yMenuPreviewProps {
   /** Owner has turned the live menu on. False = preview only. */
   shipping: boolean
   layoutKey?: string
+  /**
+   * Marketing pages: the preview sits open inside a page, so it must not claim
+   * to be a modal (screen readers would treat the rest of the page as inert)
+   * and Escape only closes it while focus is inside it.
+   */
+  embedded?: boolean
 }
 
 const PROFILE_ORDER: A11yProfileId[] = [
@@ -94,7 +100,11 @@ function IconBtn({ label, onClick, children, inert }: { label: string; onClick?:
   )
 }
 
-export function A11yMenuPreview({ config, customization, shipping, layoutKey }: A11yMenuPreviewProps) {
+export function A11yMenuPreview({ config, customization, shipping, layoutKey, embedded = false }: A11yMenuPreviewProps) {
+  // On marketing pages the preview sits inside the page, so its labels must not
+  // add headings to the page outline (search engines and screen readers read it).
+  const TitleTag = embedded ? 'p' : 'h2'
+  const SectionTag = embedded ? 'p' : 'h3'
   const runtime = useMemo(
     () => resolveA11yRuntimeConfig(config, { customization, baseUrl: '', preview: true }),
     [config, customization],
@@ -117,7 +127,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
   }, [open])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || embedded) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -126,7 +136,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, embedded])
 
   if (!runtime) return null
 
@@ -173,8 +183,18 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
       />
 
       <div
-        role="dialog"
-        aria-modal="true"
+        role={embedded ? 'group' : 'dialog'}
+        aria-modal={embedded ? undefined : true}
+        onKeyDown={
+          embedded
+            ? (e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setOpen(false)
+                }
+              }
+            : undefined
+        }
         aria-labelledby="cb-a11y-preview-title"
         data-side={side}
         className={`absolute top-0 bottom-0 z-[60] flex w-[min(340px,92%)] flex-col shadow-[0_12px_40px_rgba(20,24,40,0.28)] ${
@@ -196,13 +216,13 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
           className="flex shrink-0 items-center gap-2 px-3 py-3"
           style={{ background: 'var(--header-bg)', color: 'var(--header-fg)' }}
         >
-          <h2
+          <TitleTag
             id="cb-a11y-preview-title"
             className="min-w-0 flex-1 text-[16px] font-bold tracking-tight"
             style={{ color: 'var(--header-fg)', textWrap: 'balance' } as CSSProperties}
           >
             {s.menuTitle}
-          </h2>
+          </TitleTag>
           <IconBtn label={s.menuVoiceOn} inert>
             <MicOff className="h-4 w-4" aria-hidden="true" />
           </IconBtn>
@@ -244,7 +264,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
 
           {enabled.has('profiles') && (
             <section className="mb-3 rounded-2xl border p-3" style={{ background: 'var(--card-2)', borderColor: 'var(--border)' }}>
-              <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s.sectionProfiles}</h3>
+              <SectionTag className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s.sectionProfiles}</SectionTag>
               <div className="space-y-2">
                 {PROFILE_ORDER.map((id) => {
                   if (id === 'readAloud' && !enabled.has('readAloud')) return null
@@ -304,7 +324,7 @@ export function A11yMenuPreview({ config, customization, shipping, layoutKey }: 
                 className="mb-3 rounded-2xl border p-3"
                 style={{ background: 'var(--card-2)', borderColor: 'var(--border)' }}
               >
-                <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s[group.title] as string}</h3>
+                <SectionTag className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--accent-ink, var(--text))' }}>{s[group.title] as string}</SectionTag>
                 {isContent && enabled.has('fontSize') && (
                   <div
                     className="mb-2.5 grid grid-cols-[44px_1fr_44px] items-center gap-2 rounded-[14px] border p-2.5"

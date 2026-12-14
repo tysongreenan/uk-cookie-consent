@@ -28,6 +28,7 @@ import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
+import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -198,6 +199,10 @@ export default function ShopifyIntegrationPage() {
       question: 'Will a cookie banner slow down my Shopify store?',
       answer:
         'The script is about 28 KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals or conversion promise.',
+    },
+    {
+      question: 'Can I add an accessibility widget to my Shopify site?',
+      answer: 'Yes, for free. The banner script also loads our Accessibility Menu, which lets visitors enlarge text, raise contrast, stop animations and have the page read aloud. Turn it on in the builder under Accessibility. It does not make a site ADA, AODA or WCAG compliant on its own.',
     },
   ]
 
@@ -553,6 +558,7 @@ export default function ShopifyIntegrationPage() {
                   </motion.div>
                 ))}
               </div>
+              <AccessibilityWidgetLink platform="Shopify" />
             </div>
           </div>
         </section>

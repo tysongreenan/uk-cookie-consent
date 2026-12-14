@@ -26,6 +26,7 @@ import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
+import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -73,6 +74,10 @@ const faqData = [
   {
     question: "Will this cookie banner work with Wix Stores?",
     answer: "Yes. The banner works alongside Wix Stores without interfering with essential e-commerce cookies like cart and checkout. It only manages non-essential cookies like analytics and marketing trackers. Conversion tracking and Facebook Pixel you add in the builder fire only after the visitor consents."
+  },
+  {
+    question: 'Can I add an accessibility widget to my Wix site?',
+    answer: 'Yes, for free. The banner script also loads our Accessibility Menu, which lets visitors enlarge text, raise contrast, stop animations and have the page read aloud. Turn it on in the builder under Accessibility. It does not make a site ADA, AODA or WCAG compliant on its own.',
   },
 ]
 
@@ -429,6 +434,7 @@ $w.onReady(function () {
                   </motion.div>
                 ))}
               </div>
+              <AccessibilityWidgetLink platform="Wix" />
             </div>
           </div>
         </section>

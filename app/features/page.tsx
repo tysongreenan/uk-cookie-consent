@@ -5,6 +5,7 @@ import { Footer } from '@/components/landing/footer'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { InnerHero } from '@/components/integrations/inner-hero'
 import {
+  Accessibility,
   ArrowRight,
   CheckCircle2,
   Globe2,
@@ -59,6 +60,12 @@ const FEATURES = [
     title: 'Multi-Language Banners',
     description: 'English, French, and more for Canada and global audiences.',
     icon: Globe2,
+  },
+  {
+    href: '/features/accessibility-widget',
+    title: 'Accessibility Widget',
+    description: 'A free accessibility widget that lets visitors enlarge text, raise contrast and stop animations.',
+    icon: Accessibility,
   },
 ]
 
