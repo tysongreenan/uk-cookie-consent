@@ -19,15 +19,17 @@ import { buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewM
 //   s-maxage seconds. Cache hits are served from the edge and never invoke
 //   this function. The Vary header keys the cache on exactly the request
 //   headers that change the generated script.
-// - Browsers cache for max-age, then revalidate via ETag (database updatedAt).
+// - Browsers cache for 1 hour (max-age=3600), then revalidate via ETag (database
+//   updatedAt). A returning visitor can therefore see an edit up to an hour late;
+//   the edge copy (5 min) is purged on every edit, so new visitors see it in seconds.
 // - Every cacheable response carries a `banner-<id>` cache tag; banner writes
 //   purge it via lib/banner-cache.ts, so edits reach new page loads in seconds.
-//   Even if the purge fails, TTLs are short and deterministic: fully live
-//   within ~10 minutes worst case (browser 300s + CDN 300s + one SWR serve),
-//   unlike per-instance memory which could stay stale indefinitely.
+//   Even if the purge fails, TTLs are bounded and deterministic: the edge is
+//   fresh within ~6 minutes (CDN 300s + one SWR serve) and any browser within
+//   ~1 hour more, unlike per-instance memory which could stay stale indefinitely.
 // - ?nocache=1 bypasses all caching (used by the builder and for support/testing).
 const CACHE_VARY = 'x-vercel-ip-country, x-vercel-ip-country-region, sec-gpc'
-const BROWSER_CACHE_CONTROL = 'public, max-age=300'
+const BROWSER_CACHE_CONTROL = 'public, max-age=3600'
 const VERCEL_CDN_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=60'
 const NO_STORE_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate'
 
@@ -224,7 +226,8 @@ export async function GET(request: NextRequest) {
       return new NextResponse(inactiveMessage, {
         headers: {
           'Content-Type': 'application/javascript; charset=utf-8',
-          'Cache-Control': browserCacheControl,
+          // Short browser cache: the owner may switch the banner back on.
+          'Cache-Control': noCache ? NO_STORE_CACHE_CONTROL : 'public, max-age=60',
           'Vercel-CDN-Cache-Control': cdnCacheControl,
           'Vercel-Cache-Tag': `banner-${bannerId}`,
           'Vary': CACHE_VARY,
@@ -770,9 +773,9 @@ ${a11yLoaderJs}
     return new NextResponse(combinedScript, {
       headers: {
         'Content-Type': 'application/javascript; charset=utf-8',
-        // Browser (and any customer-side CDN like Cloudflare) caches ≤5 min;
-        // Vercel-CDN-Cache-Control is consumed by Vercel's edge only and is
-        // never forwarded downstream, so third-party CDNs stay bounded to 5 min.
+        // Browser (and any customer-side CDN like Cloudflare) caches up to 1 hour;
+        // Vercel-CDN-Cache-Control is consumed by Vercel's edge only (5 min,
+        // purged by tag on edit) and is never forwarded downstream.
         // The cache tag lets banner writes purge all variants instantly
         // (lib/banner-cache.ts).
         'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,

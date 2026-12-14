@@ -63,6 +63,7 @@ describe('banner.js caching when the plan lookup fails', () => {
   it('is cached at the CDN when the lookups succeed', async () => {
     const res = await get()
     expect(res.headers.get('Vercel-CDN-Cache-Control')).toContain('s-maxage')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600')
   })
 
   it('is not cached anywhere when the owner lookup errors', async () => {
