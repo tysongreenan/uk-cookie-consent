@@ -369,6 +369,7 @@ export async function GET(request: NextRequest) {
     // A failed lookup is not an error for the visitor: count every view.
     let freeViewCounterJs = ''
     if (ownerPlanTier === 'free' && bannerUserId && !planLookupFailed) {
+      const freeViewMonth = viewMonth()
       let viewsThisMonth = 0
       try {
         const { data: viewRow } = await supabase
@@ -376,7 +377,7 @@ export async function GET(request: NextRequest) {
           .select('views')
           .eq('user_id', bannerUserId)
           .eq('banner_id', bannerId)
-          .eq('month', viewMonth())
+          .eq('month', freeViewMonth)
           .maybeSingle()
         viewsThisMonth = Number(viewRow?.views) || 0
       } catch {
@@ -387,6 +388,7 @@ export async function GET(request: NextRequest) {
         bannerId,
         weight: viewWeightFor(viewsThisMonth),
         trackUrl: baseUrl + '/api/v1/track',
+        month: freeViewMonth,
       })
     }
 
