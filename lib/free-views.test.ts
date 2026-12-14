@@ -4,6 +4,8 @@ import {
   SAMPLED_VIEW_WEIGHT,
   SAMPLE_PAID_ABOVE_VIEWS_30D,
   buildFreeViewCounterJs,
+  paidViewsLast30Days,
+  paidWindowStart,
   paidSampleWeightFor,
   sectionPath,
   safeViewWeight,
@@ -66,5 +68,22 @@ describe('free view counting', () => {
     expect(sectionPath('/products')).toBe('/products')
     expect(sectionPath('/products/')).toBe('/products')
     expect(sectionPath('/products/shoes/123')).toBe('/products/*')
+  })
+
+  it('covers today plus the previous 29 UTC dates', async () => {
+    const now = new Date('2026-12-14T23:30:00Z')
+    expect(paidWindowStart(now)).toBe('2026-11-15')
+    expect(paidWindowStart(new Date('2026-03-05T00:10:00Z'))).toBe('2026-02-04')
+    const gte = vi.fn(async () => ({ data: [{ impressions: 5 }, { impressions: null }, { impressions: 7 }], error: null }))
+    const supabase = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ gte }) }) }) }) }
+    expect(await paidViewsLast30Days(supabase, U, B, now)).toBe(12)
+    expect(gte).toHaveBeenCalledWith('date', '2026-11-15')
+  })
+
+  it('returns 0 when the lookup fails', async () => {
+    const boom = { from: () => { throw new Error('down') } }
+    expect(await paidViewsLast30Days(boom, U, B)).toBe(0)
+    const errored = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ gte: async () => ({ data: null, error: { message: 'x' } }) }) }) }) }) }
+    expect(await paidViewsLast30Days(errored, U, B)).toBe(0)
   })
 })

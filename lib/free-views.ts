@@ -81,6 +81,11 @@ export function buildFreeViewCounterJs(opts: {
 // Consent log records (proof of consent) are never sampled.
 export const SAMPLE_PAID_ABOVE_VIEWS_30D = 250_000
 
+// The server accepts a sampled weight from half-way to the threshold, not only
+// past it: banner.js is cached for a while and traffic dips, so be tolerant.
+export const PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D = SAMPLE_PAID_ABOVE_VIEWS_30D / 2
+export const FREE_WEIGHT_ACCEPT_FROM_VIEWS = FULL_COUNT_UNTIL / 2
+
 export function paidSampleWeightFor(viewsLast30Days: number | null | undefined): number {
   return (viewsLast30Days ?? 0) >= SAMPLE_PAID_ABOVE_VIEWS_30D ? SAMPLED_VIEW_WEIGHT : 1
 }
@@ -93,4 +98,26 @@ export function sectionPath(path: string): string {
   const first = path.split('/').filter(Boolean)[0]
   if (!first) return '/'
   return path.replace(/\/+$/, '') === `/${first}` ? `/${first}` : `/${first}/*`
+}
+
+/** Today plus the previous 29 UTC dates, as the first YYYY-MM-DD of the window. */
+export function paidWindowStart(now: Date = new Date()): string {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 29))
+  return d.toISOString().split('T')[0]
+}
+
+/** A banner's impressions over the last 30 UTC days. Returns 0 on any error. */
+export async function paidViewsLast30Days(supabase: any, userId: string, bannerId: string, now: Date = new Date()): Promise<number> {
+  try {
+    const { data, error } = await supabase
+      .from('banner_stats')
+      .select('impressions')
+      .eq('user_id', userId)
+      .eq('banner_id', bannerId)
+      .gte('date', paidWindowStart(now))
+    if (error) return 0
+    return (data || []).reduce((sum: number, r: { impressions: number | null }) => sum + (Number(r.impressions) || 0), 0)
+  } catch {
+    return 0
+  }
 }

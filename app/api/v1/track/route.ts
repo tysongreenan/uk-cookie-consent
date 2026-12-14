@@ -3,7 +3,15 @@ import { createClient } from '@supabase/supabase-js'
 import { RateLimit } from '@/lib/rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
 import { getEffectivePlanTier } from '@/lib/effective-plan'
-import { FREE_VIEW_EVENT, safeViewWeight, sectionPath, viewMonth } from '@/lib/free-views'
+import {
+  FREE_VIEW_EVENT,
+  FREE_WEIGHT_ACCEPT_FROM_VIEWS,
+  PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D,
+  paidViewsLast30Days,
+  safeViewWeight,
+  sectionPath,
+  viewMonth,
+} from '@/lib/free-views'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -86,11 +94,23 @@ export async function POST(request: NextRequest) {
         if (!ownBanner) {
           return NextResponse.json({ success: false, reason: 'unknown_banner' }, { status: 200, headers: CORS_HEADERS })
         }
+        // Weight 20 is only honoured once this banner is half-way to sampling.
+        let freeWeight = 1
+        if (safeViewWeight(view.weight) > 1) {
+          const { data: countRow } = await supabase
+            .from('free_view_counts')
+            .select('views')
+            .eq('user_id', userId)
+            .eq('banner_id', safeFreeBannerId)
+            .eq('month', viewMonth())
+            .maybeSingle()
+          if ((Number(countRow?.views) || 0) >= FREE_WEIGHT_ACCEPT_FROM_VIEWS) freeWeight = safeViewWeight(view.weight)
+        }
         const { error } = await supabase.rpc('increment_free_view', {
           p_user_id: userId,
           p_banner_id: safeFreeBannerId,
           p_month: viewMonth(),
-          p_weight: safeViewWeight(view.weight),
+          p_weight: freeWeight,
         })
         if (error) {
           console.error('[TRACK] free view RPC failed:', { userId, bannerId: safeFreeBannerId, error: error.message })
@@ -119,6 +139,14 @@ export async function POST(request: NextRequest) {
     // weighted events per request limits how far a forged request can inflate
     // an account's numbers.
     let weightedEvents = 0
+
+    // Weight 20 is only honoured for a banner that is really busy. One lookup,
+    // and only when some event claims it, so ordinary banners cost nothing extra.
+    const claimsWeight = events.some((e: { type?: unknown; weight?: unknown }) =>
+      e && typeof e.type === 'string' && !isA11yTrackEvent(e.type) && safeViewWeight(e.weight) > 1)
+    const honourWeight = claimsWeight && safeBannerId
+      ? (await paidViewsLast30Days(supabase, userId, safeBannerId)) >= PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D
+      : false
 
     for (const event of events) {
       if (!event.type || (!VALID_EVENT_TYPES.includes(event.type) && !isA11yTrackEvent(event.type))) {
@@ -161,7 +189,7 @@ export async function POST(request: NextRequest) {
         ? event.pagePath.replace(/[<>"']/g, '').slice(0, 200) : '/'
       // High-traffic banners report 1 page view in N; each event counts for N
       // and pages are stored by section so the table stays small.
-      let weight = safeViewWeight(event.weight)
+      let weight = honourWeight ? safeViewWeight(event.weight) : 1
       if (weight > 1 && ++weightedEvents > MAX_WEIGHTED_EVENTS_PER_REQUEST) weight = 1
       const safePagePath = weight > 1 ? sectionPath(cleanPagePath) : cleanPagePath
 

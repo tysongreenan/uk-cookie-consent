@@ -8,7 +8,7 @@ import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
-import { buildFreeViewCounterJs, paidSampleWeightFor, viewMonth, viewWeightFor } from '@/lib/free-views'
+import { buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
@@ -394,19 +394,7 @@ export async function GET(request: NextRequest) {
     // A failed lookup means no sampling (every event is reported, as before).
     let paidSampleWeight = 1
     if (analyticsUserId) {
-      try {
-        const since = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0]
-        const { data: statRows } = await supabase
-          .from('banner_stats')
-          .select('impressions')
-          .eq('user_id', analyticsUserId)
-          .eq('banner_id', bannerId)
-          .gte('date', since)
-        const views30d = (statRows || []).reduce((sum: number, r: { impressions: number | null }) => sum + (Number(r.impressions) || 0), 0)
-        paidSampleWeight = paidSampleWeightFor(views30d)
-      } catch {
-        paidSampleWeight = 1
-      }
+      paidSampleWeight = paidSampleWeightFor(await paidViewsLast30Days(supabase, analyticsUserId, bannerId))
     }
 
     const internalAnalyticsJs = `${freeViewCounterJs}
