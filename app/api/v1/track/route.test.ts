@@ -63,6 +63,30 @@ describe('/api/v1/track', () => {
     expect(rpcs).toEqual([])
   })
 
+  it('counts a banner view for a free user, and stores no analytics', async () => {
+    users = { [U]: { planTier: 'free', currentTeamId: null } }
+    const B = '33333333-3333-4333-8333-333333333333'
+    const { POST } = await import('./route')
+    const { NextRequest } = await import('next/server')
+    const send = async (weight: unknown) => (await POST(new NextRequest('https://x/api/v1/track', {
+      method: 'POST',
+      body: JSON.stringify({ userId: U, bannerId: B, events: [{ type: 'view', weight }] }),
+    }))).json()
+
+    expect(await send(1)).toEqual({ success: true })
+    expect(await send(20)).toEqual({ success: true })
+    expect(await send(999999)).toEqual({ success: true })
+    expect(rpcs.map((r) => r.fn)).toEqual(['increment_free_view', 'increment_free_view', 'increment_free_view'])
+    expect(rpcs.map((r) => r.args.p_weight)).toEqual([1, 20, 1])
+    expect(rpcs[0].args).toMatchObject({ p_user_id: U, p_banner_id: B })
+    expect(rpcs[0].args.p_month).toMatch(/^\d{4}-\d{2}-01$/)
+  })
+
+  it('does not count a view for a paid user', async () => {
+    expect(await post({ type: 'view' })).toEqual({ success: true })
+    expect(rpcs).toEqual([])
+  })
+
   it('does one query for a directly paying user', async () => {
     await post({})
     expect(tableCalls).toEqual(['User'])

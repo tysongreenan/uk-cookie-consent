@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { RateLimit } from '@/lib/rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
 import { getEffectivePlanTier } from '@/lib/effective-plan'
+import { FREE_VIEW_EVENT, safeViewWeight, viewMonth } from '@/lib/free-views'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,22 @@ export async function POST(request: NextRequest) {
     // Team-aware, same rule as banner.js: a member uses the team owner's plan.
     const tier = await getEffectivePlanTier(supabase, userId)
     if (tier === 'free') {
+      // Free accounts get no analytics, but their banner views are counted
+      // against the monthly free allowance (one row per banner per month).
+      const safeFreeBannerId = bannerId && isValidUuid(bannerId) ? bannerId : null
+      const view = events.find((e: { type?: unknown }) => e?.type === FREE_VIEW_EVENT)
+      if (view && safeFreeBannerId) {
+        const { error } = await supabase.rpc('increment_free_view', {
+          p_user_id: userId,
+          p_banner_id: safeFreeBannerId,
+          p_month: viewMonth(),
+          p_weight: safeViewWeight(view.weight),
+        })
+        if (error) {
+          console.error('[TRACK] free view RPC failed:', { userId, bannerId: safeFreeBannerId, error: error.message })
+        }
+        return NextResponse.json({ success: !error }, { headers: CORS_HEADERS })
+      }
       return NextResponse.json(
         { success: false, reason: 'plan_required' },
         { status: 200, headers: CORS_HEADERS }

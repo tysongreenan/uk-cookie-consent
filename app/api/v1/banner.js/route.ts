@@ -8,6 +8,7 @@ import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
+import { buildFreeViewCounterJs, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
@@ -362,7 +363,34 @@ export async function GET(request: NextRequest) {
     const secGpc = request.headers.get('sec-gpc') === '1'
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
-    const internalAnalyticsJs = `
+
+    // Free owners: count banner views against the monthly allowance. Busy sites
+    // that are already far past it are sampled, so they cost fewer requests.
+    // A failed lookup is not an error for the visitor: count every view.
+    let freeViewCounterJs = ''
+    if (ownerPlanTier === 'free' && bannerUserId && !planLookupFailed) {
+      let viewsThisMonth = 0
+      try {
+        const { data: viewRow } = await supabase
+          .from('free_view_counts')
+          .select('views')
+          .eq('user_id', bannerUserId)
+          .eq('banner_id', bannerId)
+          .eq('month', viewMonth())
+          .maybeSingle()
+        viewsThisMonth = Number(viewRow?.views) || 0
+      } catch {
+        viewsThisMonth = 0
+      }
+      freeViewCounterJs = buildFreeViewCounterJs({
+        userId: bannerUserId,
+        bannerId,
+        weight: viewWeightFor(viewsThisMonth),
+        trackUrl: baseUrl + '/api/v1/track',
+      })
+    }
+
+    const internalAnalyticsJs = `${freeViewCounterJs}
   // Server-side GPC detection (Sec-GPC header) — defense-in-depth alongside client-side navigator.globalPrivacyControl
   window.__cbServerGpc = ${secGpc};
 
@@ -617,6 +645,7 @@ export async function GET(request: NextRequest) {
       _cbBannerShownAt = Date.now();
       var isReturning = document.cookie.indexOf('cookie_consent=') !== -1;
       _cbQueueEvent('impression', { isReturning: isReturning });
+      if (typeof _cbCountFreeView === 'function') _cbCountFreeView();
     } else if (action === 'accept' || action === 'reject' || action === 'dismiss' || action === 'custom') {
       var decisionTime = _cbBannerShownAt > 0 ? Date.now() - _cbBannerShownAt : null;
       // Stats store custom as accept, so Confirm with every optional category off counts as a reject.
