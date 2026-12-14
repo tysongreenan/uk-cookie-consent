@@ -73,3 +73,24 @@ export function buildFreeViewCounterJs(opts: {
   }
 `
 }
+
+// ── High-traffic paid banners ───────────────────────────────────────
+// A paid banner past this many views in the last 30 days reports 1 page view
+// in SAMPLED_VIEW_WEIGHT, and each reported event counts for that many. Totals
+// and rates stay accurate at that volume; requests and rows drop by ~95%.
+// Consent log records (proof of consent) are never sampled.
+export const SAMPLE_PAID_ABOVE_VIEWS_30D = 250_000
+
+export function paidSampleWeightFor(viewsLast30Days: number | null | undefined): number {
+  return (viewsLast30Days ?? 0) >= SAMPLE_PAID_ABOVE_VIEWS_30D ? SAMPLED_VIEW_WEIGHT : 1
+}
+
+/**
+ * Sampled banners store pages by section, not by exact URL: "/products/shoes/1"
+ * becomes "/products/*". The "/*" marks it as a group in reports and exports.
+ */
+export function sectionPath(path: string): string {
+  const first = path.split('/').filter(Boolean)[0]
+  if (!first) return '/'
+  return path.replace(/\/+$/, '') === `/${first}` ? `/${first}` : `/${first}/*`
+}

@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   FULL_COUNT_UNTIL,
   SAMPLED_VIEW_WEIGHT,
+  SAMPLE_PAID_ABOVE_VIEWS_30D,
   buildFreeViewCounterJs,
+  paidSampleWeightFor,
+  sectionPath,
   safeViewWeight,
   viewMonth,
   viewWeightFor,
@@ -49,5 +52,19 @@ describe('free view counting', () => {
     expect(run(SAMPLED_VIEW_WEIGHT, 0.01)).toEqual([
       { userId: U, bannerId: B, events: [{ type: 'view', weight: SAMPLED_VIEW_WEIGHT }] },
     ])
+  })
+
+  it('samples a paid banner only once it is very busy', () => {
+    expect(paidSampleWeightFor(undefined)).toBe(1)
+    expect(paidSampleWeightFor(SAMPLE_PAID_ABOVE_VIEWS_30D - 1)).toBe(1)
+    expect(paidSampleWeightFor(SAMPLE_PAID_ABOVE_VIEWS_30D)).toBe(SAMPLED_VIEW_WEIGHT)
+  })
+
+  it('groups pages by their first section', () => {
+    expect(sectionPath('/')).toBe('/')
+    expect(sectionPath('')).toBe('/')
+    expect(sectionPath('/products')).toBe('/products')
+    expect(sectionPath('/products/')).toBe('/products')
+    expect(sectionPath('/products/shoes/123')).toBe('/products/*')
   })
 })

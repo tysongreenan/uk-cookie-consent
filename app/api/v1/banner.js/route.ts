@@ -8,7 +8,7 @@ import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
-import { buildFreeViewCounterJs, viewMonth, viewWeightFor } from '@/lib/free-views'
+import { buildFreeViewCounterJs, paidSampleWeightFor, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
@@ -390,6 +390,24 @@ export async function GET(request: NextRequest) {
       })
     }
 
+    // Paid owners: a banner with very high traffic reports 1 page view in N.
+    // A failed lookup means no sampling (every event is reported, as before).
+    let paidSampleWeight = 1
+    if (analyticsUserId) {
+      try {
+        const since = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0]
+        const { data: statRows } = await supabase
+          .from('banner_stats')
+          .select('impressions')
+          .eq('banner_id', bannerId)
+          .gte('date', since)
+        const views30d = (statRows || []).reduce((sum: number, r: { impressions: number | null }) => sum + (Number(r.impressions) || 0), 0)
+        paidSampleWeight = paidSampleWeightFor(views30d)
+      } catch {
+        paidSampleWeight = 1
+      }
+    }
+
     const internalAnalyticsJs = `${freeViewCounterJs}
   // Server-side GPC detection (Sec-GPC header) — defense-in-depth alongside client-side navigator.globalPrivacyControl
   window.__cbServerGpc = ${secGpc};
@@ -400,6 +418,10 @@ export async function GET(request: NextRequest) {
   var _cbTrackUrl = ${JSON.stringify(baseUrl + '/api/v1/track')};
   var _cbBannerShownAt = 0;
   var _cbEventQueue = [];
+  // High-traffic banners: this page view is either reported in full (each event
+  // counting for _cbSampleWeight) or not at all, so accept/reject rates stay true.
+  var _cbSampleWeight = ${paidSampleWeight};
+  var _cbSampled = _cbSampleWeight <= 1 || Math.random() * _cbSampleWeight < 1;
 
   // Visitor dimension collection
   var _cbSource = (function() {
@@ -432,8 +454,12 @@ export async function GET(request: NextRequest) {
       console.warn('[CookieBanner] Analytics skipped: no bannerId');
       return;
     }
+    // Accessibility Menu events are rare and counted one by one: never sampled.
+    var isA11yEvent = String(type).indexOf('a11y_') === 0;
+    if (!_cbSampled && !isA11yEvent) return;
     console.debug('[CookieBanner] Queuing event:', type, 'banner:', _cbAnalyticsBannerId);
     var evt = { type: type, source: _cbSource, device: _cbDevice, country: _cbCountry, pagePath: _cbPagePath, gpc: !!window.__cbGpcActive };
+    if (_cbSampleWeight > 1 && !isA11yEvent) evt.weight = _cbSampleWeight;
     if (extra) {
       if (extra.decisionTime) evt.decisionTime = extra.decisionTime;
       if (extra.isReturning) evt.isReturning = true;

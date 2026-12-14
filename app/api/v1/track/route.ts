@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { RateLimit } from '@/lib/rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
 import { getEffectivePlanTier } from '@/lib/effective-plan'
-import { FREE_VIEW_EVENT, safeViewWeight, viewMonth } from '@/lib/free-views'
+import { FREE_VIEW_EVENT, safeViewWeight, sectionPath, viewMonth } from '@/lib/free-views'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -140,23 +140,28 @@ export async function POST(request: NextRequest) {
         ? headerCountry
         : (typeof event.country === 'string' && /^[A-Z]{2}$/.test(event.country))
           ? event.country : 'unknown'
-      const safePagePath = (typeof event.pagePath === 'string')
+      const cleanPagePath = (typeof event.pagePath === 'string')
         ? event.pagePath.replace(/[<>"']/g, '').slice(0, 200) : '/'
+      // High-traffic banners report 1 page view in N; each event counts for N
+      // and pages are stored by section so the table stays small.
+      const weight = safeViewWeight(event.weight)
+      const safePagePath = weight > 1 ? sectionPath(cleanPagePath) : cleanPagePath
 
       rpcCalls.push(
-        supabase.rpc('increment_banner_stat', {
+        supabase.rpc('record_banner_stat', {
           p_user_id: userId,
           p_date: today,
           p_event_type: eventType,
           p_decision_time_ms: decisionTime,
           p_is_returning: Boolean(event.isReturning),
           p_banner_id: safeBannerId,
-          p_gpc: safeGpc
+          p_gpc: safeGpc,
+          p_weight: weight
         }).then(r => ({ event: eventType, type: 'stat' as const, error: r.error }))
       )
 
       rpcCalls.push(
-        supabase.rpc('increment_banner_visitor', {
+        supabase.rpc('record_banner_visitor', {
           p_user_id: userId,
           p_banner_id: safeBannerId,
           p_date: today,
@@ -166,7 +171,8 @@ export async function POST(request: NextRequest) {
           p_country: safeCountry,
           p_page_path: safePagePath,
           p_decision_time_ms: decisionTime,
-          p_gpc: safeGpc
+          p_gpc: safeGpc,
+          p_weight: weight
         }).then(r => ({ event: eventType, type: 'visitor' as const, error: r.error }))
       )
     }

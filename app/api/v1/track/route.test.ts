@@ -40,7 +40,7 @@ const post = async (event: Record<string, unknown>, headers: Record<string, stri
   }))
   return res.json()
 }
-const visitorCountry = () => rpcs.find((r) => r.fn === 'increment_banner_visitor')?.args.p_country
+const visitorCountry = () => rpcs.find((r) => r.fn === 'record_banner_visitor')?.args.p_country
 
 describe('/api/v1/track', () => {
   beforeEach(() => {
@@ -54,7 +54,7 @@ describe('/api/v1/track', () => {
     users = { [U]: { planTier: 'free', currentTeamId: 't1' }, [OWNER]: { planTier: 'pro' } }
     teams = { t1: { owner_id: OWNER } }
     expect(await post({})).toEqual({ success: true })
-    expect(rpcs.some((r) => r.fn === 'increment_banner_stat')).toBe(true)
+    expect(rpcs.some((r) => r.fn === 'record_banner_stat')).toBe(true)
   })
 
   it('still rejects a free user with no paid team, and stores nothing', async () => {
@@ -85,6 +85,20 @@ describe('/api/v1/track', () => {
   it('does not count a view for a paid user', async () => {
     expect(await post({ type: 'view' })).toEqual({ success: true })
     expect(rpcs).toEqual([])
+  })
+
+  it('counts a sampled event 20 times and stores the page by section', async () => {
+    await post({ weight: 20, pagePath: '/products/shoes/123' })
+    const stat = rpcs.find((r) => r.fn === 'record_banner_stat')!.args
+    const visitor = rpcs.find((r) => r.fn === 'record_banner_visitor')!.args
+    expect(stat.p_weight).toBe(20)
+    expect(visitor).toMatchObject({ p_weight: 20, p_page_path: '/products/*' })
+  })
+
+  it('counts an ordinary event once, keeps the exact page, and ignores a made-up weight', async () => {
+    await post({ weight: 5000, pagePath: '/products/shoes/123' })
+    expect(rpcs.find((r) => r.fn === 'record_banner_stat')!.args.p_weight).toBe(1)
+    expect(rpcs.find((r) => r.fn === 'record_banner_visitor')!.args).toMatchObject({ p_weight: 1, p_page_path: '/products/shoes/123' })
   })
 
   it('does one query for a directly paying user', async () => {
