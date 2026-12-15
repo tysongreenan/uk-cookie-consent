@@ -143,6 +143,9 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     // Run on pages and APIs so crawler hits are logged. Skip static assets.
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2|tpl)$).*)',
+    // Also skip the public banner endpoints that customer sites call on every
+    // page view (script, tracking, consent log, config). Middleware does
+    // nothing for them, but running it doubled our Vercel invocation bill.
+    '/((?!_next/static|_next/image|favicon.ico|api/v1/(?:banner\\.js|a11y\\.js|track|consent-log|config)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2|tpl)$).*)',
   ],
 }
