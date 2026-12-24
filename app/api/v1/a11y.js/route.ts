@@ -50,6 +50,10 @@ function js(body: string, init: { status?: number; cache: string; cdn?: string; 
 }
 
 export const dynamic = 'force-dynamic'
+// force-dynamic alone does not stop Next 14 from caching the Supabase reads, so
+// menu settings and the rate limit were answered from the first cached copy
+// until the next deploy.
+export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {
   try {

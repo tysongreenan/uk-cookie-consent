@@ -15,3 +15,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [ui-shell-and-builder.md](ui-shell-and-builder.md): marketing pages, auth pages, public and dashboard banner builder, dashboard pages, docs (Dec 2026 teal redesign).
 - [accessibility-menu.md](accessibility-menu.md): the visitor Accessibility Menu widget (Stop Animations, text size, page-to-page behaviour).
 - [free-view-counting.md](free-view-counting.md): monthly banner view counts for free accounts (counting only).
+- [public-scripts.md](public-scripts.md): the two scripts customer sites load (banner.js, a11y.js) and keeping their database reads out of the paid cache.
