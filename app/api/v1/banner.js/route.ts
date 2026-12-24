@@ -70,8 +70,8 @@ function isValidBannerId(id: string): boolean {
 export const dynamic = 'force-dynamic'
 // force-dynamic alone does not stop Next 14 from saving every Supabase read in
 // its fetch cache. The random x-request-id above made each one a new entry that
-// was never read again (billed as Runtime Cache Writes since Dec 2026), and the
-// rate-limit answer was replayed from cache instead of being checked.
+// was never read again (Vercel bills cache writes), and the rate-limit answer
+// was replayed from cache instead of being checked.
 export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {

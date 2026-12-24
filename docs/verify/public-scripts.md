@@ -2,7 +2,7 @@
 
 ## What exists
 - `/api/v1/banner.js?id=<banner id>`: the banner script every customer site loads. Vercel's CDN keeps each country/region copy for 5 minutes; browsers keep it for an hour.
-- `/api/v1/a11y.js?id=<banner id>`: the Accessibility Menu loader. Same idea.
+- `/api/v1/a11y.js?id=<banner id>`: the Accessibility Menu loader. Same idea, but browsers keep it for 5 minutes.
 - Both read the database only when the CDN has no fresh copy. Those reads must never go into the Next fetch cache (`fetchCache = 'force-no-store'` in each route).
 - Tests: `npx vitest run app/api/v1 lib/banner-route.test.ts`
 
