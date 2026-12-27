@@ -1,10 +1,17 @@
 ---
-title: "GDPR Cookie Consent: 6 Requirements, €20M Fines & Free Checklist (2026)"
-description: "The 6 legal requirements for GDPR cookie consent. Which cookies need consent, which are exempt, fines up to €20M, and a free compliance checklist."
+title: "GDPR Cookie Consent Requirements: The 6 Rules (2027)"
+description: "Six GDPR cookie rules — freely given, specific, informed, unambiguous, prior, and easy to withdraw — plus a free checklist. Fines can reach €20 million."
 date: "2025-01-17"
-updatedDate: "2026-05-26"
+updatedDate: "2026-12-13"
+heroCta:
+  primary:
+    label: "Scan your site"
+    href: "/tools/cookie-scanner"
+  secondary:
+    label: "Start a free banner"
+    href: "/free-cookie-banner"
 author: "cookie-banner-team"
-tags: ["GDPR", "Cookie Consent", "Privacy Law", "Europe", "Compliance", "GDPR 2026", "Cookie Compliance", "Essential Cookies"]
+tags: ["GDPR", "Cookie Consent", "Privacy Law", "Europe", "Compliance", "GDPR 2027", "Cookie Compliance", "Essential Cookies"]
 published: true
 canonical: "/blog/gdpr-cookie-consent-requirements"
 keywords:
@@ -19,7 +26,7 @@ keywords:
   - "what cookies need gdpr consent"
   - "gdpr cookie banner requirements"
   - "gdpr compliance checklist"
-  - "gdpr cookie consent 2026"
+  - "gdpr cookie consent 2027"
   - "gdpr cookies"
   - "gdpr cookie"
   - "cookies gdpr"
@@ -68,7 +75,7 @@ schema:
       name: "What's the difference between GDPR and CCPA cookie consent?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "GDPR (Europe) requires opt-in consent before setting cookies and applies to all EU visitors. CCPA (California) uses an opt-out model and is less restrictive. GDPR requires granular category-level consent while CCPA focuses on the right to opt out of data selling. If you comply with GDPR, you generally meet CCPA requirements too."
+        text: "GDPR uses opt-in before non-essential cookies. CCPA uses opt-out of sale or share. Meeting the EU rule does not automatically meet CCPA, and the reverse is also not true."
     - "@type": "Question"
       name: "How long can I store GDPR cookie consent?"
       acceptedAnswer:
@@ -91,17 +98,21 @@ schema:
         text: "Under GDPR, all non-essential cookies require consent. This includes analytics cookies (Google Analytics, Hotjar), marketing cookies (Facebook Pixel, Google Ads), functional cookies (language preferences, theme settings), and any third-party cookies. Only strictly necessary cookies like authentication and security cookies are exempt."
 ---
 
-# GDPR Cookie Consent: 6 Requirements, €20M Fines & Free Checklist (2026)
-
 <div class="direct-answer">
-<strong>What is GDPR cookie consent?</strong> GDPR cookie consent is the legal requirement for websites to obtain explicit, informed permission from visitors before placing non-essential cookies on their devices. Under the General Data Protection Regulation, you must block all analytics, marketing, and tracking cookies until users actively opt in. Consent must be freely given, specific to each cookie category, and easy to withdraw. Non-compliance penalties reach up to 20 million euros or 4% of global annual revenue.
+<strong>What is GDPR cookie consent?</strong> The EU cookie rule is the ePrivacy Directive. GDPR sets the consent standard: explicit, informed permission before non-essential cookies are stored or read. Analytics, marketing, and tracking stay off until the visitor opts in. Consent must be freely given, specific to each cookie category, and easy to withdraw. Fines can reach 20 million euros or 4% of global annual revenue. The <a href="/locations/eu">EU cookie law</a> page covers the directive. The six rules are below.
 
 [Scan your site for cookie compliance issues with our free tool](/tools/cookie-scanner)
 </div>
 
+<div class="article-cta">
+<span class="article-cta-note">See which cookies fire before consent, then paste a free banner that blocks them.</span>
+<a class="article-cta-primary" href="/tools/cookie-scanner">Scan your site</a>
+<a class="article-cta-secondary" href="/free-cookie-banner">Start a free banner</a>
+</div>
+
 If your website has visitors from the European Union, GDPR cookie compliance is not optional. Whether you run a personal blog, a SaaS product, a healthcare platform, or an enterprise e-commerce site, the rules apply to you.
 
-This guide covers every GDPR cookie consent requirement you need to know in 2026, including the six legal requirements, which cookies need consent, how to design a compliant banner, common mistakes that trigger enforcement, and a step-by-step implementation checklist.
+This guide covers every GDPR cookie consent requirement you need to know in 2027, including the six legal requirements, which cookies need consent, how to design a compliant banner, common mistakes that trigger enforcement, and a step-by-step implementation checklist.
 
 ---
 
@@ -662,7 +673,7 @@ GDPR is not the only privacy law that governs cookies. Understanding how it comp
 | Scope | EU/EEA residents | California residents |
 | Cookie consent required | Yes, explicit | Not specifically for cookies |
 | Right to delete | Yes | Yes |
-| Fines | Up to 20M euros or 4% revenue | Up to $7,500 per violation |
+| Fines | Up to 20M euros or 4% revenue | Up to $8,547 per violation (from 2027) |
 
 ### GDPR vs PIPEDA (Canada)
 
@@ -733,7 +744,7 @@ The consequences of non-compliance are real and growing. Enforcement has expande
 - **Keep records** of all consent events to demonstrate compliance.
 - **Audit regularly** to catch new cookies introduced by updated plugins, scripts, or third-party integrations.
 
-Start with a [free cookie scan](/tools/cookie-scanner) to see where your website stands, then implement a compliant consent solution. For GDPR-ready cookie banners with automatic script blocking, consent logging, and full customization, [create your free account](/auth/signup).
+Start with a [free cookie scan](/tools/cookie-scanner) to see where your website stands, then implement a compliant consent solution. For GDPR-ready cookie banners with automatic script blocking, consent logging, and full customization, [create your free account](/free-cookie-banner).
 
 ---
 
@@ -857,7 +868,7 @@ The **only exception** is strictly necessary cookies that are essential for the 
 
 ---
 
-**Ready to make your website GDPR compliant?** [Start with a free cookie scan](/tools/cookie-scanner) | [Create your compliant cookie banner](/auth/signup)
+**Ready to make your website GDPR compliant?** [Start with a free cookie scan](/tools/cookie-scanner) | [Create your compliant cookie banner](/free-cookie-banner)
 
 ---
 

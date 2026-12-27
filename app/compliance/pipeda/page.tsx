@@ -65,9 +65,9 @@ const requirements = [
       'Users must be able to withdraw consent at any time. The process for withdrawing must be as straightforward as the process for giving consent. You must inform users of the consequences of withdrawal.',
   },
   {
-    title: 'Quebec Law 25: stricter opt-in requirements',
+    title: 'Quebec Law 25 is a different page',
     description:
-      'Quebec\'s privacy modernization law (Law 25, fully in force since September 2024) imposes GDPR-like requirements including explicit opt-in consent for cookies, mandatory privacy impact assessments, and fines up to $25 million CAD or 4% of worldwide turnover.',
+      'Law 25 expects express consent before non-essential tracking. That answer is on the Canada cookie consent guide. This page covers the federal PIPEDA rule only.',
   },
   {
     title: 'Accountability and transparency',
@@ -83,7 +83,7 @@ const checklistItems = [
   'Users can withdraw consent as easily as they gave it',
   'Cookie purposes are specific, not vague or bundled together',
   'Privacy policy includes detailed cookie information and contact details',
-  'Quebec visitors get GDPR-like opt-in consent (Law 25 compliance)',
+  'Quebec Law 25 is covered on the Canada cookie consent guide, not on this page',
   'Bilingual support available (English and French) for Quebec compliance',
   'Consent records are maintained for Privacy Commissioner inquiries',
   'Third-party cookies are disclosed with recipient information',
@@ -93,9 +93,9 @@ const checklistItems = [
 
 const faqData = [
   {
-    question: 'Does Canada require a cookie consent banner?',
+    question: 'What does PIPEDA require for cookies?',
     answer:
-      'Yes, in most cases. Under PIPEDA, you must obtain meaningful consent before collecting personal information through cookies. For non-sensitive cookies like basic analytics, implied consent with clear notice may be sufficient. However, for marketing, profiling, and tracking cookies, explicit consent is recommended. Quebec\'s Law 25 explicitly requires opt-in consent similar to GDPR, making a cookie banner essential for any website with Quebec visitors.',
+      'PIPEDA expects meaningful consent. Non-sensitive analytics can use implied consent when the notice is clear. Sensitive data and marketing cookies need a clearer yes. Quebec Law 25, and whether cookie consent is required in Canada, are answered on the Canada cookie consent guide.',
   },
   {
     question: 'What is the difference between PIPEDA and Quebec Law 25 for cookies?',
@@ -105,7 +105,7 @@ const faqData = [
   {
     question: 'What are the fines for PIPEDA cookie violations?',
     answer:
-      'Under federal PIPEDA, the Privacy Commissioner can issue findings and recommendations, and violations can result in fines of up to $100,000 CAD per violation through Federal Court action. Quebec Law 25 has significantly higher penalties: up to $25 million CAD or 4% of worldwide turnover, whichever is greater. British Columbia and Alberta have their own provincial privacy laws with separate enforcement mechanisms.',
+      'PIPEDA is still the federal private-sector law. Bill C-27 died on the Order Paper in January 2025. Bill C-36, which would replace Part 1 of PIPEDA, was introduced on 15 June 2026 and is not in force. The Commissioner can investigate and make findings. A fine of up to $100,000 is for specified offences, such as knowingly failing to report a breach that creates a real risk of significant harm, failing to keep breach records, or obstructing an investigation. It is not a per-cookie penalty. Quebec Law 25 administrative penalties can reach $10 million or 2% of worldwide turnover, and penal fines can reach $25 million or 4%, whichever is greater. British Columbia and Alberta have their own private-sector statutes.',
   },
   {
     question: 'Do I need bilingual cookie consent for a Canadian website?',
@@ -204,17 +204,15 @@ export default function PIPEDACompliancePage() {
                 className="text-center max-w-4xl space-y-4"
               >
                 <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/80">
-                    PIPEDA Cookie Consent:
-                  </span>
-                  <br />
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Canada&apos;s Cookie Banner Rules
-                  </span>
+                  What Does PIPEDA Require for Cookies?
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  PIPEDA requires meaningful consent for cookies. Quebec&apos;s Law 25 adds GDPR-like opt-in rules. Here is what Canadian websites need to know and what to implement.
+                  PIPEDA expects meaningful consent. Non-sensitive analytics can use implied consent when the notice is clear. Sensitive data and marketing cookies need a clearer yes. Quebec Law 25 and whether cookie consent is required in Canada are on the{' '}
+                  <Link href="/blog/cookie-consent-canada-guide-2026" className="underline underline-offset-4 hover:text-foreground transition-colors">
+                    Canada cookie consent guide
+                  </Link>
+                  .
                 </p>
               </motion.div>
 
@@ -232,8 +230,8 @@ export default function PIPEDACompliancePage() {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
-                  <Link href="#checklist">
-                    View the Checklist
+                  <Link href="/tools/cookie-scanner">
+                    Scan your site first
                   </Link>
                 </Button>
               </motion.div>
@@ -255,7 +253,7 @@ export default function PIPEDACompliancePage() {
                 What Does PIPEDA Require for Cookies?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Canada&apos;s Personal Information Protection and Electronic Documents Act (PIPEDA) applies to all commercial activities across Canada. Provincial laws in Quebec, BC, and Alberta add additional requirements.
+                PIPEDA is the federal private-sector law. Meaningful consent is the cookie rule on this page. Quebec Law 25 is answered on the Canada guide.
               </p>
             </motion.div>
 
@@ -402,7 +400,7 @@ export default function PIPEDACompliancePage() {
                 How Our Banner Handles PIPEDA Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Our banner automatically detects Canadian visitors and applies the correct consent model, including Quebec Law 25 opt-in requirements.
+                Our banner has a PIPEDA mode, and Pro geo rules can set a Quebec Law 25 opt-in mode for Quebec visitors.
               </p>
             </motion.div>
 
@@ -411,12 +409,12 @@ export default function PIPEDACompliancePage() {
                 {
                   title: 'Meaningful consent by default',
                   description:
-                    'Cookie purposes are explained in plain language. Users see exactly what each category does and who receives the data, meeting PIPEDA\'s meaningful consent standard.',
+                    'Cookie purposes are explained in plain language. Users see what each category does and who receives the data, which is what PIPEDA\'s meaningful consent standard asks for.',
                 },
                 {
                   title: 'Quebec Law 25 opt-in mode',
                   description:
-                    'Visitors from Quebec automatically get GDPR-like opt-in behavior. Non-essential cookies are blocked until explicit consent is given.',
+                    'With the Pro Quebec geo rule, visitors from Quebec get GDPR-like opt-in behaviour. Scripts you add stay off until they give explicit consent.',
                 },
                 {
                   title: 'Bilingual support (EN/FR)',
@@ -491,6 +489,73 @@ export default function PIPEDACompliancePage() {
           </div>
         </section>
 
+        {/* Related Guides */}
+        <section className="py-16 sm:py-20 bg-background">
+          <div className="container max-w-7xl px-4 sm:px-6 mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-12"
+            >
+              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
+                Related Guides
+              </h2>
+              <p className="text-muted-foreground max-w-xl mx-auto">
+                Canada cookie consent, Law 25 access requests, and a free scan of your site.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+              {[
+                {
+                  title: 'Is cookie consent required in Canada?',
+                  desc: 'PIPEDA, Law 25, and what Canadian websites must do before setting cookies.',
+                  href: '/blog/cookie-consent-canada-guide-2026',
+                  cta: 'Read the guide',
+                },
+                {
+                  title: 'Law 25 data access requests',
+                  desc: 'How to handle DSARs under Quebec Law 25, including timelines and what to disclose.',
+                  href: '/blog/law-25-data-access-request-dsar-guide',
+                  cta: 'Read the DSAR guide',
+                },
+                {
+                  title: 'Free cookie scanner',
+                  desc: 'Find the cookies on your site, then build a PIPEDA-ready banner around them.',
+                  href: '/tools/cookie-scanner',
+                  cta: 'Scan your site',
+                },
+              ].map((item, i) => (
+                <motion.div
+                  key={item.title}
+                  custom={i}
+                  variants={cardVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                >
+                  <Link href={item.href} className="group block h-full">
+                    <div className="rounded-xl border border-border bg-background p-6 h-full transition-all duration-300 hover:border-primary/30">
+                      <h3 className="font-heading text-base font-semibold text-foreground mb-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                        {item.desc}
+                      </p>
+                      <span className="inline-flex items-center text-sm font-medium text-primary">
+                        {item.cta}
+                        <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Final CTA */}
         <section className="relative overflow-hidden bg-muted border-t border-border px-4 py-16 sm:px-6 sm:py-20">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5e0_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:14px_24px] opacity-60 dark:opacity-20" />
@@ -509,12 +574,19 @@ export default function PIPEDACompliancePage() {
                 Our banner is designed to help you comply with PIPEDA and Quebec Law 25 cookie requirements. Meaningful consent, bilingual support, and provincial law detection are all built in.
               </p>
 
-              <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
-                <Link href="/builder">
-                  Build Your Canadian Banner
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
+                  <Link href="/builder">
+                    Build Your Canadian Banner
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base">
+                  <Link href="/tools/cookie-scanner">
+                    Scan your site
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </section>

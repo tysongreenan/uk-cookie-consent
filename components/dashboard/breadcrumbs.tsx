@@ -15,7 +15,7 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
   return (
-    <nav className={`flex items-center space-x-1 text-sm text-muted-foreground ${className}`}>
+    <nav aria-label="Breadcrumb" className={`flex items-center space-x-1 text-sm text-muted-foreground ${className}`}>
       <Link href="/dashboard" className="flex items-center hover:text-foreground transition-colors">
         <Home className="h-4 w-4" />
       </Link>

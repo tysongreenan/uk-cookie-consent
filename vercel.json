@@ -4,6 +4,7 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "outputDirectory": ".next",
+  "regions": ["cle1"],
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 30
@@ -22,6 +23,9 @@
     },
     "app/api/scripts/discover/route.ts": {
       "maxDuration": 60
+    },
+    "app/api/cron/banner-health/route.ts": {
+      "maxDuration": 60
     }
   },
   "crons": [
@@ -36,6 +40,10 @@
     {
       "path": "/api/cron/consent-partitions",
       "schedule": "0 4 20 * *"
+    },
+    {
+      "path": "/api/cron/banner-health",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

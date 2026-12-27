@@ -205,19 +205,19 @@ export default function GDPRCompliancePage() {
               >
                 <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground">
                   <span className="bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/80">
-                    GDPR Cookie Consent:
+                    GDPR Cookie Banner Builder:
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    What Your Website Needs
+                    Set Up Consent in Minutes
                   </span>
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  The GDPR requires explicit opt-in consent before any non-essential cookies load. Here is exactly what you need to do, and how our banner handles it automatically.
+                  Configure a GDPR-ready cookie banner with pre-consent script blocking, granular categories, a visible reject option, and consent records. Use the guide below to implement it on your site.
                 </p>
                 <p className="text-sm text-muted-foreground max-w-2xl mx-auto mt-3">
-                  Looking for a detailed guide? Read our{' '}
+                  Need the legal requirements and checklist? Read our{' '}
                   <Link href="/blog/gdpr-cookie-consent-requirements" className="underline underline-offset-4 hover:text-foreground transition-colors">
                     Complete GDPR Cookie Consent Requirements Guide
                   </Link>
@@ -314,7 +314,7 @@ export default function GDPRCompliancePage() {
                     If your website uses any cookies beyond what is strictly necessary for the site to function, you need a GDPR-compliant cookie consent banner. This includes analytics cookies (Google Analytics, Plausible with cookies enabled), marketing pixels (Meta Pixel, Google Ads), social media embeds, and most third-party scripts. Not sure what cookies your site sets? <Link href="/tools/cookie-scanner" className="text-primary underline hover:no-underline">Run a free cookie scan</Link> to find out in 30 seconds.
                   </p>
                   <p className="text-muted-foreground leading-relaxed">
-                    The only cookies exempt from consent are those that are strictly necessary for the website to work, such as session cookies for shopping carts, login authentication tokens, and security cookies. Even these must be disclosed in your cookie policy.
+                    The only cookies exempt from consent under EU law are those that are strictly necessary for the website to work, such as session cookies for shopping carts, login authentication tokens, and security cookies. Even these must be disclosed in your cookie policy. This page is about the EU GDPR. The United Kingdom changed PECR on 5 February 2026: low-risk statistics and appearance cookies can use a simple opt-out there. That exception does not apply to people in the EU. See the <Link href="/locations/uk" className="text-primary underline hover:no-underline">UK guide</Link>.
                   </p>
                 </div>
 
@@ -405,16 +405,16 @@ export default function GDPRCompliancePage() {
                 How Our Banner Handles GDPR Compliance
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Every requirement above is handled automatically when you use our cookie banner. No manual configuration needed.
+                Our cookie banner covers the consent part of these requirements. You still set the mode and add your scripts in the builder.
               </p>
             </motion.div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
               {[
                 {
-                  title: 'Pre-consent cookie blocking',
+                  title: 'Scripts held back before consent',
                   description:
-                    'All non-essential scripts are blocked by default. Analytics, marketing, and third-party cookies only fire after the user explicitly opts in.',
+                    'Scripts you add in the builder stay off by default. Analytics, marketing and third-party scripts only run after the visitor opts in.',
                 },
                 {
                   title: 'Granular category controls',
@@ -424,7 +424,7 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'No dark patterns',
                   description:
-                    'Accept and Reject buttons have equal visual weight. No color tricks, hidden options, or confusing language.',
+                    'Accept and Reject buttons have equal visual weight. No colour tricks or hidden options.',
                 },
                 {
                   title: 'Persistent consent management',
@@ -434,12 +434,12 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'Consent logging',
                   description:
-                    'Every consent decision is logged with a timestamp, the categories accepted, and the banner version shown.',
+                    'Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on Pro Annual and Enterprise.',
                 },
                 {
-                  title: 'Automatic script control',
+                  title: 'Script control',
                   description:
-                    'Third-party scripts like Google Analytics and Meta Pixel are automatically gated behind the correct consent category.',
+                    'Scripts you add, like Google Analytics and Meta Pixel, are held back until the visitor accepts their category.',
                 },
               ].map((feature, i) => (
                 <motion.div
@@ -509,7 +509,7 @@ export default function GDPRCompliancePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner is designed to help you comply with GDPR cookie consent requirements. Build your banner in minutes, paste one script, and every requirement on this page is handled automatically.
+                Our banner is built to help with GDPR cookie consent. Build your banner in about 5 minutes and paste one script. You still need to check the rest of your site against the requirements on this page.
               </p>
 
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">

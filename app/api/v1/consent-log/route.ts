@@ -8,7 +8,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { RateLimit } from '@/lib/rate-limit'
+import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { resolveEffectivePlan } from '@/lib/team-permissions'
 import type { PlanTier } from '@/types'
@@ -22,8 +22,7 @@ const CORS_HEADERS = {
 const VALID_DECISIONS = ['accept', 'reject', 'custom'] as const
 
 // 60 requests per minute per IP (one consent action per page load)
-const consentLogRateLimit = new RateLimit({
-  name: 'v1-consent-log',
+const consentLogRateLimit = new MemoryRateLimit({
   windowMs: 60 * 1000,
   maxRequests: 60,
 })
@@ -115,13 +114,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Country: normalize instead of reject. banner.js sends 'unknown' when the
-    // x-vercel-ip-country header is absent; the DB column also defaults to
-    // 'unknown'. A consent record with an unknown country is far better than a
-    // dropped Law 25 proof-of-consent record.
-    const safeCountry = (typeof country === 'string' && isValidCountryCode(country))
-      ? country
-      : 'unknown'
+    // Country comes from this request's own IP header. banner.js no longer sends
+    // one (it is cached and shared between visitors); the body is a fallback for
+    // copies of the script that browsers saved before that.
+    // Normalize instead of reject: a consent record with an unknown country is
+    // far better than a dropped Law 25 proof-of-consent record.
+    const headerCountry = request.headers.get('x-vercel-ip-country')
+    const safeCountry = (headerCountry && isValidCountryCode(headerCountry))
+      ? headerCountry
+      : (typeof country === 'string' && isValidCountryCode(country))
+        ? country
+        : 'unknown'
 
     const safePagePath = (typeof pagePath === 'string')
       ? pagePath.replace(/[<>"']/g, '').slice(0, 200)
