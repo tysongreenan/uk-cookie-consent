@@ -186,6 +186,18 @@ describe('other people', () => {
     expect(steps).toEqual([])
   })
 
+  // Only then is "where you only see your own banners" true.
+  it('asks to empty their own workspace first when both stops apply', async () => {
+    tables.Team.push({ id: 'team-max', owner_id: 'max' })
+    tables.TeamMember.push(
+      { team_id: 'team-max', user_id: 'max' },
+      { team_id: 'team-max', user_id: 'solo' },
+    )
+    tables.SimpleBanners.push({ id: 'id-1', name: 'Shop', userId: 'max' })
+    expect((await deleteAs('max')).error).toContain('Remove them in Team Settings first')
+    expect(steps).toEqual([])
+  })
+
   const SWITCH =
     'Check with the owner first. Then switch to your own workspace, where you only see your own banners, delete them there and try again.'
   const EMAIL = 'Check with the owner first, then email support@cookie-banner.ca.'
