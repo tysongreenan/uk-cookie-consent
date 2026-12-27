@@ -184,9 +184,11 @@ describe('a new account', () => {
     expect(reminder()).toBeNull()
     await click(steps()[2] as HTMLElement)
     expect(openStep()).toBe('brand-tab')
+    const shown = reminder()!.querySelector('code')!.textContent
+    expect(shown).toContain('banner.js?id=first-1')
 
     await click(button('Copy install snippet', reminder()!))
-    expect(copied).toEqual([expect.stringContaining('banner.js?id=first-1')])
+    expect(copied).toEqual([shown])
     expect(openStep()).toBe('code-tab')
     expect(document.activeElement?.id).toBe('code-tab')
     expect(app.captureEvent.mock.calls).toEqual([
@@ -208,6 +210,33 @@ describe('a new account', () => {
     await click(button('Copy install snippet'))
     expect(copied.at(-1)).toContain('banner.js?id=second-try')
     expect(window.location.search).toBe('?id=second-try')
+  })
+
+  it('is not told an install step is done when nobody copied that code', async () => {
+    answerSave = async () => Response.json({ error: 'no' }, { status: 500 })
+    await open()
+    expect(steps()[0].textContent).toBe('Install snippetNext')
+
+    // By now the account has another banner, made in another tab.
+    answerSave = async () => Response.json({ bannerId: 'second', isFirstBanner: false })
+    await click(button('Save Draft'))
+    expect(steps()[0].textContent).toBe('Install snippet')
+    await click(button('Copy install snippet'))
+    expect(steps()[0].textContent).toBe('Install snippet(done)')
+  })
+
+  it('gets the usual list for the next banner, even when the page is still open', async () => {
+    const ends = () => [steps()[0].textContent, steps().at(-1)?.textContent]
+    await open()
+    await click(button('Copy install snippet'))
+    expect(ends()).toEqual(['Install snippet(done)', 'Analytics'])
+
+    await act(async () => goTo('/dashboard/builder?new=1'))
+    expect(ends()).toEqual(['Compliance', 'Install snippet'])
+    answerSave = async () => Response.json({ bannerId: 'second', isFirstBanner: false })
+    await click(button('Save Draft'))
+    expect(window.location.search).toBe('?id=second')
+    expect(ends()).toEqual(['Compliance', 'Install snippet'])
   })
 
   it('is let in after a while when the save hangs, and is not moved when it finishes', async () => {
@@ -275,6 +304,17 @@ describe('an existing customer', () => {
     expect(openStep()).toBe('compliance-tab')
     expect(steps().at(-1)?.textContent).toBe('Install snippet')
     expect(saves).toEqual([])
+  })
+
+  it('saving another banner on a new computer sees no reminder either', async () => {
+    answerSave = async () => Response.json({ bannerId: 'another', isFirstBanner: false })
+    await open('/dashboard/builder?new=1')
+    await click(button('Save Draft'))
+    expect(window.location.search).toBe('?id=another')
+    expect(openStep()).toBe('code-tab')
+    expect(steps().at(-1)?.textContent).toBe('Install snippet')
+    await click(document.getElementById('brand-tab')!)
+    expect(reminder()).toBeNull()
   })
 
   it('opening a banner sees no reminder, because we cannot tell whether it is installed', async () => {

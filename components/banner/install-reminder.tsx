@@ -15,7 +15,7 @@ export function InstallReminder({ snippet, onCopy }: { snippet: string; onCopy: 
           Next: install your banner
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Paste this line in your site&apos;s &lt;head&gt;. Until you do, visitors won&apos;t see the banner.
+          Paste this code in your site&apos;s &lt;head&gt;. Until you do, visitors won&apos;t see the banner.
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

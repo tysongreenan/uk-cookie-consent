@@ -21,6 +21,20 @@ describe('noteBannerMade', () => {
     expect(isInstallPending('another')).toBe(false)
   })
 
+  it('goes by the server in a browser that has never seen the account', () => {
+    noteBannerMade('customer', 'another', false)
+    noteBannerMade('new-user', 'first', true)
+    expect(isInstallPending('another')).toBe(false)
+    expect(isInstallPending('first')).toBe(true)
+    expect(readHasEverCreatedBanner('customer')).toBe(true)
+  })
+
+  it('still leaves them alone when the server sees no other banner: deleted, or their team has them', () => {
+    markHasEverCreatedBanner('customer')
+    noteBannerMade('customer', 'another', true)
+    expect(isInstallPending('another')).toBe(false)
+  })
+
   it('says nothing when it does not know whose banner it is', () => {
     noteBannerMade(undefined, 'b-1')
     noteBannerMade(null, 'b-2')

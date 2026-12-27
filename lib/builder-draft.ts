@@ -63,11 +63,11 @@ export async function savePendingBanner(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: config.name || 'My Cookie Banner', config }),
     })
-    const { bannerId } = response.ok ? await response.json() : { bannerId: null }
-    if (!bannerId) return '/dashboard/builder'
+    const saved = response.ok ? await response.json() : null
+    if (!saved?.bannerId) return '/dashboard/builder'
     clearPendingBannerConfig()
-    noteBannerMade(userId, bannerId)
-    return `/dashboard/builder?id=${encodeURIComponent(bannerId)}`
+    noteBannerMade(userId, saved.bannerId, saved.isFirstBanner)
+    return `/dashboard/builder?id=${encodeURIComponent(saved.bannerId)}`
   } catch {
     return '/dashboard/builder'
   }

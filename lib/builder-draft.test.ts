@@ -85,6 +85,13 @@ describe('savePendingBanner', () => {
     expect(isInstallPending('second')).toBe(false)
   })
 
+  it("doesn't ask an existing customer who designs one in a browser that has never seen them", async () => {
+    vi.stubGlobal('localStorage', window.localStorage)
+    const send = answer(200, { bannerId: 'another', isFirstBanner: false })
+    await savePendingBanner(send as unknown as typeof fetch, 'customer')
+    expect(isInstallPending('another')).toBe(false)
+  })
+
   it.each([
     ['the plan refuses it', answer(403, { error: 'limit', upgradeRequired: true })],
     ['the route is gone', answer(410, { error: 'deprecated' })],

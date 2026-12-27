@@ -642,7 +642,8 @@ function readPendingDraft(): BannerConfig | null {
 }
 
 // Not router.replace: that can restart the page, with a second loading screen and whatever was
-// clicked or typed meanwhile lost. Next keeps useSearchParams in step with this.
+// clicked or typed meanwhile lost. Next keeps useSearchParams in step with this: true on 14.2, and the
+// page test only pretends it, so check it in a real browser after upgrading Next.
 function putBannerInAddress(id: string) {
   if (window.location.pathname !== '/dashboard/builder') return // they left while it was saving
   window.history.replaceState(null, '', `/dashboard/builder?id=${id}`)
@@ -702,6 +703,10 @@ function BannerBuilderContent() {
   useEffect(() => () => window.clearTimeout(saveStateTimer.current), [])
   const deferredConfig = useDeferredValue(config)
 
+  // The step the page opens on, and with it whether Install snippet leads the list. Picked once per
+  // banner, so copying, a late save or a session refresh never moves anybody or shuffles the list.
+  const startTabRef = useRef<'code' | 'compliance' | null>(null)
+
   const urlId = searchParams.get('id')
   const urlEdit = searchParams.get('edit')
   const urlNew = searchParams.get('new')
@@ -710,9 +715,11 @@ function BannerBuilderContent() {
     lastBuilderUrlKeyRef.current = builderUrlKey
     if (isCreateNewBannerQuery(urlNew)) {
       createdThisDraftRef.current = null
+      startTabRef.current = null
       resetDefaultBannerMintLock()
     } else if (isNewBuilderDraft({ id: urlId, edit: urlEdit, newDraft: urlNew })) {
       createdThisDraftRef.current = null
+      startTabRef.current = null
     }
   }
   // Create New Banner (?new=1 or bare /dashboard/builder) must persist a new
@@ -744,16 +751,17 @@ function BannerBuilderContent() {
     return () => window.clearTimeout(giveUp)
   }, [waitingForFirstBanner])
 
-  // Made here, and nobody has copied its code yet.
-  const installPending = useSyncExternalStore(
+  // Pending: made here, and nobody has copied its code yet. Null: this browser can't tell.
+  const installState = useSyncExternalStore(
     subscribeInstallState,
-    () => Boolean(activeBannerId && isInstallPending(activeBannerId)),
-    () => false,
+    () => {
+      if (!activeBannerId) return null
+      return isInstallPending(activeBannerId) ? 'pending' : hasInstallSnippetCopied(activeBannerId) ? 'copied' : null
+    },
+    () => null,
   )
+  const installPending = installState === 'pending'
   const installIsNext = installPending || (noBannerYet && !activeBannerId)
-  // The step the page opens on, and with it whether Install snippet leads the list. Picked once per
-  // visit, so copying, a late save or a session refresh never moves anybody or shuffles the list.
-  const startTabRef = useRef<'code' | 'compliance' | null>(null)
   if (status === 'authenticated' && !waitingForFirstBanner) {
     startTabRef.current ??= installIsNext ? 'code' : 'compliance'
   }
@@ -816,6 +824,7 @@ function BannerBuilderContent() {
         createdThisDraftRef.current = id
         loadedBannerRef.current = id
         noteBannerMade(userId, id)
+        setNoBannerYet(false)
         setBannerId(id)
         setIsEditing(true)
         putBannerInAddress(id)
@@ -1188,6 +1197,7 @@ function BannerBuilderContent() {
         lastUpdated: new Date().toISOString(),
       }
 
+      let isFirstBanner: boolean | undefined // unknown when this save joined the automatic one
       const runRequest = async (currentId: string | null): Promise<string> => {
         const { url, method } = resolveBannerPersistRequest(currentId)
         const response = await fetch(url, {
@@ -1205,6 +1215,7 @@ function BannerBuilderContent() {
 
         const data = await response.json() as {
           bannerId?: string
+          isFirstBanner?: boolean
           banner?: { updatedAt?: string }
           error?: string
           upgradeRequired?: boolean
@@ -1233,6 +1244,7 @@ function BannerBuilderContent() {
         if (!savedId) {
           throw new BannerPersistError('Save did not return a banner id')
         }
+        isFirstBanner = data.isFirstBanner
         return savedId
       }
 
@@ -1256,7 +1268,8 @@ function BannerBuilderContent() {
         // replacement script and finish switching from their old CMP.
         createdThisDraftRef.current = savedId
         loadedBannerRef.current = savedId
-        noteBannerMade(session?.user?.id, savedId)
+        noteBannerMade(session?.user?.id, savedId, isFirstBanner)
+        setNoBannerYet(false)
         setBannerId(savedId)
         setIsEditing(true)
         setActiveTab('code')
@@ -1373,21 +1386,20 @@ function BannerBuilderContent() {
   }
 
   const [snippetCopied, setSnippetCopied] = useState(false)
+  const planTier = session?.user?.planTier || 'free'
+  const installSnippet = (id: string) => hostedInstallSnippet(id, { showBranding: planTier === 'free' })
 
   const handleCopyInstallSnippet = async (source = 'builder_header') => {
     try {
-      const planTier = session?.user?.planTier || 'free'
       let showedHelp = false
       const { persisted } = await persistThenCopySnippet({
         bannerId: activeBannerId,
         persist: () => persistBanner({ silent: true }),
         copy: async (idPromise) => {
-          await copyToClipboard(() =>
-            idPromise.then((id) => hostedInstallSnippet(id, { showBranding: planTier === 'free' })),
-          )
+          await copyToClipboard(() => idPromise.then(installSnippet))
           const id = await idPromise
           const result = await copyHostedSnippet({
-            snippet: hostedInstallSnippet(id, { showBranding: planTier === 'free' }),
+            snippet: installSnippet(id),
             bannerId: id,
             source,
             planTier,
@@ -1457,7 +1469,7 @@ function BannerBuilderContent() {
     }
   }
 
-  const installStep: RailItem = { id: 'code', label: 'Install snippet', icon: Code, next: installIsNext, done: installFirst && !installIsNext }
+  const installStep: RailItem = { id: 'code', label: 'Install snippet', icon: Code, next: installIsNext, done: installFirst && installState === 'copied' }
   const designSteps: RailItem[] = [
     { id: 'compliance', label: 'Compliance', icon: Shield, done: isStepComplete('compliance') },
     { id: 'brand', label: 'Brand', icon: Palette, done: isStepComplete('brand') },
@@ -1616,7 +1628,7 @@ function BannerBuilderContent() {
             <div className="min-w-0 lg:col-span-6" id="builder-main-panel">
               {installPending && activeBannerId && activeTab !== 'code' && (
                 <InstallReminder
-                  snippet={hostedInstallSnippet(activeBannerId)}
+                  snippet={installSnippet(activeBannerId)}
                   onCopy={() => {
                     // Go to the how-to first: the reminder leaves with its step, so nothing jumps.
                     setActiveTab('code')
