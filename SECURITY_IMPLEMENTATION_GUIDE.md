@@ -68,9 +68,8 @@ return NextResponse.json(data, { headers: SECURITY_HEADERS })
 - [ ] **Audit logging** for all team operations
 
 ### GDPR Compliance
-- [ ] **Data access requests** (GET /api/gdpr)
-- [ ] **Data rectification** (PATCH /api/gdpr)
-- [ ] **Data erasure** (DELETE /api/gdpr)
+- [ ] **Data access requests** (/api/data-access-requests)
+- [ ] **Data erasure** (/api/user/delete)
 - [ ] **Data portability** (export functionality)
 - [ ] **Consent management** for data processing
 - [ ] **Data retention policies** implemented
@@ -93,10 +92,9 @@ return NextResponse.json(data, { headers: SECURITY_HEADERS })
 
 ### Step 2: GDPR Compliance (This Week)
 
-1. **Deploy GDPR API endpoints**
-2. **Add consent management** for team invitations
-3. **Implement data retention policies**
-4. **Create data export functionality**
+1. **Add consent management** for team invitations
+2. **Implement data retention policies**
+3. **Create data export functionality**
 
 ### Step 3: Advanced Security (Next Week)
 
