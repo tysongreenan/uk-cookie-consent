@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { hardenBannerConfig } from '@/lib/banner-config-security'
-import { RateLimit } from '@/lib/rate-limit'
+import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { A11Y_WIDGET_BUILD, generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
@@ -23,7 +23,7 @@ const CDN_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=60'
 const NO_STORE = 'private, no-cache, no-store, must-revalidate'
 const JS_HEADERS = { 'Content-Type': 'application/javascript; charset=utf-8', ...SECURITY_HEADERS }
 
-const rateLimit = new RateLimit({ name: 'a11y-script', windowMs: 60 * 1000, maxRequests: 100 })
+const rateLimit = new MemoryRateLimit({ windowMs: 60 * 1000, maxRequests: 100 })
 
 function isValidBannerId(id: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)

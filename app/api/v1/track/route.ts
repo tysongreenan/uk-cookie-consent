@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { RateLimit } from '@/lib/rate-limit'
+import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
 import { getEffectivePlanTier } from '@/lib/effective-plan'
 import {
@@ -24,8 +24,7 @@ const VALID_DEVICES = new Set(['mobile', 'tablet', 'desktop'])
 const MAX_WEIGHTED_EVENTS_PER_REQUEST = 3
 
 // 30 requests per minute per IP (one page load = ~2 requests max)
-const trackRateLimit = new RateLimit({
-  name: 'v1-track',
+const trackRateLimit = new MemoryRateLimit({
   windowMs: 60 * 1000,
   maxRequests: 30,
 })

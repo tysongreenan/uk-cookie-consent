@@ -22,8 +22,8 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
 }))
 
-vi.mock('@/lib/rate-limit', () => ({
-  RateLimit: class {
+vi.mock('@/lib/memory-rate-limit', () => ({
+  MemoryRateLimit: class {
     async check() {
       return { allowed: true, remaining: 99, resetTime: 0 }
     }
