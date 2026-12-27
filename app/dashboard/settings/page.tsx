@@ -187,7 +187,8 @@ export default function SettingsPage() {
         resetPostHogIdentity()
         signOut({ callbackUrl: '/' })
       } else {
-        toast.error(data.error || 'Failed to delete account')
+        // These messages say what to do next, so leave time to read them.
+        toast.error(data.error || 'Failed to delete account', { duration: 10_000 })
       }
     } catch (error) {
       console.error('Error deleting account:', error)
@@ -528,6 +529,9 @@ export default function SettingsPage() {
                   <li>All your project configurations</li>
                   <li>All your account data</li>
                 </ul>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  If you pay for a yearly plan, it&apos;s cancelled right away.
+                </p>
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor="delete-confirm">
@@ -546,11 +550,11 @@ export default function SettingsPage() {
                     <AlertDialogTrigger asChild>
                       <Button
                         variant="destructive"
-                        disabled={deleteConfirm !== 'DELETE'}
+                        disabled={deleteConfirm !== 'DELETE' || isDeleting}
                         className="w-full sm:w-auto"
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Delete Account
+                        {isDeleting ? 'Deleting...' : 'Delete Account'}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -563,6 +567,7 @@ export default function SettingsPage() {
                           • All your cookie consent banners<br />
                           • All your project configurations<br />
                           • All your account data<br /><br />
+                          If you pay for a yearly plan, it&apos;s cancelled right away.<br /><br />
                           This action is irreversible.
                         </AlertDialogDescription>
                       </AlertDialogHeader>

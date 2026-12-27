@@ -16,3 +16,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [accessibility-menu.md](accessibility-menu.md): the visitor Accessibility Menu widget (Stop Animations, text size, page-to-page behaviour).
 - [free-view-counting.md](free-view-counting.md): monthly banner view counts for free accounts (counting only).
 - [public-scripts.md](public-scripts.md): the two scripts customer sites load (banner.js, a11y.js) and keeping their database reads out of the paid cache.
+- [account-deletion.md](account-deletion.md): deleting an account from Settings, including cancelling the plan first.
