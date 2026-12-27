@@ -197,7 +197,7 @@ export default function SettingsPage() {
         signOut({ callbackUrl: '/' })
       } else {
         // These messages say what to do next, so leave time to read them.
-        toast.error(data.error || 'Failed to delete account', { duration: 15_000 })
+        toast.error(data.error || 'Failed to delete account', { duration: 20_000 })
       }
     } catch (error) {
       console.error('Error deleting account:', error)

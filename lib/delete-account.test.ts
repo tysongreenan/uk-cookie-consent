@@ -175,14 +175,31 @@ describe('other people', () => {
     [['Shop'], '“Shop”.'],
     [['Shop', 'Blog', 'News'], '“Shop”, “Blog”, “News”.'],
     [['Shop', 'Blog', 'News', 'Jobs', 'Help'], '“Shop”, “Blog”, “News” and 2 more.'],
+    [['', 'Blog'], '“Untitled Banner”, “Blog”.'],
   ])("stops a teammate whose banners would disappear from the owner's websites, and names them: %j", async (names, listed) => {
-    tables.SimpleBanners.push(...names.map((name) => ({ id: name, name, userId: 'max' })))
+    tables.SimpleBanners.push(...names.map((name, i) => ({ id: `id-${i}`, name, userId: 'max' })))
     user('max').stripeSubscriptionId = 'sub_max'
     const result = await deleteAs('max')
     expect(result.status).toBe(409)
     expect(result.error).toContain(`workspace someone else owns: ${listed}`)
     expect(getStripe).not.toHaveBeenCalled()
     expect(steps).toEqual([])
+  })
+
+  const SWITCH =
+    'Check with the owner first. Then switch to your own workspace, where you only see your own banners, delete them there and try again.'
+  const EMAIL = 'Check with the owner first, then email support@cookie-banner.ca.'
+  // Leaving the shared workspace is never the way out: the banners would still disappear.
+  it.each([
+    { has: 'their own workspace', owns: true, isIn: true, says: SWITCH },
+    { has: 'no workspace of their own', owns: false, isIn: false, says: EMAIL },
+    { has: "their own workspace but isn't in it", owns: true, isIn: false, says: EMAIL },
+  ])('tells a teammate who has $has the way out', async ({ owns, isIn, says }) => {
+    tables.SimpleBanners.push({ id: 'id-1', name: 'Shop', userId: 'max' })
+    if (owns) tables.Team.push({ id: 'team-max', owner_id: 'max' })
+    if (isIn) tables.TeamMember.push({ team_id: 'team-max', user_id: 'max' })
+    const { error } = await deleteAs('max')
+    expect(error!.split('every website that uses them. ')[1]).toBe(says)
   })
 })
 
@@ -339,6 +356,18 @@ describe('when something fails', () => {
     expect(result.error).toContain("We couldn't finish deleting your account.")
     const said = [PLAN, BANNERS, WORKSPACES].filter((part) => result.error!.includes(part))
     expect(said).toEqual(when.says)
+  })
+
+  it("says nothing was deleted this time, because the try before it stopped halfway", async () => {
+    broken = ['delete User']
+    await deleteAs('solo')
+    expect(ids('SimpleBanners')).not.toContain('banner-solo-1')
+
+    cancel.mockRejectedValue(new Error('timeout'))
+    retrieve.mockRejectedValue(new Error('timeout'))
+    expect((await deleteAs('solo')).error).toContain('nothing was deleted this time')
+    broken = ['select Team']
+    expect((await deleteAs('solo')).error).toContain('nothing was deleted this time')
   })
 
   it("doesn't mention workspaces to someone who wasn't in one", async () => {

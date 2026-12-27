@@ -9,19 +9,27 @@ type GetStripe = () => Pick<Stripe, 'subscriptions'>
 const ENDED: Stripe.Subscription.Status[] = ['canceled', 'incomplete_expired']
 
 const TRY_AGAIN = 'Please try again, or email support@cookie-banner.ca.'
-const NOTHING_DELETED = `Something went wrong on our side, so nothing was deleted. ${TRY_AGAIN}`
+// "This time", because an earlier try may have stopped halfway.
+const NOTHING_DELETED = `Something went wrong on our side, so nothing was deleted this time. ${TRY_AGAIN}`
 const TEAMMATES_LEFT =
   'Other people are still in your workspace and would lose it. Remove them in Team Settings first, then delete your account.'
 const PLAN_NOT_FOUND =
   "We couldn't find your yearly plan to cancel it, so nothing was deleted. Please email support@cookie-banner.ca."
 // Not "we couldn't cancel": the cancel may have worked while its answer got lost.
-const PLAN_NOT_CANCELLED = `We couldn't confirm that your plan is cancelled, so nothing was deleted. ${TRY_AGAIN}`
+const PLAN_NOT_CANCELLED = `We couldn't confirm that your plan is cancelled, so nothing was deleted this time. ${TRY_AGAIN}`
 
-/** Names the banners, because the dashboard doesn't show who made which. */
-const bannersShared = (names: string[]) => {
-  const shown = names.slice(0, 3).map((name) => `“${name}”`).join(', ')
+/**
+ * Names the banners, because the dashboard doesn't show who made which. Names alone aren't
+ * enough to delete by: new banners all get the same one, so in the shared workspace someone
+ * could delete the owner's. In their own workspace they only see what they made.
+ */
+const bannersShared = (names: string[], canSwitchToOwn: boolean) => {
+  const shown = names.slice(0, 3).map((name) => `“${name || 'Untitled Banner'}”`).join(', ')
   const more = names.length > 3 ? ` and ${names.length - 3} more` : ''
-  return `You have banners in a workspace someone else owns: ${shown}${more}. Deleting your account takes them off every website that uses them. Check with the owner first, then delete them in your dashboard and try again.`
+  const next = canSwitchToOwn
+    ? 'Check with the owner first. Then switch to your own workspace, where you only see your own banners, delete them there and try again.'
+    : 'Check with the owner first, then email support@cookie-banner.ca.'
+  return `You have banners in a workspace someone else owns: ${shown}${more}. Deleting your account takes them off every website that uses them. ${next}`
 }
 
 const nothingDeleted = (error: { message: string }): DeleteAccountResult => {
@@ -86,7 +94,10 @@ export async function deleteAccount(
   // Banners belong to whoever made them, and a workspace shows those of everyone in it.
   const inSomeoneElsesTeam = memberships.data.some(({ team_id }) => !ownedTeamIds.includes(team_id))
   if (inSomeoneElsesTeam && banners.data.length > 0) {
-    return { error: bannersShared(banners.data.map((banner) => banner.name)), status: 409 }
+    // The workspace menu lists memberships, so owning a workspace isn't enough to switch to it.
+    const canSwitchToOwn = memberships.data.some(({ team_id }) => ownedTeamIds.includes(team_id))
+    const names = banners.data.map((banner) => banner.name)
+    return { error: bannersShared(names, canSwitchToOwn), status: 409 }
   }
 
   // Lifetime plans and plans we set up by hand have no subscription, so nothing to cancel.
