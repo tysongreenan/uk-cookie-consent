@@ -1,54 +1,33 @@
-// Admin endpoint to pull dispute evidence for a customer
+// Evidence for a chargeback: what we have on file about one Stripe customer.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { generateDisputeEvidence } from '@/lib/dispute-evidence'
-import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
-
-const ADMIN_EMAILS = process.env.ADMIN_EMAILS
-  ? process.env.ADMIN_EMAILS.split(',').map((e) => e.trim())
-  : ['support@cookie-banner.ca']
+// Next 14 caches supabase-js calls in GET routes even with force-dynamic.
+export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session?.user?.email || !ADMIN_EMAILS.includes(session.user.email)) {
+  const secret = process.env.CRON_SECRET
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { searchParams } = new URL(request.url)
-  const email = searchParams.get('email')
-  const customerId = searchParams.get('customerId')
-
-  if (!email && !customerId) {
-    return NextResponse.json(
-      { error: 'Provide ?email= or ?customerId=' },
-      { status: 400 }
-    )
+  // Not by email: the address of a request ends up in the logs.
+  const customerId = request.nextUrl.searchParams.get('customerId')
+  if (!customerId) {
+    return NextResponse.json({ error: 'Provide ?customerId=' }, { status: 400 })
   }
 
-  // Resolve stripeCustomerId from email if needed
-  let stripeCustomerId = customerId
-  if (!stripeCustomerId && email) {
-    const user = await prisma.user.findFirst({
-      where: { email },
-      select: { stripeCustomerId: true },
-    })
-    stripeCustomerId = user?.stripeCustomerId || null
+  try {
+    const evidence = await generateDisputeEvidence(customerId)
+    if (!evidence) {
+      return NextResponse.json({ error: 'No customer found with this Stripe ID' }, { status: 404 })
+    }
+    console.log('[ADMIN] Dispute evidence read for', customerId)
+    return NextResponse.json(evidence, { headers: { 'Cache-Control': 'no-store' } })
+  } catch (error) {
+    // Only the message: the error reporter would also send the customer's details along.
+    console.error('[ADMIN] Dispute evidence failed:', error instanceof Error ? error.message : 'unknown error')
+    return NextResponse.json({ error: 'Could not build the evidence. See the logs.' }, { status: 500 })
   }
-
-  if (!stripeCustomerId) {
-    return NextResponse.json(
-      { error: 'Customer not found or no Stripe ID linked' },
-      { status: 404 }
-    )
-  }
-
-  const evidence = await generateDisputeEvidence(stripeCustomerId)
-  if (!evidence) {
-    return NextResponse.json({ error: 'No user found for this customer' }, { status: 404 })
-  }
-
-  return NextResponse.json(evidence)
 }

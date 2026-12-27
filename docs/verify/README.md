@@ -19,4 +19,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [public-scripts.md](public-scripts.md): the two scripts customer sites load (banner.js, a11y.js) and keeping their database reads out of the paid cache.
 - [account-deletion.md](account-deletion.md): deleting an account from Settings, including cancelling the plan first.
 - [password-reset.md](password-reset.md): Forgot password, the reset page, and keeping reset links away from trackers.
-- [data-requests.md](data-requests.md): reports for visitors who ask what is stored about them.
+- [data-requests.md](data-requests.md): reports for visitors who ask what is stored about them, and the evidence for chargebacks.
