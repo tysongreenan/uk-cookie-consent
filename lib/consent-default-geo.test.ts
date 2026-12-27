@@ -52,6 +52,11 @@ describe('applyGeoRule (Well.ca setup: CA implied, CA-QC strict)', () => {
   })
   it('Canada with unknown region stays denied', () => expect(served('CA', '')._geoImpliedConsent).toBeUndefined())
   it('outside Canada stays denied', () => expect(served('US', 'NY')._geoImpliedConsent).toBeUndefined())
+  it('a broken Quebec rule does not hand Quebec the Canada rule', () => {
+    const c: any = { behavior: {} }
+    applyGeoRule(c, [rules[0], { ...rules[1], overrides: null }], 'CA', 'QC')
+    expect(c).toEqual({ behavior: {} })
+  })
 })
 
 describe('geo language override (Quebec French)', () => {

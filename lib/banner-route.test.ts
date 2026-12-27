@@ -225,6 +225,19 @@ describe('banner.js Vary', () => {
   })
 })
 
+describe('banner.js with broken geo rules in the database', () => {
+  it.each([
+    ['not a list', {}],
+    ['an empty entry', [null]],
+    ['a rule without overrides', [{ id: '1', name: 'Quebec', country: 'CA', region: 'QC', enabled: true, overrides: null }]],
+  ])('still serves the banner: %s', async (_name, geoRules) => {
+    setDb(paidOwner, {}, { geoRules })
+    const res = await get({ 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': 'QC' })
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('cookie-consent-banner')
+  })
+})
+
 describe('banner.js stats events', () => {
   beforeEach(() => setDb(paidOwner))
 
