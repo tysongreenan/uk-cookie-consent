@@ -741,8 +741,10 @@ function BannerBuilderContent() {
 
     const hasConsentBanner =
       (session.user as { hasConsentBanner?: boolean }).hasConsentBanner ?? true
+    // A design made before signup becomes the first banner, not the default one.
+    const draft = readPendingBannerConfig()
     void ensureDefaultBanner({
-      config: configRef.current,
+      config: draft ?? configRef.current,
       hasQueryBannerId: false,
       hasConsentBanner,
       isCreateNewBanner: isCreateNewBannerQuery(urlNew),
@@ -751,6 +753,7 @@ function BannerBuilderContent() {
       headers: getPostHogRequestHeaders(),
     }).then((id) => {
       if (!id) return
+      if (draft) clearPendingBannerConfig()
       if (isCreateNewBannerQuery(searchParams.get('new'))) return
       // Keep createdThisDraftRef in sync so #36's new-draft reset does not
       // wipe the minted id before ?id= is in the URL.
