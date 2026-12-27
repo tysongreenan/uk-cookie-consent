@@ -189,6 +189,40 @@ describe('ensureDefaultBanner', () => {
   })
 })
 
+describe('whether the account already has banners', () => {
+  beforeEach(() => {
+    resetDefaultBannerMintLock()
+  })
+
+  const check = async (list: Response) => {
+    const steps: string[] = []
+    await ensureDefaultBanner({
+      config: {},
+      hasQueryBannerId: false,
+      hasConsentBanner: true,
+      onAccountChecked: (hasBanners) => steps.push(`has banners: ${hasBanners}`),
+      fetchImpl: (async (_url: string, init?: RequestInit) => {
+        if (!init?.method) return list
+        steps.push('save')
+        return new Response(null, { status: 403 })
+      }) as unknown as typeof fetch,
+    })
+    return steps
+  }
+
+  it('is known before anything is saved, so a refused save still knows the account is new', async () => {
+    await expect(check(new Response('{"banners":[]}'))).resolves.toEqual(['has banners: false', 'save'])
+  })
+
+  it('is true for an existing customer, and nothing is saved', async () => {
+    await expect(check(new Response('{"banners":[{"id":"b-1"}]}'))).resolves.toEqual(['has banners: true'])
+  })
+
+  it('is not guessed when the list cannot be read', async () => {
+    await expect(check(new Response(null, { status: 500 }))).resolves.toEqual([])
+  })
+})
+
 describe('mint vs persist shared create lock', () => {
   beforeEach(() => {
     resetDefaultBannerMintLock()

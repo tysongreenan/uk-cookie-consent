@@ -126,6 +126,8 @@ function rejectCookies() {
       success: true,
       bannerId,
       code,
+      // Left out when the list couldn't be read: unknown is not "first".
+      isFirstBanner: existingBanners ? existingBanners.length === 0 : undefined,
       message: 'Banner saved successfully!'
     })
 

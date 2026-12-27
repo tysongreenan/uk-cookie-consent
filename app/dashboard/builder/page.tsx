@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { Suspense, memo, useDeferredValue, useState, useEffect, useRef, type KeyboardEvent } from 'react'
+import { Suspense, memo, useDeferredValue, useState, useEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -43,7 +43,8 @@ import { COLOR_PRESETS } from '@/lib/color-presets'
 import { FONT_PRESETS } from '@/lib/font-presets'
 import { getPostHogRequestHeaders } from '@/lib/analytics'
 import { copyToClipboard, cn } from '@/lib/utils'
-import { hasInstallSnippetCopied, hostedInstallSnippet } from '@/lib/install-snippet'
+import { hasInstallSnippetCopied, hostedInstallSnippet, isInstallPending, subscribeInstallState } from '@/lib/install-snippet'
+import { noteBannerMade } from '@/lib/first-banner-install'
 import { customCookieDomainError, hostnameFromUrl } from '@/lib/cookie-domain'
 import { persistThenCopySnippet } from '@/lib/banner-copy-persist'
 import {
@@ -56,6 +57,7 @@ import {
   shouldWipeNewDraftIdentity,
 } from '@/lib/banner-persist-request'
 import { copyHostedSnippet, InstallHelpDialog } from '@/components/banner/install-help-dialog'
+import { InstallReminder } from '@/components/banner/install-reminder'
 import {
   clearPendingBannerConfig,
   readPendingBannerConfig,
@@ -534,6 +536,7 @@ type RailItem = {
   label: string
   icon: typeof Shield
   done: boolean
+  next?: boolean
 }
 
 // Section rail: role=tablist with arrow/Home/End keys and a roving tabindex.
@@ -604,8 +607,10 @@ function SectionRail({
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
-            <Icon className={cn('h-4 w-4 flex-none', selected && 'text-primary')} aria-hidden="true" />
+            {/* On a small laptop the column has no room for the icon, the label and "Next". */}
+            <Icon className={cn('h-4 w-4 flex-none', selected && 'text-primary', item.next && 'lg:max-xl:hidden')} aria-hidden="true" />
             <span className="flex-1 text-left">{item.label}</span>
+            {item.next && <span className="text-xs font-medium text-primary">Next</span>}
             {item.done && (
               <>
                 <span
@@ -626,6 +631,23 @@ function SectionRail({
 const PreviewMemo = memo(BannerPreview)
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+
+// How long a new account waits for its first banner before the builder opens anyway.
+const FIRST_BANNER_WAIT_MS = 8000
+
+// A design kept from the public builder is in its older format. Upgrade it, as opening a saved banner does.
+function readPendingDraft(): BannerConfig | null {
+  const draft = readPendingBannerConfig()
+  return draft && needsMigration(draft) ? migrateBannerConfig(draft) : draft
+}
+
+// Not router.replace: that can restart the page, with a second loading screen and whatever was
+// clicked or typed meanwhile lost. Next keeps useSearchParams in step with this: true on 14.2, and the
+// page test only pretends it, so check it in a real browser after upgrading Next.
+function putBannerInAddress(id: string) {
+  if (window.location.pathname !== '/dashboard/builder') return // they left while it was saving
+  window.history.replaceState(null, '', `/dashboard/builder?id=${id}`)
+}
 
 function siteHost(raw: string): string {
   const v = raw.trim()
@@ -652,26 +674,12 @@ function BannerBuilderContent() {
   const [config, setConfig] = useState<BannerConfig>(defaultConfig)
   const buttonPlacement = resolveButtonPlacement(config.position, config.layout?.buttonPlacement)
   const [isLoading, setIsLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState('compliance')
+  // A step somebody opened: a click, the address, or a save. Until then the page picks one, below.
+  const [openedTab, setActiveTab] = useState<string | null>(null)
   // null = use auto-derived view from activeTab; otherwise user has clicked a preview tab and wants to lock it
   const [previewView, setPreviewView] = useState<'banner' | 'preferences' | 'floating' | 'accessibility' | null>(null)
   // Desktop vs phone frame width for the live preview pane
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop')
-  // Reset preview override whenever the user navigates to a different builder tab so auto-derivation kicks back in
-  useEffect(() => { setPreviewView(null) }, [activeTab])
-
-  // Scroll the editor pane into view on tab change so sidebar clicks aren't "dead"
-  // (content swapped below the fold with no visible mutation).
-  useEffect(() => {
-    if (skipTabScrollRef.current) {
-      skipTabScrollRef.current = false
-      return
-    }
-    const panel = document.getElementById('builder-main-panel')
-    if (!panel) return
-    const top = panel.getBoundingClientRect().top + window.scrollY - 16
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
-  }, [activeTab])
   const [isEditing, setIsEditing] = useState(false)
   const [bannerId, setBannerId] = useState<string | null>(null)
   const [bannerUpdatedAt, setBannerUpdatedAt] = useState<Date | null>(null)
@@ -686,7 +694,7 @@ function BannerBuilderContent() {
   const loadedBannerRef = useRef<string | null>(null)
   const createdThisDraftRef = useRef<string | null>(null)
   const lastBuilderUrlKeyRef = useRef<string>('')
-  const recoveredDraftRef = useRef(false)
+  const recoveredDraftRef = useRef<BannerConfig | null>(null)
   const configRef = useRef(config)
   configRef.current = config
   const [isDirty, setIsDirty] = useState(false)
@@ -694,7 +702,10 @@ function BannerBuilderContent() {
   const saveStateTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(saveStateTimer.current), [])
   const deferredConfig = useDeferredValue(config)
-  const skipTabScrollRef = useRef(true)
+
+  // The step the page opens on, and with it whether Install snippet leads the list. Picked once per
+  // banner, so copying, a late save or a session refresh never moves anybody or shuffles the list.
+  const startTabRef = useRef<'code' | 'compliance' | null>(null)
 
   const urlId = searchParams.get('id')
   const urlEdit = searchParams.get('edit')
@@ -704,9 +715,11 @@ function BannerBuilderContent() {
     lastBuilderUrlKeyRef.current = builderUrlKey
     if (isCreateNewBannerQuery(urlNew)) {
       createdThisDraftRef.current = null
+      startTabRef.current = null
       resetDefaultBannerMintLock()
     } else if (isNewBuilderDraft({ id: urlId, edit: urlEdit, newDraft: urlNew })) {
       createdThisDraftRef.current = null
+      startTabRef.current = null
     }
   }
   // Create New Banner (?new=1 or bare /dashboard/builder) must persist a new
@@ -719,6 +732,57 @@ function BannerBuilderContent() {
     createdThisDraftId: createdThisDraftRef.current,
   })
 
+  // A new account's first banner is made here. The loading screen stays up until it is saved, so
+  // the page opens on real code and nobody clicks around something that is about to change.
+  const [noBannerYet, setNoBannerYet] = useState(false) // the account's list came back empty
+  const [firstBannerDone, setFirstBannerDone] = useState(false) // saved, refused, or given up on
+  const makesFirstBanner =
+    status === 'authenticated' &&
+    !urlId &&
+    !urlEdit &&
+    !isCreateNewBannerQuery(urlNew) &&
+    !createdThisDraftRef.current &&
+    ((session?.user as { hasConsentBanner?: boolean } | undefined)?.hasConsentBanner ?? true) &&
+    !readHasEverCreatedBanner(session?.user?.id)
+  const waitingForFirstBanner = makesFirstBanner && !firstBannerDone
+  useEffect(() => {
+    if (!waitingForFirstBanner) return
+    const giveUp = window.setTimeout(() => setFirstBannerDone(true), FIRST_BANNER_WAIT_MS)
+    return () => window.clearTimeout(giveUp)
+  }, [waitingForFirstBanner])
+
+  // Pending: made here, and nobody has copied its code yet. Null: this browser can't tell.
+  const installState = useSyncExternalStore(
+    subscribeInstallState,
+    () => {
+      if (!activeBannerId) return null
+      return isInstallPending(activeBannerId) ? 'pending' : hasInstallSnippetCopied(activeBannerId) ? 'copied' : null
+    },
+    () => null,
+  )
+  const installPending = installState === 'pending'
+  const installIsNext = installPending || (noBannerYet && !activeBannerId)
+  if (status === 'authenticated' && !waitingForFirstBanner) {
+    startTabRef.current ??= installIsNext ? 'code' : 'compliance'
+  }
+  const installFirst = startTabRef.current === 'code'
+  const activeTab = openedTab ?? startTabRef.current ?? 'compliance'
+
+  // Reset preview override whenever the user navigates to a different builder tab so auto-derivation kicks back in
+  useEffect(() => { setPreviewView(null) }, [activeTab])
+
+  // Scroll the editor pane into view on tab change so sidebar clicks aren't "dead"
+  // (content swapped below the fold with no visible mutation). The first step shown stays put.
+  const shownTabRef = useRef<string | null>(null)
+  useEffect(() => {
+    const panel = document.getElementById('builder-main-panel')
+    const previousTab = shownTabRef.current
+    shownTabRef.current = panel ? activeTab : null
+    if (!panel || !previousTab || previousTab === activeTab) return
+    const top = panel.getBoundingClientRect().top + window.scrollY - 16
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [activeTab, status, waitingForFirstBanner, isLoadingBanner])
+
   useEffect(() => {
     if (status === 'unauthenticated') {
       router.push('/auth/signin')
@@ -730,46 +794,43 @@ function BannerBuilderContent() {
   }, [status, session, router])
 
   useEffect(() => {
-    if (status !== 'authenticated' || !session) return
-    if (urlId || urlEdit || isCreateNewBannerQuery(urlNew)) return
-    if (createdThisDraftRef.current) return
-    if (readHasEverCreatedBanner(session.user?.id)) return
+    if (!makesFirstBanner) return
     // Just-paid draft persist POSTs the pending config — don't race a second create.
     if (readPendingBannerConfig() && (searchParams.get('from') === 'upgrade' || isJustPaid())) {
       return
     }
 
-    const hasConsentBanner =
-      (session.user as { hasConsentBanner?: boolean }).hasConsentBanner ?? true
+    const userId = session?.user?.id
     // A design made before signup becomes the first banner, not the default one.
-    const draft = readPendingBannerConfig()
+    const draft = readPendingDraft()
     void ensureDefaultBanner({
       config: draft ?? configRef.current,
       ...(draft ? { source: 'signup_draft' } : {}),
       hasQueryBannerId: false,
-      hasConsentBanner,
-      isCreateNewBanner: isCreateNewBannerQuery(urlNew),
-      hasInMemoryDraftId: Boolean(createdThisDraftRef.current),
-      hasEverCreatedBanner: readHasEverCreatedBanner(session.user?.id),
+      hasConsentBanner: true,
       headers: getPostHogRequestHeaders(),
-    }).then((id) => {
-      if (!id) return
-      if (draft) {
-        clearPendingBannerConfig()
-        // Saved as it was. An edit made in the meantime still counts as unsaved.
-        setIsDirty(JSON.stringify(configRef.current) !== JSON.stringify(draft))
-      }
-      if (isCreateNewBannerQuery(searchParams.get('new'))) return
-      // Keep createdThisDraftRef in sync so #36's new-draft reset does not
-      // wipe the minted id before ?id= is in the URL.
-      createdThisDraftRef.current = id
-      loadedBannerRef.current = id
-      markHasEverCreatedBanner(session.user?.id)
-      setBannerId(id)
-      setIsEditing(true)
-      router.replace(`/dashboard/builder?id=${id}`)
+      onAccountChecked: (hasBanners) =>
+        hasBanners ? markHasEverCreatedBanner(userId) : setNoBannerYet(true),
     })
-  }, [status, session, searchParams, urlId, urlEdit, urlNew, router])
+      .then((id) => {
+        if (!id) return
+        if (draft) {
+          clearPendingBannerConfig()
+          // Saved as it was. An edit made in the meantime still counts as unsaved.
+          setIsDirty(configRef.current !== recoveredDraftRef.current)
+        }
+        // Keep createdThisDraftRef in sync so #36's new-draft reset does not
+        // wipe the minted id before ?id= is in the URL.
+        createdThisDraftRef.current = id
+        loadedBannerRef.current = id
+        noteBannerMade(userId, id)
+        setNoBannerYet(false)
+        setBannerId(id)
+        setIsEditing(true)
+        putBannerInAddress(id)
+      })
+      .finally(() => setFirstBannerDone(true))
+  }, [makesFirstBanner, session, searchParams])
 
   useEffect(() => {
     const editId = searchParams.get('id') || searchParams.get('edit')
@@ -794,12 +855,17 @@ function BannerBuilderContent() {
       loadedBannerRef.current = editId
       loadBannerForEdit(editId)
     }
+  }, [searchParams, session])
+
+  // Only when the address changes. This used to run on every session refresh too (each time the
+  // window gets focus), and pulled people back to the step in the address.
+  useEffect(() => {
     const tab = searchParams.get('tab')
     const knownTabs = ['compliance','brand','design','content','language','scripts','cookie-settings','accessibility','behavior','geo-targeting','analytics','code']
     if (tab && knownTabs.includes(tab)) {
       setActiveTab(tab)
     }
-  }, [searchParams, session])
+  }, [searchParams])
 
   useEffect(() => {
     const prefill = resolveScanPrefillUrl({
@@ -894,7 +960,8 @@ function BannerBuilderContent() {
         setBannerId(id)
         // Store updatedAt for cache-busting in script URLs
         setBannerUpdatedAt(data.banner.updatedAt ? new Date(data.banner.updatedAt) : new Date())
-        toast.success(`Loaded "${data.banner.name}" for editing`)
+        // On a phone this sits on top of the copy button, so not while the code is still to be copied.
+        if (!isInstallPending(id)) toast.success(`Loaded "${data.banner.name}" for editing`)
       } else {
         console.error('Failed to load banner:', data.error)
         toast.error(data.error || 'Failed to load banner for editing')
@@ -1130,6 +1197,7 @@ function BannerBuilderContent() {
         lastUpdated: new Date().toISOString(),
       }
 
+      let isFirstBanner: boolean | undefined // unknown when this save joined the automatic one
       const runRequest = async (currentId: string | null): Promise<string> => {
         const { url, method } = resolveBannerPersistRequest(currentId)
         const response = await fetch(url, {
@@ -1147,6 +1215,7 @@ function BannerBuilderContent() {
 
         const data = await response.json() as {
           bannerId?: string
+          isFirstBanner?: boolean
           banner?: { updatedAt?: string }
           error?: string
           upgradeRequired?: boolean
@@ -1175,6 +1244,7 @@ function BannerBuilderContent() {
         if (!savedId) {
           throw new BannerPersistError('Save did not return a banner id')
         }
+        isFirstBanner = data.isFirstBanner
         return savedId
       }
 
@@ -1198,11 +1268,12 @@ function BannerBuilderContent() {
         // replacement script and finish switching from their old CMP.
         createdThisDraftRef.current = savedId
         loadedBannerRef.current = savedId
-        markHasEverCreatedBanner(session?.user?.id)
+        noteBannerMade(session?.user?.id, savedId, isFirstBanner)
+        setNoBannerYet(false)
         setBannerId(savedId)
         setIsEditing(true)
         setActiveTab('code')
-        router.replace(`/dashboard/builder?id=${savedId}`)
+        putBannerInAddress(savedId)
       }
       return savedId
     } catch (error) {
@@ -1238,13 +1309,15 @@ function BannerBuilderContent() {
   useEffect(() => {
     if (!session || recoveredDraftRef.current) return
     if (searchParams.get('id') || searchParams.get('edit')) return
-    const draft = readPendingBannerConfig()
+    const draft = readPendingDraft()
     if (!draft) return
-    recoveredDraftRef.current = true
+    recoveredDraftRef.current = draft
     setConfig(draft)
     setIsDirty(true)
     if (searchParams.get('from') === 'upgrade' || isJustPaid()) {
-      void persistBanner({ silent: true, configOverride: draft }).catch(() => {})
+      void persistBanner({ silent: true, configOverride: draft })
+        .catch(() => {})
+        .finally(() => setFirstBannerDone(true))
     }
   }, [session, searchParams])
 
@@ -1313,23 +1386,22 @@ function BannerBuilderContent() {
   }
 
   const [snippetCopied, setSnippetCopied] = useState(false)
+  const planTier = session?.user?.planTier || 'free'
+  const installSnippet = (id: string) => hostedInstallSnippet(id, { showBranding: planTier === 'free' })
 
-  const handleCopyInstallSnippet = async () => {
+  const handleCopyInstallSnippet = async (source = 'builder_header') => {
     try {
-      const planTier = session?.user?.planTier || 'free'
       let showedHelp = false
       const { persisted } = await persistThenCopySnippet({
         bannerId: activeBannerId,
         persist: () => persistBanner({ silent: true }),
         copy: async (idPromise) => {
-          await copyToClipboard(() =>
-            idPromise.then((id) => hostedInstallSnippet(id, { showBranding: planTier === 'free' })),
-          )
+          await copyToClipboard(() => idPromise.then(installSnippet))
           const id = await idPromise
           const result = await copyHostedSnippet({
-            snippet: hostedInstallSnippet(id, { showBranding: planTier === 'free' }),
+            snippet: installSnippet(id),
             bannerId: id,
-            source: 'builder_header',
+            source,
             planTier,
             alreadyCopied: true,
           })
@@ -1392,14 +1464,31 @@ function BannerBuilderContent() {
         return false // Always has defaults, no meaningful completion to show
       case 'analytics':
         return !!(config.integrations?.googleAnalytics?.measurementId)
-      case 'code':
-        return false // Always available, no meaningful completion to show
       default:
         return false
     }
   }
 
-  // Show the loading spinner until next-auth resolves us as authenticated.
+  const installStep: RailItem = { id: 'code', label: 'Install snippet', icon: Code, next: installIsNext, done: installFirst && installState === 'copied' }
+  const designSteps: RailItem[] = [
+    { id: 'compliance', label: 'Compliance', icon: Shield, done: isStepComplete('compliance') },
+    { id: 'brand', label: 'Brand', icon: Palette, done: isStepComplete('brand') },
+    { id: 'design', label: 'Layout', icon: PanelTop, done: isStepComplete('design') },
+    { id: 'content', label: 'Content', icon: Type, done: isStepComplete('content') },
+    { id: 'language', label: 'Language', icon: Globe, done: config.language !== 'auto' },
+    { id: 'scripts', label: 'Scripts', icon: Code, done: isStepComplete('scripts') },
+    { id: 'cookie-settings', label: 'Cookie Settings', icon: Settings, done: isStepComplete('cookie-settings') },
+    { id: 'accessibility', label: 'Accessibility', icon: Accessibility, done: isStepComplete('accessibility') },
+    { id: 'behavior', label: 'Behavior', icon: SlidersHorizontal, done: isStepComplete('behavior') },
+    { id: 'geo-targeting', label: 'Geo-Targeting', icon: Globe, done: (config.geoRules?.length ?? 0) > 0 },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3, done: isStepComplete('analytics') },
+  ]
+  const steps = installFirst ? [installStep, ...designSteps] : [...designSteps, installStep]
+  const stepNumber = Math.max(0, steps.findIndex((step) => step.id === activeTab)) + 1
+  const stepPercent = Math.round((stepNumber / steps.length) * 100)
+
+  // Show the loading spinner until next-auth resolves us as authenticated,
+  // and for a new account until its first banner is saved.
   // Once status is 'authenticated', hold on to the rendered builder even
   // if next-auth briefly re-fetches the session — otherwise an in-progress
   // refetch unmounts the form and wipes unsaved state. (Just checking
@@ -1412,7 +1501,7 @@ function BannerBuilderContent() {
     cookieDomainSiteHost,
   )
 
-  if (status !== 'authenticated') {
+  if (status !== 'authenticated' || waitingForFirstBanner) {
     return (
       <div className="min-h-screen flex items-center justify-center" role="status">
         <div className="text-center">
@@ -1478,7 +1567,8 @@ function BannerBuilderContent() {
                 <Save className="h-4 w-4" />
                 {saveState === 'saving' ? 'Saving...' : 'Save Draft'}
               </Button>
-              <Button onClick={handleCopyInstallSnippet} size="sm" variant={isEditing ? 'outline' : 'default'}>
+              {/* min-w: "Copied!" is shorter, and on a phone the buttons re-wrapped and moved the whole page. */}
+              <Button onClick={() => handleCopyInstallSnippet()} size="sm" variant={isEditing ? 'outline' : 'default'} className="min-w-36">
                 {snippetCopied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
                 {snippetCopied ? 'Copied!' : 'Copy snippet'}
               </Button>
@@ -1487,6 +1577,7 @@ function BannerBuilderContent() {
                   onClick={handlePushLive}
                   disabled={isPushing || isLoading}
                   size="sm"
+                  variant={installIsNext ? 'outline' : 'default'}
                 >
                   {isPushing ? (
                     <>
@@ -1515,57 +1606,37 @@ function BannerBuilderContent() {
               <div className="lg:sticky lg:top-6">
                 {/* Progress */}
                 <div className="mb-6">
-                  {(() => {
-                    const stepOrder = ['compliance','brand','design','content','language','scripts','cookie-settings','accessibility','behavior','geo-targeting','analytics','code']
-                    const idx = Math.max(0, stepOrder.indexOf(activeTab))
-                    const total = stepOrder.length
-                    const pct = Math.round(((idx + 1) / total) * 100)
-                    return (
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-muted-foreground">Step {idx + 1} of {total}</span>
-                        <span className="text-xs text-muted-foreground">{pct}%</span>
-                      </div>
-                    )
-                  })()}
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-muted-foreground">Step {stepNumber} of {steps.length}</span>
+                    <span className="text-xs text-muted-foreground">{stepPercent}%</span>
+                  </div>
                   <div className="w-full bg-muted rounded-full h-2">
                     <div
                       className="bg-primary h-2 rounded-full transition-all duration-300"
-                      style={{
-                        width: `${(() => {
-                          const stepOrder = ['compliance','brand','design','content','language','scripts','cookie-settings','accessibility','behavior','geo-targeting','analytics','code']
-                          const idx = Math.max(0, stepOrder.indexOf(activeTab))
-                          return Math.round(((idx + 1) / stepOrder.length) * 100)
-                        })()}%`
-                      }}
+                      style={{ width: `${stepPercent}%` }}
                     ></div>
                   </div>
                 </div>
 
                 {/* Navigation Menu */}
                 <p className="mb-2 text-xs font-medium text-muted-foreground">Configuration steps</p>
-                <SectionRail
-                  value={activeTab}
-                  onChange={setActiveTab}
-                  items={[
-                    { id: 'compliance', label: 'Compliance', icon: Shield, done: isStepComplete('compliance') },
-                    { id: 'brand', label: 'Brand', icon: Palette, done: isStepComplete('brand') },
-                    { id: 'design', label: 'Layout', icon: PanelTop, done: isStepComplete('design') },
-                    { id: 'content', label: 'Content', icon: Type, done: isStepComplete('content') },
-                    { id: 'language', label: 'Language', icon: Globe, done: config.language !== 'auto' },
-                    { id: 'scripts', label: 'Scripts', icon: Code, done: isStepComplete('scripts') },
-                    { id: 'cookie-settings', label: 'Cookie Settings', icon: Settings, done: isStepComplete('cookie-settings') },
-                    { id: 'accessibility', label: 'Accessibility', icon: Accessibility, done: isStepComplete('accessibility') },
-                    { id: 'behavior', label: 'Behavior', icon: SlidersHorizontal, done: isStepComplete('behavior') },
-                    { id: 'geo-targeting', label: 'Geo-Targeting', icon: Globe, done: (config.geoRules?.length ?? 0) > 0 },
-                    { id: 'analytics', label: 'Analytics', icon: BarChart3, done: isStepComplete('analytics') },
-                    { id: 'code', label: 'Install snippet', icon: Code, done: isStepComplete('code') },
-                  ]}
-                />
+                <SectionRail value={activeTab} onChange={setActiveTab} items={steps} />
               </div>
             </div>
 
             {/* Main Content Area */}
             <div className="min-w-0 lg:col-span-6" id="builder-main-panel">
+              {installPending && activeBannerId && activeTab !== 'code' && (
+                <InstallReminder
+                  snippet={installSnippet(activeBannerId)}
+                  onCopy={() => {
+                    // Go to the how-to first: the reminder leaves with its step, so nothing jumps.
+                    setActiveTab('code')
+                    document.getElementById('code-tab')?.focus({ preventScroll: true })
+                    void handleCopyInstallSnippet('builder_install_reminder')
+                  }}
+                />
+              )}
               <div className="mb-6">
                 <h2 className="text-lg font-medium text-foreground">
                   {activeTab === 'compliance' ? 'Choose Compliance Framework' :
@@ -5034,29 +5105,13 @@ function BannerBuilderContent() {
 
               {/* Code Tab */}
               <TabsContent value="code" className="space-y-10" id="code-panel" role="tabpanel" aria-labelledby="code-tab">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <Code className="mr-2 h-5 w-5" />
-                      Install snippet
-                    </CardTitle>
-                    <CardDescription>
-                      Copy this snippet and paste it into your website&apos;s head to activate your cookie banner
-                      {config.accessibility?.enabled
-                        ? ' and Accessibility Menu. The menu does not make a website WCAG, AODA or ADA compliant.'
-                        : '.'}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <CodeGenerator
-                      config={config}
-                      bannerId={activeBannerId || undefined}
-                      planTier={session?.user?.planTier || 'free'}
-                      detectedCmpVendor={detectedCmpVendor || undefined}
-                      onEnsureSaved={() => persistBanner({ silent: true })}
-                    />
-                  </CardContent>
-                </Card>
+                <CodeGenerator
+                  config={config}
+                  bannerId={activeBannerId || undefined}
+                  planTier={session?.user?.planTier || 'free'}
+                  detectedCmpVendor={detectedCmpVendor || undefined}
+                  onEnsureSaved={() => persistBanner({ silent: true })}
+                />
               </TabsContent>
               </Tabs>
             </div>

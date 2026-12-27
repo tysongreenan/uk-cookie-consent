@@ -109,6 +109,8 @@ export async function ensureDefaultBanner(options: {
   hasEverCreatedBanner?: boolean
   headers?: Record<string, string>
   fetchImpl?: FetchLike
+  /** Called once the account's list has been read, before anything is saved. Not when it can't be. */
+  onAccountChecked?: (hasBanners: boolean) => void
 }): Promise<string | null> {
   if (
     !shouldMintDefaultBanner({
@@ -131,6 +133,7 @@ export async function ensureDefaultBanner(options: {
 
       const listData = (await listRes.json()) as { banners?: unknown[] }
       const existingBannerCount = Array.isArray(listData.banners) ? listData.banners.length : 0
+      options.onAccountChecked?.(existingBannerCount > 0)
       if (
         !shouldMintDefaultBanner({
           hasQueryBannerId: options.hasQueryBannerId,
