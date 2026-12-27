@@ -1,4 +1,5 @@
 import type { BannerConfig } from '@/types'
+import { noteBannerMade } from './first-banner-install'
 
 export const PENDING_BANNER_CONFIG_KEY = 'pendingBannerConfig'
 
@@ -47,7 +48,10 @@ export function clearPendingBannerConfig(): void {
  * The design stays in the browser until the server has it. The dashboard builder opens
  * a kept one by itself, so a refused save (plan limit, no connection) never loses it.
  */
-export async function savePendingBanner(fetchImpl: typeof fetch = fetch): Promise<string> {
+export async function savePendingBanner(
+  fetchImpl: typeof fetch = fetch,
+  userId?: string | null,
+): Promise<string> {
   const config = readPendingBannerConfig()
   if (!config) {
     clearPendingBannerConfig()
@@ -59,10 +63,11 @@ export async function savePendingBanner(fetchImpl: typeof fetch = fetch): Promis
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: config.name || 'My Cookie Banner', config }),
     })
-    const { bannerId } = response.ok ? await response.json() : { bannerId: null }
-    if (!bannerId) return '/dashboard/builder'
+    const saved = response.ok ? await response.json() : null
+    if (!saved?.bannerId) return '/dashboard/builder'
     clearPendingBannerConfig()
-    return `/dashboard/builder?id=${encodeURIComponent(bannerId)}`
+    noteBannerMade(userId, saved.bannerId, saved.isFirstBanner)
+    return `/dashboard/builder?id=${encodeURIComponent(saved.bannerId)}`
   } catch {
     return '/dashboard/builder'
   }

@@ -66,22 +66,57 @@ export function markInstallHelpShown(): boolean {
   return true
 }
 
-export function markInstallSnippetCopied(bannerId: string): void {
-  if (typeof window === 'undefined' || !bannerId) return
-  try {
-    localStorage.setItem(`${COPIED_KEY_PREFIX}${bannerId}`, '1')
-  } catch {
-    // Private mode / quota
+// Per banner: '1' copied, '0' made in this browser and nobody has copied it yet.
+// Nothing stored is an older banner or another computer. We can't tell there, so we say nothing.
+const COPIED = '1'
+const PENDING = '0'
+
+const installListeners = new Set<() => void>()
+
+/** Told when a banner is made or its code is copied, in another tab too. */
+export function subscribeInstallState(listener: () => void): () => void {
+  installListeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    installListeners.delete(listener)
+    window.removeEventListener('storage', listener)
   }
 }
 
-export function hasInstallSnippetCopied(bannerId: string): boolean {
-  if (typeof window === 'undefined' || !bannerId) return false
+function readInstallState(bannerId: string): string | null {
+  if (typeof window === 'undefined' || !bannerId) return null
   try {
-    return localStorage.getItem(`${COPIED_KEY_PREFIX}${bannerId}`) === '1'
+    return localStorage.getItem(`${COPIED_KEY_PREFIX}${bannerId}`)
   } catch {
-    return false
+    return null
   }
+}
+
+function writeInstallState(bannerId: string, state: string): void {
+  if (typeof window === 'undefined' || !bannerId) return
+  try {
+    localStorage.setItem(`${COPIED_KEY_PREFIX}${bannerId}`, state)
+  } catch {
+    // Private mode / quota
+  }
+  installListeners.forEach((listener) => listener())
+}
+
+export function markInstallSnippetCopied(bannerId: string): void {
+  writeInstallState(bannerId, COPIED)
+}
+
+export function hasInstallSnippetCopied(bannerId: string): boolean {
+  return readInstallState(bannerId) === COPIED
+}
+
+/** Never turns a copied banner back into one that still needs installing. */
+export function markInstallPending(bannerId: string): void {
+  if (readInstallState(bannerId) === null) writeInstallState(bannerId, PENDING)
+}
+
+export function isInstallPending(bannerId: string): boolean {
+  return readInstallState(bannerId) === PENDING
 }
 
 export function anyInstallSnippetCopied(bannerIds: string[]): boolean {
