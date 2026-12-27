@@ -1,5 +1,5 @@
--- Backfill: the only prior CREATE lived under scripts/archive and is being deleted.
--- Columns match live SimpleBanners and /api/banners/simple*.
+-- For new databases only. The live database already has this table and these functions, so don't run it there.
+-- The only other copy lived under scripts/archive, which is deleted. Columns match /api/banners/simple*.
 
 CREATE TABLE IF NOT EXISTS "SimpleBanners" (
     "id" TEXT PRIMARY KEY,
@@ -47,9 +47,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public;
-
-GRANT EXECUTE ON FUNCTION create_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION create_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT) TO service_role;
 
 -- These also lived only under scripts/archive. Live API:
 -- PATCH/DELETE /api/banners/simple/[id], GET /api/banners/simple/[id]/code
@@ -108,9 +105,17 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public;
 
-GRANT EXECUTE ON FUNCTION update_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION update_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT) TO service_role;
-GRANT EXECUTE ON FUNCTION delete_banner_simple(TEXT, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION delete_banner_simple(TEXT, TEXT) TO service_role;
-GRANT EXECUTE ON FUNCTION get_banner_code_simple(TEXT, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION get_banner_code_simple(TEXT, TEXT) TO service_role;
+-- Only the server calls these, with the service role. They trust the user_id they're given, so nobody else may run
+-- them (same rule as 20261029000001_revoke_anon_rpc_execute.sql).
+REVOKE EXECUTE ON FUNCTION
+    create_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT),
+    update_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT),
+    delete_banner_simple(TEXT, TEXT),
+    get_banner_code_simple(TEXT, TEXT)
+FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION
+    create_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT),
+    update_banner_simple(TEXT, TEXT, JSONB, TEXT, TEXT),
+    delete_banner_simple(TEXT, TEXT),
+    get_banner_code_simple(TEXT, TEXT)
+TO service_role;
