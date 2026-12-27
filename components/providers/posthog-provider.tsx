@@ -44,6 +44,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_POSTHOG_KEY || initialized.current) return
+    // A page opened from a reset link keeps the full link in the browser's own load timing until the next load. PostHog reads
+    // that for recordings and page speed, so it doesn't start here. After a refresh the address is clean and it does.
+    if (window.__resetLink !== undefined) return
     initialized.current = true
 
     // Init PostHog in a consent-safe way — no cookies until consent
