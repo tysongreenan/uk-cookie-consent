@@ -1,12 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import Stripe from 'stripe'
+import { authOptions } from '@/lib/auth'
+import { invalidateBannerCache } from '@/lib/banner-cache'
+import { deleteAccount } from '@/lib/delete-account'
 
+// Has to be here. In vercel.json the 30 seconds for all of app/api come first, and Vercel
+// takes the first rule that matches.
+export const maxDuration = 60
+
+// Never the public key as a fallback here: it can't see the account, which looks the
+// same as an account that's already deleted.
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
-  (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || "placeholder-key")
+  (process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder-key")
 )
+
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error('Stripe secret key not configured')
+  }
+  return new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: '2025-09-30.clover',
+    // Two calls with one retry each, plus the deletes, have to fit in this route's time
+    // limit. Otherwise the person gets a timeout and can't tell what was deleted.
+    timeout: 5000,
+    maxNetworkRetries: 1,
+  })
+}
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -16,50 +38,12 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const userId = session.user.id
-
-    // Delete all user's banners first
-    const { error: bannersError } = await supabase
-      .from('ConsentBanner')
-      .delete()
-      .eq('userId', userId)
-
-    if (bannersError) {
-      console.error('Error deleting banners:', bannersError)
-      return NextResponse.json({ error: 'Failed to delete banners' }, { status: 500 })
-    }
-
-    // Delete all user's projects
-    const { error: projectsError } = await supabase
-      .from('Project')
-      .delete()
-      .eq('userId', userId)
-
-    if (projectsError) {
-      console.error('Error deleting projects:', projectsError)
-      return NextResponse.json({ error: 'Failed to delete projects' }, { status: 500 })
-    }
-
-    // Delete all user's logos
-    const { error: logosError } = await supabase
-      .from('UserLogo')
-      .delete()
-      .eq('userId', userId)
-
-    if (logosError) {
-      console.error('Error deleting logos:', logosError)
-      return NextResponse.json({ error: 'Failed to delete logos' }, { status: 500 })
-    }
-
-    // Finally, delete the user account
-    const { error: userError } = await supabase
-      .from('User')
-      .delete()
-      .eq('id', userId)
-
-    if (userError) {
-      console.error('Error deleting user:', userError)
-      return NextResponse.json({ error: 'Failed to delete user account' }, { status: 500 })
+    const result = await deleteAccount(supabase, session.user.id, {
+      getStripe,
+      clearBannerCache: invalidateBannerCache,
+    })
+    if (result.error) {
+      return NextResponse.json({ error: result.error }, { status: result.status })
     }
 
     return NextResponse.json({ 

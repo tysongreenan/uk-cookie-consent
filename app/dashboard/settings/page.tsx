@@ -2,7 +2,7 @@
 
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -25,6 +25,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'react-hot-toast'
 import { maskDeveloperKeyPrefix } from '@/lib/developer-key-mask'
 import { resetPostHogIdentity } from '@/lib/analytics'
+
+/** What goes with the account. Shown on the page and again in the last question. */
+const DELETED_WITH_ACCOUNT = [
+  'Your cookie banners, which stop showing on your websites',
+  'Your banner stats and secret keys',
+  'Your own workspace, if you have one, and your login',
+]
+const PLAN_ENDS_WITH_ACCOUNT =
+  "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
 
 type DeveloperKey = {
   id: string
@@ -187,11 +196,15 @@ export default function SettingsPage() {
         resetPostHogIdentity()
         signOut({ callbackUrl: '/' })
       } else {
-        toast.error(data.error || 'Failed to delete account')
+        // These messages say what to do next, so leave time to read them.
+        toast.error(data.error || 'Failed to delete account', { duration: 20_000 })
       }
     } catch (error) {
       console.error('Error deleting account:', error)
-      toast.error('Failed to delete account')
+      toast.error(
+        "We didn't hear back, so we can't tell if your account was deleted. Please try again, or email support@cookie-banner.ca.",
+        { duration: 10_000 },
+      )
     } finally {
       setIsDeleting(false)
     }
@@ -515,11 +528,12 @@ export default function SettingsPage() {
                 <p className="mb-4 text-sm text-muted-foreground">
                   Once you delete your account, there is no going back. This will permanently delete:
                 </p>
-                <ul className="mb-4 list-inside list-disc text-sm text-muted-foreground">
-                  <li>All your cookie consent banners</li>
-                  <li>All your project configurations</li>
-                  <li>All your account data</li>
+                <ul className="mb-4 list-outside list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                  {DELETED_WITH_ACCOUNT.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
+                <p className="mb-4 text-sm text-muted-foreground">{PLAN_ENDS_WITH_ACCOUNT}</p>
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor="delete-confirm">
@@ -538,32 +552,34 @@ export default function SettingsPage() {
                     <AlertDialogTrigger asChild>
                       <Button
                         variant="destructive"
-                        disabled={deleteConfirm !== 'DELETE'}
+                        disabled={deleteConfirm !== 'DELETE' || isDeleting}
                         className="w-full sm:w-auto"
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Delete Account
+                        {isDeleting ? 'Deleting...' : 'Delete Account'}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
-                      <AlertDialogHeader>
+                      <AlertDialogHeader className="text-left">
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This action cannot be undone. This will permanently delete your account
-                          and remove all your data from our servers. You will lose:
+                          This can&apos;t be undone. You will lose:
                           <br /><br />
-                          • All your cookie consent banners<br />
-                          • All your project configurations<br />
-                          • All your account data<br /><br />
-                          This action is irreversible.
+                          {DELETED_WITH_ACCOUNT.map((item) => (
+                            <span key={item} className="block">• {item}</span>
+                          ))}
+                          <br />
+                          {PLAN_ENDS_WITH_ACCOUNT}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogFooter className="gap-3 sm:gap-0">
+                        <AlertDialogCancel className={buttonVariants({ variant: 'outline' })}>
+                          Cancel
+                        </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleDeleteAccount}
                           disabled={isDeleting}
-                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          className={buttonVariants({ variant: 'destructive' })}
                         >
                           {isDeleting ? 'Deleting...' : 'Yes, delete my account'}
                         </AlertDialogAction>
