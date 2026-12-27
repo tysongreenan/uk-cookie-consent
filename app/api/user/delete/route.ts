@@ -6,9 +6,11 @@ import { authOptions } from '@/lib/auth'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { deleteAccount } from '@/lib/delete-account'
 
+// Never the public key as a fallback here: it can't see the account, which looks the
+// same as an account that's already deleted.
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
-  (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || "placeholder-key")
+  (process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder-key")
 )
 
 const getStripe = () => {

@@ -29,12 +29,16 @@ describe('deleteAccountOwnedRows', () => {
     expect(client.deleted).toContain('User.id=user-1')
   })
 
-  it('fails when SimpleBanners delete fails', async () => {
-    const client = createClient({ failOn: { SimpleBanners: 'relation missing' } })
-    await expect(deleteAccountOwnedRows(client, 'user-1')).resolves.toEqual({
-      error: 'Failed to delete banners',
-    })
-    expect(client.deleted).toEqual(['SimpleBanners.userId=user-1'])
+  it.each([
+    ['banners', 'SimpleBanners', 1],
+    ['account', 'TeamMember', 5],
+    ['account', 'User', 6],
+  ])('says it stopped at the %s when deleting from %s fails', async (failed, table, tried) => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const client = createClient({ failOn: { [table]: 'refused' } })
+    await expect(deleteAccountOwnedRows(client, 'user-1')).resolves.toEqual({ failed })
+    expect(client.deleted).toHaveLength(tried)
+    errorSpy.mockRestore()
   })
 
   it('still deletes the account when leftover ConsentBanner, Project and UserLogo deletes fail', async () => {
@@ -53,6 +57,7 @@ describe('deleteAccountOwnedRows', () => {
       'ConsentBanner.userId=user-1',
       'Project.userId=user-1',
       'UserLogo.userId=user-1',
+      'TeamMember.user_id=user-1',
       'User.id=user-1',
     ])
     errorSpy.mockRestore()

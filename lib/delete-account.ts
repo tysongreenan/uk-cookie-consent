@@ -3,24 +3,33 @@ import type Stripe from 'stripe'
 import { deleteAccountOwnedRows } from '@/lib/delete-account-data'
 
 type DeleteAccountResult = { error?: string; status?: number }
+type GetStripe = () => Pick<Stripe, 'subscriptions'>
 
 /** Statuses a subscription never comes back from, so it can't be charged again. */
 const ENDED: Stripe.Subscription.Status[] = ['canceled', 'incomplete_expired']
 
-const NOTHING_DELETED = 'Something went wrong on our side, so nothing was deleted. Please try again.'
+const TRY_AGAIN = 'Please try again, or email support@cookie-banner.ca.'
+const NOTHING_DELETED = `Something went wrong on our side, so nothing was deleted. ${TRY_AGAIN}`
 const TEAMMATES_LEFT =
   'Other people are still in your workspace and would lose it. Remove them in Team Settings first, then delete your account.'
-const PLAN_NOT_CANCELLED =
-  "We couldn't cancel your plan, so nothing was deleted. Please try again, or email support@cookie-banner.ca."
-const STOPPED_AFTER_PLAN =
-  "Your plan is cancelled, but we couldn't finish deleting your account. Please try again, or email support@cookie-banner.ca."
+const BANNERS_SHARED =
+  'Your banners are part of a workspace someone else owns, and deleting your account would take them off its websites. Check with the owner, then delete those banners or leave that workspace first.'
+const PLAN_NOT_FOUND =
+  "We couldn't find your yearly plan to cancel it, so nothing was deleted. Please email support@cookie-banner.ca."
+const PLAN_NOT_CANCELLED = `We couldn't cancel your plan, so nothing was deleted. ${TRY_AGAIN}`
+
+const nothingDeleted = (error: { message: string }): DeleteAccountResult => {
+  console.error('[DELETE ACCOUNT] Stopped, nothing deleted:', error.message)
+  return { error: NOTHING_DELETED, status: 500 }
+}
 
 /**
  * Deletes one person's account. Every step has to work before the next one starts:
  *
  * 1. Look up everything the later steps need, while nothing has changed yet.
- * 2. Stop if other people are still in a workspace this person owns. The database
- *    deletes a workspace with its owner, and teammates get their paid features from it.
+ * 2. Stop if someone else would lose something: other people in a workspace this
+ *    person owns (the database deletes a workspace with its owner), or this person's
+ *    banners in a workspace someone else owns.
  * 3. Cancel the yearly plan this person pays for, so there is no next charge.
  * 4. Delete the banners, then the account.
  *
@@ -35,60 +44,101 @@ export async function deleteAccount(
     clearBannerCache,
   }: {
     /** Only called when there is a plan to cancel. */
-    getStripe: () => Pick<Stripe, 'subscriptions'>
+    getStripe: GetStripe
     clearBannerCache: (bannerId: string) => Promise<void>
   },
 ): Promise<DeleteAccountResult> {
-  const [person, ownedTeams, banners] = await Promise.all([
-    supabase.from('User').select('stripeSubscriptionId').eq('id', userId).single(),
+  const [person, ownedTeams, memberships, banners] = await Promise.all([
+    // No row means the account is already gone, from another tab or a try whose answer
+    // got lost. The steps below then find nothing left and say it's deleted.
+    supabase
+      .from('User')
+      .select('stripeSubscriptionId, planTier, billingCycle')
+      .eq('id', userId)
+      .maybeSingle(),
     supabase.from('Team').select('id').eq('owner_id', userId),
+    supabase.from('TeamMember').select('team_id').eq('user_id', userId),
     supabase.from('SimpleBanners').select('id').eq('userId', userId),
   ])
-  const lookupError = person.error || ownedTeams.error || banners.error
-  if (lookupError) {
-    console.error('[DELETE ACCOUNT] Lookup failed, nothing deleted:', lookupError.message)
-    return { error: NOTHING_DELETED, status: 500 }
-  }
+  if (person.error) return nothingDeleted(person.error)
+  if (ownedTeams.error) return nothingDeleted(ownedTeams.error)
+  if (memberships.error) return nothingDeleted(memberships.error)
+  if (banners.error) return nothingDeleted(banners.error)
 
-  const teamIds = (ownedTeams.data ?? []).map((team) => team.id)
-  if (teamIds.length > 0) {
+  const ownedTeamIds = ownedTeams.data.map((team) => team.id)
+  if (ownedTeamIds.length > 0) {
     const teammates = await supabase
       .from('TeamMember')
       .select('user_id')
-      .in('team_id', teamIds)
+      .in('team_id', ownedTeamIds)
       .neq('user_id', userId)
       .limit(1)
-    if (teammates.error) {
-      console.error('[DELETE ACCOUNT] Lookup failed, nothing deleted:', teammates.error.message)
-      return { error: NOTHING_DELETED, status: 500 }
-    }
-    if (teammates.data.length > 0) {
-      return { error: TEAMMATES_LEFT, status: 409 }
-    }
+    if (teammates.error) return nothingDeleted(teammates.error)
+    if (teammates.data.length > 0) return { error: TEAMMATES_LEFT, status: 409 }
   }
+
+  // Banners belong to whoever made them, and a workspace shows those of everyone in it.
+  const inSomeoneElsesTeam = memberships.data.some(({ team_id }) => !ownedTeamIds.includes(team_id))
+  if (inSomeoneElsesTeam && banners.data.length > 0) return { error: BANNERS_SHARED, status: 409 }
 
   // Lifetime plans and plans we set up by hand have no subscription, so nothing to cancel.
-  const subscriptionId = person.data?.stripeSubscriptionId as string | null | undefined
-  if (subscriptionId) {
-    try {
-      const { subscriptions } = getStripe()
-      // The id stays on the row after a plan ends, and Stripe refuses to cancel it twice.
-      const { status } = await subscriptions.retrieve(subscriptionId)
-      if (!ENDED.includes(status)) await subscriptions.cancel(subscriptionId)
-    } catch (error) {
-      console.error(
-        '[DELETE ACCOUNT] Plan not cancelled, nothing deleted:',
-        error instanceof Error ? error.message : error,
-      )
-      return { error: PLAN_NOT_CANCELLED, status: 502 }
-    }
+  const subscriptionId: string | null | undefined = person.data?.stripeSubscriptionId
+  const yearly = person.data?.planTier === 'pro_annual' || person.data?.billingCycle === 'annual'
+  if (yearly && !subscriptionId) {
+    // A yearly payment means it wasn't set up by hand: Stripe has a plan we don't know the id of.
+    const payments = await supabase
+      .from('Payment')
+      .select('id')
+      .eq('userId', userId)
+      .eq('planTier', 'pro_annual')
+      .limit(1)
+    if (payments.error) return nothingDeleted(payments.error)
+    if (payments.data.length > 0) return { error: PLAN_NOT_FOUND, status: 409 }
   }
 
-  const { error } = await deleteAccountOwnedRows(supabase, userId)
-  // Also when that stopped halfway: the banners go first, so they may be gone already.
-  await Promise.all((banners.data ?? []).map((banner) => clearBannerCache(banner.id)))
-  if (error) {
-    return { error: subscriptionId ? STOPPED_AFTER_PLAN : error, status: 500 }
+  // Deleting the account blanks "invited by" on the people they invited to someone else's
+  // workspace. A database trigger runs on that and can fail, so do it here, while stopping
+  // still costs nothing. Their own row is left out: it's deleted just before the account.
+  const invited = await supabase
+    .from('TeamMember')
+    .update({ invited_by: null })
+    .eq('invited_by', userId)
+    .neq('user_id', userId)
+  if (invited.error) return nothingDeleted(invited.error)
+
+  if (subscriptionId && !(await endPlan(getStripe, subscriptionId))) {
+    return { error: PLAN_NOT_CANCELLED, status: 502 }
   }
-  return {}
+
+  const { failed } = await deleteAccountOwnedRows(supabase, userId)
+  // Also when that stopped halfway: the banners go first, so they may be gone already.
+  await Promise.all(banners.data.map((banner) => clearBannerCache(banner.id)))
+  if (!failed) return {}
+
+  const message = ["We couldn't finish deleting your account."]
+  if (subscriptionId) message.push('Your plan is cancelled.')
+  if (failed === 'account' && banners.data.length > 0) message.push('Your banners are deleted.')
+  return { error: [...message, TRY_AGAIN].join(' '), status: 500 }
+}
+
+/** Cancels a plan. True when it has ended, so also when it already had. */
+async function endPlan(getStripe: GetStripe, subscriptionId: string): Promise<boolean> {
+  try {
+    const { subscriptions } = getStripe()
+    try {
+      await subscriptions.cancel(subscriptionId)
+    } catch (cancelError) {
+      // Stripe refuses to cancel a plan twice, and a cancel can work while its answer gets
+      // lost. Only look it up now: more than two calls don't fit in the route's 30 seconds.
+      const { status } = await subscriptions.retrieve(subscriptionId)
+      if (!ENDED.includes(status)) throw cancelError
+    }
+    return true
+  } catch (error) {
+    console.error(
+      '[DELETE ACCOUNT] Plan not cancelled, nothing deleted:',
+      error instanceof Error ? error.message : error,
+    )
+    return false
+  }
 }
