@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import { getEffectivePlanTier } from '@/lib/effective-plan'
 
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
@@ -22,28 +23,26 @@ export async function GET(request: NextRequest) {
     const bannerId = searchParams.get('bannerId')
 
     // Verify pro/enterprise plan
-    const { data: user } = await supabase
-      .from('User')
-      .select('planTier')
-      .eq('id', userId)
-      .single()
+    const planTier = await getEffectivePlanTier(supabase, userId)
 
-    if (!user || user.planTier === 'free') {
+    if (planTier === 'free') {
       return NextResponse.json({ error: 'Pro plan required' }, { status: 403 })
     }
 
     // Fetch daily stats and dimension data in parallel
     let statsQuery = supabase
       .from('banner_stats')
-      .select('date, banner_id, impressions, accepts, rejects, dismisses, total_decision_time_ms, decision_count, returning_visitor_impressions, gpc_impressions')
+      .select('date, banner_id, impressions, accepts, rejects, dismisses, total_decision_time_ms, decision_count, returning_visitor_impressions, gpc_impressions, a11y_opens, a11y_toggles, a11y_resets, a11y_profiles')
       .eq('user_id', userId)
-      .order('date', { ascending: true })
+      .order('date', { ascending: false }) // newest first so a row cap drops the OLDEST rows
+      .limit(5000)
 
     let visitorsQuery = supabase
       .from('banner_visitors')
       .select('date, banner_id, source, device, country, page_path, impressions, accepts, rejects, dismisses, gpc')
       .eq('user_id', userId)
-      .order('date', { ascending: true })
+      .order('date', { ascending: false })
+      .limit(5000)
 
     if (bannerId && bannerId !== 'all') {
       statsQuery = statsQuery.eq('banner_id', bannerId)
@@ -63,7 +62,7 @@ export async function GET(request: NextRequest) {
       (bannersResult.data || []).map((b: { id: string; name: string }) => [b.id, b.name])
     )
 
-    const dailyStats = (statsResult.data || []).map((row: any) => ({
+    const dailyStats = [...(statsResult.data || [])].reverse().map((row: any) => ({
       date: row.date,
       banner: bannerNames.get(row.banner_id) || row.banner_id || 'Unknown',
       impressions: row.impressions,
@@ -76,9 +75,13 @@ export async function GET(request: NextRequest) {
       avg_decision_time_s: row.decision_count > 0 ? +(row.total_decision_time_ms / row.decision_count / 1000).toFixed(1) : 0,
       returning_visitor_impressions: row.returning_visitor_impressions,
       gpc_impressions: row.gpc_impressions || 0,
+      a11y_opens: row.a11y_opens || 0,
+      a11y_toggles: row.a11y_toggles || 0,
+      a11y_resets: row.a11y_resets || 0,
+      a11y_profiles: row.a11y_profiles || 0,
     }))
 
-    const visitorBreakdown = (visitorsResult.data || []).map((row: any) => ({
+    const visitorBreakdown = [...(visitorsResult.data || [])].reverse().map((row: any) => ({
       date: row.date,
       banner: bannerNames.get(row.banner_id) || row.banner_id || 'Unknown',
       source: row.source,
@@ -108,7 +111,7 @@ export async function GET(request: NextRequest) {
     }
 
     // CSV format — two sheets combined with a separator
-    const statsHeaders = ['date', 'banner', 'impressions', 'accepts', 'rejects', 'dismisses', 'accept_rate_%', 'reject_rate_%', 'dismiss_rate_%', 'avg_decision_time_s', 'returning_visitor_impressions', 'gpc_impressions']
+    const statsHeaders = ['date', 'banner', 'impressions', 'accepts', 'rejects', 'dismisses', 'accept_rate_%', 'reject_rate_%', 'dismiss_rate_%', 'avg_decision_time_s', 'returning_visitor_impressions', 'gpc_impressions', 'a11y_opens', 'a11y_toggles', 'a11y_resets', 'a11y_profiles']
     const visitorHeaders = ['date', 'banner', 'source', 'device', 'country', 'page_path', 'impressions', 'accepts', 'rejects', 'dismisses', 'gpc']
 
     let csv = '# Daily Stats\n'
@@ -118,6 +121,7 @@ export async function GET(request: NextRequest) {
         row.date, csvEscape(row.banner), row.impressions, row.accepts, row.rejects, row.dismisses,
         row.accept_rate, row.reject_rate, row.dismiss_rate, row.avg_decision_time_s,
         row.returning_visitor_impressions, row.gpc_impressions,
+        row.a11y_opens, row.a11y_toggles, row.a11y_resets, row.a11y_profiles,
       ].join(',') + '\n'
     }
 

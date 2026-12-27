@@ -1,31 +1,43 @@
+import { createHash } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { applyGeoRule, geoVaryHeaders } from '@/lib/geo-rules'
 import { generateBannerHTML, generateBannerCSS, generateBannerJS, generateConsentInitScript } from '@/lib/banner-generator'
 import { hardenBannerConfig } from '@/lib/banner-config-security'
-import { RateLimit } from '@/lib/rate-limit'
+import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { SECURITY_HEADERS } from '@/lib/security-validation'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
+import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
+import { buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
 //
 // Caching strategy (cost control — this endpoint is hit on every page view of
 // every customer site, so uncached it dominates our function invocations):
-// - Vercel CDN caches each (bannerId, country, region, GPC) variant for
-//   s-maxage seconds. Cache hits are served from the edge and never invoke
-//   this function. The Vary header keys the cache on exactly the request
-//   headers that change the generated script.
-// - Browsers cache for max-age, then revalidate via ETag (database updatedAt).
+// - Browsers keep the script for 1 hour, so a returning visitor can see an edit
+//   up to an hour late.
+// - Vercel's CDN keeps a copy for 30 minutes and answers from it without running
+//   this function. Vary names exactly the request headers that change the script,
+//   so a banner without geo rules has one copy, not one per country and region.
+// - Keep the CDN time at half the browser time or less. The CDN sends its copy's
+//   real age and browsers count that against their hour, so a copy older than an
+//   hour is requested again on every page view, and we pay for each request.
+// - For a day after the 30 minutes (stale-while-revalidate, stale-if-error)
+//   visitors get the old copy at once while a new one is built. That also keeps
+//   banners loading when the database hangs or is down.
 // - Every cacheable response carries a `banner-<id>` cache tag; banner writes
-//   purge it via lib/banner-cache.ts, so edits reach new page loads in seconds.
-//   Even if the purge fails, TTLs are short and deterministic: fully live
-//   within ~10 minutes worst case (browser 300s + CDN 300s + one SWR serve),
-//   unlike per-instance memory which could stay stale indefinitely.
+//   delete the copies via lib/banner-cache.ts, so edits reach new page loads in
+//   seconds. A plan change doesn't, so it can take 30 minutes and one more visit.
+// - The ETag is a hash of the script. The CDN compares it when a browser asks if
+//   its copy is still good, so a changed script always gets through. This route
+//   never answers 304 itself: that would leave the CDN without a copy to store.
 // - ?nocache=1 bypasses all caching (used by the builder and for support/testing).
-const CACHE_VARY = 'x-vercel-ip-country, x-vercel-ip-country-region, sec-gpc'
-const BROWSER_CACHE_CONTROL = 'public, max-age=300'
-const VERCEL_CDN_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=60'
+const BROWSER_CACHE_CONTROL = 'public, max-age=3600'
+const VERCEL_CDN_CACHE_CONTROL = 'public, s-maxage=1800, stale-while-revalidate=86400, stale-if-error=86400'
+// Browsers keep the "banner is disabled" answer for 1 minute, so the CDN time is short too.
+const DISABLED_CDN_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=60'
 const NO_STORE_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate'
 
 // Lazy initialization to avoid build-time errors and ensure service role key is used
@@ -50,8 +62,7 @@ function getSupabaseClient() {
 }
 
 // Rate limiter: 100 requests per minute per IP (generous for legitimate use)
-const bannerScriptRateLimit = new RateLimit({
-  name: 'banner-script',
+const bannerScriptRateLimit = new MemoryRateLimit({
   windowMs: 60 * 1000, // 1 minute
   maxRequests: 100, // 100 requests per minute
 })
@@ -62,7 +73,17 @@ function isValidBannerId(id: string): boolean {
   return uuidRegex.test(id)
 }
 
+const etagFor = (script: string) => `"${createHash('sha256').update(script).digest('hex').slice(0, 20)}"`
+
+// A missing row (PGRST116) is a real answer. Anything else means the database didn't answer.
+const lookupFailed = (error: { code?: string } | null) => Boolean(error && error.code !== 'PGRST116')
+
 export const dynamic = 'force-dynamic'
+// force-dynamic alone does not stop Next 14 from saving every Supabase read in
+// its fetch cache. The random x-request-id above made each one a new entry that
+// was never read again (Vercel bills cache writes), and the rate-limit answer
+// was replayed from cache instead of being checked.
+export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {
   try {
@@ -89,7 +110,6 @@ export async function GET(request: NextRequest) {
     // no-store keeps that key from being cached at all.)
     const noCache = searchParams.get('nocache') !== null
     const browserCacheControl = noCache ? NO_STORE_CACHE_CONTROL : BROWSER_CACHE_CONTROL
-    const cdnCacheControl = noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL
 
     if (!bannerId) {
       return new NextResponse('console.error("Cookie Banner: Missing banner ID");', { 
@@ -112,71 +132,30 @@ export async function GET(request: NextRequest) {
       })
     }
     
-    // Fetch updatedAt from DB for ETag generation
-    // This is the source of truth for cache invalidation across serverless instances
+    // No in-memory cache: every run reads the banner from the database.
     const supabase = getSupabaseClient()
-
-    // Quick query to get just updatedAt for ETag
-    let updatedAt: number | null = null
-    const { data: bannerMeta } = await supabase
+    const { data: banner, error: bannerError } = await supabase
       .from('SimpleBanners')
-      .select('"updatedAt"')
+      .select('id, name, config, "isActive", "userId"')
       .eq('id', bannerId)
       .single()
 
-    if (bannerMeta?.updatedAt) {
-      updatedAt = new Date(bannerMeta.updatedAt).getTime()
-    }
+    if (bannerError) console.error('Banner fetch error:', bannerError)
 
-    // Generate ETag based on database updatedAt + geo data (source of truth)
-    // Geo data is included because the same banner serves different JS to different regions
-    const earlyGeoCountry = request.headers.get('x-vercel-ip-country') || 'unknown'
-    const earlyGeoRegion = request.headers.get('x-vercel-ip-country-region') || ''
-    // Include the deploy SHA so a new Vercel deploy invalidates every browser's
-    // cached banner.js — generator-code fixes reach all customer sites on the
-    // next page load without anyone needing to re-publish their banner.
-    const deployVersion = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) || 'dev'
-    const etag = updatedAt
-      ? `"${bannerId}-${updatedAt}-${earlyGeoCountry}-${earlyGeoRegion}-${deployVersion}"`
-      : `"${bannerId}-${Date.now()}-${earlyGeoCountry}-${earlyGeoRegion}-${deployVersion}"`
-    const ifNoneMatch = request.headers.get('if-none-match')
-
-    // If client has matching ETag (same updatedAt + same geo), return 304 Not Modified
-    // The ETag is based on database timestamp, so this works correctly across serverless instances
-    if (ifNoneMatch === etag && updatedAt) {
-      return new NextResponse(null, {
-        status: 304,
+    // The CDN stores a 404 over the working script, so never send one because the
+    // database is down. After a 503 it keeps serving the copy it has.
+    if (lookupFailed(bannerError)) {
+      return new NextResponse('console.error("[Cookie Banner] Temporarily unavailable. Please try again in a moment.");', {
+        status: 503,
         headers: {
-          'ETag': etag,
-          'Cache-Control': browserCacheControl,
-          'Vary': CACHE_VARY,
-          'X-Cache': 'NOT-MODIFIED',
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'no-store',
           ...SECURITY_HEADERS,
         },
       })
     }
 
-    // Fetch full banner from database
-    // No in-memory cache — every request gets fresh data from DB, with ETag/304 for browser caching
-    // Try SimpleBanners first (new system)
-    let banner: any = null
-    let error: any = null
-    
-    // First try SimpleBanners table
-    const { data: simpleBanner, error: simpleError } = await supabase
-      .from('SimpleBanners')
-      .select('id, name, config, "isActive", "updatedAt", "userId"')
-      .eq('id', bannerId)
-      .single()
-
-    if (!simpleError && simpleBanner) {
-      banner = simpleBanner
-    } else {
-      error = simpleError
-    }
-    
-    if (error || !banner) {
-      console.error('Banner fetch error:', error)
+    if (!banner) {
       return new NextResponse(
         `console.error("[Cookie Banner] No banner found for id " + ${JSON.stringify(bannerId)} + ". Check that the id= in your <script> tag matches a banner in your dashboard.");`,
         {
@@ -194,25 +173,7 @@ export async function GET(request: NextRequest) {
       )
     }
     
-    // Use updatedAt from banner (already fetched above)
-    // Reuse earlyGeoCountry/earlyGeoRegion from above for consistent ETag format
-    const bannerUpdatedAt = banner.updatedAt ? new Date(banner.updatedAt).getTime() : Date.now()
-    const finalEtag = `"${bannerId}-${bannerUpdatedAt}-${earlyGeoCountry}-${earlyGeoRegion}-${deployVersion}"`
-    
     if (banner.isActive === false) {
-      // Check if client has cached version (304 Not Modified)
-      if (ifNoneMatch === finalEtag) {
-        return new NextResponse(null, {
-          status: 304,
-          headers: {
-            'ETag': finalEtag,
-            'Cache-Control': browserCacheControl,
-            'Vary': CACHE_VARY,
-            ...SECURITY_HEADERS,
-          },
-        })
-      }
-      
       const inactiveMessage =
         `console.warn("[Cookie Banner] " + ${JSON.stringify(banner.name || 'Unnamed banner')} +
           " (id: " + ${JSON.stringify(bannerId)} + ") is currently disabled. " +
@@ -221,11 +182,11 @@ export async function GET(request: NextRequest) {
       return new NextResponse(inactiveMessage, {
         headers: {
           'Content-Type': 'application/javascript; charset=utf-8',
-          'Cache-Control': browserCacheControl,
-          'Vercel-CDN-Cache-Control': cdnCacheControl,
+          // Short browser cache: the owner may switch the banner back on.
+          'Cache-Control': noCache ? NO_STORE_CACHE_CONTROL : 'public, max-age=60',
+          'Vercel-CDN-Cache-Control': noCache ? 'no-store' : DISABLED_CDN_CACHE_CONTROL,
           'Vercel-Cache-Tag': `banner-${bannerId}`,
-          'Vary': CACHE_VARY,
-          'ETag': finalEtag,
+          'ETag': etagFor(inactiveMessage),
           'X-Cache': 'MISS',
           ...SECURITY_HEADERS,
         }
@@ -250,6 +211,10 @@ export async function GET(request: NextRequest) {
     // workspace owner's plan (same signal as lib/auth.ts).
     let ownerPlanTier = 'free'
     let ownerFeatureFreezeDate: string | null = null
+    // A failed lookup falls back to free (no geo rules, branding on). Don't let the CDN or
+    // browser keep that degraded script. A missing row (PGRST116) is a real answer, not a failure:
+    // caching it keeps an orphaned banner from hitting the database on every page view.
+    let planLookupFailed = false
     const bannerUserId = banner.userId || null
     if (bannerUserId) {
       const { data: bannerOwner, error: ownerError } = await supabase
@@ -259,24 +224,27 @@ export async function GET(request: NextRequest) {
         .single()
 
       if (ownerError) {
+        if (lookupFailed(ownerError)) planLookupFailed = true
         console.error('[BANNER.JS] Failed to load banner owner plan:', ownerError)
       } else if (bannerOwner) {
         ownerPlanTier = bannerOwner.planTier || 'free'
         ownerFeatureFreezeDate = bannerOwner.featureFreezeDate || null
 
         if (bannerOwner.currentTeamId) {
-          const { data: team } = await supabase
+          const { data: team, error: teamError } = await supabase
             .from('Team')
             .select('owner_id')
             .eq('id', bannerOwner.currentTeamId)
             .single()
+          if (lookupFailed(teamError)) planLookupFailed = true
 
           if (team?.owner_id && team.owner_id !== bannerUserId) {
-            const { data: teamOwner } = await supabase
+            const { data: teamOwner, error: teamOwnerError } = await supabase
               .from('User')
               .select('planTier, featureFreezeDate')
               .eq('id', team.owner_id)
               .single()
+            if (lookupFailed(teamOwnerError)) planLookupFailed = true
             if (teamOwner?.planTier) {
               ownerPlanTier = teamOwner.planTier
               ownerFeatureFreezeDate = teamOwner.featureFreezeDate || null
@@ -312,31 +280,26 @@ export async function GET(request: NextRequest) {
     const visitorCountry = request.headers.get('x-vercel-ip-country') || ''
     const visitorRegion = request.headers.get('x-vercel-ip-country-region') || ''
     const geoRules = ownerPlanTier !== 'free' ? (config.geoRules || []) : []
-    // Try specific match (country + region) first, then fall back to country-only match
-    const matchedGeoRule = geoRules.find((rule: any) => {
-      if (!rule.enabled) return false
-      return rule.country === visitorCountry && rule.region && rule.region === visitorRegion
-    }) || geoRules.find((rule: any) => {
-      if (!rule.enabled) return false
-      return rule.country === visitorCountry && !rule.region
-    })
+    applyGeoRule(config, geoRules, visitorCountry, visitorRegion)
+    // From the saved rules, whatever the plan: then Vary only changes on a save, which clears the CDN.
+    const vary = ['sec-gpc', ...geoVaryHeaders(config.geoRules)].join(', ')
 
-    if (matchedGeoRule) {
-      const overrides = matchedGeoRule.overrides
-      if (overrides.showRejectButton !== undefined) {
-        config.behavior.showRejectButton = overrides.showRejectButton
-      }
-      if (overrides.dismissOnScroll !== undefined) {
-        config.behavior.dismissOnScroll = overrides.dismissOnScroll
-      }
-      if (overrides.language) {
-        config.language = overrides.language
-      }
-      if (overrides.requiresOptIn) {
-        // Strict opt-in: force reject button, disable scroll dismiss, hide close button
-        config.behavior.showRejectButton = true
-        config.behavior.dismissOnScroll = false
-        config._geoRequiresOptIn = true
+    // Accessibility Menu (server-side plan enforcement, same pattern as TCF).
+    // Every tier gets the menu; only Pro Annual / Enterprise get customization and
+    // no branding. The freeze policy excludes lifetime from customization.
+    // A11Y_MENU_DISABLED=1 is the global kill switch (no customer-side change).
+    let a11yLoaderJs = ''
+    if (process.env.A11Y_MENU_DISABLED !== '1' && config.accessibility?.enabled) {
+      const hasA11yMenu = canAccessFeatureWithFreeze(ownerPlanTier as PlanTier, 'hasAccessibilityMenu', ownerFeatureFreezeDate)
+      const hasA11yCustomization = canAccessFeatureWithFreeze(
+        ownerPlanTier as PlanTier,
+        'hasAccessibilityCustomization',
+        ownerFeatureFreezeDate
+      )
+      if (hasA11yMenu) {
+        const a11yBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca').replace(/\/$/, '')
+        const a11yRuntime = resolveA11yRuntimeConfig(config, { customization: hasA11yCustomization, baseUrl: a11yBaseUrl })
+        if (a11yRuntime) a11yLoaderJs = generateA11yLoaderScript(a11yRuntime, { baseUrl: a11yBaseUrl })
       }
     }
 
@@ -359,7 +322,43 @@ export async function GET(request: NextRequest) {
     const secGpc = request.headers.get('sec-gpc') === '1'
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
-    const internalAnalyticsJs = `
+
+    // Free owners: count banner views against the monthly allowance. Busy sites
+    // that are already far past it are sampled, so they cost fewer requests.
+    // A failed lookup is not an error for the visitor: count every view.
+    let freeViewCounterJs = ''
+    if (ownerPlanTier === 'free' && bannerUserId && !planLookupFailed) {
+      const freeViewMonth = viewMonth()
+      let viewsThisMonth = 0
+      try {
+        const { data: viewRow } = await supabase
+          .from('free_view_counts')
+          .select('views')
+          .eq('user_id', bannerUserId)
+          .eq('banner_id', bannerId)
+          .eq('month', freeViewMonth)
+          .maybeSingle()
+        viewsThisMonth = Number(viewRow?.views) || 0
+      } catch {
+        viewsThisMonth = 0
+      }
+      freeViewCounterJs = buildFreeViewCounterJs({
+        userId: bannerUserId,
+        bannerId,
+        weight: viewWeightFor(viewsThisMonth),
+        trackUrl: baseUrl + '/api/v1/track',
+        month: freeViewMonth,
+      })
+    }
+
+    // Paid owners: a banner with very high traffic reports 1 page view in N.
+    // A failed lookup means no sampling (every event is reported, as before).
+    let paidSampleWeight = 1
+    if (analyticsUserId) {
+      paidSampleWeight = paidSampleWeightFor(await paidViewsLast30Days(supabase, analyticsUserId, bannerId))
+    }
+
+    const internalAnalyticsJs = `${freeViewCounterJs}
   // Server-side GPC detection (Sec-GPC header) — defense-in-depth alongside client-side navigator.globalPrivacyControl
   window.__cbServerGpc = ${secGpc};
 
@@ -369,6 +368,10 @@ export async function GET(request: NextRequest) {
   var _cbTrackUrl = ${JSON.stringify(baseUrl + '/api/v1/track')};
   var _cbBannerShownAt = 0;
   var _cbEventQueue = [];
+  // High-traffic banners: this page view is either reported in full (each event
+  // counting for _cbSampleWeight) or not at all, so accept/reject rates stay true.
+  var _cbSampleWeight = ${paidSampleWeight};
+  var _cbSampled = _cbSampleWeight <= 1 || Math.random() * _cbSampleWeight < 1;
 
   // Visitor dimension collection
   var _cbSource = (function() {
@@ -389,7 +392,6 @@ export async function GET(request: NextRequest) {
     } catch(e) { return 'direct'; }
   })();
   var _cbDevice = screen.width < 768 ? 'mobile' : (screen.width < 1024 ? 'tablet' : 'desktop');
-  var _cbCountry = ${JSON.stringify(visitorCountry || 'unknown')};
   var _cbPagePath = location.pathname.slice(0, 200);
 
   function _cbQueueEvent(type, extra) {
@@ -401,8 +403,12 @@ export async function GET(request: NextRequest) {
       console.warn('[CookieBanner] Analytics skipped: no bannerId');
       return;
     }
+    // Accessibility Menu events are rare and counted one by one: never sampled.
+    var isA11yEvent = String(type).indexOf('a11y_') === 0;
+    if (!_cbSampled && !isA11yEvent) return;
     console.debug('[CookieBanner] Queuing event:', type, 'banner:', _cbAnalyticsBannerId);
-    var evt = { type: type, source: _cbSource, device: _cbDevice, country: _cbCountry, pagePath: _cbPagePath, gpc: !!window.__cbGpcActive };
+    var evt = { type: type, source: _cbSource, device: _cbDevice, pagePath: _cbPagePath, gpc: !!window.__cbGpcActive };
+    if (_cbSampleWeight > 1 && !isA11yEvent) evt.weight = _cbSampleWeight;
     if (extra) {
       if (extra.decisionTime) evt.decisionTime = extra.decisionTime;
       if (extra.isReturning) evt.isReturning = true;
@@ -467,7 +473,6 @@ export async function GET(request: NextRequest) {
   var _cbConsentLogUrl = ${JSON.stringify(baseUrl + '/api/v1/consent-log')};
   var _cbConsentLogUserId = ${JSON.stringify(bannerUserId || '')};
   var _cbConsentLogBannerId = ${JSON.stringify(bannerId)};
-  var _cbConsentLogCountry = ${JSON.stringify(visitorCountry || 'unknown')};
 
   function _cbGenerateUUID() {
     // UUID v4 using crypto.getRandomValues
@@ -512,7 +517,6 @@ export async function GET(request: NextRequest) {
         hashedCookieId: hashedCookieId,
         decision: decision,
         categories: categories,
-        country: _cbConsentLogCountry,
         pagePath: location.pathname.slice(0, 200)
       });
 
@@ -541,7 +545,8 @@ export async function GET(request: NextRequest) {
     // Combine into a single executable script
     const combinedScript = `
 (function() {
-  // 1. Initialize Consent Mode (Critical)
+  // 1. Initialize Consent Mode (Critical). Server GPC flag first so implied-consent defaults honor Sec-GPC.
+  window.__cbServerGpc = ${secGpc};
   ${consentInitJs}
 
   // 1b. Internal Analytics
@@ -551,9 +556,55 @@ export async function GET(request: NextRequest) {
   ${consentLoggingJs}
 
   // 2. Inject CSS
+  // A strict Content-Security-Policy (style-src without 'unsafe-inline') blocks
+  // both our <style> tag and every style="" attribute in the banner markup,
+  // leaving the banner unstyled. Styles applied through the CSSOM are not
+  // subject to CSP, so when we detect the block we fall back to a constructed
+  // stylesheet and copy each style attribute into element.style.
+  var _cbStyleBlocked = (function() {
+    try {
+      var probe = document.createElement('style');
+      probe.textContent = '#cb-csp-probe{color:red}';
+      document.head.appendChild(probe);
+      var blocked = !(probe.sheet && probe.sheet.cssRules && probe.sheet.cssRules.length);
+      probe.parentNode.removeChild(probe);
+      return blocked;
+    } catch (e) { return false; }
+  })();
+  function _cbApplyInlineStyles(root) {
+    if (!root || root.nodeType !== 1) return;
+    var nodes = root.hasAttribute('style') ? [root] : [];
+    var inner = root.querySelectorAll('[style]');
+    for (var i = 0; i < inner.length; i++) nodes.push(inner[i]);
+    for (var j = 0; j < nodes.length; j++) nodes[j].style.cssText = nodes[j].getAttribute('style');
+  }
+  if (_cbStyleBlocked && typeof MutationObserver !== 'undefined') {
+    // Markup the banner JS injects later (preferences modal, floating button).
+    // Only our own containers: copying style attributes on host-page elements
+    // would undo the site's CSP for content we don't control.
+    var _cbOwnRoots = '#cookie-consent-banner,#cookie-preferences-modal,#cookie-settings-float,#gpc-acknowledgment,#gpc-modal-notice';
+    new MutationObserver(function(mutations) {
+      for (var m = 0; m < mutations.length; m++) {
+        var added = mutations[m].addedNodes;
+        for (var n = 0; n < added.length; n++) {
+          var el = added[n];
+          if (el.nodeType === 1 && el.closest && el.closest(_cbOwnRoots)) {
+            _cbApplyInlineStyles(el);
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   var style = document.createElement('style');
   style.textContent = ${JSON.stringify(css)};
-  document.head.appendChild(style);
+  if (_cbStyleBlocked && typeof CSSStyleSheet !== 'undefined' && document.adoptedStyleSheets) {
+    var _cbSheet = new CSSStyleSheet();
+    _cbSheet.replaceSync(style.textContent);
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat([_cbSheet]);
+  } else {
+    document.head.appendChild(style);
+  }
 
   // 3. Inject HTML
   // Uses retry logic and MutationObserver for compatibility with page builders
@@ -567,9 +618,16 @@ export async function GET(request: NextRequest) {
       _cbBannerShownAt = Date.now();
       var isReturning = document.cookie.indexOf('cookie_consent=') !== -1;
       _cbQueueEvent('impression', { isReturning: isReturning });
+      if (typeof _cbCountFreeView === 'function') _cbCountFreeView();
     } else if (action === 'accept' || action === 'reject' || action === 'dismiss' || action === 'custom') {
       var decisionTime = _cbBannerShownAt > 0 ? Date.now() - _cbBannerShownAt : null;
-      _cbQueueEvent(action, { decisionTime: decisionTime });
+      // Stats store custom as accept, so Confirm with every optional category off counts as a reject.
+      var statsAction = action;
+      if (action === 'custom') {
+        var chosen = consentCategories || {};
+        if (!chosen.functionality && !chosen.analytics && !chosen.marketing) statsAction = 'reject';
+      }
+      _cbQueueEvent(statsAction, { decisionTime: decisionTime });
 
       // Consent logging (only for accept/reject/custom, not dismiss)
       if (action !== 'dismiss' && typeof _cbSendConsentLog === 'function') {
@@ -607,6 +665,9 @@ export async function GET(request: NextRequest) {
     // Create a container and parse the server-generated banner markup
     var container = document.createElement('div');
     container.innerHTML = bannerHTMLContent;
+    // Apply before the banner JS touches element.style, which would overwrite
+    // the CSP-blocked attribute text we copy from.
+    if (_cbStyleBlocked) _cbApplyInlineStyles(container);
 
     // Append all child elements to body
     while (container.firstChild) {
@@ -643,37 +704,23 @@ export async function GET(request: NextRequest) {
     injectBannerHTML();
     watchForBannerRemoval();
   }
+${a11yLoaderJs}
 })();
 `
-    
-    // Check if client has cached version (304 Not Modified)
-    // This is the key: when banner updates, updatedAt changes, ETag changes, browser re-fetches automatically
-    if (ifNoneMatch === finalEtag) {
-      return new NextResponse(null, {
-        status: 304,
-        headers: {
-          'ETag': finalEtag,
-          'Cache-Control': browserCacheControl,
-          'Vary': CACHE_VARY,
-          'X-Cache': 'HIT',
-          ...SECURITY_HEADERS,
-        },
-      })
-    }
     
     return new NextResponse(combinedScript, {
       headers: {
         'Content-Type': 'application/javascript; charset=utf-8',
-        // Browser (and any customer-side CDN like Cloudflare) caches ≤5 min;
-        // Vercel-CDN-Cache-Control is consumed by Vercel's edge only and is
-        // never forwarded downstream, so third-party CDNs stay bounded to 5 min.
+        // Browser (and any customer-side CDN like Cloudflare) caches up to 1 hour;
+        // Vercel-CDN-Cache-Control is consumed by Vercel's edge only (30 min,
+        // purged by tag on edit) and is never forwarded downstream.
         // The cache tag lets banner writes purge all variants instantly
         // (lib/banner-cache.ts).
-        'Cache-Control': browserCacheControl,
-        'Vercel-CDN-Cache-Control': cdnCacheControl,
+        'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,
+        ...(planLookupFailed ? {} : { 'Vercel-CDN-Cache-Control': noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL }),
         'Vercel-Cache-Tag': `banner-${bannerId}`,
-        'Vary': CACHE_VARY,
-        'ETag': finalEtag,
+        'Vary': vary,
+        'ETag': etagFor(combinedScript),
         'Access-Control-Allow-Origin': '*',
         'X-Cache': 'MISS',
         'X-RateLimit-Limit': '100',

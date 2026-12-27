@@ -4,14 +4,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DollarSign, Shield, Lock, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, CreditCard, TrendingUp } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
-  title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-  description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance, fraud prevention, security-focused cookie management.',
+  alternates: {
+    canonical: '/solutions/finance',
+  },
+  title: 'Cookie Consent for Banks and Financial Websites (2027)',
+  description: 'Cookie consent for banks, fintech and investment platforms: which cookies need consent, how GLBA and PCI DSS fit, and which security cookies can stay on.',
   keywords: 'financial website cookies, banking gdpr compliance, fintech privacy, investment platform cookies, financial data protection',
   openGraph: {
-    title: 'Financial Cookie Consent | Banking GDPR Compliance Solution 2025',
-    description: 'Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance.',
+    images: DEFAULT_OG_IMAGES,
+    title: 'Cookie Consent for Banks and Financial Websites (2027)',
+    description: 'Cookie consent for banks, fintech and investment platforms, and how GLBA and PCI DSS fit.',
     type: 'article',
   },
 }
@@ -210,7 +215,7 @@ export default function FinanceSolutionPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
-                      <p className="text-sm text-gray-600">Singapore's comprehensive data protection law</p>
+                      <p className="text-sm text-gray-600">Singapore's data protection law</p>
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900">PDPA (Personal Data Protection Act)</h4>
@@ -461,23 +466,23 @@ export default function FinanceSolutionPage() {
                   <ul className="space-y-3 text-gray-600">
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>SOC 2 Type II certification</span>
+                      <span>HTTPS script delivery</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>ISO 27001 compliance</span>
+                      <span>Consent choice stored in the visitor’s browser</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Comprehensive audit trails</span>
+                      <span>Consent logs on Pro Annual and Enterprise</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Regulatory reporting capabilities</span>
+                      <span>No regulator filing from this product</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Penetration testing and vulnerability assessments</span>
+                      <span>Scripts you add can stay off until opt-in</span>
                     </li>
                   </ul>
                 </CardContent>
@@ -494,23 +499,23 @@ export default function FinanceSolutionPage() {
                   <ul className="space-y-3 text-gray-600">
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Role-based access control (RBAC)</span>
+                      <span>Team roles on Pro: owner, admin, editor, viewer</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Privileged access management</span>
+                      <span>No privileged-access product</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Single sign-on (SSO) integration</span>
+                      <span>Team members on Pro. No SSO</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Session management and timeout</span>
+                      <span>No SSO</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Anomaly detection and monitoring</span>
+                      <span>No anomaly detection</span>
                     </li>
                   </ul>
                 </CardContent>
@@ -527,23 +532,23 @@ export default function FinanceSolutionPage() {
                   <ul className="space-y-3 text-gray-600">
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Multi-region data centers</span>
+                      <span>No region picker for stored data</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Data sovereignty controls</span>
+                      <span>No data-sovereignty control</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Cross-border data transfer compliance</span>
+                      <span>No cross-border transfer program</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Local data processing options</span>
+                      <span>Choice stored in the visitor's browser</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Regulatory reporting by jurisdiction</span>
+                      <span>No regulatory report from this product</span>
                     </li>
                   </ul>
                 </CardContent>
@@ -562,7 +567,7 @@ export default function FinanceSolutionPage() {
                 Financial Implementation Guide
               </h2>
               <p className="text-xl text-gray-600">
-                Secure, compliant cookie consent for financial institutions
+                Cookie consent for financial institutions
               </p>
             </div>
 
@@ -597,12 +602,12 @@ export default function FinanceSolutionPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 mb-4">
-                    Configure enterprise-grade security settings:
+                    Plan your security settings:
                   </p>
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
                     <li>Enable end-to-end encryption for consent data</li>
                     <li>Configure role-based access controls</li>
-                    <li>Set up comprehensive audit logging</li>
+                    <li>Turn on consent logs (Pro Annual and Enterprise)</li>
                     <li>Implement fraud detection cookie categories</li>
                     <li>Configure data retention and deletion policies</li>
                   </ul>

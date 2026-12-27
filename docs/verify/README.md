@@ -1,0 +1,18 @@
+# Verify map
+
+How to prove a change works in the running app. One feature file per area; the map grows one change at a time.
+
+## Start the app
+- `PORT=3047 npx next dev -p 3047` from the checkout you changed. Check the terminal path, so you are not looking at another worktree's server.
+- URL: http://localhost:3047
+- `.env.local` must exist (symlinked in agent worktrees).
+
+## Sign in locally
+- Real account: /auth/signin with email and password, or Google.
+- Layout checks without an account: forge a NextAuth JWT with `next-auth/jwt` `encode` and `NEXTAUTH_SECRET` from `.env.local`. Set it as cookie `__Secure-next-auth.session-token` with `secure: true`, because NEXTAUTH_URL is https. The token needs `iat`. A fake user has no banners, so saving returns 500, and /dashboard redirects to /dashboard/builder.
+
+## Feature files
+- [ui-shell-and-builder.md](ui-shell-and-builder.md): marketing pages, auth pages, public and dashboard banner builder, dashboard pages, docs (Dec 2026 teal redesign).
+- [accessibility-menu.md](accessibility-menu.md): the visitor Accessibility Menu widget (Stop Animations, text size, page-to-page behaviour).
+- [free-view-counting.md](free-view-counting.md): monthly banner view counts for free accounts (counting only).
+- [public-scripts.md](public-scripts.md): the two scripts customer sites load (banner.js, a11y.js) and keeping their database reads out of the paid cache.

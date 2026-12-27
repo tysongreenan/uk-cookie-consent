@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
-import { Plus, FileText, ExternalLink, Loader2, Trash2 } from 'lucide-react'
+import { Plus, FileText, ExternalLink } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { PageHeader } from '@/components/dashboard/page-header'
 import { toast } from 'react-hot-toast'
 import { publicPolicyDisplay } from '@/lib/privacy-policy/hosted-url'
 
@@ -80,8 +82,20 @@ export default function PrivacyPoliciesPage() {
   if (status === 'loading' || (status === 'authenticated' && isLoading)) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading privacy policies">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center justify-between rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-64 max-w-full" />
+              </div>
+              <Skeleton className="h-8 w-16" />
+            </div>
+          ))}
         </div>
       </DashboardLayout>
     )
@@ -91,7 +105,7 @@ export default function PrivacyPoliciesPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs
           items={[
             { label: 'Dashboard', href: '/dashboard' },
@@ -99,26 +113,26 @@ export default function PrivacyPoliciesPage() {
           ]}
         />
 
-        <div className="flex items-center justify-between mb-8 mt-4">
-          <div>
-            <h1 className="text-2xl font-bold">Privacy Policies</h1>
-            <p className="text-muted-foreground mt-1">
-              Create, manage, and publish privacy policies for your websites.
-            </p>
-          </div>
-          <Button asChild>
-            <Link href="/dashboard/privacy-policy/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Policy
-            </Link>
-          </Button>
-        </div>
+        <PageHeader
+          title="Privacy Policies"
+          description="Create, manage, and publish privacy policies for your websites."
+          actions={
+            <Button asChild>
+              <Link href="/dashboard/privacy-policy/new">
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                Create New Policy
+              </Link>
+            </Button>
+          }
+        />
 
         {policies.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-16">
-              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No privacy policies yet</h3>
+          <Card className="shadow-sm">
+            <CardContent className="flex flex-col items-center justify-center px-4 py-16">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <FileText className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h3 className="mb-2 text-lg font-medium">No privacy policies yet</h3>
               <p className="text-muted-foreground mb-4 text-center max-w-md">
                 Generate a policy tailored to your business, then publish it to a clean hosted URL
                 (e.g. cookie-banner.ca/p/your-brand/privacy-policy).
@@ -138,19 +152,19 @@ export default function PrivacyPoliciesPage() {
         ) : (
           <div className="grid gap-4">
             {policies.map((policy) => (
-              <Card key={policy.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
+              <Card key={policy.id} className="shadow-sm transition-shadow duration-150 hover:shadow-md">
+                <CardContent className="p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-1 flex-wrap">
-                        <h3 className="font-semibold truncate">{policy.title || policy.businessName}</h3>
-                        <Badge variant={
-                          policy.status === 'published' ? 'default' :
-                          policy.status === 'archived' ? 'secondary' : 'outline'
-                        }>
+                        <h3 className="truncate font-medium">{policy.title || policy.businessName}</h3>
+                        <Badge
+                          variant={policy.status === 'published' ? 'default' : policy.status === 'archived' ? 'secondary' : 'outline'}
+                          className={`font-sans text-xs capitalize tracking-normal ${policy.status === 'published' ? 'border-primary/20 bg-primary/10 text-primary' : ''}`}
+                        >
                           {policy.status}
                         </Badge>
-                        <Badge variant="outline">
+                        <Badge variant="outline" className="font-sans text-xs tracking-normal">
                           {policy.language === 'fr' ? 'FR' : 'EN'}
                         </Badge>
                       </div>
@@ -158,7 +172,7 @@ export default function PrivacyPoliciesPage() {
                         {policy.businessName} &middot; Updated {new Date(policy.updatedAt).toLocaleDateString()}
                       </p>
                       {policy.status === 'published' && policy.slug && (
-                        <p className="text-sm text-primary mt-1">
+                        <p className="mt-1 break-all text-sm text-primary">
                           <ExternalLink className="h-3 w-3 inline mr-1" />
                           {publicPolicyDisplay(policy.slug, policy.language)}
                         </p>

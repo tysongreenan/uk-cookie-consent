@@ -94,6 +94,23 @@ describe('ensureDefaultBanner', () => {
     resetDefaultBannerMintLock()
   })
 
+  it('says when the first banner is a design made before signup', async () => {
+    const bodies: Array<{ source?: string }> = []
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (!init?.method) return new Response(JSON.stringify({ banners: [] }), { status: 200 })
+      bodies.push(JSON.parse(String(init.body)))
+      return new Response(JSON.stringify({ bannerId: 'draft-id' }), { status: 200 })
+    })
+    await ensureDefaultBanner({
+      config: { name: 'Mine' },
+      source: 'signup_draft',
+      hasQueryBannerId: false,
+      hasConsentBanner: true,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    expect(bodies.map((body) => body.source)).toEqual(['signup_draft'])
+  })
+
   it('POSTs /api/banners/simple once when the list is empty', async () => {
     const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)

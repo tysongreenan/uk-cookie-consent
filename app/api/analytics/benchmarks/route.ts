@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import { getEffectivePlanTier } from '@/lib/effective-plan'
 
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
@@ -19,13 +20,9 @@ export async function GET(request: NextRequest) {
     const userId = session.user.id
 
     // Verify plan tier supports benchmarks
-    const { data: user } = await supabase
-      .from('User')
-      .select('planTier')
-      .eq('id', userId)
-      .single()
+    const planTier = await getEffectivePlanTier(supabase, userId)
 
-    if (!user || user.planTier === 'free') {
+    if (planTier === 'free') {
       return NextResponse.json({ error: 'Pro plan required' }, { status: 403 })
     }
 
