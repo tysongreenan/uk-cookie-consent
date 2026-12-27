@@ -3,7 +3,11 @@
 import { useState, useEffect, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { X } from 'lucide-react'
+import { A11yMenuPreview } from '@/components/banner/a11y-menu-preview'
+import { A11yTriggerPreview } from '@/components/banner/a11y-trigger-preview'
 import { PreferencesModal } from '@/components/cookie-consent/preferences-modal'
+import { resolveButtonPlacement } from '@/lib/banner-placement'
+import { getFloatingButtonCssProperties, getFloatingButtonStyle } from '@/lib/floating-button-style'
 
 interface BannerConfig {
   name: string
@@ -26,6 +30,7 @@ interface BannerConfig {
     acceptButton: string
     rejectButton: string
     preferencesButton: string
+    selectionButton?: string
   }
   behavior: {
     autoShow: boolean
@@ -65,6 +70,7 @@ interface BannerConfig {
     margin: number
     shadow: 'none' | 'small' | 'medium' | 'large'
     animation: 'none' | 'fade' | 'slide' | 'bounce' | 'pulse'
+    buttonPlacement?: 'inline' | 'stacked-right' | 'categories'
   }
   advanced: {
     googleConsentMode: boolean
@@ -73,7 +79,7 @@ interface BannerConfig {
   }
 }
 
-type PreviewView = 'banner' | 'preferences' | 'floating'
+type PreviewView = 'banner' | 'preferences' | 'floating' | 'accessibility'
 
 interface BannerPreviewProps {
   config: BannerConfig
@@ -86,72 +92,13 @@ interface BannerPreviewProps {
    * gray "fake website" card chrome. Use inside gallery / browser frames.
    */
   fillParent?: boolean
+  /** Owner may customize the Accessibility Menu trigger (Pro Annual / Enterprise). */
+  a11yCustomization?: boolean
 }
 
 // Helper function to generate floating button preview styles
 function generateFloatingButtonPreviewStyles(safeConfig: any): React.CSSProperties {
-  const floatingStyle = safeConfig.branding?.footerLink?.floatingStyle || {}
-  const shape = floatingStyle.shape || 'pill'
-  const size = floatingStyle.size || 'small'
-  const useCustomColors = floatingStyle.useCustomColors || false
-  const customColors = floatingStyle.customColors || {}
-  
-  // Size mapping
-  const sizeMap = {
-    small: { width: '40px', height: '40px', padding: '8px', fontSize: '12px' },
-    medium: { width: '48px', height: '48px', padding: '12px', fontSize: '14px' },
-    large: { width: '56px', height: '56px', padding: '16px', fontSize: '16px' }
-  }
-  
-  const sizeProps = sizeMap[size as keyof typeof sizeMap] || sizeMap.small
-  
-  // Shape-specific styles
-  let borderRadius = '6px'
-  let width = 'auto'
-  let height = 'auto'
-  let padding = sizeProps.padding
-  
-  if (shape === 'circle') {
-    borderRadius = '50%'
-    width = sizeProps.width
-    height = sizeProps.height
-    padding = '0'
-  } else if (shape === 'square') {
-    borderRadius = '8px'
-    width = sizeProps.width
-    height = sizeProps.height
-    padding = '0'
-  }
-  
-  // Color handling
-  let backgroundColor = 'rgba(107, 114, 128, 0.9)'
-  let color = '#ffffff'
-  let border = 'none'
-  
-  if (useCustomColors) {
-    backgroundColor = customColors.background || 'rgba(107, 114, 128, 0.9)'
-    color = customColors.text || '#ffffff'
-    if (customColors.border) {
-      border = `1px solid ${customColors.border}`
-    }
-  } else {
-    // Use banner button colors
-    backgroundColor = safeConfig.colors?.button || '#3b82f6'
-    color = safeConfig.colors?.buttonText || '#ffffff'
-  }
-  
-  return {
-    background: backgroundColor,
-    color: color,
-    border: border,
-    padding: padding,
-    borderRadius: borderRadius,
-    width: width,
-    height: height,
-    fontSize: sizeProps.fontSize,
-    fontWeight: 500,
-    textAlign: 'center' as const
-  }
+  return getFloatingButtonCssProperties(safeConfig) as React.CSSProperties
 }
 
 // Helper function to generate floating button preview content
@@ -165,10 +112,10 @@ function generateFloatingButtonPreviewContent(safeConfig: any): React.ReactNode 
   const iconStyle: 'cookie' | 'logo' | 'auto' = floatingStyle.iconStyle || 'auto'
 
   const cookieAcceptedIcon = (
-    <span className="material-symbols-outlined" style={{fontSize: '20px'}}>cookie</span>
+    <span className="material-symbols-outlined" style={{ fontSize: `${getFloatingButtonStyle(safeConfig).iconSize}px` }}>cookie</span>
   )
   const cookieRejectedIcon = (
-    <span className="material-symbols-outlined" style={{fontSize: '20px'}}>cookie_off</span>
+    <span className="material-symbols-outlined" style={{ fontSize: `${getFloatingButtonStyle(safeConfig).iconSize}px` }}>cookie_off</span>
   )
 
   const consentState = typeof window !== 'undefined'
@@ -192,20 +139,90 @@ function generateFloatingButtonPreviewContent(safeConfig: any): React.ReactNode 
     return <span style={{ display: 'inline-flex', alignItems: 'center' }}>{iconNode}</span>
   }
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
       {iconNode}
       <span>{text}</span>
     </span>
   )
 }
 
-export function BannerPreview({ config, view, onViewChange, fillParent = false }: BannerPreviewProps) {
+function PreviewCategorySwitch({
+  label,
+  checked,
+  disabled,
+  color,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  disabled?: boolean
+  color: string
+  onChange: (next: boolean) => void
+}) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1 }}>{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) onChange(!checked)
+        }}
+        style={{
+          width: 36,
+          height: 20,
+          borderRadius: 20,
+          border: 'none',
+          padding: 0,
+          background: checked ? color : '#d1d5db',
+          position: 'relative',
+          cursor: disabled ? 'default' : 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        <span
+          style={{
+            position: 'absolute',
+            top: 3,
+            left: 3,
+            width: 14,
+            height: 14,
+            borderRadius: '50%',
+            background: '#fff',
+            transform: checked ? 'translateX(16px)' : 'none',
+            boxShadow: '0 1px 2px rgba(0,0,0,.18)',
+            transition: 'transform .2s',
+          }}
+        />
+      </button>
+    </span>
+  )
+}
+
+export function BannerPreview({ config, view, onViewChange, fillParent = false, a11yCustomization = false }: BannerPreviewProps) {
+  const optionalDefault = !((config as any).compliance?.requiresOptIn || (config as any).compliance?.requiresExplicitConsent)
   const [internalIsVisible, setInternalIsVisible] = useState(true)
   const [internalShowPreferences, setInternalShowPreferences] = useState(false)
+  const [categoryOn, setCategoryOn] = useState({
+    preferences: optionalDefault,
+    statistics: optionalDefault,
+    marketing: optionalDefault,
+  })
+
+  useEffect(() => {
+    setCategoryOn({
+      preferences: optionalDefault,
+      statistics: optionalDefault,
+      marketing: optionalDefault,
+    })
+  }, [optionalDefault])
 
   // When a view prop is supplied, derive state from it; otherwise let user interactions drive it.
-  const isVisible = view === 'floating' ? false : view === 'preferences' ? true : internalIsVisible
-  const showPreferences = view === 'preferences' ? true : view === 'floating' ? false : internalShowPreferences
+  const isVisible = view === 'floating' || view === 'accessibility' ? false : view === 'preferences' ? true : internalIsVisible
+  const showPreferences = view === 'preferences' ? true : view === 'floating' || view === 'accessibility' ? false : internalShowPreferences
   const setIsVisible = setInternalIsVisible
   const setShowPreferences = setInternalShowPreferences
 
@@ -270,7 +287,8 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
       message: config.text?.message || 'We use cookies to improve your experience.',
       acceptButton: config.text?.acceptButton || 'Accept All',
       rejectButton: config.text?.rejectButton || 'Reject All',
-      preferencesButton: config.text?.preferencesButton || 'Preferences'
+      preferencesButton: config.text?.preferencesButton || 'Preferences',
+      selectionButton: config.text?.selectionButton || 'Allow selection',
     },
     behavior: {
       autoShow: config.behavior?.autoShow ?? true,
@@ -312,7 +330,8 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
       width: config.layout?.width || 'full',
       maxWidth: config.layout?.maxWidth,
       customWidth: config.layout?.customWidth,
-      shadow: config.layout?.shadow || 'medium'
+      shadow: config.layout?.shadow || 'medium',
+      buttonPlacement: resolveButtonPlacement(config.position, config.layout?.buttonPlacement),
     },
     advanced: {
       googleConsentMode: config.advanced?.googleConsentMode ?? false,
@@ -378,6 +397,47 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
     
     setShowPreferences(false)
     setIsVisible(false)
+  }
+
+  if (view === 'accessibility') {
+    const footerEnabled = safeConfig.branding.footerLink.enabled
+    const floatingActive =
+      (safeConfig as any).branding.footerLink.style === 'floating' ||
+      (safeConfig as any).branding.footerLink.style === 'both'
+    const floaterOnRight = safeConfig.branding.footerLink.floatingPosition === 'bottom-right'
+    return (
+      <div className="absolute inset-0 overflow-hidden bg-slate-50 transform-gpu" data-cb-preview-frame>
+        <div className="pointer-events-none p-6 opacity-50">
+          <div className="mb-3 h-3 w-1/3 rounded bg-slate-300/80" />
+          <div className="mb-2 h-2.5 w-full rounded bg-slate-200" />
+          <div className="mb-2 h-2.5 w-5/6 rounded bg-slate-200" />
+          <div className="mb-6 h-2.5 w-2/3 rounded bg-slate-200" />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="h-20 rounded-lg bg-white/80 shadow-sm" />
+            <div className="h-20 rounded-lg bg-white/80 shadow-sm" />
+          </div>
+        </div>
+        {footerEnabled && floatingActive ? (
+          <div
+            data-cb-preview="floater"
+            className="absolute z-20 flex items-center justify-center shadow-lg"
+            style={{
+              ...generateFloatingButtonPreviewStyles(safeConfig),
+              [floaterOnRight ? 'right' : 'left']: '20px',
+              bottom: '20px',
+            }}
+          >
+            {generateFloatingButtonPreviewContent(safeConfig)}
+          </div>
+        ) : null}
+        <A11yMenuPreview
+          config={config as any}
+          customization={Boolean(a11yCustomization)}
+          shipping={Boolean((config as any).accessibility?.enabled)}
+          layoutKey={`accessibility:${safeConfig.branding.footerLink.floatingPosition}`}
+        />
+      </div>
+    )
   }
 
   if (!isVisible) {
@@ -536,8 +596,13 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
   }
 
 
+  const categoriesBar =
+    (safeConfig.position === 'top' || safeConfig.position === 'bottom') &&
+    safeConfig.layout.buttonPlacement === 'categories'
+
   const bannerPanel = (
         <div
+          data-cb-preview="banner"
           className={`absolute ${getPositionClasses()} ${getAnimationClasses()} z-50`}
           style={{
             backgroundColor: safeConfig.colors.background,
@@ -548,9 +613,10 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
             ...getLayoutStyles(),
           }}
         >
-          <div className="relative min-w-0 box-border" style={{ paddingRight: 36 }}>
-            {/* Mirror production: compact close control that does not cover copy */}
-            <button
+          <div className="relative min-w-0 box-border" style={{ paddingRight: categoriesBar ? 0 : 36 }}>
+            {/* Mirror production: compact close control that does not cover copy.
+                The categories bar has no dismiss control — the three actions are the choice. */}
+            {!categoriesBar && <button
               onClick={handleClose}
               aria-label="Close"
               type="button"
@@ -571,7 +637,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
               }}
             >
               ×
-            </button>
+            </button>}
 
             {(() => {
               const isBar =
@@ -588,6 +654,125 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
                 safeConfig.branding.logo.position === 'center' &&
                 safeConfig.branding.logo.enabled &&
                 safeConfig.branding.logo.url
+              const showLogo = Boolean(safeConfig.branding.logo.enabled && safeConfig.branding.logo.url)
+
+              if (categoriesBar) {
+                const outline: CSSProperties = {
+                  backgroundColor: safeConfig.colors.background,
+                  color: safeConfig.colors.text,
+                  border: `1.5px solid ${safeConfig.colors.button}`,
+                  borderRadius: 4,
+                  minHeight: 40,
+                  width: '100%',
+                  fontWeight: 600,
+                  fontSize: 14,
+                }
+                return (
+                  <div className="cb-cat-frame" style={{ containerType: 'inline-size', width: '100%' }}>
+                  <div className="cb-cat-body">
+                    <style>{`
+                      .cb-cat-body { display: flex; align-items: center; gap: 20px 28px; flex-wrap: nowrap; min-width: 0; }
+                      .cb-cat-actions { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; width: auto; min-width: 188px; max-width: 260px; margin-left: auto; }
+                      .cb-cat-actions button { white-space: normal; text-align: center; }
+                      @container (max-width: 1024px) {
+                        .cb-cat-body { flex-direction: column; align-items: stretch; gap: 14px; }
+                        .cb-cat-logo { align-self: flex-start; }
+                        .cb-cat-actions { flex-direction: row; width: 100%; min-width: 0; max-width: none; margin-left: 0; }
+                        .cb-cat-actions button { flex: 1 1 0; min-height: 48px; }
+                      }
+                      @container (max-width: 640px) {
+                        .cb-cat-actions { flex-direction: column; }
+                        .cb-cat-actions button { width: 100%; flex: none; min-height: 48px; }
+                      }
+                    `}</style>
+                    {showLogo && (
+                      <div className="cb-cat-logo flex shrink-0 items-center self-center">
+                        <img
+                          src={safeConfig.branding.logo.url}
+                          alt="Logo"
+                          className="object-contain"
+                          style={{
+                            maxWidth: `${safeConfig.branding.logo.maxWidth}px`,
+                            maxHeight: `${safeConfig.branding.logo.maxHeight}px`,
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-[min(100%,220px)] flex-1 basis-[280px]">
+                      {safeConfig.text.title?.trim() ? (
+                        <h3 className="mb-1.5 text-[15px] font-bold leading-snug" style={{ color: safeConfig.colors.text }}>
+                          {safeConfig.text.title}
+                        </h3>
+                      ) : null}
+                      <p className="text-[13.5px] leading-relaxed" style={{ opacity: 0.92 }}>
+                        {safeConfig.text.message}
+                        {safeConfig.branding.privacyPolicy.url && (
+                          <>
+                            {' '}
+                            <a
+                              href={safeConfig.branding.privacyPolicy.url}
+                              className="underline"
+                              style={{ color: safeConfig.colors.link }}
+                            >
+                              {safeConfig.branding.privacyPolicy.text}
+                            </a>
+                          </>
+                        )}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <PreviewCategorySwitch label="Necessary" checked disabled color={safeConfig.colors.button} onChange={() => {}} />
+                        <PreviewCategorySwitch
+                          label="Preferences"
+                          checked={categoryOn.preferences}
+                          color={safeConfig.colors.button}
+                          onChange={(next) => setCategoryOn((prev) => ({ ...prev, preferences: next }))}
+                        />
+                        <PreviewCategorySwitch
+                          label="Statistics"
+                          checked={categoryOn.statistics}
+                          color={safeConfig.colors.button}
+                          onChange={(next) => setCategoryOn((prev) => ({ ...prev, statistics: next }))}
+                        />
+                        <PreviewCategorySwitch
+                          label="Marketing"
+                          checked={categoryOn.marketing}
+                          color={safeConfig.colors.button}
+                          onChange={(next) => setCategoryOn((prev) => ({ ...prev, marketing: next }))}
+                        />
+                        <button
+                          type="button"
+                          onClick={handlePreferences}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            color: safeConfig.colors.button,
+                            fontWeight: 700,
+                            fontSize: 13,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {safeConfig.text.preferencesButton} &gt;
+                        </button>
+                      </div>
+                    </div>
+                    <div className="cb-cat-actions">
+                      <button type="button" onClick={handleAccept} style={{ ...outline, backgroundColor: safeConfig.colors.button, color: safeConfig.colors.buttonText, borderColor: safeConfig.colors.button }}>
+                        {safeConfig.text.acceptButton}
+                      </button>
+                      <button type="button" onClick={handleAccept} style={outline}>
+                        {safeConfig.text.selectionButton || 'Allow selection'}
+                      </button>
+                      {safeConfig.behavior.showRejectButton !== false && (
+                        <button type="button" onClick={handleReject} style={outline}>
+                          {safeConfig.text.rejectButton}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  </div>
+                )
+              }
 
               const logoEl = (side: 'left' | 'right' | 'center') => {
                 const show =
@@ -746,7 +931,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
     ((safeConfig as any).branding.footerLink.style === 'floating' ||
       (safeConfig as any).branding.footerLink.style === 'both') &&
     !isVisible ? (
-      view === 'floating' || fillParent ? (
+      view === 'floating' ? (
         <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none z-40">
           <div
             className="cursor-pointer shadow-lg transition-all hover:opacity-90 hover:-translate-y-0.5 flex items-center justify-center pointer-events-auto"
@@ -758,6 +943,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
         </div>
       ) : (
         <div
+          data-cb-preview="floater"
           className="absolute z-20 cursor-pointer shadow-lg transition-all hover:opacity-90 hover:-translate-y-0.5 flex items-center justify-center pointer-events-auto"
           style={{
             ...generateFloatingButtonPreviewStyles(safeConfig),
@@ -772,6 +958,14 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
         </div>
       )
     ) : null
+
+  const a11yTriggerPreview = (config as any).accessibility?.enabled ? (
+    <A11yTriggerPreview
+      config={config as any}
+      customization={Boolean(a11yCustomization)}
+      layoutKey={`${view}:${isVisible}:${safeConfig.position}:${safeConfig.branding.footerLink.floatingPosition}:${safeConfig.text.message.length}`}
+    />
+  ) : null
 
   const preferences = (
     <PreferencesModal
@@ -788,7 +982,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
   // Gallery / framed embed: fill parent, no nested chrome or meta dump
   if (fillParent) {
     return (
-      <div className="absolute inset-0 overflow-hidden bg-slate-50 transform-gpu">
+      <div className="absolute inset-0 overflow-hidden bg-slate-50 transform-gpu" data-cb-preview-frame>
         <div className="pointer-events-none p-6 opacity-50">
           <div className="mb-3 h-3 w-1/3 rounded bg-slate-300/80" />
           <div className="mb-2 h-2.5 w-full rounded bg-slate-200" />
@@ -801,6 +995,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
         </div>
         {isVisible && bannerPanel}
         {floatingPreview}
+        {a11yTriggerPreview}
         {preferences}
       </div>
     )
@@ -809,7 +1004,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
   return (
     <div className="relative">
       {/* Website Preview Background */}
-      <div className="bg-gray-100 rounded-lg p-4 mb-4 min-h-[300px] relative overflow-hidden transform-gpu">
+      <div className="bg-gray-100 rounded-lg p-4 mb-4 min-h-[300px] relative overflow-hidden transform-gpu" data-cb-preview-frame>
         <div className="bg-white rounded shadow-sm p-4 h-full">
           <div className="h-4 bg-gray-200 rounded mb-4"></div>
           <div className="space-y-2">
@@ -826,6 +1021,7 @@ export function BannerPreview({ config, view, onViewChange, fillParent = false }
 
         {isVisible && bannerPanel}
         {floatingPreview}
+        {a11yTriggerPreview}
         {preferences}
       </div>
 

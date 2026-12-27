@@ -55,6 +55,8 @@ const nextConfig = {
   // 301 redirects for renamed content (preserve SEO equity)
   async redirects() {
     return [
+      { source: '/login', destination: '/auth/signin', permanent: false },
+      { source: '/signin', destination: '/auth/signin', permanent: false },
       {
         // Permanent redirect so Google consolidates ranking signals on 2026.
         // Absolute destination avoids any host/relative ambiguity.
@@ -107,6 +109,12 @@ const nextConfig = {
         permanent: true,
       },
       {
+        // Older posts linked /signup; the live route is /auth/signup.
+        source: '/signup',
+        destination: '/auth/signup',
+        permanent: true,
+      },
+      {
         source: '/compliance/canada',
         destination: '/compliance/pipeda',
         permanent: true,
@@ -149,6 +157,16 @@ const nextConfig = {
       {
         source: '/tools/:path*',
         headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        // Accessibility Menu static assets are loaded cross-origin by customer
+        // sites: the widget with crossorigin="anonymous" and @font-face fonts
+        // both require CORS. Filenames are versioned, so cache immutably.
+        source: '/a11y/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
       },
       {
         source: '/(.*)',

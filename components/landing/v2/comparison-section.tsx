@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react'
 import { SectionHead } from './section-head'
 
 type Cell =
@@ -8,162 +9,150 @@ type Cell =
 
 const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
-    label: 'Free tier with no watermark',
+    label: 'Free plan',
     cells: [
       { kind: 'check', text: 'Yes' },
-      { kind: 'x', text: 'Watermarked' },
-      { kind: 'x', text: 'No free tier' },
-      { kind: 'x', text: 'Watermarked' },
+      { kind: 'check', text: 'Yes' },
+      { kind: 'x', text: 'No' },
+      { kind: 'check', text: 'Yes' },
     ],
   },
   {
-    label: 'Configure before signup',
+    label: 'No name on banner',
     cells: [
-      { kind: 'check', text: 'In-page builder' },
-      { kind: 'x', text: 'Trial signup' },
-      { kind: 'x', text: 'Sales call' },
-      { kind: 'x', text: 'Account required' },
+      { kind: 'check', text: '$99 once' },
+      { kind: 'text', text: 'Paid' },
+      { kind: 'text', text: 'Enterprise' },
+      { kind: 'text', text: 'Paid' },
     ],
   },
   {
-    label: 'Pro plan starting at',
+    label: 'No account needed',
+    cells: [
+      { kind: 'check', text: 'Yes' },
+      { kind: 'x', text: 'No' },
+      { kind: 'x', text: 'Sales call' },
+      { kind: 'x', text: 'No' },
+    ],
+  },
+  {
+    label: 'Price',
     cells: [
       { kind: 'price', text: '$99 once' },
-      { kind: 'price', text: '$11/mo per domain' },
-      { kind: 'price', text: '$30+ /mo, custom' },
-      { kind: 'price', text: '$10/mo per domain' },
+      { kind: 'price', text: '$11/mo per site' },
+      { kind: 'price', text: '$30+/mo' },
+      { kind: 'price', text: '$10/mo per site' },
     ],
   },
   {
-    label: '5-year cost (1 site)',
+    label: '5 years, 1 site',
     cells: [
       { kind: 'price', text: '$99' },
-      { kind: 'price', text: '~$660' },
-      { kind: 'price', text: '~$1,800+' },
-      { kind: 'price', text: '~$600' },
+      { kind: 'price', text: '$660' },
+      { kind: 'price', text: '$1,800+' },
+      { kind: 'price', text: '$600' },
     ],
   },
   {
-    label: 'Unlimited domains',
+    label: 'Extra sites',
     cells: [
-      { kind: 'check', text: 'Yes (Pro)' },
-      { kind: 'x', text: 'Per-domain pricing' },
-      { kind: 'x', text: 'Per-domain pricing' },
-      { kind: 'x', text: 'Per-domain pricing' },
+      { kind: 'check', text: 'Included' },
+      { kind: 'x', text: 'Extra' },
+      { kind: 'x', text: 'Extra' },
+      { kind: 'x', text: 'Extra' },
     ],
   },
   {
-    label: 'Setup time',
+    label: 'Install time',
     cells: [
-      { kind: 'check', text: '~5 min' },
-      { kind: 'text', text: '~30 min' },
-      { kind: 'text', text: 'Days, sales-led' },
-      { kind: 'text', text: '~20 min' },
+      { kind: 'check', text: '5 min' },
+      { kind: 'text', text: '30 min' },
+      { kind: 'text', text: 'Days' },
+      { kind: 'text', text: '20 min' },
     ],
   },
 ]
 
 const DIFFERENT_LEFT = [
-  ['No subscription, ever.', 'One $99 charge replaces $40/month — no auto-renewal, no card on file.'],
-  ['Unlimited domains on Pro.', 'Run it on every site you own without per-domain math.'],
-  ['Canadian-first compliance.', 'PIPEDA + CASL + Quebec Law 25 are defaults, not bolt-ons.'],
-  ['Bilingual EN/FR by default.', 'Plus 14 other languages with auto-detect.'],
+  ['PIPEDA and Law 25.', 'Copy and opt-in controls.'],
+  ['English and French.', 'Plus 14 languages.'],
+  ['WordPress, Shopify, and more.', 'Webflow, Squarespace, Wix.'],
 ] as const
 
 const DIFFERENT_RIGHT = [
-  ['9.3 KB, async, zero CWV impact.', "Won't slow your LCP or your sales pages."],
-  ['No signup wall.', 'Build the banner first, decide later.'],
-  ['Lifetime updates & same-day support', 'on every plan, free included.'],
-  ['You own your consent logs.', 'Export the audit trail anytime — no lock-in.'],
+  ['About 28 KB gzipped.', 'One async script tag.'],
+  ['Email support.', 'Free and Pro.'],
+  ['Consent logs.', 'Pro Annual.'],
 ] as const
 
 export function ComparisonSection() {
   return (
-    <section
-      id="compare"
-      className="border-y border-border bg-secondary py-20 lg:py-24"
-    >
-      <div className="container mx-auto max-w-7xl px-6">
+    <section id="compare" className="bg-background py-20 lg:py-24">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
-          eyebrow="The honest comparison"
-          title={<>$99 once. Or $40<br />every month, forever.</>}
-          lede="Most CMPs charge a monthly subscription per domain. We charge once. Here's the receipt."
+          title={<>$99 once.<br />They bill every month.</>}
+          lede="They charge every month, per website. We charge $99 once."
         />
 
-        <div className="overflow-x-auto rounded-[20px] border border-border bg-background shadow-md">
-          <div className="min-w-[760px]">
-            {/* Header */}
-            <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] border-b border-border bg-muted/40">
-              <div className="px-5 py-5" />
-              <div className="flex items-center gap-2 px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-                cookie-banner.ca
-                <span className="rotate-[2deg] rounded bg-primary px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-primary-foreground">
-                  YOU
-                </span>
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                Cookiebot
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                OneTrust
-              </div>
-              <div className="px-5 py-5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                CookieYes
-              </div>
-            </div>
-
-            {ROWS.map((row, idx) => (
-              <div
-                key={idx}
-                className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] border-b border-border last:border-0"
-              >
-                <div className="px-5 py-4 text-[14.5px] font-medium text-foreground">{row.label}</div>
-                {row.cells.map((cell, i) => (
-                  <div
-                    key={i}
-                    className={`px-5 py-4 text-[14.5px] ${
-                      i === 0
-                        ? 'bg-primary/5 font-semibold text-primary'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    {renderCell(cell, i === 0)}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+        <div className="overflow-x-auto rounded-2xl border border-border bg-background">
+          <table className="w-full min-w-[760px] border-collapse text-left">
+            <caption className="sr-only">Pricing and features compared with Cookiebot, OneTrust and CookieYes</caption>
+            <thead>
+              <tr className="bg-muted/60">
+                <th scope="col" className="px-5 py-4"><span className="sr-only">Feature</span></th>
+                <th scope="col" className="px-5 py-4 text-sm font-semibold text-primary">
+                  <span className="inline-flex items-center gap-2">
+                    cookie-banner.ca
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Us</span>
+                  </span>
+                </th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">Cookiebot</th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">OneTrust</th>
+                <th scope="col" className="px-5 py-4 text-sm font-medium text-muted-foreground">CookieYes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((row) => (
+                <tr key={row.label} className="border-t border-border">
+                  <th scope="row" className="px-5 py-4 text-[14.5px] font-medium text-foreground">{row.label}</th>
+                  {row.cells.map((cell, i) => (
+                    <td
+                      key={i}
+                      className={`px-5 py-4 text-[14.5px] ${
+                        i === 0 ? 'bg-primary/5 font-semibold text-primary' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {renderCell(cell, i === 0)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        <p className="mt-4 text-center font-mono text-[12.5px] text-muted-foreground">
-          Pricing as of Apr 2026, public list prices. Comparison is our reading of public pages — verify before switching.
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          Prices from April 2026. Check their sites.
         </p>
 
-        {/* What's different strip */}
-        <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-6 rounded-[18px] border border-border bg-muted/40 p-7 lg:grid-cols-2 lg:px-8">
-          <h3 className="col-span-full border-b border-border pb-2 font-heading text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
-            And the things a price table can't show.
-          </h3>
-          <ul className="flex flex-col gap-2.5">
-            {DIFFERENT_LEFT.map(([head, rest]) => (
-              <li
-                key={head}
-                className="relative pl-6 text-[14.5px] leading-relaxed text-muted-foreground before:absolute before:left-0 before:top-0 before:font-bold before:text-primary before:content-['✓']"
-              >
-                <strong className="font-semibold text-foreground">{head}</strong> {rest}
-              </li>
+        <div className="mt-10 rounded-3xl wash-pastel p-6 sm:p-10 lg:p-12">
+          <h3 className="text-2xl font-medium tracking-[-0.015em] text-foreground">Also</h3>
+          <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            {[DIFFERENT_LEFT, DIFFERENT_RIGHT].map((list, n) => (
+              <ul key={n} className="flex flex-col gap-4">
+                {list.map(([head, rest]) => (
+                  <li key={head} className="flex items-start gap-3 text-[15px] leading-relaxed text-muted-foreground">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-foreground">{head}</strong> {rest}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
-          <ul className="flex flex-col gap-2.5">
-            {DIFFERENT_RIGHT.map(([head, rest]) => (
-              <li
-                key={head}
-                className="relative pl-6 text-[14.5px] leading-relaxed text-muted-foreground before:absolute before:left-0 before:top-0 before:font-bold before:text-primary before:content-['✓']"
-              >
-                <strong className="font-semibold text-foreground">{head}</strong> {rest}
-              </li>
-            ))}
-          </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -174,7 +163,7 @@ function renderCell(cell: Cell, isUs: boolean) {
   if (cell.kind === 'check') {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className={isUs ? 'text-primary' : 'text-emerald-600'}>●</span>
+        <Check className={`h-4 w-4 ${isUs ? 'text-primary' : 'text-emerald-700'}`} strokeWidth={2.5} aria-hidden="true" />
         {cell.text}
       </span>
     )
@@ -182,13 +171,13 @@ function renderCell(cell: Cell, isUs: boolean) {
   if (cell.kind === 'x') {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className="text-rose-600/55">○</span>
+        <X className="h-4 w-4 text-muted-foreground/70" strokeWidth={2} aria-hidden="true" />
         {cell.text}
       </span>
     )
   }
   if (cell.kind === 'price') {
-    return <span className="font-mono text-[13.5px]">{cell.text}</span>
+    return <span className="tabular-nums">{cell.text}</span>
   }
   return <span>{cell.text}</span>
 }

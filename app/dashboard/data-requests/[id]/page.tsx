@@ -18,6 +18,8 @@ import {
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { DataAccessRequest, DSARStatus, DSARVerificationMethod } from '@/types'
 
 const STATUS_STEPS: DSARStatus[] = ['pending', 'identity_verified', 'processing', 'completed']
@@ -26,10 +28,10 @@ function getDeadlineInfo(deadlineAt: string) {
   const now = new Date()
   const deadline = new Date(deadlineAt)
   const daysLeft = Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-  if (daysLeft < 0) return { label: `${Math.abs(daysLeft)} days overdue`, color: 'text-red-600 bg-red-50', urgent: true }
-  if (daysLeft <= 7) return { label: `${daysLeft} days remaining`, color: 'text-red-600 bg-red-50', urgent: true }
-  if (daysLeft <= 15) return { label: `${daysLeft} days remaining`, color: 'text-yellow-600 bg-yellow-50', urgent: false }
-  return { label: `${daysLeft} days remaining`, color: 'text-green-600 bg-green-50', urgent: false }
+  if (daysLeft < 0) return { label: `${Math.abs(daysLeft)} days overdue`, color: 'text-destructive bg-destructive/10', urgent: true }
+  if (daysLeft <= 7) return { label: `${daysLeft} days remaining`, color: 'text-destructive bg-destructive/10', urgent: true }
+  if (daysLeft <= 15) return { label: `${daysLeft} days remaining`, color: 'text-amber-700 bg-amber-100 dark:text-amber-300 dark:bg-amber-950', urgent: false }
+  return { label: `${daysLeft} days remaining`, color: 'text-muted-foreground bg-muted', urgent: false }
 }
 
 export default function DataRequestDetailPage() {
@@ -200,8 +202,13 @@ export default function DataRequestDetailPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center py-24">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading request">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-48 w-full" />
         </div>
       </DashboardLayout>
     )
@@ -212,9 +219,9 @@ export default function DataRequestDetailPage() {
       <DashboardLayout>
         <div className="text-center py-24">
           <p className="text-muted-foreground">{error || 'Request not found'}</p>
-          <button onClick={() => router.push('/dashboard/data-requests')} className="mt-4 text-primary text-sm">
+          <Button variant="outline" onClick={() => router.push('/dashboard/data-requests')} className="mt-4">
             Back to requests
-          </button>
+          </Button>
         </div>
       </DashboardLayout>
     )
@@ -226,7 +233,7 @@ export default function DataRequestDetailPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
+      <div className="max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Data Requests', href: '/dashboard/data-requests' },
@@ -235,22 +242,23 @@ export default function DataRequestDetailPage() {
 
         <button
           onClick={() => router.push('/dashboard/data-requests')}
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          type="button"
+          className="flex items-center gap-1 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to requests
         </button>
 
         {/* Header with deadline */}
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Data Access Request</h1>
+            <h1 className="text-2xl font-medium">Data Access Request</h1>
             <p className="text-sm text-muted-foreground mt-1">
               {request.subjectIdentifierType}: {request.subjectIdentifierValue}
             </p>
           </div>
           {!isTerminal && (
-            <div className={`px-4 py-2 rounded-lg font-medium text-sm ${deadline.color}`}>
+            <div className={`self-start rounded-lg px-4 py-2 text-sm font-medium tabular-nums ${deadline.color}`}>
               <Clock className="h-4 w-4 inline mr-1" />
               {deadline.label}
             </div>
@@ -258,11 +266,11 @@ export default function DataRequestDetailPage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
+          <div role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>
         )}
 
         {/* Status Timeline */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">Status</CardTitle>
           </CardHeader>
@@ -277,25 +285,25 @@ export default function DataRequestDetailPage() {
                   <div key={step} className="flex items-center gap-2 flex-1">
                     <div className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${
                       isActive ? 'bg-primary text-primary-foreground' :
-                      isPast ? 'bg-green-100 text-green-600' :
+                      isPast ? 'bg-primary/10 text-primary' :
                       'bg-muted text-muted-foreground'
                     }`}>
                       {isPast && !isActive ? <CheckCircle className="h-4 w-4" /> :
                        isFailed && isActive ? <XCircle className="h-4 w-4" /> :
                        <span className="text-xs font-medium">{i + 1}</span>}
                     </div>
-                    <span className={`text-xs ${isActive ? 'font-medium' : 'text-muted-foreground'}`}>
+                    <span className={`sr-only text-xs capitalize sm:not-sr-only ${isActive ? 'font-medium' : 'text-muted-foreground'}`}>
                       {step.replace(/_/g, ' ')}
                     </span>
                     {i < STATUS_STEPS.length - 1 && (
-                      <div className={`flex-1 h-px ${isPast ? 'bg-green-300' : 'bg-border'}`} />
+                      <div className={`flex-1 h-px ${isPast ? 'bg-primary/40' : 'bg-border'}`} />
                     )}
                   </div>
                 )
               })}
             </div>
             {(request.status === 'refused' || request.status === 'failed') && (
-              <div className="mt-3 px-3 py-2 bg-red-50 rounded-lg text-sm text-red-700">
+              <div className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {request.status === 'refused' ? `Refused: ${request.refusalReason}` : 'Report generation failed'}
               </div>
             )}
@@ -303,12 +311,12 @@ export default function DataRequestDetailPage() {
         </Card>
 
         {/* Request Details */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">Request Details</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-4 text-sm">
+            <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-muted-foreground">Subject Identifier</dt>
                 <dd className="font-medium capitalize">{request.subjectIdentifierType}: {request.subjectIdentifierValue}</dd>
@@ -338,7 +346,7 @@ export default function DataRequestDetailPage() {
         </Card>
 
         {/* Identity Verification */}
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Shield className="h-4 w-4" />
@@ -348,9 +356,9 @@ export default function DataRequestDetailPage() {
           <CardContent>
             {request.identityVerified ? (
               <div className="flex items-start gap-3">
-                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                <CheckCircle className="mt-0.5 h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-sm font-medium text-green-700">Identity verified</p>
+                  <p className="text-sm font-medium text-foreground">Identity verified</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Method: {request.verificationMethod?.replace(/_/g, ' ')} |
                     Verified: {request.verifiedAt ? new Date(request.verifiedAt).toLocaleString() : 'Unknown'}
@@ -365,13 +373,13 @@ export default function DataRequestDetailPage() {
                 <p className="text-sm text-muted-foreground">
                   Law 25 requires identity verification before releasing personal information. Select a method and confirm.
                 </p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="text-sm font-medium block mb-1">Verification Method</label>
                     <select
                       value={verificationMethod}
                       onChange={(e) => setVerificationMethod(e.target.value as DSARVerificationMethod)}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="government_id">Government ID</option>
                       <option value="email_confirmation">Email Confirmation</option>
@@ -386,36 +394,35 @@ export default function DataRequestDetailPage() {
                       value={verificationNotes}
                       onChange={(e) => setVerificationNotes(e.target.value)}
                       placeholder="e.g. Driver's license verified"
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <button
+                  <Button
                     onClick={handleVerify}
                     disabled={actionLoading === 'verify'}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-                  >
-                    {actionLoading === 'verify' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+                    className="gap-2">
+                    {actionLoading === 'verify' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <CheckCircle className="h-4 w-4" />}
                     Confirm Identity Verified
-                  </button>
+                  </Button>
                   <button
                     onClick={() => setShowRefusalForm(true)}
                     disabled={!!actionLoading || showRefusalForm}
-                    className="flex items-center gap-2 px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors text-sm font-medium disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-full border border-destructive/40 px-5 py-2.5 text-sm font-medium text-destructive transition-[background-color,transform] duration-150 hover:bg-destructive/10 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                   >
                     <XCircle className="h-4 w-4" />
                     Refuse Request
                   </button>
                 </div>
                 {showRefusalForm && (
-                  <div className="mt-4 p-4 border border-red-200 rounded-lg bg-red-50/50 space-y-3">
+                  <div className="mt-4 space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
                     <label className="text-sm font-medium block">Reason for refusal</label>
                     <textarea
                       value={refusalReason}
                       onChange={(e) => setRefusalReason(e.target.value)}
                       placeholder="e.g. Unable to verify identity, insufficient information provided..."
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm min-h-[80px]"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[80px]"
                       maxLength={1000}
                     />
                     <div className="flex gap-2">
@@ -424,14 +431,14 @@ export default function DataRequestDetailPage() {
                           if (refusalReason.trim()) handleRefuse(refusalReason.trim())
                         }}
                         disabled={!refusalReason.trim() || actionLoading === 'refuse'}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-full bg-destructive px-5 py-2.5 text-sm font-medium text-destructive-foreground transition-[background-color,transform] duration-150 hover:bg-destructive/90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                       >
-                        {actionLoading === 'refuse' ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                        {actionLoading === 'refuse' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <XCircle className="h-4 w-4" />}
                         Confirm Refusal
                       </button>
                       <button
                         onClick={() => { setShowRefusalForm(false); setRefusalReason('') }}
-                        className="px-4 py-2 border border-input rounded-lg text-sm font-medium hover:bg-muted transition-colors"
+                        className="rounded-full border border-foreground px-5 py-2.5 text-sm font-medium transition-[background-color,transform] duration-150 hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Cancel
                       </button>
@@ -447,7 +454,7 @@ export default function DataRequestDetailPage() {
 
         {/* Actions */}
         {request.status === 'identity_verified' && (
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
               <CardTitle className="text-base">Generate Report</CardTitle>
             </CardHeader>
@@ -455,20 +462,19 @@ export default function DataRequestDetailPage() {
               <p className="text-sm text-muted-foreground mb-4">
                 Identity has been verified. Generate the data access report to fulfill this request.
               </p>
-              <button
+              <Button
                 onClick={handleGenerate}
                 disabled={actionLoading === 'generate'}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-              >
-                {actionLoading === 'generate' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                className="gap-2">
+                {actionLoading === 'generate' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Play className="h-4 w-4" />}
                 Generate Report
-              </button>
+              </Button>
             </CardContent>
           </Card>
         )}
 
         {request.status === 'failed' && (
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
               <CardTitle className="text-base">Generation Failed</CardTitle>
             </CardHeader>
@@ -476,20 +482,19 @@ export default function DataRequestDetailPage() {
               <p className="text-sm text-muted-foreground mb-4">
                 Report generation failed. You can retry the generation — the request will be reset to verified status.
               </p>
-              <button
+              <Button
                 onClick={handleRetry}
                 disabled={actionLoading === 'retry'}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-              >
-                {actionLoading === 'retry' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                className="gap-2">
+                {actionLoading === 'retry' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Play className="h-4 w-4" />}
                 Retry Generation
-              </button>
+              </Button>
             </CardContent>
           </Card>
         )}
 
         {['completed', 'partially_refused'].includes(request.status) && (
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
               <CardTitle className="text-base">Download Report</CardTitle>
             </CardHeader>
@@ -499,26 +504,25 @@ export default function DataRequestDetailPage() {
                 Download link is valid for 15 minutes.
               </p>
               {request.status === 'partially_refused' && request.refusedSections.length > 0 && (
-                <div className="mb-4 px-3 py-2 bg-orange-50 rounded-lg text-sm">
-                  <p className="font-medium text-orange-700 flex items-center gap-1">
+                <div className="mb-4 rounded-lg bg-amber-100 px-3 py-2 text-sm dark:bg-amber-950">
+                  <p className="flex items-center gap-1 font-medium text-amber-800 dark:text-amber-300">
                     <AlertTriangle className="h-4 w-4" />
                     Partially refused sections:
                   </p>
-                  <ul className="mt-1 list-disc list-inside text-orange-600">
+                  <ul className="mt-1 list-inside list-disc text-amber-700 dark:text-amber-300">
                     {request.refusedSections.map((s, i) => (
                       <li key={i}>{s.section}: {s.reason}</li>
                     ))}
                   </ul>
                 </div>
               )}
-              <button
+              <Button
                 onClick={handleDownload}
                 disabled={actionLoading === 'download'}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-              >
-                {actionLoading === 'download' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                className="gap-2">
+                {actionLoading === 'download' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Download className="h-4 w-4" />}
                 Download {request.reportFormat.toUpperCase()} Report
-              </button>
+              </Button>
             </CardContent>
           </Card>
         )}

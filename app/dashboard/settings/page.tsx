@@ -17,9 +17,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { ArrowLeft, User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Terminal, Key, Copy, Check } from 'lucide-react'
+import { User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
+import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'react-hot-toast'
+import { maskDeveloperKeyPrefix } from '@/lib/mcp-install'
+import { resetPostHogIdentity } from '@/lib/analytics'
 
 type DeveloperKey = {
   id: string
@@ -46,7 +51,7 @@ export default function SettingsPage() {
     pdf: string | null
     hosted_url: string | null
   }>>([])
-  const [isLoadingInvoices, setIsLoadingInvoices] = useState(false)
+  const [isLoadingInvoices, setIsLoadingInvoices] = useState(true)
   const [invoiceError, setInvoiceError] = useState(false)
   const [devKeys, setDevKeys] = useState<DeveloperKey[]>([])
   const [isLoadingDevKeys, setIsLoadingDevKeys] = useState(false)
@@ -55,6 +60,7 @@ export default function SettingsPage() {
   const [copiedKey, setCopiedKey] = useState(false)
 
   const planTier = session?.user?.planTier || 'free'
+  const userId = session?.user?.id
 
   const loadDevKeys = () => {
     setIsLoadingDevKeys(true)
@@ -69,7 +75,7 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
-    if (planTier !== 'free') {
+    if (userId) {
       setIsLoadingInvoices(true)
       setInvoiceError(false)
       fetch('/api/stripe/invoices')
@@ -81,7 +87,13 @@ export default function SettingsPage() {
         .catch(() => setInvoiceError(true))
         .finally(() => setIsLoadingInvoices(false))
     }
-  }, [planTier])
+  }, [userId])
+
+  useEffect(() => {
+    if (userId && window.location.hash === '#billing') {
+      document.getElementById('billing')?.scrollIntoView()
+    }
+  }, [userId])
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -113,7 +125,7 @@ export default function SettingsPage() {
       const res = await fetch('/api/developer/api-keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'MCP Server' }),
+        body: JSON.stringify({ name: 'Secret key' }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -172,6 +184,7 @@ export default function SettingsPage() {
 
       if (response.ok) {
         toast.success('Account deleted successfully')
+        resetPostHogIdentity()
         signOut({ callbackUrl: '/' })
       } else {
         toast.error(data.error || 'Failed to delete account')
@@ -186,39 +199,29 @@ export default function SettingsPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
+      <DashboardLayout>
+        <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading settings">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
-      </div>
+      </DashboardLayout>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/dashboard">
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            </Button>
-            <div className="h-6 w-px bg-border"></div>
-            <h1 className="text-2xl font-bold">Account Settings</h1>
-          </div>
-        </div>
-      </header>
+    <DashboardLayout>
+      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <PageHeader title="Account Settings" description="Your account, billing and secret keys." />
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl space-y-6">
+        <div className="space-y-6">
           {/* Account Information */}
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <User className="mr-2 h-5 w-5" />
                 Account Information
               </CardTitle>
@@ -227,6 +230,12 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <Button variant="outline" asChild>
+                <Link href="#billing">
+                  <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Billing & receipts
+                </Link>
+              </Button>
               <div>
                 <Label htmlFor="name">Name</Label>
                 <Input
@@ -249,22 +258,22 @@ export default function SettingsPage() {
           </Card>
 
           {/* Plan & Billing */}
-          <Card>
+          <Card id="billing" className="scroll-mt-6 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <CreditCard className="mr-2 h-5 w-5" />
-                Plan & Billing
+                Billing & receipts
               </CardTitle>
               <CardDescription>
-                Manage your subscription and view invoices
+                Download paid invoices for your records and manage your plan.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg border bg-muted/30">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-lg capitalize">{planTier} Plan</span>
-                    {planTier !== 'free' && <Crown className="h-4 w-4 text-amber-500" />}
+                    {planTier !== 'free' && <Crown className="h-4 w-4 text-primary" />}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
                     {planTier === 'free'
@@ -279,7 +288,7 @@ export default function SettingsPage() {
                 )}
               </div>
 
-              {planTier !== 'free' && (
+              {(planTier !== 'free' || invoices.length > 0) && (
                 <Button
                   variant="outline"
                   onClick={handleManageBilling}
@@ -289,7 +298,7 @@ export default function SettingsPage() {
                     'Opening...'
                   ) : (
                     <>
-                      Manage Billing & Invoices
+                      Open billing portal
                       <ExternalLink className="ml-2 h-4 w-4" />
                     </>
                   )}
@@ -297,120 +306,124 @@ export default function SettingsPage() {
               )}
 
               {/* Invoices */}
-              {planTier !== 'free' && (
-                <div className="pt-2">
-                  <h4 className="font-medium text-sm flex items-center gap-2 mb-3">
-                    <FileText className="h-4 w-4" />
-                    Invoices & Receipts
-                  </h4>
-                  {isLoadingInvoices ? (
-                    <div className="text-sm text-muted-foreground">Loading invoices...</div>
-                  ) : invoiceError ? (
-                    <div className="text-sm text-red-600">Failed to load invoices. You can view them in the billing portal above.</div>
-                  ) : invoices.length === 0 ? (
-                    <div className="text-sm text-muted-foreground">No invoices yet</div>
-                  ) : (
-                    <div className="space-y-2">
-                      {invoices.map((inv) => (
-                        <div
-                          key={inv.id}
-                          className="flex items-center justify-between p-3 rounded-lg border bg-muted/20"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium">
-                                {inv.number || 'Invoice'}
-                              </span>
-                              <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                                inv.status === 'paid'
-                                  ? 'bg-green-100 text-green-700'
-                                  : 'bg-yellow-100 text-yellow-700'
-                              }`}>
-                                {inv.status || 'pending'}
-                              </span>
-                            </div>
-                            <div className="text-xs text-muted-foreground mt-0.5">
-                              {new Date(inv.created * 1000).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                              })}
-                              {' · '}
-                              {new Intl.NumberFormat('en-US', {
-                                style: 'currency',
-                                currency: inv.currency,
-                              }).format(inv.amount / 100)}
-                            </div>
+              <div className="pt-2" aria-live="polite" aria-busy={isLoadingInvoices}>
+                <h4 className="font-medium text-sm flex items-center gap-2 mb-3">
+                  <FileText className="h-4 w-4" />
+                  Invoices & Receipts
+                </h4>
+                {isLoadingInvoices ? (
+                  <div className="text-sm text-muted-foreground">Loading invoices...</div>
+                ) : invoiceError ? (
+                  <div className="text-sm text-destructive">We couldn&apos;t load your invoices. Refresh the page to try again{planTier !== 'free' ? ', or open the billing portal above.' : '.'}</div>
+                ) : invoices.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">No paid invoices were found for this account. If you purchased using a different account, sign in with that email to find your receipt.</div>
+                ) : (
+                  <div className="space-y-2">
+                    {invoices.map((inv) => (
+                      <div
+                        key={inv.id}
+                        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 rounded-lg border bg-muted/20"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium break-all">
+                              {inv.number || 'Invoice'}
+                            </span>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                              inv.status === 'paid'
+                                ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+                                : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                            }`}>
+                              {inv.status || 'pending'}
+                            </span>
                           </div>
-                          <div className="flex items-center gap-1 ml-2">
-                            {inv.hosted_url && (
-                              <Button variant="ghost" size="sm" asChild>
-                                <a href={inv.hosted_url} target="_blank" rel="noopener noreferrer">
-                                  <ExternalLink className="h-3.5 w-3.5" />
-                                </a>
-                              </Button>
-                            )}
-                            {inv.pdf && (
-                              <Button variant="ghost" size="sm" asChild>
-                                <a href={inv.pdf} target="_blank" rel="noopener noreferrer">
-                                  <Download className="h-3.5 w-3.5" />
-                                </a>
-                              </Button>
-                            )}
+                          <div className="text-xs text-muted-foreground mt-0.5">
+                            {new Date(inv.created * 1000).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                            })}
+                            {' · '}
+                            {new Intl.NumberFormat('en-US', {
+                              style: 'currency',
+                              currency: inv.currency,
+                            }).format(inv.amount / 100)}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {inv.hosted_url && (
+                            <Button variant="ghost" size="sm" asChild>
+                              <a href={inv.hosted_url} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+                                View invoice
+                                <span className="sr-only"> {inv.number || ''} (opens in a new tab)</span>
+                              </a>
+                            </Button>
+                          )}
+                          {inv.pdf && (
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={inv.pdf} target="_blank" rel="noopener noreferrer">
+                                <Download className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+                                Download PDF
+                                <span className="sr-only"> {inv.number || 'invoice'} (opens in a new tab)</span>
+                              </a>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
-          {/* Developer / MCP */}
-          <Card id="developer">
+          {/* Secret keys / MCP */}
+          <Card id="developer" className="scroll-mt-24 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Terminal className="mr-2 h-5 w-5" />
-                Developer &amp; MCP
+              <CardTitle className="flex items-center text-lg">
+                <Key className="mr-2 h-5 w-5" />
+                Secret keys
               </CardTitle>
               <CardDescription>
-                API keys for terminal and AI coding agents — list and update banners without the dashboard
+                Keys that let Claude Code, Cursor, Grok, or ChatGPT act as you. They stay on this account until you revoke them. The full secret is shown once at mint — after that you only see a mask.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Generate a <code className="text-xs bg-muted px-1 py-0.5 rounded">cb_</code> key, set{' '}
-                <code className="text-xs bg-muted px-1 py-0.5 rounded">COOKIE_BANNER_API_KEY</code>, and
-                connect the MCP server from Claude Code, Cursor, or any MCP client. See{' '}
-                <code className="text-xs bg-muted px-1 py-0.5 rounded">packages/mcp</code> in the repo.
+              <p className="text-sm text-muted-foreground text-pretty">
+                Copying a prompt from{' '}
+                <Link href="/integrations/ai" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  Set up with AI
+                </Link>{' '}
+                mints a secret key onto this account and puts it in the prompt.
               </p>
 
               {newDevKey && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 space-y-2">
-                  <p className="text-sm font-medium text-amber-900 flex items-center gap-2">
+                <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-4">
+                  <p className="text-sm font-medium flex items-center gap-2">
                     <Key className="h-4 w-4" />
-                    Save this key now — it won&apos;t be shown again
+                    Your secret key — copy it now. It won&apos;t be shown again.
                   </p>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 text-xs break-all bg-white border rounded px-2 py-1.5">
+                    <code className="flex-1 min-w-0 text-xs break-all rounded-md border border-border bg-background px-3 py-2.5 font-mono">
                       {newDevKey}
                     </code>
-                    <Button type="button" size="sm" variant="outline" onClick={handleCopyDevKey}>
+                    <Button type="button" size="sm" variant="outline" onClick={handleCopyDevKey} className="h-10" aria-label="Copy secret key">
                       {copiedKey ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      <span className="sr-only">Copy secret key</span>
                     </Button>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium">Active keys</h4>
+              <div className="flex items-center justify-between gap-3">
+                <h4 className="text-sm font-medium">On this account</h4>
                 <Button
                   size="sm"
                   onClick={handleCreateDevKey}
                   disabled={isCreatingDevKey}
                 >
-                  {isCreatingDevKey ? 'Creating…' : 'Generate API key'}
+                  {isCreatingDevKey ? 'Creating…' : 'Mint secret key'}
                 </Button>
               </div>
 
@@ -418,7 +431,7 @@ export default function SettingsPage() {
                 <p className="text-sm text-muted-foreground">Loading keys…</p>
               ) : devKeys.filter((k) => !k.revoked_at).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No developer keys yet. Generate one to use the MCP server from your terminal.
+                  No secret keys yet. They appear here as soon as you copy a prompt from Set up with AI, and they stay until you revoke them.
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -427,26 +440,47 @@ export default function SettingsPage() {
                     .map((k) => (
                       <li
                         key={k.id}
-                        className="flex items-center justify-between gap-3 rounded-lg border bg-muted/20 p-3"
+                        className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{k.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {k.prefix}… · created{' '}
+                          <p className="text-xs font-medium text-muted-foreground">Secret key</p>
+                          <code className="text-sm font-mono tracking-wide">
+                            {maskDeveloperKeyPrefix(k.prefix)}
+                          </code>
+                          <p className="text-xs text-muted-foreground mt-1 truncate">
+                            {k.name}
+                            {' · '}
                             {new Date(k.created_at).toLocaleDateString()}
                             {k.last_used_at
                               ? ` · last used ${new Date(k.last_used_at).toLocaleDateString()}`
                               : ' · never used'}
                           </p>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-red-600 hover:text-red-700"
-                          onClick={() => handleRevokeDevKey(k.id)}
-                        >
-                          Revoke
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                            >
+                              Revoke
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Revoke this secret key?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Agents using {maskDeveloperKeyPrefix(k.prefix)} will stop working. This cannot be undone — mint a new key if you still need access.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleRevokeDevKey(k.id)}>
+                                Revoke
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </li>
                     ))}
                 </ul>
@@ -455,9 +489,9 @@ export default function SettingsPage() {
           </Card>
 
           {/* Sign Out */}
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
+              <CardTitle className="flex items-center text-lg">
                 <Mail className="mr-2 h-5 w-5" />
                 Session Management
               </CardTitle>
@@ -466,16 +500,16 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button variant="outline" onClick={() => signOut()}>
+              <Button variant="outline" onClick={() => { resetPostHogIdentity(); signOut() }}>
                 Sign Out
               </Button>
             </CardContent>
           </Card>
 
           {/* Danger Zone */}
-          <Card className="border-red-200">
+          <Card className="border-destructive/30 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center text-red-600">
+              <CardTitle className="flex items-center text-lg text-destructive">
                 <AlertTriangle className="mr-2 h-5 w-5" />
                 Danger Zone
               </CardTitle>
@@ -484,19 +518,19 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <h4 className="font-medium text-red-800 mb-2">Delete Account</h4>
-                <p className="text-sm text-red-700 mb-4">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                <h4 className="mb-2 font-medium text-foreground">Delete Account</h4>
+                <p className="mb-4 text-sm text-muted-foreground">
                   Once you delete your account, there is no going back. This will permanently delete:
                 </p>
-                <ul className="text-sm text-red-700 list-disc list-inside mb-4">
+                <ul className="mb-4 list-inside list-disc text-sm text-muted-foreground">
                   <li>All your cookie consent banners</li>
                   <li>All your project configurations</li>
                   <li>All your account data</li>
                 </ul>
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="delete-confirm" className="text-red-800">
+                    <Label htmlFor="delete-confirm">
                       Type "DELETE" to confirm:
                     </Label>
                     <Input
@@ -537,7 +571,7 @@ export default function SettingsPage() {
                         <AlertDialogAction
                           onClick={handleDeleteAccount}
                           disabled={isDeleting}
-                          className="bg-red-600 hover:bg-red-700"
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                           {isDeleting ? 'Deleting...' : 'Yes, delete my account'}
                         </AlertDialogAction>
@@ -549,7 +583,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   )
 }

@@ -4,11 +4,12 @@ import { Footer } from '@/components/landing/footer'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Mail, Code, HelpCircle, ArrowRight } from 'lucide-react'
+import { Mail, BookOpen, HelpCircle, ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Support - Cookie Banner Generator',
   description: 'Get help with Cookie Banner Generator. Contact our support team for assistance with your cookie consent banners.',
+  alternates: { canonical: 'https://www.cookie-banner.ca/support' },
 }
 
 export default function SupportPage() {
@@ -65,27 +66,27 @@ export default function SupportPage() {
               </CardContent>
             </Card>
 
-            {/* Webflow Extension Support */}
+            {/* Setup Guides */}
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-center mb-4">
                   <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Code className="w-8 h-8 text-primary" />
+                    <BookOpen className="w-8 h-8 text-primary" />
                   </div>
                 </div>
-                <CardTitle className="text-center">Webflow Extension Help</CardTitle>
+                <CardTitle className="text-center">Setup Guides</CardTitle>
                 <CardDescription className="text-center">
-                  Having trouble with the Designer Extension?
+                  Step-by-step install instructions for every platform
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-muted-foreground mb-6">
-                  We can help you get it working
+                  WordPress, Shopify, Squarespace, Wix, React, and more
                 </p>
                 <Button asChild variant="outline" className="w-full">
-                  <a href="mailto:support@cookie-banner.ca?subject=Webflow Extension Support">
-                    <Code className="w-4 h-4 mr-2" />
-                    Extension Support
+                  <a href="/integrations">
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    View Integrations
                   </a>
                 </Button>
               </CardContent>
@@ -104,11 +105,11 @@ export default function SupportPage() {
               <div className="space-y-6">
                 <div className="border-b border-border pb-6">
                   <h3 className="text-lg font-semibold text-foreground mb-2">
-                    How do I install the Webflow Extension?
+                    How do I install the cookie banner?
                   </h3>
                   <p className="text-muted-foreground">
-                    Install the extension from your Webflow workspace settings, then press 'E' in the Designer to launch it. 
-                    Sign in with your Cookie Banner account to access your saved configurations.
+                    Copy the generated script tag from the dashboard and paste it into your site&apos;s header.
+                    We have step-by-step guides for WordPress, Shopify, Squarespace, Wix, React, and Google Tag Manager.
                   </p>
                 </div>
 
@@ -117,8 +118,7 @@ export default function SupportPage() {
                     Is my banner GDPR compliant?
                   </h3>
                   <p className="text-muted-foreground">
-                    Yes! All banners generated through our platform are designed to meet GDPR, PIPEDA, CASL, and Quebec Law 25 requirements. 
-                    We regularly update our templates to stay current with changing privacy laws.
+                    The banner can use Canada, EU, or California modes, including French. It does not make a site GDPR, PIPEDA, or Law 25 compliant, and it does not cover CASL. Check the scripts you added and the copy on the banner.
                   </p>
                 </div>
 
@@ -127,8 +127,8 @@ export default function SupportPage() {
                     Can I customize the banner colors and text?
                   </h3>
                   <p className="text-muted-foreground">
-                    Absolutely! You can customize everything - colors, text, positioning, button labels, and more. 
-                    Use the visual builder to see changes in real-time before generating your code.
+                    Yes. You can change colours, text, placement, button labels and more. 
+                    The visual builder shows each change before you copy your code.
                   </p>
                 </div>
 
@@ -165,8 +165,8 @@ export default function SupportPage() {
                     Do you offer custom banner development?
                   </h3>
                   <p className="text-muted-foreground">
-                    Our Pro plan offers extensive customization — 13 layout positions, full branding control,
-                    and custom script templates. Contact us if you need help with setup.
+                    Pro has 13 layout positions, branding control and custom script templates.
+                    Contact us if you need help with setup.
                   </p>
                 </div>
               </div>

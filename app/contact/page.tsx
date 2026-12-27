@@ -7,11 +7,13 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { StructuredData } from '@/components/seo/structured-data'
 import { Mail, Clock, MessageSquare, FileText } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Contact Us — Cookie Banner Generator Support',
   description: 'Get help with your cookie consent banner. Email support, documentation, and FAQs. We respond within 24 hours on business days.',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Contact Us — Cookie Banner Generator',
     description: 'Get help with your cookie consent banner. We respond within 24 hours.',
     type: 'website',

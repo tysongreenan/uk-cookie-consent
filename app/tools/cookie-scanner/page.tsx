@@ -7,21 +7,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { CookieScanner } from './cookie-scanner'
 import { CheckCircle, Shield, Zap, BarChart, Lock, FileText, ArrowRight } from 'lucide-react'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
-  title: 'Cookie Scanner: Free, No Signup, Any URL in 30s',
-  description: 'Free cookie scanner and checker: paste any public URL and get cookies, categories, plus GDPR, CCPA, PIPEDA and Law 25 notes in about 30 seconds. No signup.',
+  title: 'Cookie Scanner & Checker: Free, No Signup, Results in 30s',
+  description: 'Paste any URL and see the cookies the page sets, sorted by category, with duration and first- or third-party. Useful context for GDPR, PIPEDA, Law 25 and CCPA. Free, no signup.',
   keywords: 'cookie scanner, cookie audit tool, cookie scan, cookie scanning tools, website cookie scanner, free cookie scanner, cookie checker, best cookie audit tool, web cookie scanner, free cookies audit software, cookie compliance checker, gdpr cookie scanner, online cookie scanner, website cookie checker, cookie scanning',
   openGraph: {
-    title: 'Cookie Scanner: Free, No Signup, Any URL in 30s',
-    description: 'Free cookie scanner and checker: paste any public URL and get cookies, categories, plus GDPR, CCPA, PIPEDA and Law 25 notes in about 30 seconds. No signup.',
+    images: DEFAULT_OG_IMAGES,
+    title: 'Cookie Scanner & Checker: Free, No Signup, Results in 30s',
+    description: 'See the cookies a page sets, sorted by category, with duration and first- or third-party. Free, no signup, about 30 seconds.',
     type: 'website',
     url: 'https://www.cookie-banner.ca/tools/cookie-scanner',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cookie Scanner: Free, No Signup, Any URL in 30s',
-    description: 'Free cookie scanner and checker: paste any public URL and get cookies, categories, plus GDPR, CCPA, PIPEDA and Law 25 notes in about 30 seconds. No signup.',
+    title: 'Cookie Scanner & Checker: Free, No Signup, Results in 30s',
+    description: 'See the cookies a page sets, sorted by category, with duration and first- or third-party. Free, no signup, about 30 seconds.',
   },
   alternates: {
     canonical: '/tools/cookie-scanner',
@@ -49,16 +51,13 @@ export default function CookieScannerPage() {
       "name": "Cookie Banner",
       "url": "https://www.cookie-banner.ca"
     },
-    "description": "Free cookie scanner and checker. Paste any public URL to list cookies and categories, then check GDPR, PIPEDA, CCPA, and Law 25. About 30 seconds. No signup.",
+    "description": "Free cookie scanner and checker. Paste a public URL to list the cookies the page sets, sorted by category, with duration and first- or third-party.",
     "featureList": [
-      "Instant website cookie scanning",
-      "GDPR compliance analysis",
-      "CCPA compliance check",
-      "PIPEDA compliance check",
-      "Law 25 compliance check",
-      "Cookie categorization",
-      "Security assessment",
-      "Free cookie audit reports"
+      "Lists cookies a public page sets",
+      "Sorts cookies into categories",
+      "Does not block cookies",
+      "Does not decide compliance",
+      "Free, no signup"
     ]
   }
 
@@ -71,7 +70,7 @@ export default function CookieScannerPage() {
         "name": "What is a cookie scanner?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A cookie scanner is a tool that automatically crawls and analyzes a website to detect all cookies and tracking technologies in use. It categorizes cookies (necessary, analytics, marketing, functional), evaluates their security settings, and checks compliance with privacy laws like GDPR, CCPA, and PIPEDA."
+          "text": "A cookie audit tool lists the cookies a public page sets and sorts them into categories such as necessary, analytics, marketing, and functional. This scanner does that. It does not block cookies and it does not decide whether the site is compliant."
         }
       },
       {
@@ -79,7 +78,7 @@ export default function CookieScannerPage() {
         "name": "Is this cookie scanner really free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, our cookie scanner is 100% free with no hidden costs. You can run unlimited cookie scans without creating an account or providing any personal information."
+          "text": "Yes, the cookie scanner is free. You can run up to 10 scans an hour without creating an account or giving any personal information."
         }
       },
       {
@@ -87,7 +86,7 @@ export default function CookieScannerPage() {
         "name": "How long does a cookie scan take?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Most cookie scans complete in under 30 seconds. The scanner loads your website in a real browser environment, detects all cookies and tracking scripts, and generates a comprehensive compliance report instantly."
+          "text": "Most scans finish in under 30 seconds. The scanner loads the public page and lists the cookies it finds. It does not produce a compliance grade."
         }
       },
       {
@@ -95,7 +94,7 @@ export default function CookieScannerPage() {
         "name": "What privacy laws does the cookie scanner check against?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Our cookie scanning tool checks compliance against GDPR (European Union), CCPA/CPRA (California), PIPEDA (Canada), and Quebec Law 25. It identifies cookies that require user consent under each regulation."
+          "text": "The scan does not decide compliance with GDPR, CCPA, PIPEDA, or Law 25. It lists cookies and can show notes. Whether a cookie needs consent depends on the law and the visitor."
         }
       },
       {
@@ -103,7 +102,7 @@ export default function CookieScannerPage() {
         "name": "Do I need a cookie banner if the scanner finds tracking cookies?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. If your website cookie scanner reveals non-essential cookies (analytics, marketing, or advertising cookies), you need a cookie consent banner that blocks these cookies until users explicitly opt in."
+          "text": "The scan does not answer that. A list of analytics or marketing cookies is a reason to read the rule for those visitors. The scanner does not block those cookies."
         }
       },
       {
@@ -119,7 +118,7 @@ export default function CookieScannerPage() {
         "name": "What is the difference between free and paid cookie scanning tools?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Free cookie scanners provide on-demand website scanning, cookie detection, categorization, and compliance analysis. Paid tools add automated scheduled scans, continuous monitoring, consent management platforms, audit logs, and multi-site management."
+          "text": "This free scan lists cookies and categories on demand. It does not block cookies, schedule scans, or decide compliance."
         }
       },
       {
@@ -127,7 +126,7 @@ export default function CookieScannerPage() {
         "name": "Can a cookie checker detect all types of tracking?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A comprehensive cookie checker detects HTTP cookies, JavaScript cookies, third-party tracking pixels, localStorage and sessionStorage usage. Our web cookie scanner identifies both first-party and third-party cookies, including those set dynamically by JavaScript after page load."
+          "text": "A cookie checker detects HTTP cookies, JavaScript cookies, third-party tracking pixels, localStorage and sessionStorage usage. Our web cookie scanner identifies both first-party and third-party cookies, including those set dynamically by JavaScript after page load."
         }
       },
       {
@@ -135,7 +134,7 @@ export default function CookieScannerPage() {
         "name": "Does the cookie scanner work with WordPress, Shopify, and other platforms?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, our cookie scanner works with any publicly accessible website regardless of platform — WordPress, Shopify, Wix, Squarespace, Webflow, Next.js, custom-built sites, and any other web platform. The scanner loads your site in a real browser, so it detects cookies the same way your visitors experience them."
+          "text": "Yes, our cookie scanner works with any publicly accessible website on any platform, including WordPress, Shopify, Wix, Squarespace, Next.js, custom-built sites, and any other web platform. The scanner loads your site in a real browser, so it detects cookies the same way your visitors experience them."
         }
       },
       {
@@ -151,7 +150,7 @@ export default function CookieScannerPage() {
         "name": "How do I fix compliance issues found by the cookie scanner?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "After identifying compliance issues, you should: (1) install a cookie consent banner that blocks non-essential cookies until consent is given, (2) update your privacy policy to accurately list all cookies, (3) remove any unnecessary tracking scripts, and (4) configure Google Consent Mode v2 for proper analytics handling. Our free cookie banner generator can help with step 1."
+          "text": "The scan does not find a compliance grade. If you want scripts you add to wait for a choice, start a banner. It cannot block cookies other code sets. Update the cookie policy so it lists what the scan found."
         }
       },
       {
@@ -175,39 +174,12 @@ export default function CookieScannerPage() {
     ]
   }
 
-  const howToSchema = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": "How to Scan a Website for Cookies",
-    "description": "Use our free cookie scanner to audit any website for cookies in 30 seconds",
-    "totalTime": "PT30S",
-    "tool": { "@type": "HowToTool", "name": "Cookie Scanner" },
-    "step": [
-      {
-        "@type": "HowToStep",
-        "name": "Enter your website URL",
-        "text": "Type or paste your website URL into the scanner input field"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Click Scan",
-        "text": "Click the Scan button to start the cookie audit"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Review results",
-        "text": "Review the detected cookies, categories, security assessment, and compliance score"
-      }
-    ]
-  }
-
   return (
     <div className="min-h-screen bg-background">
       {/* Static JSON-LD structured data for SEO - all content is hardcoded, no user input */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
 
       <Header />
 
@@ -220,10 +192,10 @@ export default function CookieScannerPage() {
                 Free &mdash; No Signup Required
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-bold tracking-tight mb-2">
-                Scan any website for cookies
+                Free Cookie Scanner &amp; Checker
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground mb-5 sm:mb-6">
-                Cookies, categories, and GDPR, CCPA, PIPEDA &amp; Law 25 — about 30 seconds
+                Paste a URL. See the cookies it sets, sorted by category, in about 30 seconds. No signup.
               </p>
 
               <CookieScanner />
@@ -252,12 +224,8 @@ export default function CookieScannerPage() {
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16 text-center">
               <div>
-                <div className="text-2xl font-bold text-foreground">47,000+</div>
-                <div className="text-xs text-muted-foreground">Cookie scans run</div>
-              </div>
-              <div>
                 <div className="text-2xl font-bold text-foreground">4</div>
-                <div className="text-xs text-muted-foreground">Privacy laws checked</div>
+                <div className="text-xs text-muted-foreground">Cookie categories sorted</div>
               </div>
               <div>
                 <div className="text-2xl font-bold text-foreground">&lt;30s</div>
@@ -280,7 +248,7 @@ export default function CookieScannerPage() {
               </h2>
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p>
-                  A <strong>cookie scanner</strong> is a specialized web tool that automatically crawls your website to detect, identify, and categorize every cookie and tracking technology in use. Think of it as a compliance audit for your website&apos;s data collection practices -- it reveals exactly what information your site gathers about visitors, often without you even realizing it.
+                  A <strong>cookie scanner</strong> is a specialized web tool that automatically crawls your website to detect, identify, and categorize every cookie and tracking technology in use. Think of it as a look at your website&apos;s data collection. It shows exactly what information your site gathers about visitors, often without you even realizing it.
                 </p>
                 <p>
                   Every time someone visits a website, cookies are placed on their browser. Some cookies are essential for the site to function (like keeping a user logged in or remembering items in a shopping cart). Others, however, track user behavior for analytics, advertising, or marketing purposes. Privacy regulations like{' '}
@@ -307,7 +275,7 @@ export default function CookieScannerPage() {
                   </li>
                   <li className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
-                    <span><strong>Cookie categories</strong> -- each cookie classified as necessary, functional, analytics, or marketing, helping you understand which require consent.</span>
+                    <span><strong>Cookie categories</strong> -- each cookie sorted as necessary, functional, analytics, or marketing. The category is not a legal decision.</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
@@ -319,7 +287,7 @@ export default function CookieScannerPage() {
                   </li>
                   <li className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
-                    <span><strong>Compliance gaps</strong> -- specific issues with your cookie implementation that could violate GDPR, CCPA, PIPEDA, or Law 25 requirements.</span>
+                    <span><strong>Notes, not a grade</strong> -- the list can include notes. It does not decide whether the site meets GDPR, CCPA, PIPEDA, or Law 25.</span>
                   </li>
                 </ul>
               </div>
@@ -354,7 +322,7 @@ export default function CookieScannerPage() {
                   <li>Checks for fingerprinting scripts that track users without cookies</li>
                 </ul>
                 <p>
-                  This browser-based approach ensures our <strong>cookie checker</strong> catches what simpler tools miss -- giving you confidence that your cookie audit is truly comprehensive.
+                  This browser-based approach means our <strong>cookie checker</strong> picks up cookies that simpler tools miss, including ones set by JavaScript after load.
                 </p>
               </div>
             </div>
@@ -402,7 +370,7 @@ export default function CookieScannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Automatically categorizes cookies into necessary, analytics, marketing, and functional categories -- essential for building an accurate consent banner.
+                      Sorts cookies into necessary, analytics, marketing and functional categories, which you need for an accurate consent banner.
                     </p>
                   </CardContent>
                 </Card>
@@ -470,7 +438,7 @@ export default function CookieScannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Generates a comprehensive cookie audit report with prioritized recommendations you can share with your development team or compliance officer.
+                      Lists every cookie with its category, duration and party, so you can share it with your developer or privacy lead. It does not decide whether the site is compliant.
                     </p>
                   </CardContent>
                 </Card>
@@ -503,168 +471,12 @@ export default function CookieScannerPage() {
 
                 <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Analytics Cookies</h3>
                 <p>
-                  Analytics cookies track how visitors interact with your website — page views, scroll depth, click patterns, and session duration. Google Analytics (_ga, _gid), Hotjar, Mixpanel, and similar tools use these cookies. Under GDPR, analytics cookies require explicit opt-in consent. Under CCPA, they generally do not trigger the &quot;Do Not Sell&quot; requirement unless the data is shared with third parties for cross-context advertising.
+                  Analytics cookies track how visitors interact with your website — page views, scroll depth, click patterns, and session duration. Google Analytics (_ga, _gid), Hotjar, Mixpanel, and similar tools use these cookies. Under the EU GDPR they need opt-in consent before they load. In the UK, since 5 February 2026, cookies used only to collect statistics about that site can run without prior consent if people have a simple, free way to object. A tool that shares identifiers with an advertising network is outside that exception. Under CCPA, analytics cookies generally do not trigger the &quot;Do Not Sell or Share&quot; duty unless the data is sold or shared for cross-context advertising.
                 </p>
 
                 <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Marketing &amp; Advertising Cookies</h3>
                 <p>
                   Marketing cookies track users across websites to build advertising profiles. These include Facebook Pixel (_fbp), Google Ads (IDE, _gcl_*), and programmatic advertising cookies. Marketing cookies always require explicit opt-in consent under GDPR and trigger the &quot;Do Not Sell or Share&quot; disclosure under CCPA. These are typically the highest-risk cookies on any website and should be blocked by default until consent is granted.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Why You Need a Website Cookie Scanner */}
-        <section className="py-12 md:py-16 bg-background">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-8">
-                Why You Need a Website Cookie Scanner
-              </h2>
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
-                <p>
-                  If your website has any visitors from the EU, California, Canada, or the UK, you are subject to cookie consent laws. A <strong>website cookie scanner</strong> is not just a nice-to-have -- it is a fundamental compliance requirement. Here is why every website owner needs to perform regular cookie scans:
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Legal Compliance Requirements</h3>
-                <p>
-                  Under the{' '}
-                  <Link href="/compliance/gdpr" className="text-primary hover:underline font-medium">GDPR</Link>,
-                  websites must obtain informed, specific consent before setting non-essential cookies. To provide informed consent, you need to know exactly which cookies your site uses -- their names, purposes, durations, and whether they share data with third parties. A cookie scan gives you this information.
-                </p>
-                <p>
-                  The{' '}
-                  <Link href="/compliance/ccpa" className="text-primary hover:underline font-medium">CCPA (California Consumer Privacy Act)</Link>{' '}
-                  requires businesses to disclose the categories of personal information they collect, including data gathered through cookies. If your cookie scanner reveals marketing or advertising cookies, you must provide a &quot;Do Not Sell or Share My Personal Information&quot; link on your website.
-                </p>
-                <p>
-                  Canada&apos;s PIPEDA and Quebec&apos;s Law 25 impose similar requirements, with fines for non-compliance reaching up to CAD $10 million. Regular cookie audits using a <strong>cookie scanning tool</strong> help you stay compliant as your website evolves and third-party scripts change.
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Hidden Cookies You Do Not Know About</h3>
-                <p>
-                  Most website owners are surprised by the results of their first <strong>cookie scan</strong>. Websites commonly have 20 to 50 or more cookies, yet only a handful are intentionally placed by the site owner. The rest come from:
-                </p>
-                <ul className="space-y-2 list-disc pl-6">
-                  <li><strong>Analytics platforms</strong> like Google Analytics, Hotjar, or Mixpanel that set multiple tracking cookies</li>
-                  <li><strong>Advertising networks</strong> including Google Ads, Facebook Pixel, and programmatic ad scripts</li>
-                  <li><strong>Social media widgets</strong> such as share buttons, embedded posts, and comment systems</li>
-                  <li><strong>Live chat tools</strong> like Intercom, Drift, or Zendesk that track visitor behavior</li>
-                  <li><strong>CMS plugins</strong> and themes that include third-party scripts you may not be aware of</li>
-                  <li><strong>CDN and hosting providers</strong> that sometimes set their own performance cookies</li>
-                </ul>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">Accurate Cookie Consent Banners</h3>
-                <p>
-                  Your cookie consent banner is only as good as the data behind it. If your banner lists four categories of cookies but your site actually sets cookies in categories you have not disclosed, your consent mechanism is technically non-compliant. Running a <strong>cookie audit</strong> ensures your banner accurately reflects reality. After scanning, you can use the results to{' '}
-                  <Link href="/free-cookie-banner-generator" className="text-primary hover:underline font-medium">build a properly configured cookie banner</Link>{' '}
-                  that matches your actual cookie usage.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Free vs Paid Cookie Scanning Tools */}
-        <section className="py-12 md:py-16 bg-background">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-8">
-                Free vs Paid Cookie Scanning Tools
-              </h2>
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
-                <p>
-                  When choosing a <strong>cookie scanning tool</strong>, you will find both free and paid options available. Here is an honest comparison of <strong>free cookie scanners</strong> versus paid alternatives like Cookiebot, OneTrust, and CookieYes.
-                </p>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-8 mt-10">
-                <Card className="border-2 border-green-200 dark:border-green-800">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-green-700 dark:text-green-400">Free Cookie Scanners</CardTitle>
-                    <CardDescription>Like our tool -- best for auditing and awareness</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-3 text-sm text-muted-foreground">
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>On-demand website scanning at no cost</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Cookie detection and categorization</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Compliance scoring for GDPR, CCPA, PIPEDA</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>No account or signup required</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Instant results in under 30 seconds</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Downloadable audit reports</span></li>
-                      <li className="flex items-start gap-2"><span className="text-muted-foreground mt-0.5 flex-shrink-0">-</span><span>Manual re-scanning required for updates</span></li>
-                    </ul>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-2 border-blue-200 dark:border-blue-800">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-blue-700 dark:text-blue-400">Paid Cookie Scanning Tools</CardTitle>
-                    <CardDescription>Cookiebot, OneTrust, CookieYes, etc.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-3 text-sm text-muted-foreground">
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Automated scheduled scanning</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Integrated consent management platform</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Multi-site and enterprise management</span></li>
-                      <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">+</span><span>Continuous monitoring and alerts</span></li>
-                      <li className="flex items-start gap-2"><span className="text-muted-foreground mt-0.5 flex-shrink-0">-</span><span>Monthly fees from $10 to $500+/month</span></li>
-                      <li className="flex items-start gap-2"><span className="text-muted-foreground mt-0.5 flex-shrink-0">-</span><span>Page limits on lower tiers</span></li>
-                      <li className="flex items-start gap-2"><span className="text-muted-foreground mt-0.5 flex-shrink-0">-</span><span>Account creation and setup required</span></li>
-                    </ul>
-                  </CardContent>
-                </Card>
-              </div>
-
-              <div className="mt-10 prose prose-lg max-w-none text-muted-foreground">
-                <p>
-                  For most small to medium websites, a <strong>free cookie scanner</strong> provides all the auditing capability you need. If you are looking for an affordable{' '}
-                  <Link href="/compare/cookiebot-alternative" className="text-primary hover:underline font-medium">alternative to Cookiebot</Link>,
-                  our platform offers cookie scanning plus a full consent management solution at a fraction of the cost.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Cookie Scanning Best Practices */}
-        <section className="py-12 md:py-16 bg-muted/50">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-8">
-                Cookie Scanning Best Practices
-              </h2>
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
-                <p>
-                  Running a <strong>cookie scan</strong> is just the first step. Follow these best practices to maintain ongoing compliance:
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">1. Scan Before and After Every Website Change</h3>
-                <p>
-                  Any change to your website can introduce new cookies. Adding a new analytics tool, installing a WordPress plugin, or embedding a video player can all result in additional cookies being set. Run a <strong>cookie scan</strong> before and after deployment to catch any new cookies.
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">2. Schedule Regular Quarterly Audits</h3>
-                <p>
-                  Even without intentional changes, cookies on your website can change. Third-party services update their tracking scripts, and CMS platforms push updates that may include new tracking. Set a calendar reminder to run a comprehensive <strong>cookie audit</strong> at least every quarter.
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">3. Test Multiple Pages</h3>
-                <p>
-                  Different pages on your website may set different cookies. Your checkout page might load payment processor scripts, your blog might embed social media widgets, and your contact page might load a third-party form builder.
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">4. Update Your Cookie Policy After Every Scan</h3>
-                <p>
-                  Your cookie policy must accurately reflect the cookies your website actually uses. After each <strong>cookie scan</strong>, compare the results against your published cookie policy and update it. You can use our{' '}
-                  <Link href="/cookie-policy-template" className="text-primary hover:underline font-medium">cookie policy template</Link>{' '}
-                  to get started.
-                </p>
-
-                <h3 className="text-2xl font-semibold text-foreground mt-10 mb-4">5. Verify Your Consent Banner Blocks Cookies</h3>
-                <p>
-                  Simply having a cookie consent banner is not enough -- you need to verify that non-essential cookies are actually blocked until the user provides consent. After configuring your banner, run a <strong>cookie scan</strong> without interacting with the consent prompt to confirm it works.
                 </p>
               </div>
             </div>
@@ -686,33 +498,34 @@ export default function CookieScannerPage() {
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">What is a cookie scanner?</h3>
                   <p className="text-muted-foreground">
-                    A cookie scanner is a tool that automatically crawls and analyzes a website to detect all cookies and tracking technologies in use. It categorizes cookies (necessary, analytics, marketing, functional), evaluates their security settings, and checks compliance with privacy laws like GDPR, CCPA, and PIPEDA.
+                    A cookie audit tool lists the cookies a public page sets and sorts them into categories such as necessary, analytics, marketing, and functional. This scanner does that. It does not block cookies and it does not decide whether the site is compliant.
                   </p>
                 </div>
 
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">Is this cookie scanner really free?</h3>
                   <p className="text-muted-foreground">
-                    Yes, our cookie scanner is 100% free with no hidden costs. You can run unlimited cookie scans without creating an account or providing any personal information.
+                    Yes, the cookie scanner is free. You can run up to 10 scans an hour without creating an account or giving any personal information.
                   </p>
                 </div>
 
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">What privacy laws does the cookie scanner check against?</h3>
                   <p className="text-muted-foreground">
-                    Our cookie scanning tool checks compliance against{' '}
-                    <Link href="/compliance/gdpr" className="text-primary hover:underline">GDPR</Link> (European Union),{' '}
-                    <Link href="/compliance/ccpa" className="text-primary hover:underline">CCPA/CPRA</Link> (California),
-                    PIPEDA (Canada), and Quebec&apos;s Law 25.
+                    The scan does not decide compliance with{' '}
+                    <Link href="/blog/gdpr-cookie-consent-requirements" className="text-primary hover:underline">GDPR</Link>,{' '}
+                    <Link href="/compliance/ccpa" className="text-primary hover:underline">CCPA</Link>, or{' '}
+                    <Link href="/compliance/pipeda" className="text-primary hover:underline">PIPEDA</Link>.
+                    It lists cookies and can show notes. Whether a cookie needs consent depends on the law and the visitor.
                   </p>
                 </div>
 
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">Do I need a cookie banner if the scanner finds tracking cookies?</h3>
                   <p className="text-muted-foreground">
-                    Yes. If your website cookie scanner reveals non-essential cookies, you are legally required to implement a cookie consent banner that blocks these cookies until users explicitly opt in. You can{' '}
-                    <Link href="/free-cookie-banner-generator" className="text-primary hover:underline">create a free cookie banner</Link>{' '}
-                    using our platform.
+                    The scan does not answer that. A list of analytics or marketing cookies is a reason to read the rule for those visitors. The scanner does not block those cookies. You can{' '}
+                    <Link href="/free-cookie-banner" className="text-primary hover:underline">start a free banner</Link>{' '}
+                    after you decide which scripts should wait for a choice.
                   </p>
                 </div>
 
@@ -730,7 +543,7 @@ export default function CookieScannerPage() {
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">Does the cookie scanner work with any website platform?</h3>
                   <p className="text-muted-foreground">
-                    Yes, our cookie scanner works with any publicly accessible website — WordPress, Shopify, Wix, Squarespace, Webflow, custom-built sites, and any other web platform.
+                    Yes, our cookie scanner works with any publicly accessible website — WordPress, Shopify, Wix, Squarespace, custom-built sites, and any other web platform.
                   </p>
                 </div>
 
@@ -744,9 +557,9 @@ export default function CookieScannerPage() {
                 <div className="border-2 rounded-xl p-6 bg-card">
                   <h3 className="text-lg font-semibold mb-3">How do I fix compliance issues found by the cookie scanner?</h3>
                   <p className="text-muted-foreground">
-                    After identifying compliance issues: (1) install a{' '}
-                    <Link href="/free-cookie-banner-generator" className="text-primary hover:underline">cookie consent banner</Link>{' '}
-                    that blocks non-essential cookies until consent is given, (2) update your privacy policy to accurately list all cookies, (3) remove unnecessary tracking scripts, and (4) configure Google Consent Mode v2 for proper analytics handling.
+                    The scan does not find a compliance grade. If you want scripts you add to wait for a choice, start a{' '}
+                    <Link href="/free-cookie-banner" className="text-primary hover:underline">banner</Link>.
+                    It cannot block cookies other code sets. Update the cookie policy so it lists what the scan found.
                   </p>
                 </div>
 
@@ -761,8 +574,111 @@ export default function CookieScannerPage() {
           </div>
         </section>
 
-        {/* Related Resources */}
+        {/* What to Do After Your Cookie Scan */}
         <section className="py-12 md:py-16 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+                What to Do After Your Cookie Scan
+              </h2>
+              <p className="text-xl text-muted-foreground mb-10">
+                A scan is an inventory. These five steps turn it into a consent setup that matches the cookies on your site.
+              </p>
+
+              <ol className="space-y-6 list-none pl-0">
+                <li className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    1
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Block non-essential cookies until opt-in</h3>
+                    <p className="text-muted-foreground">
+                      Analytics, marketing, and most functional cookies should not fire until a visitor accepts.{' '}
+                      <Link href="/free-cookie-banner" className="text-primary hover:underline font-medium">
+                        Start a free cookie banner
+                      </Link>{' '}
+                      that holds those scripts until consent.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Match the banner to cookies the scanner found</h3>
+                    <p className="text-muted-foreground">
+                      Map each cookie to necessary, functional, analytics, or marketing. Your banner categories should match this inventory — not a generic list of cookies you hoped were there.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    3
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Update your cookie and privacy policy</h3>
+                    <p className="text-muted-foreground">
+                      List every cookie the scanner returned: name, provider, purpose, and expiry. Start from a{' '}
+                      <Link href="/cookie-policy-template" className="text-primary hover:underline font-medium">
+                        cookie policy template
+                      </Link>{' '}
+                      and fill in what you actually use.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    4
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Wire Google tags to Consent Mode v2</h3>
+                    <p className="text-muted-foreground">
+                      If you use Google Analytics or Ads, send consent signals so tags wait for the visitor&apos;s choice. Follow the{' '}
+                      <Link href="/blog/google-tag-manager-cookie-consent-guide" className="text-primary hover:underline font-medium">
+                        Google Tag Manager cookie consent guide
+                      </Link>.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    5
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Re-scan after shipping</h3>
+                    <p className="text-muted-foreground">
+                      A second scan lists cookies. It does not prove the banner blocked them. See{' '}
+                      <Link href="/features/how-it-works" className="text-primary hover:underline font-medium">
+                        how verification works
+                      </Link>.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+
+              <Card className="mt-10 border-2 border-primary/20">
+                <CardHeader>
+                  <CardTitle>Ready to fix what the scanner found?</CardTitle>
+                  <CardDescription>
+                    Scripts you add can stay off until a choice. The free plan is one banner. The banner cannot block cookies other code sets.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Link href="/free-cookie-banner">
+                    <Button size="lg">
+                      Start a free banner
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Related Resources */}
+        <section className="py-12 md:py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-12">
@@ -791,13 +707,13 @@ export default function CookieScannerPage() {
 
                 <Card className="border-2 hover:border-green-500 transition-colors">
                   <CardHeader>
-                    <CardTitle className="text-lg">CCPA Compliance</CardTitle>
-                    <CardDescription>California Consumer Privacy Act cookie requirements</CardDescription>
+                    <CardTitle className="text-lg">PIPEDA Cookie Banner</CardTitle>
+                    <CardDescription>Canadian PIPEDA cookie consent requirements</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link href="/compliance/ccpa">
+                    <Link href="/compliance/pipeda">
                       <Button variant="outline" className="w-full">
-                        CCPA Guide <ArrowRight className="ml-2 h-4 w-4" />
+                        PIPEDA Guide <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                     </Link>
                   </CardContent>
@@ -805,13 +721,13 @@ export default function CookieScannerPage() {
 
                 <Card className="border-2 hover:border-purple-500 transition-colors">
                   <CardHeader>
-                    <CardTitle className="text-lg">Cookie Policy Template</CardTitle>
-                    <CardDescription>Generate a compliant cookie policy for your website</CardDescription>
+                    <CardTitle className="text-lg">Canada Cookie Guide</CardTitle>
+                    <CardDescription>Federal and provincial cookie rules for Canadian sites</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link href="/cookie-policy-template">
+                    <Link href="/blog/cookie-consent-canada-guide-2026">
                       <Button variant="outline" className="w-full">
-                        Get Template <ArrowRight className="ml-2 h-4 w-4" />
+                        Read Guide <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                     </Link>
                   </CardContent>
@@ -819,13 +735,13 @@ export default function CookieScannerPage() {
 
                 <Card className="border-2 hover:border-orange-500 transition-colors">
                   <CardHeader>
-                    <CardTitle className="text-lg">Cookiebot Alternative</CardTitle>
-                    <CardDescription>Compare our solution vs Cookiebot pricing</CardDescription>
+                    <CardTitle className="text-lg">Cookie Audit Playbook</CardTitle>
+                    <CardDescription>Step-by-step cookie scan and remediation process</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link href="/compare/cookiebot-alternative">
+                    <Link href="/blog/cookie-scanner-audit-guide">
                       <Button variant="outline" className="w-full">
-                        Compare Now <ArrowRight className="ml-2 h-4 w-4" />
+                        Read Playbook <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                     </Link>
                   </CardContent>

@@ -30,7 +30,7 @@ const tools = [
   },
   {
     name: 'Privacy Policy Generator',
-    description: 'Generate compliant privacy policies for your website',
+    description: 'Generate a privacy policy for your website',
     icon: FileText,
     path: '/tools/privacy-policy',
     features: ['GDPR, PIPEDA, CCPA, Law 25', 'Free generate · EN & FR', 'Pro: hosted custom URL'],
@@ -75,8 +75,8 @@ export default function ToolsPage() {
               Free Privacy Tools
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Scan cookies, generate privacy policies (English &amp; French), and improve compliance.
-              Generate free — Pro unlocks hosted policy URLs and dashboard saves.
+              Scan cookies and generate privacy policies in English and French.
+              Generating is free. Pro adds hosted policy URLs and dashboard saves.
             </p>
             <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto">
               Start with the{' '}
