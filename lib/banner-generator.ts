@@ -1,19 +1,36 @@
+import { buildCookieCleanupMap } from '@/lib/cookie-cleanup'
+import { getFloatingButtonStyle, FLOATING_BUTTON_SHADOW } from '@/lib/floating-button-style'
 import { BannerConfig, BannerConfigWithGeoOverrides, TrackingScript } from '@/types'
 import { hardenBannerConfig } from '@/lib/banner-config-security'
+import { cookieDomainRuntimeJs, serializeCookieDomainConfig } from '@/lib/cookie-domain'
+import { resolveButtonPlacement } from '@/lib/banner-placement'
+import { translations } from '@/lib/translations'
 
 // Helper function to safely encode script code for embedding
 const encodeScriptCode = (scriptCode: string): string => {
   if (!scriptCode || !scriptCode.trim()) return ''
   
-  // Remove HTML comments and script tags
+  // Remove HTML comments, <noscript> fallbacks (HTML, not JS) and script tags
   let clean = scriptCode
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
     .replace(/<script[^>]*>/gi, '')
     .replace(/<\/script>/gi, '')
     .trim()
   
   // Base64 encode to avoid any parsing issues
   return btoa(unescape(encodeURIComponent(clean)))
+}
+
+// Links from customer sites to our own domain (e.g. a privacy policy hosted at
+// cookie-banner.ca/p/...) must be nofollow: Google treats followed links that a
+// widget spreads across many sites as link spam.
+export const isOwnSiteUrl = (url: string): boolean => {
+  try {
+    return /(^|\.)cookie-banner\.ca$/i.test(new URL(url, 'https://customer.invalid').hostname)
+  } catch {
+    return false
+  }
 }
 
 const escapeHtml = (value: string): string =>
@@ -36,68 +53,27 @@ function generateCookieIconSvg(path: string, fillColor: string): string {
 
 // Helper function to generate floating button styles
 function generateFloatingButtonStyles(config: any): string {
-  const floatingStyle = config.branding?.footerLink?.floatingStyle || {}
-  const shape = floatingStyle.shape || 'pill'
-  const size = floatingStyle.size || 'small'
-  const useCustomColors = floatingStyle.useCustomColors || false
-  const customColors = floatingStyle.customColors || {}
-  
-  // Size mapping
-  const sizeMap = {
-    small: { width: '40px', height: '40px', padding: '8px', fontSize: '12px' },
-    medium: { width: '48px', height: '48px', padding: '12px', fontSize: '14px' },
-    large: { width: '56px', height: '56px', padding: '16px', fontSize: '16px' }
-  }
-  
-  const sizeProps = sizeMap[size as keyof typeof sizeMap] || sizeMap.small
-  
-  // Shape-specific styles
-  let borderRadius = '6px'
-  let width = 'auto'
-  let height = 'auto'
-  let padding = sizeProps.padding
-  
-  if (shape === 'circle') {
-    borderRadius = '50%'
-    width = sizeProps.width
-    height = sizeProps.height
-    padding = '0'
-  } else if (shape === 'square') {
-    borderRadius = '8px'
-    width = sizeProps.width
-    height = sizeProps.height
-    padding = '0'
-  }
-  
-  // Color handling
-  let backgroundColor = 'rgba(107, 114, 128, 0.9)'
-  let color = '#ffffff'
-  let border = 'none'
-  
-  if (useCustomColors) {
-    backgroundColor = customColors.background || 'rgba(107, 114, 128, 0.9)'
-    color = customColors.text || '#ffffff'
-    if (customColors.border) {
-      border = `1px solid ${customColors.border}`
-    }
-  } else {
-    // Use banner button colors
-    backgroundColor = config.colors?.button || '#3b82f6'
-    color = config.colors?.buttonText || '#ffffff'
-  }
-  const safeBorder = border === 'none' ? 'none' : escapeHtml(border)
-  
+  const style = getFloatingButtonStyle(config)
+  const border = style.border === 'none' ? 'none' : escapeHtml(style.border)
+
   return `
-    background: ${escapeHtml(backgroundColor)} !important;
-    color: ${escapeHtml(color)} !important;
-    border: ${safeBorder} !important;
-    padding: ${padding} !important;
-    border-radius: ${borderRadius} !important;
-    width: ${width} !important;
-    height: ${height} !important;
-    font-size: ${sizeProps.fontSize} !important;
-    font-weight: 500 !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+    background: ${escapeHtml(style.background)} !important;
+    color: ${escapeHtml(style.color)} !important;
+    border: ${border} !important;
+    padding: ${style.padding} !important;
+    border-radius: ${style.borderRadius} !important;
+    width: ${style.width} !important;
+    height: ${style.height} !important;
+    font-family: ${escapeHtml(style.fontFamily)} !important;
+    font-size: ${style.fontSize} !important;
+    font-weight: 600 !important;
+    font-style: normal !important;
+    line-height: 1 !important;
+    letter-spacing: -0.01em !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    gap: 6px !important;
+    box-shadow: ${FLOATING_BUTTON_SHADOW} !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -105,10 +81,17 @@ function generateFloatingButtonStyles(config: any): string {
     box-sizing: border-box !important;
     margin: 0 !important;
     overflow: hidden !important;
+    -webkit-font-smoothing: antialiased;
   `
 }
 
 // Helper function to generate inline footer link HTML
+// Inline Cookie Settings link that the script places in the site footer itself.
+function isInlineAutoPlace(config: any): boolean {
+  const fl = config.branding?.footerLink
+  return Boolean(fl?.enabled && fl?.style === 'inline' && fl?.autoPlace === true)
+}
+
 function generateInlineFooterLinkHTML(footerLink: any, config: any): string {
   const text = escapeHtml(footerLink.text || 'Cookie Settings')
   const linkType = footerLink.inlineStyle?.linkType || 'plain'
@@ -157,7 +140,8 @@ function generateFloatingButtonContent(config: any): string {
 
   const userAcceptedIcon = config.branding?.footerLink?.icons?.accepted
   const acceptedIconUrl = userAcceptedIcon || generateCookieIconSvg(COOKIE_ICON_PATH, iconColor)
-  const cookieAcceptedIcon = `<img src="${escapeHtml(acceptedIconUrl)}" alt="" style="width: 20px; height: 20px; display: inline-flex;" />`
+  const iconSize = getFloatingButtonStyle(config).iconSize
+  const cookieAcceptedIcon = `<img src="${escapeHtml(acceptedIconUrl)}" alt="" style="width: ${iconSize}px; height: ${iconSize}px; display: block; flex-shrink: 0; margin: 0;" />`
 
   let content = ''
   
@@ -168,12 +152,12 @@ function generateFloatingButtonContent(config: any): string {
     // Pill and square respect the showText setting
     if (showText && hasLogo) {
       // Show logo + text when both are enabled
-      content = `<img src="${escapeHtml(config.branding.logo.url)}" alt="Logo" style="width: 16px; height: 16px; object-fit: contain; margin-right: 4px;" />`
+      content = `<img src="${escapeHtml(config.branding.logo.url)}" alt="Logo" style="width: 16px; height: 16px; object-fit: contain; display: block; flex-shrink: 0;" />`
       content += `<span>${text}</span>`
     } else if (showText && !hasLogo) {
       // Show icon + text when text is enabled but no logo
       content = `${cookieAcceptedIcon}`
-      content += `<span style="margin-left: 4px;">${text}</span>`
+      content += `<span>${text}</span>`
     } else {
       // Show only icon when text is disabled (regardless of logo setting)
       content = `${cookieAcceptedIcon}`
@@ -181,6 +165,74 @@ function generateFloatingButtonContent(config: any): string {
   }
   
   return content
+}
+
+// JS condition that is true when the page already loads this tag itself. Many sites hard-code the
+// same GTM container or Clarity project they pasted here; running it twice double-counts page views.
+// shortcut: only GTM and Clarity are detected (the duplicates seen in production); add vendors as they show up.
+const alreadyOnPageCheck = (code: string): string | null => {
+  const gtm = code.includes('gtm.js') ? code.match(/GTM-[A-Z0-9]+/)?.[0] : undefined
+  if (gtm) return `document.querySelector('script[src*="gtm.js?id=${gtm}"]') || (window.google_tag_manager && window.google_tag_manager['${gtm}'])`
+  const clarity = code.match(/["']clarity["']\s*,\s*["']script["']\s*,\s*["']([a-z0-9]+)["']/i)?.[1]
+  if (clarity) return `document.querySelector('script[src*="clarity.ms/tag/${clarity}"]')`
+  // GA4 / Google Ads gtag snippet: skip if the site already loads this ID itself, or a second config sends duplicate page views.
+  const gtag = code.match(/gtag\/js\?id=([A-Z]{1,3}-[A-Z0-9]+)/i)?.[1]
+  // The dataLayer check also catches sites serving gtag from a first-party path (Google tag gateway).
+  if (gtag) return `document.querySelector('script[src*="gtag/js?id=${gtag}"]:not([data-cookie-banner-src])') || (window.google_tag_manager && window.google_tag_manager['${gtag}']) || (window.dataLayer || []).some(function(e) { return e && e[0] === 'config' && e[1] === '${gtag}'; })`
+  return null
+}
+
+type SnippetPart = { code: string } | { src: string; attrs: Record<string, string> }
+
+// A pasted attribute value is HTML: data-config="{&quot;site&quot;:1}" (or &#34;) means {"site":1}.
+const ATTR_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' }
+const decodeAttr = (value: string): string =>
+  value.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|quot|apos|lt|gt));/gi, (whole, dec?: string, hex?: string, name?: string) => {
+    if (name) return ATTR_ENTITIES[name.toLowerCase()]
+    const code = dec ? parseInt(dec, 10) : parseInt(hex as string, 16)
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole
+  })
+
+// Split a snippet into inline code and <script src> tags, in order. Handles quoted and unquoted src
+// and self-closing tags. Returns null when the snippet loads no file.
+const splitExternalScripts = (snippet: string): SnippetPart[] | null => {
+  const html = snippet.replace(/<!--[\s\S]*?-->/g, '')
+  const openTag = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
+  const parts: SnippetPart[] = []
+  let cut = 0
+  let found = false
+  let m: RegExpExecArray | null
+  while ((m = openTag.exec(html))) {
+    let attrText = m[1]
+    const selfClosing = /\/\s*$/.test(attrText)
+    if (selfClosing) attrText = attrText.replace(/\/\s*$/, '')
+    const attrs: Record<string, string> = {}
+    const attrRe = /([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g
+    let a: RegExpExecArray | null
+    while ((a = attrRe.exec(attrText))) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? ''
+    const tagEnd = openTag.lastIndex
+    // Searched on the text itself: a lowercased copy can be a different length (İ becomes two characters).
+    const rel = selfClosing ? -1 : html.slice(tagEnd).search(/<\/script/i)
+    const gt = rel === -1 ? -1 : html.indexOf('>', tagEnd + rel)
+    const end = selfClosing || gt === -1 ? tagEnd : gt + 1
+    openTag.lastIndex = end
+    if (!attrs.src) continue // inline script: stays in the code around it
+    found = true
+    parts.push({ code: html.slice(cut, m.index) })
+    const kept: Record<string, string> = {}
+    for (const [k, v] of Object.entries(attrs)) {
+      // src is passed on its own; async is always set; on* handlers would replace the load tracking.
+      if (k === 'src' || k === 'async' || /^on/.test(k)) continue
+      // Only a module type changes how the file runs; text/plain etc. from other CMPs would stop it running.
+      if (k === 'type' && v.trim().toLowerCase() !== 'module') continue
+      kept[k] = decodeAttr(v)
+    }
+    parts.push({ src: attrs.src, attrs: kept })
+    cut = end
+  }
+  if (!found) return null
+  parts.push({ code: html.slice(cut) })
+  return parts
 }
 
 // Helper function to generate script loading code
@@ -199,20 +251,43 @@ const generateScriptLoaders = (
     const varName = `${category}_${script.id.replace(/[^a-zA-Z0-9]/g, '_')}`
     
     // Check if it's an external script URL
-    const isExternalScript = script.scriptCode.includes('src=') || script.scriptCode.includes('http')
+    const isExternalScript = /src\s*=/i.test(script.scriptCode)
     
     if (isExternalScript) {
-      // Handle external scripts
-      const srcMatch = script.scriptCode.match(/src=["']([^"']+)["']/)
-      if (srcMatch) {
-        const srcLiteral = JSON.stringify(srcMatch[1])
+      // Handle external scripts. Only a <script src> attribute counts: a src= inside inline JS
+      // (GTM's j.src='…gtm.js?id='+i, Clarity's t.src="…/tag/"+i) or a <noscript><img src> is not a file.
+      const parts = splitExternalScripts(script.scriptCode)
+      if (parts) {
         const nameLiteral = JSON.stringify(script.name)
+        // Snippets like GA4/Google Ads pair the <script src> with inline setup (gtag('config', …)).
+        // Without that inline part the library loads but never sends anything, so run it too, in the
+        // snippet's order: each inline part runs after the files before it have loaded
+        // (Vendor.init(…) needs its library), and each file loads after the code before it.
+        // parts is [code, file, code, file, …, code].
+        const inject = (part: SnippetPart, i: number) => {
+          const enc = 'code' in part ? encodeScriptCode(part.code) : ''
+          return enc ? `injectInlineScript(${JSON.stringify(enc)}, ${nameLiteral}, ${JSON.stringify(`${varName}_${i}`)}); ` : ''
+        }
+        let load = inject(parts[parts.length - 1], parts.length - 1)
+        for (let i = parts.length - 2; i > 0; i -= 2) {
+          const file = parts[i] as { src: string; attrs: Record<string, string> }
+          const src = JSON.stringify(file.src)
+          // \u003c: a pasted "</script>" must not end an inline <script> this code is embedded in
+          const attrs = Object.keys(file.attrs).length ? `, ${JSON.stringify(file.attrs).replace(/</g, '\\u003c')}` : ''
+          load = load
+            ? `loadExternalScript(${src}, ${nameLiteral}, function() { ${load}}${attrs}); `
+            : `loadExternalScript(${src}, ${nameLiteral}${attrs ? ', null' + attrs : ''}); `
+          load = inject(parts[i - 1], i - 1) + load
+        }
+        load = load.trim()
+        const onPage = alreadyOnPageCheck(script.scriptCode)
+        if (onPage) load = `if (${onPage}) { console.log('Already on the page, not loaded again:', ${nameLiteral}); } else { ${load} }`
 
         if (useLazy) {
           return `      // ${script.name} (External, scheduled)
     scheduleTask(function() {
       try {
-        loadExternalScript(${srcLiteral}, ${nameLiteral});
+        ${load}
       } catch(e) {
         console.error('Error scheduling external script ${script.name}:', e);
       }
@@ -221,7 +296,7 @@ const generateScriptLoaders = (
 
         return `      // ${script.name} (External)
     try {
-      loadExternalScript(${srcLiteral}, ${nameLiteral});
+      ${load}
     } catch(e) {
       console.error('Error loading external script ${script.name}:', e);
     }`
@@ -229,33 +304,63 @@ const generateScriptLoaders = (
     }
     
     // Handle inline scripts - decode Base64 and execute
+    const encodedLiteral = JSON.stringify(escaped)
+    const nameLiteral = JSON.stringify(script.name)
+    const cacheLiteral = JSON.stringify(varName)
+    const onPage = alreadyOnPageCheck(script.scriptCode)
+    const inject = onPage
+      ? `if (${onPage}) { console.log('Already on the page, not loaded again:', ${nameLiteral}); } else { injectInlineScript(${encodedLiteral}, ${nameLiteral}, ${cacheLiteral}); }`
+      : `injectInlineScript(${encodedLiteral}, ${nameLiteral}, ${cacheLiteral});`
+
     if (useLazy) {
-      const encodedLiteral = JSON.stringify(escaped)
-      const nameLiteral = JSON.stringify(script.name)
-      const cacheLiteral = JSON.stringify(varName)
       return `      // ${script.name} (scheduled)
     scheduleTask(function() {
       try {
-        injectInlineScript(${encodedLiteral}, ${nameLiteral}, ${cacheLiteral});
+        ${inject}
       } catch(e) {
         console.error('Error scheduling ${script.name}:', e);
       }
     });`
     }
 
-    const encodedLiteral = JSON.stringify(escaped)
-    const nameLiteral = JSON.stringify(script.name)
-    const cacheLiteral = JSON.stringify(varName)
     return `      // ${script.name}
     try {
-      injectInlineScript(${encodedLiteral}, ${nameLiteral}, ${cacheLiteral});
+      ${inject}
     } catch(e) {
       console.error('Error loading ${script.name}:', e);
     }`
   }).join('\n\n')
 }
 
-export const generateBannerHTML = (config: BannerConfig, options?: { showBranding?: boolean }) => {
+/** Short labels for the categories bar. Visitor language picks a row; the
+ *  site owner's language uses their button text instead. */
+const CATEGORY_BAR_COPY: Record<string, {
+  necessary: string
+  preferences: string
+  statistics: string
+  marketing: string
+  selection: string
+  details: string
+}> = {
+  en: { necessary: 'Necessary', preferences: 'Preferences', statistics: 'Statistics', marketing: 'Marketing', selection: 'Allow selection', details: 'Show details' },
+  fr: { necessary: 'Nécessaires', preferences: 'Préférences', statistics: 'Statistiques', marketing: 'Marketing', selection: 'Autoriser la sélection', details: 'Afficher les détails' },
+  es: { necessary: 'Necesarias', preferences: 'Preferencias', statistics: 'Estadísticas', marketing: 'Marketing', selection: 'Permitir selección', details: 'Mostrar detalles' },
+  de: { necessary: 'Notwendig', preferences: 'Präferenzen', statistics: 'Statistiken', marketing: 'Marketing', selection: 'Auswahl erlauben', details: 'Details anzeigen' },
+  pt: { necessary: 'Necessários', preferences: 'Preferências', statistics: 'Estatísticas', marketing: 'Marketing', selection: 'Permitir seleção', details: 'Mostrar detalhes' },
+  ja: { necessary: '必須', preferences: '設定', statistics: '統計', marketing: 'マーケティング', selection: '選択を許可', details: '詳細を表示' },
+  zh: { necessary: '必要', preferences: '偏好', statistics: '统计', marketing: '营销', selection: '允许所选', details: '显示详情' },
+  ko: { necessary: '필수', preferences: '환경설정', statistics: '통계', marketing: '마케팅', selection: '선택 허용', details: '세부정보 보기' },
+  ar: { necessary: 'ضرورية', preferences: 'التفضيلات', statistics: 'الإحصاءات', marketing: 'التسويق', selection: 'السماح بالمحدد', details: 'عرض التفاصيل' },
+  hi: { necessary: 'आवश्यक', preferences: 'प्राथमिकताएँ', statistics: 'आँकड़े', marketing: 'मार्केटिंग', selection: 'चयन की अनुमति दें', details: 'विवरण दिखाएँ' },
+  nl: { necessary: 'Noodzakelijk', preferences: 'Voorkeuren', statistics: 'Statistieken', marketing: 'Marketing', selection: 'Selectie toestaan', details: 'Details tonen' },
+  sv: { necessary: 'Nödvändiga', preferences: 'Inställningar', statistics: 'Statistik', marketing: 'Marknadsföring', selection: 'Tillåt urval', details: 'Visa detaljer' },
+  nb: { necessary: 'Nødvendige', preferences: 'Preferanser', statistics: 'Statistikk', marketing: 'Markedsføring', selection: 'Tillat utvalg', details: 'Vis detaljer' },
+  da: { necessary: 'Nødvendige', preferences: 'Præferencer', statistics: 'Statistik', marketing: 'Marketing', selection: 'Tillad valg', details: 'Vis detaljer' },
+  it: { necessary: 'Necessari', preferences: 'Preferenze', statistics: 'Statistiche', marketing: 'Marketing', selection: 'Consenti selezione', details: 'Mostra dettagli' },
+  fi: { necessary: 'Välttämättömät', preferences: 'Asetukset', statistics: 'Tilastot', marketing: 'Markkinointi', selection: 'Salli valinta', details: 'Näytä tiedot' },
+}
+
+export const generateBannerHTML = (config: BannerConfigWithGeoOverrides, options?: { showBranding?: boolean }) => {
   hardenBannerConfig(config)
 
   // Defensive defaults for optional nested objects (older banners may lack these)
@@ -281,7 +386,7 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
     : ''
 
   const privacyPolicyLink = config.branding?.privacyPolicy?.url
-    ? `<a href="${escapeHtml(config.branding.privacyPolicy.url)}" ${config.branding.privacyPolicy.openInNewTab ? 'target="_blank" rel="noopener noreferrer"' : ''} style="color: ${escapeHtml(config.colors.link)} !important; text-decoration: underline;">${escapeHtml(config.branding.privacyPolicy.text || 'Privacy Policy')}</a>`
+    ? `<a href="${escapeHtml(config.branding.privacyPolicy.url)}" ${config.branding.privacyPolicy.openInNewTab ? 'target="_blank" ' : ''}${(() => { const rel = [isOwnSiteUrl(config.branding.privacyPolicy.url) ? 'nofollow' : '', config.branding.privacyPolicy.openInNewTab ? 'noopener noreferrer' : ''].filter(Boolean).join(' '); return rel ? `rel="${rel}"` : '' })()} style="color: ${escapeHtml(config.colors.link)} !important; text-decoration: underline;">${escapeHtml(config.branding.privacyPolicy.text || 'Privacy Policy')}</a>`
     : ''
 
   // Helper function to calculate border color based on theme
@@ -478,7 +583,10 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
 
   // text-align:left is inline + !important in CSS — host themes (Webflow/Elementor)
   // often set h1–h3 { text-align:center }, which otherwise centers "We use cookies".
-  const logoPos = config.branding.logo.position || 'left'
+  // Logo position only matters when a logo is shown (matches the dashboard preview).
+  // Otherwise a leftover 'center' centers the copy while the buttons stay left.
+  const logoShown = Boolean(config.branding.logo.enabled && config.branding.logo.url)
+  const logoPos = logoShown ? (config.branding.logo.position || 'left') : 'left'
   const copyAlign = logoPos === 'center' ? 'center' : 'left'
 
   const titleHtml = hasTitle
@@ -487,10 +595,35 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
 
   const messageHtml = `<p id="cookie-message" style="margin: 0; font-size: 13.5px; line-height: 1.5; color: ${escapeHtml(config.colors.text)} !important; text-align: ${copyAlign}; white-space: normal; overflow-wrap: break-word; word-wrap: break-word; opacity: 0.92;">${escapeHtml(config.text.message)}${privacyPolicyLink ? ` ${privacyPolicyLink}` : ''}</p>`
 
-  // Bars can stack the actions in a right-hand column (TrustArc-style:
-  // preferences on top, then accept/reject). Older configs lack the field —
-  // default to the classic inline row.
-  const stackedActions = isFullWidthBar && config.layout?.buttonPlacement === 'stacked-right'
+  // Categories and stacked buttons render only when that placement is saved.
+  const buttonPlacement = resolveButtonPlacement(config.position, config.layout?.buttonPlacement)
+  const stackedActions = buttonPlacement === 'stacked-right'
+  const categoriesLayout = buttonPlacement === 'categories'
+  const ownerLang = config.language === 'auto' ? 'en' : (config.language || 'en')
+  const barCopy = CATEGORY_BAR_COPY[ownerLang] || CATEGORY_BAR_COPY.en
+  const genericPrefs = new Set(['Preferences', 'Customize', 'Cookie Settings'])
+  const selectionLabel = config.text.selectionButton?.trim() || barCopy.selection
+  const detailsLabel = genericPrefs.has((config.text.preferencesButton || '').trim())
+    ? barCopy.details
+    : (config.text.preferencesButton || barCopy.details)
+  // Opt-in laws (banner-wide or from the visitor's geo rule) start the optional switches off.
+  // Others match the common declaration bar, where every category begins on. Implied consent
+  // starts them on, since those scripts are already running.
+  const optionalOn = Boolean(config._geoImpliedConsent && !config._geoRequiresOptIn) ||
+    !(config.compliance?.requiresOptIn || config.compliance?.requiresExplicitConsent || config._geoRequiresOptIn)
+
+  const catSwitch = (id: string, labelId: string, label: string, checked: boolean, disabled = false) => {
+    const onColor = escapeHtml(config.colors.button)
+    const offColor = config.theme === 'dark' ? 'rgba(255,255,255,0.28)' : '#d1d5db'
+    return `<label style="display:inline-flex;align-items:center;gap:8px;margin:0;cursor:${disabled ? 'default' : 'pointer'};user-select:none;">
+      <span id="${labelId}" style="font-size:13px;font-weight:600;line-height:1;color:${escapeHtml(config.colors.text)};">${escapeHtml(label)}</span>
+      <span style="position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0;">
+        <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} aria-label="${escapeHtml(label)}" style="opacity:0;width:0;height:0;position:absolute;margin:0;" />
+        <span id="${id}-slider" style="position:absolute;inset:0;background:${checked ? onColor : offColor};border-radius:20px;transition:background-color .2s;"></span>
+        <span id="${id}-thumb" style="position:absolute;height:14px;width:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;transform:translateX(${checked ? 16 : 0}px);pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.18);"></span>
+      </span>
+    </label>`
+  }
 
   const acceptBtnHtml = `<button id="cookie-accept-btn" type="button" style="${btnBase} background-color: ${escapeHtml(config.colors.button)} !important; color: ${escapeHtml(config.colors.buttonText)} !important; border: none;">${escapeHtml(config.text.acceptButton)}</button>`
   const rejectBtnHtml = showReject ? `<button id="cookie-reject-btn" type="button" style="${btnBase} background-color: ${rejectBg}; color: ${rejectFg} !important; border: 1.5px solid ${rejectBorder} !important;">${escapeHtml(config.text.rejectButton)}</button>` : ''
@@ -502,7 +635,18 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
       : `<button id="cookie-preferences-btn" type="button" style="${btnBase} background-color: transparent; color: ${escapeHtml(config.colors.link)} !important; border: none; font-weight: 500; min-height: 40px; padding: 8px 12px;">${escapeHtml(config.text.preferencesButton)}</button>`)
     : ''
 
-  const actionsHtml = stackedActions
+  const catBtn =
+    'display:flex;align-items:center;justify-content:center;width:100%;border-radius:4px;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer;min-height:40px;padding:9px 16px;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;'
+  const catOutline = `${catBtn} background-color: ${escapeHtml(config.colors.background)}; color: ${escapeHtml(config.colors.text)} !important; border: 1.5px solid ${escapeHtml(config.colors.button)} !important;`
+  const catFill = `${catBtn} background-color: ${escapeHtml(config.colors.button)} !important; color: ${escapeHtml(config.colors.buttonText)} !important; border: 1.5px solid ${escapeHtml(config.colors.button)} !important;`
+
+  const actionsHtml = categoriesLayout
+    ? `<div id="cookie-banner-actions" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:0 0 auto;width:auto;min-width:188px;max-width:260px;margin-left:auto;">
+          <button id="cookie-accept-btn" type="button" style="${catFill}">${escapeHtml(config.text.acceptButton)}</button>
+          <button id="cookie-selection-btn" type="button" style="${catOutline}">${escapeHtml(selectionLabel)}</button>
+          ${showReject ? `<button id="cookie-reject-btn" type="button" style="${catOutline}">${escapeHtml(config.text.rejectButton)}</button>` : ''}
+        </div>`
+    : stackedActions
     ? `<div id="cookie-banner-actions" style="display: flex; flex-direction: column; gap: 8px; align-items: stretch; flex-shrink: 0; min-width: 180px; max-width: 240px;">
           ${prefsBtnHtml}
           ${acceptBtnHtml}
@@ -516,7 +660,7 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
 
   const brandingHtml = showBranding
     ? `<div class="cb-powered" style="margin-top: 8px;">
-          <a href="https://cookie-banner.ca/?ref=banner" target="_blank" rel="noopener" style="font-size: 11px; color: ${getSecondaryTextColor()}; text-decoration: none; opacity: 0.65;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.65'">Powered by cookie-banner.ca</a>
+          <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-size: 11px; color: ${getSecondaryTextColor()}; text-decoration: none; opacity: 0.65;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.65'">Powered by cookie-banner.ca</a>
         </div>`
     : ''
 
@@ -578,7 +722,29 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
     </div>`
   }
 
-  const bodyHtml = isFullWidthBar
+  const categoriesBody = `<div class="cb-banner-body cb-banner-body--categories" style="display:flex;align-items:center;justify-content:flex-start;gap:20px 28px;flex-wrap:nowrap;min-width:0;height:auto;text-align:left;">
+      ${logoElement ? `<div class="cb-banner-logo-col" style="display:flex;align-items:center;justify-content:flex-start;flex:0 0 auto;align-self:center;min-width:72px;">${logoElement}</div>` : ''}
+      <div class="cb-banner-copy" style="flex:1 1 280px;min-width:min(100%,220px);max-width:100%;height:auto;text-align:left;">
+        ${titleHtml}
+        ${messageHtml}
+        <div id="cb-cat-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;">
+          ${catSwitch('cb-cat-necessary', 'cb-label-necessary', barCopy.necessary, true, true)}
+          ${catSwitch('cb-cat-preferences', 'cb-label-preferences', barCopy.preferences, optionalOn)}
+          ${catSwitch('cb-cat-statistics', 'cb-label-statistics', barCopy.statistics, optionalOn)}
+          ${catSwitch('cb-cat-marketing', 'cb-label-marketing', barCopy.marketing, optionalOn)}
+          <button id="cookie-preferences-btn" type="button" style="display:inline-flex;align-items:center;gap:4px;background:transparent;border:none;padding:8px 2px;margin:0;cursor:pointer;color:${escapeHtml(config.colors.button)} !important;font-weight:700;font-size:13px;font-family:inherit;line-height:1;min-height:44px;white-space:nowrap;">
+            <span id="cb-details-label">${escapeHtml(detailsLabel)}</span>
+            <span aria-hidden="true">&gt;</span>
+          </button>
+        </div>
+        ${brandingHtml}
+      </div>
+      ${actionsHtml}
+    </div>`
+
+  const bodyHtml = categoriesLayout
+    ? categoriesBody
+    : isFullWidthBar
     ? `<div class="cb-banner-body" style="display: flex; align-items: center; justify-content: flex-start; gap: 16px 24px; flex-wrap: wrap; min-width: 0; height: auto; text-align: left;">
       ${brandBlock({ bar: true })}
       ${actionsHtml}
@@ -595,9 +761,10 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
   // when content exceeds the viewport (see CSS below).
   // height:auto is explicit so host themes (and old flex-basis bugs) cannot
   // stretch the banner to nearly full viewport with a void between copy and buttons.
-  const mainBanner = `<div id="cookie-consent-banner" role="dialog" aria-live="polite" aria-label="Cookie consent" aria-modal="false" data-cb-layout="${isFullWidthBar ? 'bar' : 'card'}" data-cb-logo="${escapeHtml(logoPos)}" style="position: fixed; ${getPositionStyles()} background-color: ${escapeHtml(config.colors.background)} !important; color: ${escapeHtml(config.colors.text)} !important; ${getLayoutStyles()} z-index: 10000; font-family: ${config.fontFamily ? `'${escapeHtml(config.fontFamily)}', ` : ''}-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; ${getAnimationStyles()} display: none; box-sizing: border-box; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden; height: auto; max-height: min(90vh, 100dvh); text-align: left;">
-  <div style="position: relative; padding-right: 36px; box-sizing: border-box; min-width: 0; height: auto; overflow: visible; text-align: left;">
-    <button id="cookie-close-btn" type="button" style="position: absolute; top: -2px; right: -6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 10px; color: ${escapeHtml(config.colors.text)}; font-size: 22px; cursor: pointer; padding: 0; line-height: 1; opacity: 0.55; z-index: 2;" aria-label="Close">&times;</button>
+  const layoutAttr = categoriesLayout ? 'categories' : (isFullWidthBar ? 'bar' : 'card')
+  const mainBanner = `<div id="cookie-consent-banner" role="dialog" aria-live="polite" aria-label="Cookie consent" aria-modal="false" data-cb-layout="${layoutAttr}" data-cb-logo="${escapeHtml(logoPos)}" style="position: fixed; ${getPositionStyles()} background-color: ${escapeHtml(config.colors.background)} !important; color: ${escapeHtml(config.colors.text)} !important; ${getLayoutStyles()} z-index: 10000; font-family: ${config.fontFamily ? `'${escapeHtml(config.fontFamily)}', ` : ''}-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; ${getAnimationStyles()} display: none; box-sizing: border-box; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden; height: auto; max-height: min(90vh, 100dvh); text-align: left;">
+  <div style="position: relative; padding-right: ${categoriesLayout ? '0' : '36px'}; box-sizing: border-box; min-width: 0; height: auto; overflow: visible; text-align: left;">
+    ${categoriesLayout ? '' : `<button id="cookie-close-btn" type="button" style="position: absolute; top: -2px; right: -6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 10px; color: ${escapeHtml(config.colors.text)}; font-size: 22px; cursor: pointer; padding: 0; line-height: 1; opacity: 0.55; z-index: 2;" aria-label="Close">&times;</button>`}
     ${bodyHtml}
   </div>
 </div>`
@@ -605,7 +772,7 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
   // Preferences modal HTML
   // Generate modal whenever something can open it: the in-banner preferences button,
   // or any enabled footer link (inline link, floating button, or both — all call window.showCookiePreferences()).
-  const needsPreferencesModal = config.behavior.showPreferences || config.branding.footerLink.enabled
+  const needsPreferencesModal = config.behavior.showPreferences || config.branding.footerLink.enabled || categoriesLayout
   const tcfEnabled = config.integrations?.tcf?.enabled === true
 
   // TCF purpose toggle HTML helper
@@ -820,15 +987,17 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
       ${showBranding ? `<!-- Powered by -->
       <div style="text-align: center;">
         <p style="font-size: 11px; color: ${secondaryTextColor}; margin: 0;">
-          Powered by <a href="https://cookie-banner.ca/" target="_blank" rel="noopener noreferrer" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
+          Powered by <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener noreferrer" style="font-weight: 600; color: ${config.colors.link}; text-decoration: none;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">cookie-banner.ca</a>
         </p>
       </div>` : ''}
     </div>
   </div>
 </div>` : ''
 
-  // Floating button HTML (separate from main banner)
-  const floatingButton = config.branding.footerLink.enabled && ((config as any).branding.footerLink.style === 'floating' || (config as any).branding.footerLink.style === 'both') ? `
+  // Floating button HTML (separate from main banner). Inline + autoPlace also renders it,
+  // hidden, as the fallback when the script can't place a link in the site footer.
+  const inlineAutoPlace = isInlineAutoPlace(config)
+  const floatingButton = config.branding.footerLink.enabled && ((config as any).branding.footerLink.style === 'floating' || (config as any).branding.footerLink.style === 'both' || inlineAutoPlace) ? `
 
 <!-- Floating Cookie Settings Button (separate from banner) -->
 <div id="cookie-settings-float" style="
@@ -836,13 +1005,11 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
   ${config.branding.footerLink.floatingPosition === 'bottom-right' ? 'bottom: 16px; right: 16px;' : 'bottom: 16px; left: 16px;'}
   z-index: 999998;
   ${generateFloatingButtonStyles(config)}
+  ${inlineAutoPlace ? 'display: none !important; /* fallback only: shown if no footer link */' : ''}
   cursor: pointer;
   pointer-events: auto;
-  font-family: inherit;
-  transition: all 0.2s ease;
-  opacity: 0.9;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+">
   ${generateFloatingButtonContent(config)}
 </div>` : ''
 
@@ -855,14 +1022,15 @@ export const generateBannerHTML = (config: BannerConfig, options?: { showBrandin
 ${generateInlineFooterLinkHTML(config.branding.footerLink, config)}
 -->` : ''
 
-  // Persistent backlink — always visible in DOM for SEO, not inside display:none elements
+  // Attribution link, always visible (not inside display:none elements).
+  // rel="nofollow": Google treats followed links spread across many sites by a widget as link spam.
   // Position opposite to the floating button to avoid overlap
   const floatingButtonRendered = config.branding.footerLink.enabled && ((config as any).branding.footerLink.style === 'floating' || (config as any).branding.footerLink.style === 'both')
   const floatingIsLeft = floatingButtonRendered && config.branding?.footerLink?.floatingPosition === 'bottom-left'
   const backlinkPosition = floatingIsLeft ? 'right: 0;' : 'left: 0;'
   const persistentBacklink = showBranding ? `
 <div id="cookie-banner-attribution" style="position: fixed; bottom: env(safe-area-inset-bottom, 0px); ${backlinkPosition} z-index: 9999; pointer-events: auto; padding: 2px 8px;">
-  <a href="https://cookie-banner.ca/?ref=banner" target="_blank" rel="noopener" style="font-size: 10px; color: rgba(128,128,128,0.5); text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onmouseover="this.style.color='rgba(128,128,128,0.8)'" onmouseout="this.style.color='rgba(128,128,128,0.5)'">Cookie consent by cookie-banner.ca</a>
+  <a href="https://www.cookie-banner.ca/?ref=banner" target="_blank" rel="nofollow noopener" style="font-size: 10px; color: rgba(128,128,128,0.5); text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onmouseover="this.style.color='rgba(128,128,128,0.8)'" onmouseout="this.style.color='rgba(128,128,128,0.5)'">Cookie consent by cookie-banner.ca</a>
 </div>` : ''
 
   // Return all components separately
@@ -899,8 +1067,13 @@ export const generateBannerCSS = (config: BannerConfig) => {
 }
 
 #cookie-settings-float:hover {
-  opacity: 1 !important;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.1) !important;
+}
+
+#cookie-settings-float:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 #cookie-consent-banner {
@@ -972,6 +1145,38 @@ export const generateBannerCSS = (config: BannerConfig) => {
   float: none !important;
 }
 
+/* Host themes style headings and buttons globally (e.g. h3 { font-family: proxima-nova },
+   button { text-transform: uppercase }). Keep the banner's own font and casing. */
+#cookie-consent-banner h1,
+#cookie-consent-banner h2,
+#cookie-consent-banner h3,
+#cookie-consent-banner p,
+#cookie-consent-banner button,
+#cookie-preferences-modal h1,
+#cookie-preferences-modal h2,
+#cookie-preferences-modal h3,
+#cookie-preferences-modal h4,
+#cookie-preferences-modal p,
+#cookie-preferences-modal label,
+#cookie-preferences-modal button {
+  font-family: inherit !important;
+  text-transform: none !important;
+}
+
+/* Beat theme-wide rules like div { text-align:center } or button { letter-spacing:.1em }.
+   No !important, so the modal's own inline styles still win. */
+#cookie-preferences-modal :where(div, h1, h2, h3, h4, p, label, span) {
+  text-align: left;
+  letter-spacing: normal;
+}
+#cookie-preferences-modal button {
+  letter-spacing: normal;
+}
+
+#cookie-preferences-modal {
+  font-family: ${config.fontFamily ? `'${escapeHtml(config.fontFamily)}', ` : ''}-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+}
+
 #cookie-consent-banner[data-cb-logo="center"],
 #cookie-consent-banner[data-cb-logo="center"] .cb-banner-body,
 #cookie-consent-banner[data-cb-logo="center"] .cb-banner-brand,
@@ -1033,6 +1238,43 @@ export const generateBannerCSS = (config: BannerConfig) => {
 
 #cookie-consent-banner[data-cb-layout="bar"] #cookie-banner-actions {
   margin-left: auto;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] .cb-banner-body--categories {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] .cb-banner-logo-col,
+#cookie-consent-banner[data-cb-layout="categories"] .cb-banner-logo {
+  align-self: center !important;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 188px !important;
+  max-width: 260px !important;
+  margin-left: auto !important;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions button {
+  white-space: normal !important;
+  text-align: center !important;
+  min-height: 40px !important;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] #cb-cat-row {
+  flex-wrap: wrap !important;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] #cookie-preferences-btn {
+  text-decoration: none;
+}
+
+#cookie-consent-banner[data-cb-layout="categories"] #cookie-preferences-btn:hover {
+  text-decoration: none;
+  opacity: 0.8;
 }
 
 @keyframes cookieFadeIn {
@@ -1316,6 +1558,52 @@ input:checked + span:before {
     font-size: 14px !important;
   }
 
+  #cookie-consent-banner[data-cb-layout="categories"] > div {
+    padding-right: 0 !important;
+  }
+
+  /* Tablet: copy and switches on top, three equal actions in one row */
+  #cookie-consent-banner[data-cb-layout="categories"] .cb-banner-logo-col,
+  #cookie-consent-banner[data-cb-layout="categories"] .cb-banner-logo {
+    align-self: flex-start !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    border-radius: 4px !important;
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cb-cat-row label,
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-preferences-btn {
+    min-height: 44px !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-preferences-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 8px 2px !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 13px !important;
+  }
+
   #cookie-consent-banner .cb-banner-copy #cookie-message {
     margin-bottom: 0 !important;
   }
@@ -1340,6 +1628,24 @@ input:checked + span:before {
   #cookie-consent-banner #cookie-preferences-btn {
     flex: none !important;
     width: 100% !important;
+  }
+
+  /* Phone: stack the three actions. Keep Show details beside the switches. */
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions {
+    flex-direction: column !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-banner-actions button {
+    width: 100% !important;
+    flex: none !important;
+    min-height: 48px !important;
+  }
+
+  #cookie-consent-banner[data-cb-layout="categories"] #cookie-preferences-btn {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    padding: 8px 2px !important;
   }
 }
 
@@ -1493,18 +1799,21 @@ function initGA4Default() {
   function gtag(){dataLayer.push(arguments);}
   window.gtag = window.gtag || gtag;
 
-  gtag('consent', 'default', {
-    'analytics_storage': 'denied',
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'wait_for_update': 500
-  });
+  // Consent default is already set by the consent init block; only fall back if it didn't run
+  if (!window.__cbConsentDefault) {
+    gtag('consent', 'default', {
+      'analytics_storage': 'denied',
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'wait_for_update': 500
+    });
+  }
 
   gtag('js', new Date());
 }
 
-function initGA4() {
+function initGA4(granted) {
   if (!GA_MEASUREMENT_ID) return;
   
   if (!window.gtag) {
@@ -1526,6 +1835,11 @@ function initGA4() {
     document.head.appendChild(gaScript);
   }
 
+  // Each config sends a page_view. Send one per page (also across banner re-injection), plus one
+  // more only when analytics is first granted on this page, as before.
+  var gaState = granted ? 'granted' : 'initial';
+  if (window.__cbGa4Configured === 'granted' || window.__cbGa4Configured === gaState) return;
+  window.__cbGa4Configured = gaState;
   try {
     gtag('config', GA_MEASUREMENT_ID, {
       ${config.integrations.googleAnalytics.anonymizeIp ? "'anonymize_ip': true," : ''}
@@ -1596,26 +1910,40 @@ function trackConsentEvent(action, consentCategories) {
   const userRejectedIconJs = config.branding?.footerLink?.icons?.rejected
   const acceptedIconUrl = userAcceptedIconJs || generateCookieIconSvg(COOKIE_ICON_PATH, jsIconColor)
   const rejectedIconUrl = userRejectedIconJs || generateCookieIconSvg(COOKIE_OFF_ICON_PATH, jsIconColor)
-  const iconStyle = 'width: 20px; height: 20px; display: inline-flex;'
+  const floatIconSize = getFloatingButtonStyle(config).iconSize
+  const iconStyle = `width: ${floatIconSize}px; height: ${floatIconSize}px; display: block; flex-shrink: 0; margin: 0;`
   const acceptedIconMarkup = `<img src="${escapeHtml(acceptedIconUrl)}" alt="" style="${iconStyle}" />`
   const effectiveRejectedIconUrl = rejectedIconUrl || acceptedIconUrl
   const rejectedIconMarkup = `<img src="${escapeHtml(effectiveRejectedIconUrl)}" alt="" style="${iconStyle}" />`
 
   const cookieAcceptedIconSerialized = JSON.stringify(acceptedIconMarkup)
   const cookieRejectedIconSerialized = JSON.stringify(rejectedIconMarkup)
+  const cookieDomain = serializeCookieDomainConfig(config.behavior)
+  // The owner's text is English unless their language is one of the other built-in languages; then
+  // English visitors (e.g. via a geo rule) get the built-in English copy, like every other language does.
+  // An unknown stored language falls back to this row, so it keeps the owner's text.
+  const ownerLanguage = config.language as string | undefined
+  const ownerTextIsEnglish = !ownerLanguage || ownerLanguage === 'en' || !Object.prototype.hasOwnProperty.call(translations, ownerLanguage)
+  const enText = (own: string | undefined, fallback: string) => JSON.stringify(ownerTextIsEnglish ? own : fallback)
 
   return `(function() {
 'use strict';
 
 var COOKIE_NAME = 'cookie_consent';
 var COOKIE_EXPIRY = ${Number(config.behavior.cookieExpiry) || 182};
+// Bumping consentVersion makes every visitor choose again: older saved choices are discarded.
+var CONSENT_VERSION = ${Number(config.behavior?.consentVersion) || 0};
+${cookieDomainRuntimeJs(cookieDomain.mode, cookieDomain.custom)}
 var USE_LAZY_LOADER = ${useLazyLoader};
 var USE_IDLE_CALLBACK = ${useIdleCallback};
 var GEO_REQUIRES_OPT_IN = ${Boolean(config._geoRequiresOptIn)};
+var GEO_IMPLIED_CONSENT = ${Boolean(config._geoImpliedConsent && !config._geoRequiresOptIn)};
 var GPC_ENABLED = ${Boolean(config.behavior?.gpc?.enabled ?? true)};
 // Detect GPC via client-side DOM property OR server-side Sec-GPC header (defense-in-depth per W3C spec)
 var GPC_ACTIVE = GPC_ENABLED && (!!navigator.globalPrivacyControl || !!window.__cbServerGpc);
 window.__cbGpcActive = GPC_ACTIVE;
+// What implied consent (e.g. Canada outside Quebec) grants before a choice. GPC keeps marketing off.
+function impliedConsent() { return { essential: true, functionality: true, analytics: true, marketing: !GPC_ACTIVE }; }
 
 ${ga4Integration}
 
@@ -1698,6 +2026,8 @@ function getTcfConsent() {
 }
 
 function saveTcfConsent(purposes, vendors) {
+  // GPC opts out of marketing, so the TC record must not grant the advertising purposes either
+  if (GPC_ACTIVE) { purposes[2] = false; purposes[3] = false; purposes[4] = false; }
   var now = Date.now();
   var record = {
     purposes: purposes,
@@ -1725,19 +2055,7 @@ function saveTcfConsent(purposes, vendors) {
   tcfData.purpose.legitimateInterests = purposeLI;
   tcfData.vendor = { consents: vendors || {}, legitimateInterests: {} };
 
-  // Map TCF purposes to Google Consent Mode signals
-  var analyticsGranted = !!purposes[7] || !!purposes[8] || !!purposes[9];
-  var adGranted = !!purposes[2] || !!purposes[3] || !!purposes[4];
-  var personalizationGranted = !!purposes[3] || !!purposes[4] || !!purposes[5] || !!purposes[6];
-
-  if (typeof gtag !== 'undefined') {
-    gtag('consent', 'update', {
-      'analytics_storage': analyticsGranted ? 'granted' : 'denied',
-      'ad_storage': adGranted ? 'granted' : 'denied',
-      'ad_user_data': adGranted ? 'granted' : 'denied',
-      'ad_personalization': personalizationGranted ? 'granted' : 'denied'
-    });
-  }
+  // Google Consent Mode is sent by loadScripts(consent), the same mapping a returning visitor gets.
 
   // Notify all TCF listeners
   tcfNotifyListeners('useractioncomplete');
@@ -1777,22 +2095,51 @@ function scheduleTask(fn) {
   }
 }
 
-function loadExternalScript(src, name) {
-  if (injectedExternalScripts[src]) {
+// externalScriptState[src] is 'loading' until the file has run, then 'loaded'. Callbacks wait for
+// 'loaded', so init code never runs before its library, even when two snippets share a URL.
+// Own keys rather than injectedExternalScripts: an older banner.js on the same page sets that to
+// true before the file has loaded, so it can't say whether it's safe to run init code yet.
+var externalScriptState = window.__cookieBannerExternalState || (window.__cookieBannerExternalState = {});
+var externalScriptWaiters = window.__cookieBannerExternalWaiters || (window.__cookieBannerExternalWaiters = {});
+
+// attrs: the pasted tag's other attributes (data-*, type="module", integrity, …).
+function loadExternalScript(src, name, onLoaded, attrs) {
+  if (externalScriptState[src] === 'loaded') {
+    if (onLoaded) onLoaded();
+    return;
+  }
+  if (onLoaded) (externalScriptWaiters[src] = externalScriptWaiters[src] || []).push(onLoaded);
+  if (externalScriptState[src] === 'loading') {
     return;
   }
 
   var scriptEl = document.createElement('script');
+  if (attrs) {
+    for (var key in attrs) {
+      // Never src or on* handlers: those would replace the tracking below.
+      if (!Object.prototype.hasOwnProperty.call(attrs, key) || key === 'src' || key.toLowerCase().indexOf('on') === 0) continue;
+      try { scriptEl.setAttribute(key, attrs[key]); } catch (e) {}
+    }
+  }
   scriptEl.async = true;
   scriptEl.src = src;
   scriptEl.setAttribute('data-cookie-banner-src', src);
   scriptEl.onload = function() {
+    externalScriptState[src] = 'loaded';
     injectedExternalScripts[src] = true;
+    var waiting = externalScriptWaiters[src] || [];
+    delete externalScriptWaiters[src];
+    for (var i = 0; i < waiting.length; i++) {
+      try { waiting[i](); } catch (e) { console.error('Error running code after', name, e); }
+    }
   };
   scriptEl.onerror = function(error) {
     delete injectedExternalScripts[src];
+    delete externalScriptState[src];
+    delete externalScriptWaiters[src];
     console.error('Error loading external script:', name, error);
   };
+  externalScriptState[src] = 'loading';
   injectedExternalScripts[src] = true;
   document.head.appendChild(scriptEl);
   console.log('Loading external script:', name);
@@ -1804,11 +2151,23 @@ function injectInlineScript(encoded, name, cacheKey) {
   }
 
   try {
+    var dl = window.dataLayer;
     var scriptEl = document.createElement('script');
     scriptEl.setAttribute('data-cookie-banner-inline', cacheKey);
     scriptEl.textContent = atob(encoded);
     document.head.appendChild(scriptEl);
     injectedScripts[cacheKey] = true;
+    // Old pasted GA/GTM snippets end in "dataLayer = []", which wipes queued consent and GTM
+    // events and cuts GTM off the page. Keep the original array; carry over what the snippet queued.
+    if (Array.isArray(dl) && window.dataLayer !== dl) {
+      var fresh = window.dataLayer;
+      window.dataLayer = dl;
+      if (Array.isArray(fresh)) {
+        for (var i = 0; i < fresh.length; i++) {
+          if (dl.indexOf(fresh[i]) === -1) dl.push(fresh[i]);
+        }
+      }
+    }
     console.log('Loaded script:', name);
   } catch (error) {
     console.error('Error injecting inline script', name, error);
@@ -1818,12 +2177,12 @@ function injectInlineScript(encoded, name, cacheKey) {
 // Language translations
 var TRANSLATIONS = {
   en: {
-    title: ${JSON.stringify(config.text.title)},
-    message: ${JSON.stringify(config.text.message)},
-    acceptButton: ${JSON.stringify(config.text.acceptButton)},
-    rejectButton: ${JSON.stringify(config.text.rejectButton)},
-    preferencesButton: ${JSON.stringify(config.text.preferencesButton)},
-    footerLink: ${JSON.stringify(config.branding.footerLink.text)},
+    title: ${enText(config.text.title, translations.en.title)},
+    message: ${enText(config.text.message, translations.en.message)},
+    acceptButton: ${enText(config.text.acceptButton, translations.en.acceptButton)},
+    rejectButton: ${enText(config.text.rejectButton, translations.en.rejectButton)},
+    preferencesButton: ${enText(config.text.preferencesButton, translations.en.preferencesButton)},
+    footerLink: ${enText(config.branding.footerLink.text, translations.en.footerLink)},
     preferencesTitle: "Privacy Center",
     preferencesDescription: "By clicking 'Accept', you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts.",
     acceptAll: "Accept All",
@@ -1842,7 +2201,7 @@ var TRANSLATIONS = {
     saveButton: "Save",
     cancelButton: "Cancel",
     cookieSettings: "Cookie Settings",
-    privacyPolicy: ${JSON.stringify(config.branding.privacyPolicy.text || 'Privacy Policy')}
+    privacyPolicy: ${enText(config.branding.privacyPolicy.text || 'Privacy Policy', translations.en.privacyPolicy)}
   },
   fr: {
     title: ${config.language === 'fr' ? JSON.stringify(config.text.title) : '"Nous utilisons des cookies"'},
@@ -2251,8 +2610,24 @@ var TRANSLATIONS = {
   }
 };
 
+var CATEGORY_SHORT = ${JSON.stringify(CATEGORY_BAR_COPY)};
+var CATEGORY_OWNER_LANG = ${JSON.stringify(config.language === 'auto' ? 'en' : (config.language || 'en'))};
+var CATEGORY_OWNER_DETAILS = ${JSON.stringify((() => {
+  const lang = config.language === 'auto' ? 'en' : (config.language || 'en')
+  const copy = CATEGORY_BAR_COPY[lang] || CATEGORY_BAR_COPY.en
+  const generic = new Set(['Preferences', 'Customize', 'Cookie Settings'])
+  return generic.has((config.text.preferencesButton || '').trim())
+    ? copy.details
+    : (config.text.preferencesButton || copy.details)
+})())};
+var CATEGORY_OWNER_SELECTION = ${JSON.stringify((() => {
+  const lang = config.language === 'auto' ? 'en' : (config.language || 'en')
+  const copy = CATEGORY_BAR_COPY[lang] || CATEGORY_BAR_COPY.en
+  return config.text.selectionButton?.trim() || copy.selection
+})())};
+
 function detectLanguage() {
-  ${config.language === 'auto' ? `
+  ${(config._geoLanguage || config.language) === 'auto' ? `
   var htmlLang = (document.documentElement.lang || '').toLowerCase();
   var browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
   var lang = htmlLang || browserLang;
@@ -2273,7 +2648,7 @@ function detectLanguage() {
   if (lang.startsWith('fi')) return 'fi';
   return 'en';
   ` : `
-  return ${JSON.stringify(config.language)};
+  return ${JSON.stringify(config._geoLanguage || config.language)};
   `}
 }
 
@@ -2287,6 +2662,12 @@ function applyTranslations() {
     container.dir = (lang === 'ar') ? 'rtl' : 'ltr';
     if (lang === 'ar') container.style.textAlign = 'right';
   }
+
+  // Declare the shown language so screen readers read a French banner on an English page as French.
+  ['cookie-consent-banner', 'cookie-preferences-modal'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.lang = lang;
+  });
 
   // Helper to set text by ID without destroying child HTML
   function setText(id, text) {
@@ -2327,7 +2708,17 @@ function applyTranslations() {
   }
   setText('cookie-accept-btn', trans.acceptButton);
   setText('cookie-reject-btn', trans.rejectButton);
-  setText('cookie-preferences-btn', trans.preferencesButton);
+  if (document.getElementById('cb-details-label')) {
+    var shortLabels = CATEGORY_SHORT[lang] || CATEGORY_SHORT.en;
+    setText('cb-label-necessary', shortLabels.necessary);
+    setText('cb-label-preferences', shortLabels.preferences);
+    setText('cb-label-statistics', shortLabels.statistics);
+    setText('cb-label-marketing', shortLabels.marketing);
+    setText('cb-details-label', lang === CATEGORY_OWNER_LANG ? CATEGORY_OWNER_DETAILS : shortLabels.details);
+    setText('cookie-selection-btn', lang === CATEGORY_OWNER_LANG ? CATEGORY_OWNER_SELECTION : shortLabels.selection);
+  } else {
+    setText('cookie-preferences-btn', trans.preferencesButton);
+  }
 
   // Floating button - only update the text span, not the whole element (preserves icon)
   var floatBtn = document.getElementById('cookie-settings-float');
@@ -2364,6 +2755,101 @@ window.showCookiePreferences = function() {
 };
 ` : ''}
 
+// Any link to #cookie-settings (or element with data-cookie-settings) opens preferences.
+// Lets site owners add "Cookie Settings" from a CMS menu with no code.
+document.addEventListener('click', function(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var trigger = t.closest('a[href*="#cookie-settings"], [data-cookie-settings]');
+  if (!trigger) return;
+  // Only same-page links: /cookies#cookie-settings on another page should still navigate.
+  if (trigger.tagName === 'A' && trigger.getAttribute('href') !== '#cookie-settings') {
+    try {
+      var u = new URL(trigger.href, location.href);
+      if (u.hash !== '#cookie-settings' || u.origin !== location.origin || u.pathname !== location.pathname) return;
+    } catch (err) { return; }
+  }
+  if (!document.getElementById('cookie-preferences-modal')) return;
+  e.preventDefault();
+  showPreferencesModal();
+}, true);
+
+${isInlineAutoPlace(config) ? `
+// Inline + autoPlace: put a Cookie Settings link in the site footer ourselves.
+// No usable footer (or a JS framework that would wipe our node) -> floating button.
+var cbInlineState = 'pending'; // 'placed' | 'fallback'
+var cbInlineWrap = null;
+var CB_SETTINGS_TEXT = ${JSON.stringify(config.branding.footerLink.text || '')};
+
+function cbHasSettingsLink() {
+  var els = document.querySelectorAll('a[href$="#cookie-settings"], [data-cookie-settings], .cookie-settings-link, .cookie-settings-btn, [onclick*="showCookiePreferences"]');
+  for (var i = 0; i < els.length; i++) {
+    if (els[i].getClientRects().length) return true; // ignore copies in hidden menus/templates
+  }
+  return false;
+}
+function cbIsFrameworkSite() {
+  return !!(window.__NEXT_DATA__ || window.__NUXT__ || document.getElementById('__next') || document.getElementById('__nuxt') ||
+    document.querySelector('[data-reactroot], [ng-version], [data-v-app]'));
+}
+function cbFindFooter() {
+  var preferred = document.querySelectorAll('body > footer, [role="contentinfo"]');
+  var list = preferred.length ? preferred : document.querySelectorAll('footer');
+  for (var i = list.length - 1; i >= 0; i--) {
+    var f = list[i];
+    if (f.closest('article, aside, blockquote, #cookie-consent-banner, #cookie-preferences-modal')) continue;
+    if (!f.getClientRects().length) continue;
+    return f;
+  }
+  return null;
+}
+function cbSetPlaced() {
+  var was = cbInlineState;
+  cbInlineState = 'placed';
+  if (was === 'fallback') hideFloatingButton();
+}
+function cbPlaceInlineLink() {
+  // Site builders (Wix, Shopify, Webflow...) can rebuild the footer and drop our link.
+  if (cbInlineState === 'placed' && cbInlineWrap && !cbInlineWrap.isConnected) {
+    cbInlineWrap = null;
+    cbInlineState = 'pending';
+  }
+  if (cbInlineState === 'placed') return;
+  if (cbHasSettingsLink()) { cbSetPlaced(); return; }
+  var footer = cbIsFrameworkSite() ? null : cbFindFooter();
+  if (footer) {
+    var lang = detectLanguage();
+    var trans = TRANSLATIONS[lang] || TRANSLATIONS.en;
+    var wrap = document.createElement('div');
+    wrap.id = 'cb-inline-settings';
+    wrap.style.cssText = 'text-align:center;padding:12px 0;font-size:13px;line-height:1.4;';
+    var a = document.createElement('a');
+    a.href = '#cookie-settings';
+    a.className = 'cookie-settings-link';
+    a.textContent = (lang === 'en' && CB_SETTINGS_TEXT) ? CB_SETTINGS_TEXT : (trans.footerLink || CB_SETTINGS_TEXT || 'Cookie Settings');
+    a.style.cssText = 'color:inherit;text-decoration:underline;cursor:pointer;';
+    wrap.appendChild(a);
+    footer.appendChild(wrap);
+    cbInlineWrap = wrap;
+    cbSetPlaced();
+    return;
+  }
+  cbInlineState = 'fallback';
+  // Show whenever the banner isn't open (covers consent given and dismiss-on-scroll).
+  var banner = document.getElementById('cookie-consent-banner');
+  if (!banner || banner.style.display === 'none') showFloatingButton();
+}
+// After load so server-rendered markup has settled; re-check for late or rebuilt footers.
+function cbScheduleInlineLink() {
+  setTimeout(cbPlaceInlineLink, 0);
+  setTimeout(cbPlaceInlineLink, 1500);
+  setTimeout(cbPlaceInlineLink, 4000);
+}
+if (document.readyState === 'complete') cbScheduleInlineLink();
+else window.addEventListener('load', cbScheduleInlineLink);
+` : ''}
+
 ${config.branding.footerLink.enabled && ((config as any).branding.footerLink.style === 'inline' || (config as any).branding.footerLink.style === 'both') ? `
 // Initialize floating button icon on page load
 document.addEventListener('DOMContentLoaded', function() {
@@ -2374,23 +2860,15 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 ` : ''}
 
-function getCookie(name) {
-  var match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-  return match ? decodeURIComponent(match[2]) : null;
-}
-
-function setCookie(name, value, days) {
-  var expires = new Date();
-  expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
-  var secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax' + secure;
-}
-
 function getConsent() {
   var cookie = getCookie(COOKIE_NAME);
   if (cookie) {
     try {
       var parsed = JSON.parse(cookie);
+      if (CONSENT_VERSION && (!parsed || parsed._v !== CONSENT_VERSION)) {
+        setCookie(COOKIE_NAME, '', -1);
+        return null;
+      }
       // TCF: also load euconsent-v2 data and populate __tcfapi
       if (TCF_ENABLED && typeof loadTcfConsentOnPageLoad === 'function') {
         loadTcfConsentOnPageLoad();
@@ -2415,14 +2893,70 @@ function dispatchConsentUpdate(consent) {
   } catch(e) {}
 }
 
+${config.behavior?.cookieCleanup ? (() => {
+  const { map, protectedNames } = buildCookieCleanupMap(config)
+  return `
+// Remove declined categories' first-party cookies (incl. ones set before the banner was installed).
+// A cookie is only removed if no accepted category also claims it. Best effort: HttpOnly cookies
+// can't be seen by JS, and tags hardcoded in the site can set cookies again.
+var CB_CLEANUP = ${JSON.stringify(map)};
+var CB_PROTECTED = ${JSON.stringify(protectedNames)};
+function cbCookieMatch(name, pat) {
+  return pat.charAt(pat.length - 1) === '*' ? name.indexOf(pat.slice(0, -1)) === 0 : name === pat;
+}
+function cbMatchesAny(name, list) {
+  for (var i = 0; i < list.length; i++) if (cbCookieMatch(name, list[i])) return true;
+  return false;
+}
+function cbExpireCookie(name) {
+  var past = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0' + (location.protocol === 'https:' ? '; Secure' : '');
+  var labels = location.hostname.split('.');
+  var domains = [''];
+  for (var i = 0; i < labels.length - 1; i++) {
+    var d = labels.slice(i).join('.');
+    domains.push('; domain=' + d, '; domain=.' + d);
+  }
+  var paths = ['/'];
+  var segs = location.pathname.split('/'), acc = '';
+  for (var j = 1; j < segs.length && j < 6; j++) { if (!segs[j]) continue; acc += '/' + segs[j]; paths.push(acc); }
+  for (var a = 0; a < domains.length; a++)
+    for (var b = 0; b < paths.length; b++)
+      document.cookie = name + past + '; path=' + paths[b] + domains[a];
+}
+function cbCleanupDeclinedCookies(consent) {
+  if (!consent) return;
+  var declined = [], accepted = [];
+  var cats = { functionality: consent.functionality, analytics: consent.analytics, marketing: consent.marketing };
+  for (var k in cats) {
+    // Only an explicit "no" counts; missing fields (old/partial cookies) are left alone.
+    var target = cats[k] === false ? declined : (cats[k] === true ? accepted : null);
+    if (!target) continue;
+    var pats = CB_CLEANUP[k] || [];
+    for (var p = 0; p < pats.length; p++) target.push(pats[p]);
+  }
+  if (!declined.length) return;
+  var jar = document.cookie ? document.cookie.split(';') : [];
+  var removed = [];
+  for (var i = 0; i < jar.length; i++) {
+    var name = jar[i].split('=')[0].trim();
+    if (!name || cbMatchesAny(name, CB_PROTECTED)) continue;
+    if (cbMatchesAny(name, declined) && !cbMatchesAny(name, accepted)) { cbExpireCookie(name); removed.push(name); }
+  }
+  if (removed.length) console.log('[CookieBanner] Removed declined cookies:', removed.join(', '));
+}
+`
+})() : ''}
 function saveConsent(consent, tcfPurposes) {
+  var withdrew = (CB_RAN.functionality && !consent.functionality) || (CB_RAN.analytics && !consent.analytics) || (CB_RAN.marketing && !consent.marketing);
+  if (CONSENT_VERSION) consent._v = CONSENT_VERSION;
   setCookie(COOKIE_NAME, JSON.stringify(consent), COOKIE_EXPIRY);
   dispatchConsentUpdate(consent);
   loadScripts(consent);
+  ${config.behavior?.cookieCleanup ? 'cbCleanupDeclinedCookies(consent);' : ''}
   showFloatingButton();
   updateFloatingButtonIcon(consent);
   if (consent.analytics) {
-    initGA4();
+    initGA4(true);
   }
 
   // TCF: save purpose consents to euconsent-v2 cookie and fire __tcfapi events
@@ -2436,6 +2970,9 @@ function saveConsent(consent, tcfPurposes) {
       try { cb(consent); } catch(e) {}
     });
   }
+
+  // Delay so the consent-log beacon (sent after an async hash) leaves before the page unloads
+  if (withdrew) setTimeout(function() { location.reload(); }, 500);
 }
 
 // Toggle switches and consent loading - must be in outer scope
@@ -2445,21 +2982,26 @@ function setupToggleSwitches() {
   var inactiveColor = ${JSON.stringify(config.theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#9ca3af')};
 
   var toggles = [
-    { input: 'cookie-func-toggle-modal', slider: 'cookie-func-toggle-slider', thumb: 'cookie-func-toggle-thumb' },
-    { input: 'cookie-performance-toggle-modal', slider: 'cookie-performance-toggle-slider', thumb: 'cookie-performance-toggle-thumb' },
-    { input: 'cookie-targeting-toggle-modal', slider: 'cookie-targeting-toggle-slider', thumb: 'cookie-targeting-toggle-thumb' },
-    { input: 'cookie-social-toggle-modal', slider: 'cookie-social-toggle-slider', thumb: 'cookie-social-toggle-thumb' }
+    { input: 'cookie-func-toggle-modal', slider: 'cookie-func-toggle-slider', thumb: 'cookie-func-toggle-thumb', travel: 20 },
+    { input: 'cookie-performance-toggle-modal', slider: 'cookie-performance-toggle-slider', thumb: 'cookie-performance-toggle-thumb', travel: 20 },
+    { input: 'cookie-targeting-toggle-modal', slider: 'cookie-targeting-toggle-slider', thumb: 'cookie-targeting-toggle-thumb', travel: 20 },
+    { input: 'cookie-social-toggle-modal', slider: 'cookie-social-toggle-slider', thumb: 'cookie-social-toggle-thumb', travel: 20 },
+    { input: 'cb-cat-necessary', slider: 'cb-cat-necessary-slider', thumb: 'cb-cat-necessary-thumb', travel: 16 },
+    { input: 'cb-cat-preferences', slider: 'cb-cat-preferences-slider', thumb: 'cb-cat-preferences-thumb', travel: 16 },
+    { input: 'cb-cat-statistics', slider: 'cb-cat-statistics-slider', thumb: 'cb-cat-statistics-thumb', travel: 16 },
+    { input: 'cb-cat-marketing', slider: 'cb-cat-marketing-slider', thumb: 'cb-cat-marketing-thumb', travel: 16 }
   ];
 
   toggles.forEach(function(toggle) {
     var input = document.getElementById(toggle.input);
     var slider = document.getElementById(toggle.slider);
     var thumb = document.getElementById(toggle.thumb);
+    var travel = toggle.travel || 20;
 
     if (input && slider && thumb) {
       if (input.checked) {
         slider.style.backgroundColor = buttonColor;
-        thumb.style.transform = 'translateX(20px)';
+        thumb.style.transform = 'translateX(' + travel + 'px)';
       } else {
         slider.style.backgroundColor = inactiveColor;
         thumb.style.transform = 'translateX(0)';
@@ -2467,19 +3009,66 @@ function setupToggleSwitches() {
 
       if (!input.dataset.listenerAttached) {
         input.addEventListener('change', function() {
-          if (this.checked) {
-            slider.style.backgroundColor = buttonColor;
-            thumb.style.transform = 'translateX(20px)';
-          } else {
-            slider.style.backgroundColor = inactiveColor;
-            thumb.style.transform = 'translateX(0)';
-          }
+          mirrorCategoryToggle(this.id, this.checked);
+          setupToggleSwitches();
         });
 
         input.dataset.listenerAttached = 'true';
       }
     }
   });
+}
+
+function mirrorCategoryToggle(inputId, checked) {
+  function setChecked(id, value) {
+    var el = document.getElementById(id);
+    if (!el || el.disabled || el.id === inputId) return;
+    el.checked = value;
+  }
+  if (inputId === 'cb-cat-preferences') setChecked('cookie-func-toggle-modal', checked);
+  if (inputId === 'cookie-func-toggle-modal') setChecked('cb-cat-preferences', checked);
+  if (inputId === 'cb-cat-statistics') setChecked('cookie-performance-toggle-modal', checked);
+  if (inputId === 'cookie-performance-toggle-modal') setChecked('cb-cat-statistics', checked);
+  // Targeting and Social are one stored category (marketing), so the switches move together
+  var marketingIds = ['cb-cat-marketing', 'cookie-targeting-toggle-modal', 'cookie-social-toggle-modal'];
+  if (marketingIds.indexOf(inputId) !== -1) {
+    marketingIds.forEach(function(id) { setChecked(id, checked); });
+  }
+}
+
+function bannerSelectionConsent() {
+  var prefs = document.getElementById('cb-cat-preferences');
+  var stats = document.getElementById('cb-cat-statistics');
+  var mkt = document.getElementById('cb-cat-marketing');
+  if (!prefs && !stats && !mkt) return null;
+  var marketing = mkt ? !!mkt.checked : false;
+  if (GPC_ACTIVE) marketing = false;
+  var consent = {
+    essential: true,
+    functionality: prefs ? !!prefs.checked : false,
+    analytics: stats ? !!stats.checked : false,
+    marketing: marketing
+  };
+  if (GPC_ACTIVE) consent.gpc_auto = true;
+  return consent;
+}
+
+function bannerSelectionTcf(consent) {
+  if (!TCF_ENABLED || !consent) return null;
+  var purposes = {};
+  for (var i = 1; i <= 11; i++) purposes[i] = false;
+  if (consent.functionality) purposes[1] = true;
+  if (consent.analytics) {
+    purposes[7] = true;
+    purposes[8] = true;
+    purposes[9] = true;
+  }
+  if (consent.marketing) {
+    purposes[2] = true;
+    purposes[3] = true;
+    purposes[4] = true;
+  }
+  return purposes;
 }
 
 function setupTcfToggleSwitches() {
@@ -2606,8 +3195,14 @@ function showPreferencesModal() {
   }
 
   var currentConsent = getConsent();
+  var bannerConsent = bannerSelectionConsent();
   if (currentConsent) {
     loadConsentIntoModal(currentConsent);
+  } else if (bannerConsent) {
+    loadConsentIntoModal(bannerConsent);
+  } else if (GEO_IMPLIED_CONSENT) {
+    // No choice yet, but implied consent is already running scripts: show that, not "all off"
+    loadConsentIntoModal(impliedConsent());
   } else {
     loadConsentIntoModal({ essential: true, functionality: false, analytics: false, marketing: false });
   }
@@ -2621,6 +3216,7 @@ function showPreferencesModal() {
 }
 
 function showFloatingButton() {
+  ${isInlineAutoPlace(config) ? "if (cbInlineState !== 'fallback') return;" : ''}
   var floatBtn = document.getElementById('cookie-settings-float');
   if (floatBtn) {
     floatBtn.classList.add('show');
@@ -2668,10 +3264,10 @@ function updateFloatingButtonIcon(consent) {
     // This ensures the rejected state is clearly visible with the rejected icon
     if (shouldShowText && hasLogo && logoUrl && hasAcceptedNonEssential) {
       // Show logo + text
-      floatBtn.innerHTML = '<img src="' + logoUrl + '" alt="Logo" style="width: 16px; height: 16px; object-fit: contain; margin-right: 4px;" /><span>' + text + '</span>';
+      floatBtn.innerHTML = '<img src="' + logoUrl + '" alt="Logo" style="width: 16px; height: 16px; object-fit: contain; display: block; flex-shrink: 0;" /><span>' + text + '</span>';
     } else if (shouldShowText) {
       // Show icon + text (Icon handles both rejected state and no-logo state)
-      floatBtn.innerHTML = icon + '<span style="margin-left: 4px;">' + text + '</span>';
+      floatBtn.innerHTML = icon + '<span>' + text + '</span>';
     } else {
       // Show only icon
       floatBtn.innerHTML = icon;
@@ -2679,7 +3275,13 @@ function updateFloatingButtonIcon(consent) {
   }
 }
 
-function loadScripts(consent) {
+// Categories whose scripts ran on this page. Scripts can't be unloaded, so turning one of
+// these off reloads the page (see saveConsent).
+var CB_RAN = {};
+
+// replay: banner.js re-ran after the banner was removed from the page. Scripts are re-checked
+// (each runs once per page anyway) but the consent signals were already sent, so they are not repeated.
+function loadScripts(consent, replay) {
   console.log('Loading scripts with consent:', consent);
   
   // Strictly necessary (always loaded)
@@ -2687,19 +3289,21 @@ ${strictlyNecessaryLoaders || '    // No strictly necessary scripts configured'}
   
   // Functionality scripts
   if (consent.functionality) {
-${functionalityLoaders || '      // No functionality scripts configured'}
+${functionalityLoaders ? '      CB_RAN.functionality = true;\n' : ''}${functionalityLoaders || '      // No functionality scripts configured'}
   }
   
   // Analytics scripts  
   if (consent.analytics) {
-${analyticsLoaders || '      // No analytics scripts configured'}
+${analyticsLoaders ? '      CB_RAN.analytics = true;\n' : ''}${analyticsLoaders || '      // No analytics scripts configured'}
   }
   
   // Marketing scripts
   if (consent.marketing) {
-${marketingLoaders || '      // No marketing scripts configured'}
+${marketingLoaders ? '      CB_RAN.marketing = true;\n' : ''}${marketingLoaders || '      // No marketing scripts configured'}
   }
   
+  if (replay) return;
+
   // Google Consent Mode v2 - ALWAYS update consent (required for GDPR compliance)
   // This ensures trackers respect user's consent choices
   if (typeof gtag !== 'undefined') {
@@ -2710,15 +3314,25 @@ ${marketingLoaders || '      // No marketing scripts configured'}
       'ad_personalization': consent.marketing ? 'granted' : 'denied'
     });
   }
-  
-  // Also update dataLayer for GTM compatibility
+
+  // Microsoft Advertising (UET) consent
+  window.uetq = window.uetq || [];
+  window.uetq.push('consent', 'update', { 'ad_storage': consent.marketing ? 'granted' : 'denied' });
+
+  // Also update dataLayer for GTM compatibility.
+  // Include Consent Mode strings (for Google tags) and boolean flags
+  // (consent_analytics / consent_marketing) for Custom Event triggers
+  // on non-Google tags (Meta, LinkedIn, TikTok, etc.).
   if (window.dataLayer) {
     window.dataLayer.push({
       'event': 'cookie_consent_update',
       'analytics_storage': consent.analytics ? 'granted' : 'denied',
       'ad_storage': consent.marketing ? 'granted' : 'denied',
       'ad_user_data': consent.marketing ? 'granted' : 'denied',
-      'ad_personalization': consent.marketing ? 'granted' : 'denied'
+      'ad_personalization': consent.marketing ? 'granted' : 'denied',
+      'consent_analytics': !!consent.analytics,
+      'consent_marketing': !!consent.marketing,
+      'consent_preferences': !!consent.functionality
     });
   }
 }
@@ -2780,7 +3394,9 @@ function applyGpcModalState() {
     lockIcon.style.cssText = 'flex-shrink:0;';
     var noticeText = document.createElement('span');
     noticeText.style.cssText = 'font-size:13px;font-weight:500;';
-    noticeText.textContent = 'Global Privacy Control is active. Marketing cookies are automatically disabled.';
+    noticeText.textContent = detectLanguage() === 'fr'
+      ? 'Global Privacy Control est actif. Les cookies marketing sont désactivés automatiquement.'
+      : 'Global Privacy Control is active. Marketing cookies are automatically disabled.';
     noticeInner.appendChild(lockIcon);
     noticeInner.appendChild(noticeText);
     notice.appendChild(noticeInner);
@@ -2796,6 +3412,11 @@ function applyGpcModalState() {
   var socialSlider = document.getElementById('cookie-social-toggle-slider');
   if (targetSlider) targetSlider.style.opacity = '0.4';
   if (socialSlider) socialSlider.style.opacity = '0.4';
+  var bannerMarketing = document.getElementById('cb-cat-marketing');
+  if (bannerMarketing) { bannerMarketing.checked = false; bannerMarketing.disabled = true; }
+  var bannerMarketingSlider = document.getElementById('cb-cat-marketing-slider');
+  if (bannerMarketingSlider) bannerMarketingSlider.style.opacity = '0.4';
+  if (typeof setupToggleSwitches === 'function') setupToggleSwitches();
 }
 
 function init() {
@@ -2809,6 +3430,11 @@ function init() {
   var cancelPrefsBtn = document.getElementById('cookie-cancel-prefs-btn');
   
   if (!banner) return;
+
+  // A page builder removed the banner and banner.js ran this code again: rebuild and re-bind the
+  // banner, but don't count another impression or send the consent signals a second time.
+  var CB_RERUN = !!window.__cbBannerInitRan;
+  window.__cbBannerInitRan = true;
 
   ${config.position === 'bottom' ? `
   var syncBottomBannerToViewport = function() {
@@ -2855,7 +3481,8 @@ function init() {
   // Geo-targeting: strict opt-in enforcement
   // When a geo rule requires opt-in, hide the close button so visitors must explicitly choose
   if (GEO_REQUIRES_OPT_IN && closeBtn) {
-    closeBtn.style.display = 'none';
+    // !important: the mobile stylesheet forces the X to display:flex !important
+    closeBtn.style.setProperty('display', 'none', 'important');
   }
 
   // Apply language translations
@@ -2907,19 +3534,30 @@ function init() {
   if (closeBtn && !closeBtn.dataset.handlerAttached && !GEO_REQUIRES_OPT_IN) {
     closeBtn.addEventListener('click', function() {
       banner.style.display = 'none';
+      showFloatingButton();
+      updateFloatingButtonIcon(GEO_IMPLIED_CONSENT ? impliedConsent() : { functionality: false, analytics: false, marketing: false });
       trackConsentEvent('dismiss');
     });
     closeBtn.dataset.handlerAttached = 'true';
   }
 
-  ${config.behavior.showPreferences ? `
   if (prefsBtn && !prefsBtn.dataset.handlerAttached) {
     prefsBtn.addEventListener('click', function() {
       showPreferencesModal();
     });
     prefsBtn.dataset.handlerAttached = 'true';
   }
-  ` : ''}
+
+  var selectionBtn = document.getElementById('cookie-selection-btn');
+  if (selectionBtn && !selectionBtn.dataset.handlerAttached) {
+    selectionBtn.addEventListener('click', function() {
+      var consent = bannerSelectionConsent() || { essential: true, functionality: false, analytics: false, marketing: false };
+      trackConsentEvent('custom', consent);
+      saveConsent(consent, bannerSelectionTcf(consent));
+      banner.style.display = 'none';
+    });
+    selectionBtn.dataset.handlerAttached = 'true';
+  }
 
   // Floating cookie settings button click handler
   // Must be inside init() because the element is injected dynamically
@@ -3046,6 +3684,12 @@ function init() {
   setupToggleSwitches();
   if (TCF_ENABLED) setupTcfToggleSwitches();
 
+  // Promote a leftover host-only cookie onto the shared parent domain once
+  if (existingConsent && getCookieDomain() && existingConsent._dom !== getCookieDomain()) {
+    existingConsent._dom = getCookieDomain();
+    setCookie(COOKIE_NAME, JSON.stringify(existingConsent), COOKIE_EXPIRY);
+  }
+
   // GPC reconciliation — MUST run BEFORE any loadScripts call
   if (existingConsent && GPC_ACTIVE) {
     var gpcChanged = false;
@@ -3061,11 +3705,14 @@ function init() {
   // If consent already exists, restore it and show floating button (but don't show banner)
   // All handlers are now set up above, so banner will work when reopened
   if (existingConsent) {
-    loadScripts(existingConsent);
+    loadScripts(existingConsent, CB_RERUN);
+    ${config.behavior?.cookieCleanup ? 'cbCleanupDeclinedCookies(existingConsent);' : ''}
 
     // Initialize GA4 if analytics was accepted
     if (existingConsent.analytics) {
       initGA4();
+      // The page-load config already went out with this saved choice applied.
+      if (typeof GA_MEASUREMENT_ID !== 'undefined' && GA_MEASUREMENT_ID) window.__cbGa4Configured = 'granted';
     }
 
     // Show floating button if consent already exists
@@ -3073,7 +3720,7 @@ function init() {
     updateFloatingButtonIcon(existingConsent);
 
     // Dispatch initial consent state for framework integrations (React, Vue, etc.)
-    dispatchConsentUpdate(existingConsent);
+    if (!CB_RERUN) dispatchConsentUpdate(existingConsent);
 
     // Show GPC acknowledgment bar only on the first visit where GPC is newly detected
     if (GPC_ACTIVE && gpcChanged) {
@@ -3084,6 +3731,17 @@ function init() {
     return;
   }
   
+  // Implied consent region (e.g. Canada outside Quebec): run scripts before a choice,
+  // but don't save a cookie so the visitor can still accept/reject from the banner.
+  if (GEO_IMPLIED_CONSENT) {
+    var implied = impliedConsent();
+    loadScripts(implied, CB_RERUN);
+    initGA4();
+    // Implied consent starts with analytics granted, so the page-load config already counts.
+    if (typeof GA_MEASUREMENT_ID !== 'undefined' && GA_MEASUREMENT_ID) window.__cbGa4Configured = 'granted';
+    if (!CB_RERUN) dispatchConsentUpdate(implied);
+  }
+
   // No existing consent - show banner
   // Apply GPC state to modal toggles for first-time visitors
   if (GPC_ACTIVE) applyGpcModalState();
@@ -3091,7 +3749,7 @@ function init() {
   ${config.behavior.autoShow ? `
   banner.style.display = 'block';
   ${config.position === 'bottom' ? 'scheduleBottomBannerSync();' : ''}
-  trackConsentEvent('impression'); // Track banner impression
+  if (!CB_RERUN) trackConsentEvent('impression'); // Track banner impression
   // TCF: update display status and notify listeners
   if (TCF_ENABLED) {
     tcfData.displayStatus = 'visible';
@@ -3102,7 +3760,7 @@ function init() {
   hideFloatingButton();
   ` : ''}
   
-  ${config.behavior.dismissOnScroll ? `
+  ${config.behavior.dismissOnScroll && !(config.compliance?.requiresOptIn || config.compliance?.requiresExplicitConsent || config._geoRequiresOptIn) ? `
   var scrolled = false;
   window.addEventListener('scroll', function() {
     if (!scrolled && window.pageYOffset > 100) {
@@ -3124,8 +3782,10 @@ if (document.readyState === 'loading') {
 })();`
 }
 
-export const generateConsentInitScript = (config?: BannerConfig) => {
+export const generateConsentInitScript = (config?: BannerConfigWithGeoOverrides) => {
   const tcfEnabled = config?.integrations?.tcf?.enabled === true
+  const implied = config?._geoImpliedConsent === true
+  const gpcEnabled = config?.behavior?.gpc?.enabled ?? true
 
   return `<script>
 // CRITICAL: Initialize consent mode BEFORE any trackers load
@@ -3155,23 +3815,53 @@ export const generateConsentInitScript = (config?: BannerConfig) => {
     }
   };
   
-  // Set consent defaults to DENIED before any trackers load
-  // This blocks ALL trackers (GTM, GA4, Meta Pixel, Google Ads, etc.) until user grants consent
-  gtag('consent', 'default', {
-    'analytics_storage': 'denied',
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'wait_for_update': 500  // Wait 500ms for consent update before allowing trackers
-  });
-  
+  // Consent Mode defaults. DENIED unless the visitor's geo rule allows implied consent
+  // (e.g. Canada outside Quebec). GPC still keeps ad signals denied under implied consent.
+  var __cbAd = ${implied ? `${gpcEnabled ? "(navigator.globalPrivacyControl || window.__cbServerGpc) ? 'denied' : " : ''}'granted'` : "'denied'"};
+  window.__cbConsentDefault = {
+    'analytics_storage': ${implied ? "'granted'" : "'denied'"},
+    'ad_storage': __cbAd,
+    'ad_user_data': __cbAd,
+    'ad_personalization': __cbAd
+  };
+  var __cbDefault = {};
+  for (var __k in window.__cbConsentDefault) __cbDefault[__k] = window.__cbConsentDefault[__k];
+  __cbDefault.wait_for_update = 500; // Wait 500ms for consent update before allowing trackers
+  gtag('consent', 'default', __cbDefault);
+
+  // Microsoft Advertising (UET) consent default. uetq is a queue the UET tag reads when it loads.
+  window.uetq = window.uetq || [];
+  window.uetq.push('consent', 'default', { 'ad_storage': __cbAd });
+
+  // Returning visitor: send their saved choice now, before GTM loads, instead of after DOMContentLoaded.
+  // Mirrors init(): a stale consentVersion or a GPC-auto choice with GPC now off counts as no choice,
+  // and GPC forces ad signals off.
+  try {
+    var __cbM = document.cookie.match(/(^| )cookie_consent=([^;]+)/);
+    var __cbSaved = __cbM ? JSON.parse(decodeURIComponent(__cbM[2])) : null;
+    var __cbGpc = ${gpcEnabled ? '!!(navigator.globalPrivacyControl || window.__cbServerGpc)' : 'false'};
+    var __cbVer = ${Number(config?.behavior?.consentVersion) || 0};
+    if (__cbSaved && typeof __cbSaved === 'object' &&
+        !(__cbVer && __cbSaved._v !== __cbVer) &&
+        !(__cbSaved.gpc_auto && !__cbGpc)) {
+      var __cbSavedAd = (__cbSaved.marketing && !__cbGpc) ? 'granted' : 'denied';
+      gtag('consent', 'update', {
+        'analytics_storage': __cbSaved.analytics ? 'granted' : 'denied',
+        'ad_storage': __cbSavedAd,
+        'ad_user_data': __cbSavedAd,
+        'ad_personalization': __cbSavedAd
+      });
+      window.uetq.push('consent', 'update', { 'ad_storage': __cbSavedAd });
+    }
+  } catch (e) {}
+
   // Also push to dataLayer for GTM compatibility
   window.dataLayer.push({
     'event': 'cookie_consent_default',
-    'analytics_storage': 'denied',
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied'
+    'analytics_storage': window.__cbConsentDefault.analytics_storage,
+    'ad_storage': __cbAd,
+    'ad_user_data': __cbAd,
+    'ad_personalization': __cbAd
   });
 })();
 </script>`

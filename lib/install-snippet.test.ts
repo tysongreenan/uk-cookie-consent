@@ -15,7 +15,7 @@ function createMemoryStorage(): Storage {
     removeItem: (key: string) => {
       map.delete(key)
     },
-    key: (index: number) => [...map.keys()][index] ?? null,
+    key: (index: number) => Array.from(map.keys())[index] ?? null,
   }
 }
 
@@ -32,7 +32,7 @@ describe('hostedInstallSnippet', () => {
     const snippet = hostedInstallSnippet('banner-123', { showBranding: true })
     expect(snippet).toContain('async></script>')
     expect(snippet).toContain('<noscript>')
-    expect(snippet).toContain('cookie-banner.ca/?ref=banner')
+    expect(snippet).toContain('https://www.cookie-banner.ca/?ref=banner')
   })
 })
 

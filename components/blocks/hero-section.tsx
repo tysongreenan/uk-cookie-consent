@@ -209,17 +209,19 @@ export function HeroSection({
     const updateDimensions = () => {
       if (sectionRef.current) {
         const rect = sectionRef.current.getBoundingClientRect()
-        setSectionDimensions({ width: rect.width, height: rect.height })
+        setSectionDimensions((prev) =>
+          prev && prev.width === rect.width && prev.height === rect.height
+            ? prev
+            : { width: rect.width, height: rect.height }
+        )
       }
     }
 
     updateDimensions()
     window.addEventListener('resize', updateDimensions)
-    window.addEventListener('scroll', updateDimensions)
 
     return () => {
       window.removeEventListener('resize', updateDimensions)
-      window.removeEventListener('scroll', updateDimensions)
     }
   }, [])
 
@@ -239,12 +241,10 @@ export function HeroSection({
     if (isUrlFocused) {
       updateUrlPosition()
       window.addEventListener('resize', updateUrlPosition)
-      window.addEventListener('scroll', updateUrlPosition)
     }
 
     return () => {
       window.removeEventListener('resize', updateUrlPosition)
-      window.removeEventListener('scroll', updateUrlPosition)
     }
   }, [isUrlFocused])
 
@@ -329,12 +329,10 @@ export function HeroSection({
     // Wait for banners to render
     const timer = setTimeout(updateBannerPositions, 100)
     window.addEventListener('resize', updateBannerPositions)
-    window.addEventListener('scroll', updateBannerPositions)
 
     return () => {
       clearTimeout(timer)
       window.removeEventListener('resize', updateBannerPositions)
-      window.removeEventListener('scroll', updateBannerPositions)
     }
   }, [sectionDimensions, useGeometricBackground])
 

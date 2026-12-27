@@ -5,17 +5,19 @@ import { Footer } from '@/components/landing/footer'
 import { FinalCTA } from '@/components/landing/final-cta'
 import { CheckCircle } from 'lucide-react'
 import { CookiePolicyGenerator } from './cookie-policy-generator'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'Free Cookie Policy Generator | GDPR, CCPA, PIPEDA & Law 25',
   description:
-    'Generate a free, legally compliant cookie policy in minutes. Scan your site to auto-detect cookies, list third-party services, and produce a policy that meets GDPR, CCPA, PIPEDA, and Quebec Law 25.',
+    'Generate a free cookie policy draft in minutes. Scan your site to auto-detect cookies, list third-party services, and cover what GDPR, CCPA, PIPEDA, and Quebec Law 25 ask a cookie policy to explain. Have a lawyer review it.',
   keywords:
     'cookie policy generator, free cookie policy, GDPR cookie policy, CCPA cookie policy, PIPEDA cookie policy, Law 25 cookie policy, cookie policy template',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Free Cookie Policy Generator | GDPR, CCPA, PIPEDA & Law 25',
     description:
-      'Generate a free, legally compliant cookie policy. Scan your site to auto-detect cookies. No signup required.',
+      'Generate a free cookie policy draft. Scan your site to auto-detect cookies. No signup required.',
     type: 'website',
     url: 'https://www.cookie-banner.ca/tools/cookie-policy',
   },
@@ -48,7 +50,7 @@ export default function CookiePolicyPage() {
                     Cookie Policy Generator
                   </h1>
                   <p className="text-muted-foreground mt-1">
-                    Scan your site to auto-detect cookies, then generate a compliant cookie policy. Copy &amp;
+                    Scan your site to auto-detect cookies, then generate a cookie policy. Copy &amp;
                     paste it on your site.
                   </p>
                 </div>

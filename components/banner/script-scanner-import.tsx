@@ -316,7 +316,7 @@ export function ScriptScannerImport({
             <div className="grid gap-2 sm:grid-cols-2">
               {SCAN_STEPS.map((step, index) => (
                 <div key={step} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  {index < 2 ? <Check className="h-4 w-4 text-green-600" /> : <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                  {index < 2 ? <Check className="h-4 w-4 text-primary" /> : <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                   {step}
                 </div>
               ))}
@@ -335,12 +335,12 @@ export function ScriptScannerImport({
             <div className="rounded-lg border bg-background p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold">{getCmpLabel(result)}</p>
+                  <p className="text-sm font-medium">{getCmpLabel(result)}</p>
                   <p className="text-xs text-muted-foreground">
                     {result.cookies.length} cookies found · {result.scanMethod === 'headless' ? 'Browser scan' : 'Static HTML scan'}
                   </p>
                   {getCmpSubLabel(result) && (
-                    <p className="mt-2 text-xs text-blue-700">{getCmpSubLabel(result)}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{getCmpSubLabel(result)}</p>
                   )}
                 </div>
                 {result.consentBanner.vendor === 'UK Cookie Consent' ? (
@@ -397,34 +397,34 @@ export function ScriptScannerImport({
                       they're replacing the tag manager itself — call that out
                       ONCE here instead of repeating it on every row. */}
                   {managedCandidates.length > 0 && (
-                    <div className="rounded-md border border-blue-200 bg-blue-50/70 p-4">
+                    <div className="rounded-md border border-border bg-muted/40 p-4">
                       <div className="flex gap-3">
-                        <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                        <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                         <div className="flex-1 space-y-2">
-                          <p className="text-sm font-semibold text-blue-900">
+                          <p className="text-sm font-medium text-foreground">
                             {managedCandidates.length} script{managedCandidates.length === 1 ? '' : 's'} {managedCandidates.length === 1 ? 'is' : 'are'} already managed by your existing tag manager
                             {managedByLabel ? ` (${managedByLabel})` : ''}
                           </p>
-                          <p className="text-sm text-blue-900/90">
+                          <p className="text-sm text-muted-foreground">
                             Your tag manager already loads these on your site. <strong>You don&apos;t need to import them</strong> — once your cookie-banner.ca banner gates the tag manager script, consent will flow through to every tag it manages.
                           </p>
-                          <p className="text-xs text-blue-900/70">
+                          <p className="text-xs text-muted-foreground">
                             Only import these individually if you&apos;re fully replacing your tag manager and want cookie-banner.ca to load each tag directly.
                           </p>
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {managedCandidates.slice(0, showManagedDetails ? managedCandidates.length : 6).map(c => (
-                              <Badge key={c.id} variant="secondary" className="bg-white text-blue-900 border border-blue-200">
+                              <Badge key={c.id} variant="secondary" className="bg-background text-foreground border border-border">
                                 {c.name}
                               </Badge>
                             ))}
                             {!showManagedDetails && managedCandidates.length > 6 && (
-                              <span className="text-xs text-blue-900/70">+ {managedCandidates.length - 6} more</span>
+                              <span className="text-xs text-muted-foreground">+ {managedCandidates.length - 6} more</span>
                             )}
                           </div>
                           <button
                             type="button"
                             onClick={() => setShowManagedDetails(!showManagedDetails)}
-                            className="text-xs font-medium text-blue-700 underline-offset-2 hover:underline"
+                            className="rounded-sm text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {showManagedDetails ? 'Hide individual scripts' : 'Show each managed script (advanced — only if replacing your tag manager)'}
                           </button>
@@ -435,11 +435,11 @@ export function ScriptScannerImport({
                           explicitly expands. Default state keeps the panel
                           quiet so the importable section gets focus. */}
                       {showManagedDetails && (
-                        <div className="mt-4 space-y-2 border-t border-blue-200 pt-4">
+                        <div className="mt-4 space-y-2 border-t border-border pt-4">
                           {managedCandidates.map(script => {
                             const disabled = !!script.duplicate || !script.scriptCode.trim()
                             return (
-                              <div key={script.id} className="rounded-md border border-blue-200 bg-white p-3">
+                              <div key={script.id} className="rounded-md border border-border bg-card p-3">
                                 <div className="flex items-start gap-3">
                                   <Checkbox
                                     checked={selectedIds.has(script.id)}
@@ -478,7 +478,7 @@ export function ScriptScannerImport({
 
                       return (
                         <div key={category} className="space-y-2">
-                          <h4 className="text-sm font-semibold">{CATEGORY_LABELS[category]}</h4>
+                          <h4 className="text-sm font-medium">{CATEGORY_LABELS[category]}</h4>
                           {scripts.map(script => {
                             const disabled = !!script.duplicate || !script.scriptCode.trim()
                             return (
@@ -504,7 +504,7 @@ export function ScriptScannerImport({
                                         // replacing GTM") get a softer blue style so they don't read
                                         // like errors.
                                         const isInfo = !script.duplicateReason && script.importNoteType === 'info'
-                                        const colorClass = isInfo ? 'text-blue-700' : 'text-amber-700'
+                                        const colorClass = isInfo ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400'
                                         const Icon = isInfo ? Info : AlertTriangle
                                         return (
                                           <p className={`mt-2 flex gap-1 text-xs ${colorClass}`}>
