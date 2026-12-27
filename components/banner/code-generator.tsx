@@ -18,7 +18,7 @@ import { GENERATOR_VERSION, getLatestUpdate } from '@/lib/banner-version'
 import { shouldShowGeneratorUpdateNotice } from '@/lib/banner-migration'
 import { captureEvent, captureException } from '@/lib/analytics'
 import { copyToClipboard as copyText } from '@/lib/utils'
-import { hostedInstallSnippet, a11yInstallSnippet } from '@/lib/install-snippet'
+import { hostedInstallSnippet, a11yInstallSnippet, markInstallSnippetCopied } from '@/lib/install-snippet'
 import { A11Y_OWNER_DISCLAIMER_SHORT, generateA11yHeadTag, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import type { PlanTier } from '@/types'
@@ -275,6 +275,7 @@ ${generateBannerHTML(config, { showBranding })}
         return
       }
       await copyText(text)
+      if (bannerId) markInstallSnippetCopied(bannerId)
       setCopied(true)
       toast.success('Copied to clipboard!')
       captureEvent('install_snippet_copied', {
@@ -309,13 +310,14 @@ ${generateBannerHTML(config, { showBranding })}
         toast.error('Save the banner so the snippet is real, then copy again.')
         return
       }
-      const { persisted } = await persistThenCopySnippet({
+      const { persisted, bannerId: savedId } = await persistThenCopySnippet({
         bannerId,
         persist: onEnsureSaved || (async () => bannerId || null),
         copy: async (idPromise) => {
           await copyText(() => idPromise.then((id) => a11yInstallSnippet(id)))
         },
       })
+      markInstallSnippetCopied(savedId)
       setCopiedA11y(true)
       toast.success(persisted ? 'Banner saved. Menu-only snippet copied.' : 'Copied to clipboard!')
       captureEvent('install_snippet_copied', {
@@ -372,25 +374,6 @@ ${generateBannerHTML(config, { showBranding })}
           </div>
         )}
 
-        {/* Instructions */}
-        <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-          <p className="mb-2 text-sm font-medium text-foreground">Install with one line of code</p>
-          <p className="text-sm text-muted-foreground">
-            {bannerId
-              ? <>Copy the script tag below and paste it in your website's <code className="bg-muted px-1 rounded text-foreground">&lt;head&gt;</code> section. Your banner will appear automatically and stay up to date.</>
-              : <>Copy saves this banner, then copies a one-line script. Paste that in your website's <code className="bg-muted px-1 rounded text-foreground">&lt;head&gt;</code> section.</>}
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Consent is stored on your root domain by default, so www and other subdomains share one choice. You do not need extra GTM options.
-          </p>
-          {a11yOn && (
-            <p className="text-sm text-muted-foreground mt-2">
-              This same line also delivers your Accessibility Menu — nothing extra to install.{' '}
-              {A11Y_OWNER_DISCLAIMER_SHORT}
-            </p>
-          )}
-        </div>
-
         {/* Code block */}
         <SnippetWindow
           code={getCode()}
@@ -405,9 +388,21 @@ ${generateBannerHTML(config, { showBranding })}
           {copied ? (
             <><Check className="mr-2 h-4 w-4" /> Copied!</>
           ) : (
-            <><Copy className="mr-2 h-4 w-4" /> Copy Script Tag</>
+            <><Copy className="mr-2 h-4 w-4" /> Copy install snippet</>
           )}
         </Button>
+
+        <div className="space-y-2 text-sm text-muted-foreground">
+          <p>
+            Consent is stored on your root domain by default, so www and other subdomains share one choice. You do not need extra GTM options.
+          </p>
+          {a11yOn && (
+            <p>
+              This same line also delivers your Accessibility Menu — nothing extra to install.{' '}
+              {A11Y_OWNER_DISCLAIMER_SHORT}
+            </p>
+          )}
+        </div>
 
         {a11yOn && (
           <div className="rounded-lg border p-4 space-y-2">
