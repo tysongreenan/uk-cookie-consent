@@ -1,5 +1,13 @@
 -- For new databases only. The live database already has this table and these functions, so don't run it there.
 -- The only other copy lived under scripts/archive, which is deleted. Columns match /api/banners/simple*.
+-- It stops by itself if the table is already there.
+
+BEGIN;
+DO $$ BEGIN
+  IF to_regclass('public."SimpleBanners"') IS NOT NULL THEN
+    RAISE EXCEPTION 'SimpleBanners already exists: this file is for new databases only';
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS "SimpleBanners" (
     "id" TEXT PRIMARY KEY,
@@ -119,3 +127,4 @@ GRANT EXECUTE ON FUNCTION
     delete_banner_simple(TEXT, TEXT),
     get_banner_code_simple(TEXT, TEXT)
 TO service_role;
+COMMIT;

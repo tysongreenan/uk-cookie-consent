@@ -13,7 +13,7 @@ You need to run the database migration to create the team management tables.
 4. Navigate to the SQL Editor (left sidebar)
 
 ### Step 2: Run the Migration
-1. Copy the contents of `manual-migration.sql` (in the project root)
+1. Copy the contents of `supabase/migrations/20240115000001_add_team_management.sql`
 2. Paste it into the SQL Editor
 3. Click "Run" to execute the migration
 
