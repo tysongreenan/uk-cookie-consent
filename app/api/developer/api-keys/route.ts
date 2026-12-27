@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     prefix,
     name,
     message:
-      'Save this key now — it will not be shown again. Use it as COOKIE_BANNER_API_KEY for the MCP server.',
+      'Save this key now — it will not be shown again. Send it as Authorization: Bearer with each API request.',
   })
 }
 

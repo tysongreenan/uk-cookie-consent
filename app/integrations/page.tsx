@@ -21,7 +21,6 @@ import {
   Copy,
   CheckCircle2,
   Circle,
-  Sparkles,
 } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
@@ -32,7 +31,6 @@ const BRAND_BY_SLUG: Record<string, BrandKey> = {
   squarespace: 'squarespace',
   wix: 'wix',
   brizy: 'brizy',
-  ai: 'claude',
   react: 'react',
   'google-tag-manager': 'googletagmanager',
 }
@@ -81,14 +79,6 @@ const websiteBuilders = [
 ]
 
 const developerTools = [
-  {
-    slug: 'ai',
-    name: 'Set up with AI',
-    description: 'Connect Cursor, Claude Code, or Windsurf. The agent creates the banner, attaches scripts, and pastes the snippet.',
-    badge: 'New',
-    difficulty: 'Easy',
-    time: '2 min',
-  },
   {
     slug: 'react',
     name: 'React & Next.js',
@@ -171,7 +161,6 @@ export default function IntegrationsPage() {
           title="Add Cookie Consent to Any Website"
           sub="One script tag. Works on WordPress, Shopify, React, and more. Follow a step-by-step guide for your platform."
           primary={{ label: 'Build Your Banner Free', href: '/builder', icon: <ArrowRight className="ml-2 h-4 w-4" /> }}
-          secondary={{ label: 'Set up with AI', href: '/integrations/ai', icon: <Sparkles className="ml-2 h-4 w-4" /> }}
         />
 
         <section className="bg-background py-20 md:py-28">

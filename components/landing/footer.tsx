@@ -181,11 +181,6 @@ export function Footer() {
                   Google Tag Manager
                 </Link>
               </li>
-              <li>
-                <Link href="/integrations/ai" className="text-muted-foreground transition-colors hover:text-foreground">
-                  Set up with AI
-                </Link>
-              </li>
             </ul>
           </div>
 

@@ -57,7 +57,6 @@ const INTEGRATIONS: LlmsLink[] = [
   { title: 'Wix', path: '/integrations/wix', description: 'Wix cookie banner setup' },
   { title: 'React', path: '/integrations/react', description: 'React and Next.js cookie banner setup' },
   { title: 'Brizy', path: '/integrations/brizy', description: 'Brizy cookie banner setup' },
-  { title: 'Set up with AI', path: '/integrations/ai', description: 'MCP server for Claude Code, Cursor, Windsurf, and VS Code' },
 ]
 
 const COMPARE: LlmsLink[] = [

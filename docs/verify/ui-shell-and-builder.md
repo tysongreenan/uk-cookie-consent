@@ -11,6 +11,7 @@
 
 ## How a user gets there
 - / , /builder, /pricing, /features, /compliance, /integrations and /integrations/<platform>, /docs
+- /integrations/ai is off for now and sends people to /integrations (a temporary redirect in next.config.mjs)
 - /auth/signin (header "Sign In"), /auth/signup (header "Sign up for free")
 - /dashboard/builder (after sign-in; /dashboard redirects there for a user with no banners), sidebar links to every other dashboard page
 - First visit: sign up; or design in /builder and sign up from there; or pay first (?from=upgrade); or Google (a full page load instead of a move inside the app)
