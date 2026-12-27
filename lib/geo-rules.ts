@@ -35,3 +35,16 @@ export function applyGeoRule(config: any, geoRules: GeoRule[], visitorCountry: s
     }
   }
 }
+
+/**
+ * The location headers that can change what applyGeoRule does with these rules. banner.js names them
+ * in Vary, so the CDN keeps a separate copy per country or region only when a rule needs it.
+ * Keep in step with applyGeoRule: a missing header here shows visitors another province's banner.
+ */
+export function geoVaryHeaders(geoRules: GeoRule[] | undefined): string[] {
+  const enabled = Array.isArray(geoRules) ? geoRules.filter((rule) => rule?.enabled) : []
+  if (enabled.length === 0) return []
+  // Implied consent also looks at the region: it is only granted when the region is known.
+  const needsRegion = enabled.some((rule) => rule.region || rule.overrides?.impliedConsent)
+  return needsRegion ? ['x-vercel-ip-country', 'x-vercel-ip-country-region'] : ['x-vercel-ip-country']
+}
