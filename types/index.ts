@@ -38,6 +38,7 @@ export interface GeoRule {
   enabled: boolean
   overrides: {
     requiresOptIn: boolean // true = strict opt-in, no implied consent
+    impliedConsent?: boolean // true = Consent Mode defaults to granted and scripts load before a choice (ignored when requiresOptIn)
     showRejectButton: boolean // force showing reject button
     dismissOnScroll: boolean // override scroll dismiss behavior
     language?: 'en' | 'fr' | 'es' | 'de' | 'pt' | 'ja' | 'zh' | 'ko' | 'ar' | 'hi' | 'nl' | 'sv' | 'nb' | 'da' | 'it' | 'fi' | 'auto' // override language
@@ -95,6 +96,8 @@ export interface BannerConfig {
     acceptButton: string
     rejectButton: string
     preferencesButton: string
+    /** Categories bar only: the middle button that saves the inline toggles. */
+    selectionButton?: string
   }
   
   // Behavior
@@ -102,11 +105,21 @@ export interface BannerConfig {
     autoShow: boolean
     dismissOnScroll: boolean
     showPreferences: boolean
+    // Delete declined categories' first-party cookies (incl. ones set before install). Missing = off.
+    cookieCleanup?: boolean
     cookieExpiry: number // days
+    // Bump to discard every visitor's saved choice so the banner asks again. Missing/0 = off.
+    consentVersion?: number
     // Button layout controls
     buttonLayout?: ButtonLayout // 'standard' | 'soft-consent' | 'accept-only'
     showRejectButton?: boolean // Granular control - defaults to true for backward compatibility
     gpc?: { enabled: boolean; mode: 'auto' | 'off' }
+    // Consent cookie Domain. Default 'auto' shares one choice across subdomains
+    // (www.example.com + shop.example.com). 'host' keeps a host-only cookie.
+    // 'custom' uses cookieDomain (must be a suffix of the page hostname).
+    // Runtime window.CookieBannerOptions.domain overrides this when it is valid.
+    cookieDomainMode?: 'auto' | 'host' | 'custom'
+    cookieDomain?: string
   }
   
   // Branding
@@ -130,6 +143,9 @@ export interface BannerConfig {
       position: 'floating' | 'inline'
       floatingPosition?: 'bottom-left' | 'bottom-right'
       style?: 'floating' | 'inline' | 'both'
+      // Inline only: add the link to the site footer automatically, or fall back to the
+      // floating button when there's no footer. Missing = off (existing banners unchanged).
+      autoPlace?: boolean
       floatingStyle?: {
         shape: 'circle' | 'pill' | 'square'
         size: 'small' | 'medium' | 'large'
@@ -166,9 +182,10 @@ export interface BannerConfig {
     margin: number
     shadow: 'none' | 'small' | 'medium' | 'large'
     animation: 'none' | 'fade' | 'slide' | 'bounce' | 'pulse'
-    /** Top/bottom bars only: inline button row (default) or a vertically
-     *  stacked column on the right (TrustArc-style). */
-    buttonPlacement?: 'inline' | 'stacked-right'
+    /** Top/bottom bars only: inline button row (default), a vertically
+     *  stacked column on the right, or a categories bar (logo, inline
+     *  toggles, three stacked actions). */
+    buttonPlacement?: 'inline' | 'stacked-right' | 'categories'
   }
   
   // Scripts
@@ -206,11 +223,112 @@ export interface BannerConfig {
     }
     tcf?: TCFConfig
   }
+
+  // Accessibility Menu (visitor-facing toolbar delivered through the same snippet).
+  // See docs/ACCESSIBILITY-WIDGET-PLAN.md. Optional so existing configs need no migration.
+  accessibility?: AccessibilityConfig
+}
+
+// ── Accessibility Menu ──────────────────────────────────────────────
+
+/** Every visitor-facing adjustment the menu can offer. Site owners on Pro can
+ *  hide individual ones via `features`; visitors always control their own state. */
+export type A11yFeatureKey =
+  // Profiles (bundles of the toggles below)
+  | 'profiles'
+  // Content adjustments
+  | 'fontSize'
+  | 'fontWeight'
+  | 'lineHeight'
+  | 'letterSpacing'
+  | 'dyslexiaFont'
+  | 'highlightLinks'
+  | 'highlightTitles'
+  // Visual & navigation aids
+  | 'superFocus'
+  | 'readAloud'
+  | 'readingGuide'
+  | 'bigCursor'
+  | 'pageStructure'
+  // Colour adjustments
+  | 'monochrome'
+  | 'lowSaturation'
+  | 'highSaturation'
+  | 'highContrast'
+  | 'lightContrast'
+  | 'darkContrast'
+  // Additional tools
+  | 'stopAnimations'
+  | 'hideImages'
+  | 'imageTooltips'
+  | 'muteSounds'
+
+export type A11yTriggerPosition =
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-left'
+  | 'top-right'
+  | 'middle-left'
+  | 'middle-right'
+
+export interface AccessibilityConfig {
+  enabled: boolean
+  trigger: {
+    position: A11yTriggerPosition
+    /** Pixel offset from the chosen edges (clamped 0–200 server-side). */
+    offset?: { x: number; y: number }
+    size: 'small' | 'medium' | 'large'
+    shape: 'circle' | 'pill' | 'square'
+    icon: 'universal-access' | 'wheelchair' | 'eye'
+    /** Optional visible label next to the icon, e.g. "Accessibility". */
+    label?: string
+    hideOnMobile?: boolean
+    /** CSS selector (`#id` or `.class`) of a site element that should also open the menu. */
+    customSelector?: string
+    /** Inherit the banner's button colours so both floaters look like one system. */
+    useBannerColors: boolean
+    colors?: { background?: string; icon?: string; border?: string }
+  }
+  panel: {
+    theme: 'light' | 'dark' | 'auto'
+    /**
+     * `accent` = header, Reset, and toggles only (default).
+     * `full` = paint the whole panel from the accent / panel colours.
+     * `match-banner` = cookie-banner background, text, and buttons.
+     */
+    colorMode?: 'accent' | 'full' | 'match-banner'
+    accentColor?: string
+    /**
+     * Title / header-button ink. Empty or omitted = auto white or black
+     * so the title stays readable on the accent.
+     */
+    headerTextColor?: string
+    /** Whole-menu panel background. Empty = use the accent. */
+    backgroundColor?: string
+    /** Whole-menu body text. Empty = auto white or black. */
+    textColor?: string
+    /** Defaults to the banner language. */
+    language?: BannerConfig['language']
+  }
+  /** Allowlist of visitor features. Missing key = shown. Pro only; Free shows everything. */
+  features?: Partial<Record<A11yFeatureKey, boolean>>
+  /** Escape hatch for sites where colour filters break their layout. */
+  disableColorFilters?: boolean
+  shortcut: 'none' | 'alt-shift-a' | 'ctrl-u'
+  /** Link shown in the menu footer to the site's accessibility statement. */
+  statementUrl?: string
+  /** Email for the "Report an accessibility issue" footer link. */
+  feedbackEmail?: string
+  /** Ignored server-side: branding is decided by the owner's plan. */
+  showPoweredBy?: boolean
 }
 
 // Internal config type used at serving time — includes runtime overrides not persisted to DB
 export interface BannerConfigWithGeoOverrides extends BannerConfig {
   _geoRequiresOptIn?: boolean
+  _geoImpliedConsent?: boolean
+  /** Language a geo rule shows the visitor. `language` stays the owner's, the language their custom text is in. */
+  _geoLanguage?: string
 }
 
 export interface TrackingScript {
@@ -483,6 +601,11 @@ export interface PlanFeatures {
   hasPrivacyPolicyGenerator: boolean
   hasPrivacyPolicyVersioning: boolean
   hasTcfSupport: boolean
+  /** Visitor-facing Accessibility Menu with default look + "Powered by". All tiers. */
+  hasAccessibilityMenu: boolean
+  /** Customize the menu (colours, position, label, feature allowlist, statement link,
+   *  shortcut), remove branding, see usage analytics. Pro Annual / Enterprise. */
+  hasAccessibilityCustomization: boolean
   includesNewFeatures: boolean
   maxTeamMembers: number | 'unlimited'
   supportLevel: 'community' | 'priority' | 'priority_plus' | 'dedicated'

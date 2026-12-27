@@ -1,0 +1,19 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    // Plain apostrophes in page text are harmless. As an error this would stop
+    // every build, because `next build` runs the same check.
+    "react/no-unescaped-entities": "warn"
+  },
+  // Generated and vendored files.
+  "ignorePatterns": [
+    ".next/**",
+    "node_modules/**",
+    "out/**",
+    "build/**",
+    "dist/**",
+    "coverage/**",
+    "public/a11y/widget.v*.js",
+    "public/a11y/widget.v*.js.map"
+  ]
+}

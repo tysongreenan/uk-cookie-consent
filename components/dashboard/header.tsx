@@ -10,9 +10,11 @@ import {
   Sun, 
   User, 
   Settings, 
+  FileText,
   LogOut, 
   ChevronDown,
-  UserPlus
+  UserPlus,
+  Menu
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import {
@@ -24,12 +26,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { InviteMemberModal } from './invite-member-modal'
+import { resetPostHogIdentity } from '@/lib/analytics'
 import { canAccessFeature } from '@/lib/plan-restrictions'
 import { PlanTier } from '@/types'
 
-interface HeaderProps {}
+interface HeaderProps {
+  onOpenMenu?: () => void
+}
 
-export function DashboardHeader({}: HeaderProps) {
+export function DashboardHeader({ onOpenMenu }: HeaderProps) {
   const { data: session } = useSession()
   const { theme, setTheme } = useTheme()
   const [showInviteModal, setShowInviteModal] = useState(false)
@@ -38,20 +43,26 @@ export function DashboardHeader({}: HeaderProps) {
   const canInvite = canAccessFeature(userPlan, 'hasTeamCollaboration')
 
   const handleSignOut = async () => {
+    resetPostHogIdentity()
     await signOut({ callbackUrl: '/' })
   }
 
   return (
-    <header className="w-full border-b border-border bg-background">
+    <header className="sticky top-0 z-30 w-full border-b border-border bg-background">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-        {/* Left side - empty since workspace switcher is now in sidebar */}
-        <div></div>
+        <div className="flex items-center gap-2">
+          {onOpenMenu && (
+            <Button variant="ghost" size="sm" className="lg:hidden" onClick={onOpenMenu} aria-label="Open menu">
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
 
         {/* Right side - Notifications, Invite, Theme, User */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-1 sm:gap-2">
           {/* Notifications */}
           <Button variant="ghost" size="sm" className="relative" asChild>
-            <Link href="/roadmap" title="Product updates">
+            <Link href="/roadmap" title="Product updates" aria-label="Product updates">
               <Bell className="h-5 w-5" />
             </Link>
           </Button>
@@ -63,6 +74,7 @@ export function DashboardHeader({}: HeaderProps) {
               size="sm" 
               onClick={() => setShowInviteModal(true)}
               title="Invite collaborators to your workspace"
+              aria-label="Invite collaborators"
             >
               <UserPlus className="h-5 w-5" />
             </Button>
@@ -72,6 +84,7 @@ export function DashboardHeader({}: HeaderProps) {
               size="sm" 
               asChild
               title="Upgrade to Pro to invite collaborators"
+              aria-label="Upgrade to Pro to invite collaborators"
             >
               <Link href="/upgrade">
                 <UserPlus className="h-5 w-5" />
@@ -84,6 +97,7 @@ export function DashboardHeader({}: HeaderProps) {
             variant="ghost"
             size="sm"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'dark' ? (
               <Sun className="h-5 w-5" />
@@ -95,10 +109,10 @@ export function DashboardHeader({}: HeaderProps) {
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center space-x-2 px-2">
-                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4 text-primary-foreground" />
-                </div>
+              <Button variant="ghost" className="flex items-center space-x-2 px-2" aria-label="My account">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-mono text-xs uppercase text-primary-foreground">
+                  {(session?.user?.name || session?.user?.email || 'U').charAt(0)}
+                </span>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-medium">
                     {session?.user?.name || 'User'}
@@ -120,13 +134,19 @@ export function DashboardHeader({}: HeaderProps) {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
+                <Link href="/dashboard/settings#billing">
+                  <FileText className="mr-2 h-4 w-4" />
+                  Billing & receipts
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
+              <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign out
               </DropdownMenuItem>

@@ -115,26 +115,26 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
   const getRoleIcon = (role: TeamRole) => {
     switch (role) {
       case 'admin':
-        return <Shield className="h-4 w-4 text-blue-600" />
+        return <Shield className="h-4 w-4 text-primary" />
       case 'editor':
-        return <Edit className="h-4 w-4 text-green-600" />
+        return <Edit className="h-4 w-4 text-muted-foreground" />
       case 'viewer':
-        return <Eye className="h-4 w-4 text-gray-600" />
+        return <Eye className="h-4 w-4 text-muted-foreground" />
       default:
-        return <LinkIcon className="h-4 w-4 text-gray-600" />
+        return <LinkIcon className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   const getRoleBadgeColor = (role: TeamRole) => {
     switch (role) {
       case 'admin':
-        return 'bg-blue-100 text-blue-800'
+        return 'bg-primary/10 text-primary'
       case 'editor':
-        return 'bg-green-100 text-green-800'
+        return 'bg-muted text-foreground'
       case 'viewer':
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
       default:
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-muted text-foreground'
     }
   }
 
@@ -162,7 +162,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
               {emailSent ? (
                 <CheckCircle className="h-5 w-5 text-green-600" />
               ) : (
-                <XCircle className="h-5 w-5 text-red-600" />
+                <XCircle className="h-5 w-5 text-destructive" />
               )}
               <span>{emailSent ? 'Invitation email sent' : 'Invitation email failed'}</span>
             </DialogTitle>
@@ -177,24 +177,24 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
             <div
               className={
                 emailSent
-                  ? 'p-4 bg-green-50 border border-green-200 rounded-lg'
-                  : 'p-4 bg-red-50 border border-red-200 rounded-lg'
+                  ? 'p-4 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-900'
+                  : 'p-4 bg-destructive/10 border border-destructive/30 rounded-lg'
               }
             >
               <div className="flex items-center space-x-2 mb-2">
                 {emailSent ? (
                   <Send className="h-4 w-4 text-green-600" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-red-600" />
+                  <XCircle className="h-4 w-4 text-destructive" />
                 )}
-                <span className={emailSent ? 'font-medium text-green-800' : 'font-medium text-red-800'}>
+                <span className={emailSent ? 'font-medium text-green-800 dark:text-green-300' : 'font-medium text-destructive'}>
                   {email}
                 </span>
-                <Badge className={getRoleBadgeColor(role)}>
+                <Badge className={`font-sans text-xs normal-case tracking-normal ${getRoleBadgeColor(role)}`}>
                   {role}
                 </Badge>
               </div>
-              <p className={emailSent ? 'text-sm text-green-700' : 'text-sm text-red-700'}>
+              <p className={emailSent ? 'text-sm text-green-700 dark:text-green-400' : 'text-sm text-destructive'}>
                 {emailSent
                   ? getRoleDescription(role)
                   : 'The invite was saved. Share the backup link below, or try sending again.'}
@@ -218,7 +218,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-muted-foreground">
                 {emailSent
                   ? 'Copy this link if they do not receive the email.'
                   : 'Email was not sent. Copy this link and share it yourself.'}
@@ -279,7 +279,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('admin')}
                     <div>
                       <div className="font-medium">Admin</div>
-                      <div className="text-xs text-gray-600">Manage team and all banners</div>
+                      <div className="text-xs text-muted-foreground">Manage team and all banners</div>
                     </div>
                   </div>
                 </SelectItem>
@@ -288,7 +288,7 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('editor')}
                     <div>
                       <div className="font-medium">Editor</div>
-                      <div className="text-xs text-gray-600">Create and edit banners</div>
+                      <div className="text-xs text-muted-foreground">Create and edit banners</div>
                     </div>
                   </div>
                 </SelectItem>
@@ -297,13 +297,13 @@ export function InviteMemberModal({ open = true, onClose, onSuccess }: InviteMem
                     {getRoleIcon('viewer')}
                     <div>
                       <div className="font-medium">Viewer</div>
-                      <div className="text-xs text-gray-600">View banners and analytics</div>
+                      <div className="text-xs text-muted-foreground">View banners and analytics</div>
                     </div>
                   </div>
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-muted-foreground">
               {getRoleDescription(role)}
             </p>
           </div>

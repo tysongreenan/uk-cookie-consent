@@ -2,10 +2,9 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import { getPostBySlug, getAllPostSlugs, isValidBlogSlug } from '@/lib/blog/blog'
-import { ArrowLeft, Calendar, Clock } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { TableOfContents } from '@/components/blog/table-of-contents'
 import { MobileTableOfContents } from '@/components/blog/mobile-toc'
 import { AuthorCard } from '@/components/blog/author-card'
@@ -15,8 +14,8 @@ import { FlickeringGrid } from '@/components/magicui/flickering-grid'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
-import { BlogAssistant } from '@/components/blog/blog-assistant'
 import { BlogHeroCta } from '@/components/blog/blog-hero-cta'
+import { BlogCTA } from '@/components/blog/blog-cta'
 import { getAuthor } from '@/lib/authors'
 import { formatDate } from '@/lib/utils'
 
@@ -202,7 +201,7 @@ export default async function BlogPostPage({
               </Button>
               {post.tags && post.tags.length > 0 && (
                 <div className="flex flex-wrap gap-3 text-muted-foreground">
-                  {post.tags.map((tag: string) => (
+                  {post.tags.slice(0, 3).map((tag: string) => (
                     <Badge
                       key={tag}
                       variant="outline"
@@ -222,7 +221,7 @@ export default async function BlogPostPage({
               </div>
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tighter text-balance">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium text-balance">
               {post.title}
             </h1>
 
@@ -249,12 +248,33 @@ export default async function BlogPostPage({
               </div>
             )}
             <div className="p-6 lg:p-10">
-              <div className="mb-8">
-                <BlogAssistant slug={post.slug} />
-              </div>
-              <div className="prose dark:prose-invert max-w-none prose-headings:scroll-mt-8 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-balance prose-p:tracking-tight prose-p:text-balance prose-lg">
+              {/* Old "#table-of-contents" links land here at every width. */}
+              <span id="table-of-contents" className="block scroll-mt-24" aria-hidden="true" />
+              {post.headings.length > 0 && (
+                <details className="group mb-8 max-w-[44rem] rounded-lg border border-border bg-card lg:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                    On this page
+                    <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <nav aria-label="On this page" className="border-t border-border px-4 py-3">
+                    <ul className="space-y-2 text-sm">
+                      {post.headings.map((h) => (
+                        <li key={h.id} className={h.level === 3 ? 'pl-3' : undefined}>
+                          <a href={`#${h.id}`} className="text-muted-foreground transition-colors hover:text-foreground">
+                            {h.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </details>
+              )}
+              <div className="prose dark:prose-invert max-w-[44rem]">
                 {/* Blog content rendered from markdown — trusted source, not user input */}
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
+              </div>
+              <div className="not-prose mt-10">
+                <BlogCTA />
               </div>
             </div>
             <div className="mt-10">
@@ -269,13 +289,14 @@ export default async function BlogPostPage({
             <div className="sticky top-20 space-y-8">
               <AuthorCard author={author} />
               <div className="border border-border rounded-lg p-6 bg-card">
-                <TableOfContents />
+                <TableOfContents initialHeadings={post.headings} />
               </div>
+              <BlogCTA compact />
             </div>
           </aside>
         </div>
 
-        <MobileTableOfContents />
+        <MobileTableOfContents headings={post.headings} />
         <Footer />
       </div>
     </>

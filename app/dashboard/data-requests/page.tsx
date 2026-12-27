@@ -18,16 +18,19 @@ import {
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { DataAccessRequest, DSARStatus } from '@/types'
 
 const STATUS_CONFIG: Record<DSARStatus, { label: string; color: string; icon: typeof Clock }> = {
-  pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
-  identity_verified: { label: 'Verified', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
-  processing: { label: 'Processing', color: 'bg-purple-100 text-purple-800', icon: Loader2 },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-  partially_refused: { label: 'Partial', color: 'bg-orange-100 text-orange-800', icon: AlertTriangle },
-  refused: { label: 'Refused', color: 'bg-red-100 text-red-800', icon: XCircle },
-  failed: { label: 'Failed', color: 'bg-red-100 text-red-800', icon: XCircle },
+  pending: { label: 'Pending', color: 'bg-muted text-muted-foreground', icon: Clock },
+  identity_verified: { label: 'Verified', color: 'bg-primary/10 text-primary', icon: CheckCircle },
+  processing: { label: 'Processing', color: 'bg-primary/10 text-primary', icon: Loader2 },
+  completed: { label: 'Completed', color: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300', icon: CheckCircle },
+  partially_refused: { label: 'Partial', color: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', icon: AlertTriangle },
+  refused: { label: 'Refused', color: 'bg-destructive/10 text-destructive', icon: XCircle },
+  failed: { label: 'Failed', color: 'bg-destructive/10 text-destructive', icon: XCircle },
 }
 
 function getDeadlineInfo(deadlineAt: string): { label: string; color: string; daysLeft: number } {
@@ -35,10 +38,10 @@ function getDeadlineInfo(deadlineAt: string): { label: string; color: string; da
   const deadline = new Date(deadlineAt)
   const daysLeft = Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
 
-  if (daysLeft < 0) return { label: `${Math.abs(daysLeft)}d overdue`, color: 'text-red-600 font-bold', daysLeft }
-  if (daysLeft <= 7) return { label: `${daysLeft}d left`, color: 'text-red-600', daysLeft }
-  if (daysLeft <= 15) return { label: `${daysLeft}d left`, color: 'text-yellow-600', daysLeft }
-  return { label: `${daysLeft}d left`, color: 'text-green-600', daysLeft }
+  if (daysLeft < 0) return { label: `${Math.abs(daysLeft)}d overdue`, color: 'text-destructive font-medium', daysLeft }
+  if (daysLeft <= 7) return { label: `${daysLeft}d left`, color: 'text-destructive', daysLeft }
+  if (daysLeft <= 15) return { label: `${daysLeft}d left`, color: 'text-amber-600 dark:text-amber-400', daysLeft }
+  return { label: `${daysLeft}d left`, color: 'text-muted-foreground', daysLeft }
 }
 
 export default function DataRequestsPage() {
@@ -73,38 +76,36 @@ export default function DataRequestsPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Data Requests' },
         ]} />
 
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Data Access Requests</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Manage data subject access requests (Law 25 / GDPR compliance)
-            </p>
-          </div>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-          >
-            <Plus className="h-4 w-4" />
-            New Request
-          </button>
-        </div>
+        <PageHeader
+          title="Data Access Requests"
+          description="Manage data subject access requests (Law 25 / GDPR compliance)"
+          actions={
+            <Button onClick={() => setShowCreateModal(true)}>
+              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+              New Request
+            </Button>
+          }
+        />
 
         {/* Status filter */}
-        <div className="flex gap-2 flex-wrap">
+        <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
           {['', 'pending', 'identity_verified', 'processing', 'completed', 'partially_refused', 'refused', 'failed'].map((status) => (
             <button
               key={status || 'all'}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${
                 statusFilter === status
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
               {status ? STATUS_CONFIG[status as DSARStatus]?.label || status : 'All'}
@@ -113,25 +114,41 @@ export default function DataRequestsPage() {
         </div>
 
         {/* Requests table */}
-        <Card>
+        <Card className="shadow-sm">
           <CardContent className="p-0">
             {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <div className="divide-y divide-border" role="status" aria-label="Loading data requests">
+                <div className="px-4 py-3"><Skeleton className="h-3 w-full max-w-md" /></div>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-6 px-4 py-4">
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-40" />
+                    </div>
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="ml-auto h-4 w-16" />
+                  </div>
+                ))}
               </div>
             ) : requests.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <FileSearch className="h-12 w-12 text-muted-foreground/50 mb-4" />
+              <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <FileSearch className="h-6 w-6" aria-hidden="true" />
+                </div>
                 <h3 className="text-lg font-medium">No data requests yet</h3>
-                <p className="text-sm text-muted-foreground mt-1 max-w-md">
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">
                   When someone requests access to their personal data, create a request here to track the 30-day deadline and generate their report.
                 </p>
+                <Button className="mt-5" onClick={() => setShowCreateModal(true)}>
+                  <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                  New Request
+                </Button>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
                       <th className="px-4 py-3">Subject</th>
                       <th className="px-4 py-3">Type</th>
                       <th className="px-4 py-3">Status</th>
@@ -153,8 +170,12 @@ export default function DataRequestsPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.05 }}
-                          className="border-b last:border-0 hover:bg-muted/50 cursor-pointer transition-colors"
+                          className="cursor-pointer border-b border-border/60 transition-colors last:border-0 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                          tabIndex={0}
                           onClick={() => router.push(`/dashboard/data-requests/${req.id}`)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') router.push(`/dashboard/data-requests/${req.id}`)
+                          }}
                         >
                           <td className="px-4 py-3">
                             <span className="text-sm font-medium">{req.subjectIdentifierValue}</span>
@@ -163,7 +184,7 @@ export default function DataRequestsPage() {
                             )}
                           </td>
                           <td className="px-4 py-3">
-                            <Badge variant="outline" className="text-xs capitalize">{req.subjectIdentifierType}</Badge>
+                            <Badge variant="outline" className="font-sans text-xs capitalize tracking-normal">{req.subjectIdentifierType}</Badge>
                           </td>
                           <td className="px-4 py-3">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusCfg?.color || ''}`}>
@@ -172,7 +193,7 @@ export default function DataRequestsPage() {
                           </td>
                           <td className="px-4 py-3">
                             {!isTerminal ? (
-                              <span className={`text-sm font-medium ${deadline.color}`}>{deadline.label}</span>
+                              <span className={`text-sm font-medium tabular-nums ${deadline.color}`}>{deadline.label}</span>
                             ) : (
                               <span className="text-xs text-muted-foreground">-</span>
                             )}
@@ -181,7 +202,7 @@ export default function DataRequestsPage() {
                             <span className="text-xs uppercase text-muted-foreground">{req.reportFormat}</span>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-sm text-muted-foreground">
+                            <span className="text-sm tabular-nums text-muted-foreground">
                               {new Date(req.createdAt).toLocaleDateString()}
                             </span>
                           </td>
@@ -268,7 +289,7 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-dsar-title"
@@ -277,16 +298,16 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-background rounded-xl shadow-xl max-w-lg w-full p-6"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl"
       >
-        <h2 id="create-dsar-title" className="text-lg font-semibold mb-1">New Data Access Request</h2>
+        <h2 id="create-dsar-title" className="mb-1 text-lg font-medium">New Data Access Request</h2>
         <p className="text-sm text-muted-foreground mb-5">
           Log a data access request and generate a compliance response. Under Law 25, you have <strong>30 days</strong> to respond.
         </p>
 
         {/* Info box */}
-        <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 mb-5">
-          <p className="text-xs text-blue-800 dark:text-blue-300">
+        <div className="mb-5 rounded-lg border border-border bg-muted/50 p-3">
+          <p className="text-xs text-foreground">
             <strong>Note:</strong> Our cookie banner collects only aggregate, anonymized data (total accept/reject counts). No personal information such as IP addresses, names, or emails is stored. The generated response will confirm this to the requester.
           </p>
         </div>
@@ -301,10 +322,11 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
                   key={type}
                   type="button"
                   onClick={() => setIdentifierType(type)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  aria-pressed={identifierType === type}
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     identifierType === type
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'bg-background text-muted-foreground border-input hover:bg-muted'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-input bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
                   {type === 'name' ? 'Name' : type === 'email' ? 'Email' : 'IP Address'}
@@ -326,7 +348,7 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
                 : identifierType === 'email' ? 'jean@example.com'
                 : '192.168.1.1'
               }
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               required
             />
           </div>
@@ -340,37 +362,33 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
               value={subjectEmail}
               onChange={(e) => setSubjectEmail(e.target.value)}
               placeholder="jean@example.com"
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               required
             />
             {identifierType === 'email' && identifierValue && !subjectEmail && (
               <button
                 type="button"
                 onClick={() => setSubjectEmail(identifierValue)}
-                className="text-xs text-primary hover:underline mt-1"
+                className="mt-1 rounded-sm text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Use same as above
               </button>
             )}
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
           <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-input text-sm font-medium hover:bg-muted transition-colors"
-            >
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={submitting || !identifierValue.trim() || !subjectEmail.trim()}
-              className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
+              className="flex-1"
             >
               {submitting ? 'Creating...' : 'Create & Track Deadline'}
-            </button>
+            </Button>
           </div>
         </form>
       </motion.div>

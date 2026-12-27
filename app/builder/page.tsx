@@ -1,25 +1,28 @@
 'use client'
 
-import { Suspense, useState, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { InteractiveBannerDemo } from '@/components/landing/interactive-banner-demo'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
+import { PENDING_BANNER_CONFIG_KEY, savePendingBanner } from '@/lib/builder-draft'
 
 function BuilderContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data: session } = useSession()
   const url = searchParams.get('url')
+  const saveStarted = useRef(false)
 
   // After signup, save the banner configured in the public builder and continue in the dashboard.
   useEffect(() => {
-    if (!session) {
+    // The session object changes when it refreshes. One save per visit, or it makes two banners.
+    if (!session || saveStarted.current) {
       return
     }
 
-    const savedConfig = localStorage.getItem('pendingBannerConfig')
+    const savedConfig = localStorage.getItem(PENDING_BANNER_CONFIG_KEY)
     if (!savedConfig) {
       if (url) {
         router.push(`/dashboard/builder?url=${encodeURIComponent(url)}`)
@@ -27,33 +30,8 @@ function BuilderContent() {
       return
     }
 
-    try {
-      const config = JSON.parse(savedConfig)
-      fetch('/api/banners/simple', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: config.name || 'My Cookie Banner',
-          config,
-          isActive: true,
-        })
-      }).then(async (response) => {
-        localStorage.removeItem('pendingBannerConfig')
-        if (response.ok) {
-          const data = await response.json()
-          if (data.bannerId) {
-            router.push(`/dashboard/builder?id=${data.bannerId}`)
-            return
-          }
-        }
-        router.push('/dashboard/builder')
-      }).catch(() => {
-        router.push('/dashboard/builder')
-      })
-    } catch {
-      localStorage.removeItem('pendingBannerConfig')
-      router.push('/dashboard/builder')
-    }
+    saveStarted.current = true
+    void savePendingBanner().then((href) => router.push(href))
   }, [session, url, router])
 
   return (

@@ -3,14 +3,16 @@ import Link from 'next/link'
 import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, FeaturesListSkeleton } from '@/components/landing/modern-features-section'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
   title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
-  description: 'Get unlimited banners, brand customization, multi-platform support, zero performance impact, and automatic compliance updates. Complete feature list for cookie consent solution.',
+  description: 'Free plan is one banner. Pro is $99 once or $99 per year. Consent modes for PIPEDA, Law 25, GDPR, and CCPA. A banner does not make a site compliant.',
   keywords: 'cookie banner features, cookie consent tool features, what\'s included in cookie banner, cookie banner customization options, cookie consent solution features',
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
-    description: 'Get unlimited banners, brand customization, multi-platform support, zero performance impact, and automatic compliance updates.',
+    description: 'Free plan is one banner. Pro is $99 once or $99 per year. A banner does not make a site compliant.',
     type: 'article',
   },
   alternates: {
@@ -21,11 +23,11 @@ export const metadata: Metadata = {
 const faqData = [
   {
     question: "What features are included with this cookie banner?",
-    answer: "Our cookie banner includes unlimited banners, brand customization (colors, fonts, styles), multi-platform support (WordPress, Shopify, custom sites), zero performance impact, automatic compliance updates, consent logging, granular controls, and bilingual support. All features are included with your account."
+    answer: "The free plan is one banner, seven layouts, and a powered-by badge. Pro adds unlimited banners, analytics, geo rules you configure, branding removal, and team roles. Consent logs are on Pro Annual and Enterprise. One-time Pro does not include features shipped later. There is no CASL mode."
   },
   {
     question: "What customization options are available?",
-    answer: "You can customize banner colors, fonts, text, button styles, border radius, shadows, animations, positions (top, bottom, center), and layouts. All customization is done through our visual editor—no coding required. Changes are reflected instantly in the live preview."
+    answer: "You can customize banner colors, fonts, text, button styles, border radius, shadows, animations, positions (top, bottom, center), and layouts. You do all of it in the visual editor, with no coding. The live preview updates as you change things."
   },
   {
     question: "Which platforms does this cookie banner work on?",
@@ -33,23 +35,23 @@ const faqData = [
   },
   {
     question: "What about performance and page speed impact?",
-    answer: "Our cookie banner has zero performance impact. The code is lightweight (under 10KB), loads asynchronously, and doesn't block page rendering. It loads in milliseconds and has no impact on your website's Core Web Vitals or page speed scores."
+    answer: "A standard banner is about 28 KB gzipped and loads from an async script tag, so it does not block HTML parsing. That is not a Core Web Vitals promise."
   },
   {
     question: "How often are features and compliance updates released?",
-    answer: "We release new features and compliance updates regularly. When privacy laws change, we update the banner automatically. New features are added monthly based on user feedback. You'll receive email notifications about major updates and new features."
+    answer: "The script is hosted, so a design change can publish without pasting a new tag. A statute change does not rewrite the banner. One-time Pro does not include features shipped later. Annual does. We do not promise a monthly release or an email for every law change."
   },
   {
     question: "Can I use this on multiple websites?",
-    answer: "Yes. You can create unlimited cookie banners for unlimited websites. Each banner can be customized independently, and you can manage all banners from one dashboard. There are no limits on the number of websites or banners you can create."
+    answer: "The free plan is one banner. You can point that banner at more than one site, but it is still one configuration. Pro is unlimited banners. Each banner is configured on its own."
   },
   {
     question: "What support and documentation is available?",
-    answer: "We provide comprehensive documentation, step-by-step guides, video tutorials, email support, and a knowledge base. Our support team is available to help with installation, customization, and any questions you have about using the cookie banner."
+    answer: "We have step-by-step guides, email support and a help section. If you get stuck installing or customizing the banner, email us."
   },
   {
     question: "Do I need to update the banner code when features are added?",
-    answer: "No. When we add new features or compliance updates, they're automatically included in your existing banner code. You don't need to update the code on your website—new features work automatically with your current installation."
+    answer: "No. The banner script is hosted, so changes you make in the dashboard reach your site without pasting new code. Features we ship later depend on your plan: one-time Pro does not include them, Annual does."
   }
 ]
 
@@ -68,7 +70,7 @@ export default function WhatYouGetPage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "What Else Do I Get With This Cookie Banner?",
-    "description": "Get unlimited banners, brand customization, multi-platform support, zero performance impact, and automatic compliance updates.",
+    "description": "The free plan is one banner. Pro is $99 once or $99 a year. The script is about 28 KB gzipped and loads async. A banner does not make a site compliant.",
     "author": {
       "@type": "Organization",
       "name": "Cookie Banner Team"
@@ -89,12 +91,12 @@ export default function WhatYouGetPage() {
     }
   }
 
-  const directAnswer = "With our cookie banner, you get unlimited banners across unlimited websites, complete brand customization (colors, fonts, styles), multi-platform support (WordPress, Shopify, custom sites), zero performance impact, automatic compliance updates, consent logging, granular cookie controls, and bilingual support. All features are included—no additional fees or premium tiers. You can customize everything to match your brand perfectly and use it on as many websites as you need."
+  const directAnswer = "The free plan is one banner. Pro is $99 once or $99 a year, with unlimited banners, analytics, geo rules you set, and branding removal. Consent logs are on Pro Annual and Enterprise. The script is about 28 KB gzipped and loads async, which is not a Core Web Vitals promise. A banner does not make a site compliant."
 
   const featuresList = [
     {
-      title: "Unlimited Banners",
-      description: "Create and manage unlimited cookie banners for unlimited websites",
+      title: "One banner on Free",
+      description: "The free plan is one banner. Pro is unlimited banners.",
       className: "col-span-1 lg:col-span-3 border-b lg:border-r border-border",
     },
     {
@@ -137,14 +139,14 @@ export default function WhatYouGetPage() {
         {/* Features Section */}
         <ModernFeaturesSection
           title="Complete Feature Set"
-          description="Everything you need to stay compliant and save time"
+          description="What is in the banner builder"
           features={featuresList}
         />
 
         <h2 id="what-customization-options-are-available">What Customization Options Are Available?</h2>
 
         <p>
-          Our cookie banner offers extensive customization options so you can match your brand perfectly:
+          Our cookie banner offers extensive customization options so the banner can match your brand:
         </p>
 
         <h3>Visual Customization</h3>
@@ -161,86 +163,86 @@ export default function WhatYouGetPage() {
         <h2 id="multi-platform-support-and-easy-integration">Multi-Platform Support and Easy Integration</h2>
 
         <p>
-          Our cookie banner is designed to work seamlessly across all major website platforms and custom-built sites.
+          Our cookie banner works on the major website platforms and on custom-built sites.
         </p>
 
         <h3>Supported Platforms</h3>
         <ul>
-          <li><strong>WordPress:</strong> Simple plugin installation or code snippet integration</li>
-          <li><strong>Shopify:</strong> Easy integration into your store's theme files</li>
+          <li><strong>WordPress:</strong> Paste the code snippet with a header plugin or in your theme</li>
+          <li><strong>Shopify:</strong> Paste the snippet into your store's theme.liquid file</li>
           <li><strong>Squarespace & Wix:</strong> Add the code via custom code injection features</li>
           <li><strong>Custom HTML/React/Vue/Angular Sites:</strong> Integrate with a single JavaScript snippet</li>
         </ul>
         <p>
-          The installation process is straightforward, typically involving copying and pasting a single line of code.
+          Installing usually means copying and pasting one line of code.
         </p>
 
-        <h2 id="zero-performance-impact">Zero Performance Impact</h2>
+        <h2 id="zero-performance-impact">About 28 KB, loaded async</h2>
 
         <p>
-          We understand the importance of website speed. Our cookie banner is engineered for minimal impact on your site's performance.
+          A standard banner is about 28 KB gzipped. The script uses async, so it does not block HTML parsing.
         </p>
 
         <h3>Lightweight and Asynchronous</h3>
         <ul>
-          <li><strong>Small File Size:</strong> The banner code is under 10KB, ensuring fast download times.</li>
-          <li><strong>Asynchronous Loading:</strong> The script loads in the background without blocking your page's rendering.</li>
-          <li><strong>No Render Blocking:</strong> Your website content appears instantly, with the banner loading gracefully afterwards.</li>
+          <li><strong>Size:</strong> About 28 KB gzipped for a standard banner.</li>
+          <li><strong>Async:</strong> The script tag uses async, so it does not block HTML parsing.</li>
+          <li><strong>Not a score:</strong> This is not a Core Web Vitals or ranking promise.</li>
         </ul>
         <p>
-          This means our banner will not negatively affect your Core Web Vitals, SEO, or user experience.
+          That is not a Core Web Vitals, SEO, or ranking promise.
         </p>
 
-        <h2 id="automatic-compliance-updates">Automatic Compliance Updates</h2>
+        <h2 id="automatic-compliance-updates">What a hosted script updates</h2>
 
         <p>
-          Privacy laws are constantly evolving. Our solution ensures you're always up-to-date without manual effort.
+          A design change can publish without pasting a new tag. A statute change does not rewrite the banner.
         </p>
 
         <h3>Continuous Monitoring and Updates</h3>
         <ul>
-          <li><strong>Law Changes:</strong> When new privacy laws are introduced or existing ones are updated (e.g., GDPR, PIPEDA, Quebec Law 25), our banner is automatically updated to reflect the new requirements.</li>
-          <li><strong>Feature Enhancements:</strong> We regularly release new features and improvements based on user feedback and industry best practices.</li>
-          <li><strong>Notifications:</strong> You'll receive email notifications about significant updates, new compliance features, and recommended text changes.</li>
+          <li><strong>Law changes:</strong> A statute change does not rewrite the banner. Review the mode and the words yourself.</li>
+          <li><strong>Later features:</strong> One-time Pro does not include features shipped later. Annual does, including consent logs.</li>
+          <li><strong>No law-change email:</strong> We do not promise an email every time a statute changes.</li>
         </ul>
         <p>
-          You never need to manually update your banner code on your website; all changes are applied automatically.
+          You do not re-paste the script for a design change. You do review the mode and the words when the law changes.
         </p>
 
-        <h2 id="comprehensive-support-and-documentation">Comprehensive Support and Documentation</h2>
+        <h2 id="comprehensive-support-and-documentation">Support and Documentation</h2>
 
         <p>
-          We provide all the resources you need to successfully implement and manage your cookie banner.
+          Here is where to look when you set up or change your cookie banner.
         </p>
 
         <h3>Support Resources</h3>
         <ul>
-          <li><strong>Detailed Documentation:</strong> Step-by-step guides for installation, customization, and compliance.</li>
+          <li><strong>Detailed Documentation:</strong> Step-by-step guides for installation and customization.</li>
           <li><strong>Video Tutorials:</strong> Visual walkthroughs for common tasks.</li>
           <li><strong>Knowledge Base:</strong> Answers to frequently asked questions and troubleshooting tips.</li>
-          <li><strong>Email Support:</strong> Our dedicated support team is available to assist you with any queries.</li>
+          <li><strong>Email Support:</strong> Email us with any question.</li>
         </ul>
 
-        <h2 id="ready-to-unlock-all-features">Ready to Unlock All Features?</h2>
+        <h2 id="ready-to-unlock-all-features">Ready to Build Your Banner?</h2>
 
         <p>
-          Experience the full power of our cookie banner solution.
+          Here is what each plan includes.
         </p>
         <ul>
-          <li>✓ Unlimited banners for all your websites</li>
-          <li>✓ Full brand customization and multi-platform support</li>
-          <li>✓ Zero performance impact and automatic compliance updates</li>
-          <li>✓ Comprehensive support and documentation</li>
+          <li>Free plan: one banner and a powered-by badge</li>
+          <li>Pro: unlimited banners, analytics, geo rules you set, branding removal</li>
+          <li>About 28 KB gzipped, loaded async. That is not a Core Web Vitals promise</li>
+          <li>A banner does not make a site compliant</li>
         </ul>
 
         <h2 id="conclusion">Conclusion / TL;DR</h2>
 
         <p><strong>Key Takeaways:</strong></p>
         <ul>
-          <li><strong>All-Inclusive:</strong> Get unlimited banners, full customization, multi-platform support, zero performance impact, and automatic compliance updates.</li>
-          <li><strong>Effortless Compliance:</strong> Our solution handles the complexities of privacy laws, keeping you compliant without manual effort.</li>
-          <li><strong>User-Friendly:</strong> Intuitive visual editor and comprehensive support make managing your banner easy.</li>
-          <li><strong>Future-Proof:</strong> Automatic updates ensure your banner evolves with privacy regulations and new features.</li>
+          <li><strong>Free is one banner.</strong> Pro is $99 once or $99 a year, with unlimited banners.</li>
+          <li><strong>Consent logs</strong> are on Pro Annual and Enterprise. One-time Pro does not include features shipped later.</li>
+          <li><strong>The script</strong> is about 28 KB gzipped and loads async. That is not a Core Web Vitals promise.</li>
+          <li><strong>A banner does not make a site compliant,</strong> and nothing here updates the law for you.</li>
         </ul>
 
         <p><strong>Next Steps:</strong></p>

@@ -3,6 +3,7 @@ import { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Terms of Service - Cookie Banner Generator',
   description: 'Terms of Service for Cookie Banner Generator. Read our terms and conditions for using our cookie consent banner service.',
+  alternates: { canonical: 'https://www.cookie-banner.ca/terms' },
 }
 
 export default function TermsPage() {
@@ -16,7 +17,7 @@ export default function TermsPage() {
               Terms of Service
             </h1>
             <p className="text-lg text-gray-600">
-              Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              Last updated: September 21, 2026
             </p>
           </div>
 
@@ -29,7 +30,7 @@ export default function TermsPage() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Introduction</h2>
                 <p className="text-gray-600 mb-4">
                   Welcome to Cookie Banner Generator ("we," "our," or "us"). These Terms of Service ("Terms") govern your use of our website, 
-                  services, and products, including but not limited to our cookie consent banner generation tools and Webflow Designer Extension.
+                  services, and products, including but not limited to our cookie consent banner generation tools.
                 </p>
                 <p className="text-gray-600">
                   By accessing or using our services, you agree to be bound by these Terms. If you disagree with any part of these terms, 
@@ -42,7 +43,8 @@ export default function TermsPage() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">2. Acceptance of Terms</h2>
                 <p className="text-gray-600 mb-4">
                   By creating an account, using our services, or accessing our website, you acknowledge that you have read, understood, 
-                  and agree to be bound by these Terms and our Privacy Policy.
+                  and agree to be bound by these Terms and our{' '}
+                  <a href="/privacy-policy" className="text-blue-600 hover:underline">Privacy Policy</a>.
                 </p>
                 <p className="text-gray-600">
                   These Terms apply to all visitors, users, and others who access or use the service.
@@ -58,8 +60,7 @@ export default function TermsPage() {
                 </p>
                 <ul className="list-disc list-inside text-gray-600 mb-4 space-y-2">
                   <li>Cookie banner generation tools and templates</li>
-                  <li>Webflow Designer Extension</li>
-                  <li>GDPR, PIPEDA, CASL, and Quebec Law 25 compliance guidance</li>
+                  <li>Consent modes for Canada, the EU, and California. Not legal advice, and not a CASL email tool</li>
                   <li>Account management and banner storage</li>
                   <li>Code generation and customization tools</li>
                 </ul>
@@ -122,12 +123,14 @@ export default function TermsPage() {
               <section className="mb-8">
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">7. Privacy and Data Protection</h2>
                 <p className="text-gray-600 mb-4">
-                  Your privacy is important to us. Our Privacy Policy explains how we collect, use, and protect your information. 
-                  By using our services, you agree to the collection and use of information in accordance with our Privacy Policy.
+                  Your privacy is important to us. Our{' '}
+                  <a href="/privacy-policy" className="text-blue-600 hover:underline">Privacy Policy</a>{' '}
+                  explains how we collect, use, and protect your information.
+                  By using our services, you agree to the collection and use of information in accordance with that policy.
                 </p>
                 <p className="text-gray-600">
-                  We are committed to helping you comply with privacy laws, but you are ultimately responsible for ensuring 
-                  your website's compliance with applicable regulations.
+                  We are committed to helping you set a consent banner, but you are responsible for your own legal compliance.
+                  Pro plans include a 30-day money-back guarantee: email support@cookie-banner.ca within 30 days of the charge for a refund of that charge.
                 </p>
               </section>
 
@@ -164,9 +167,15 @@ export default function TermsPage() {
                   Our services are provided "as is" and "as available" without warranties of any kind. While we strive 
                   to provide accurate compliance guidance, we cannot guarantee that our tools will ensure full legal compliance.
                 </p>
-                <p className="text-gray-600">
+                <p className="text-gray-600 mb-4">
                   You are responsible for consulting with legal professionals to ensure your website meets all applicable 
                   legal requirements in your jurisdiction.
+                </p>
+                <p className="text-gray-600">
+                  The Accessibility Menu lets visitors adjust how a page is displayed (for example font size, contrast, and motion).
+                  It does not make a website WCAG, AODA, or ADA compliant, and it is not a substitute for accessible content,
+                  forms, images, or an accessibility statement. We do not warrant that enabling the menu will satisfy any
+                  accessibility law or protect you from claims.
                 </p>
               </section>
 
