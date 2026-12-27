@@ -31,7 +31,7 @@ describe('deleteAccountOwnedRows', () => {
 
   it.each([
     ['banners', 'SimpleBanners', 1],
-    ['account', 'TeamMember', 5],
+    ['memberships', 'TeamMember', 5],
     ['account', 'User', 6],
   ])('says it stopped at the %s when deleting from %s fails', async (failed, table, tried) => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})

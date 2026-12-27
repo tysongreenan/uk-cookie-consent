@@ -7,7 +7,7 @@ type Row = Record<string, unknown>
 /** Everything that changed, in order: 'cancel sub_1', 'delete User', 'clear banner-1'. */
 let steps: string[]
 let tables: Record<string, Row[]>
-/** Database calls that should fail, like 'select User'. */
+/** Database calls that should fail, like 'select User' or 'select TeamMember team_id'. */
 let broken: string[]
 
 /** A made-up database that filters like the real one. */
@@ -15,12 +15,15 @@ const database = {
   from(table: string) {
     const filters: ((row: Row) => boolean)[] = []
     let kind = 'select'
+    let columns = ''
     let one = false
     let patch: Row = {}
     const run = () => {
       const rows = (tables[table] ?? []).filter((row) => filters.every((matches) => matches(row)))
       // A trigger that breaks updates only runs when there is a row to update.
-      const fails = broken.includes(`${kind} ${table}`) && (kind !== 'update' || rows.length > 0)
+      const fails =
+        [`${kind} ${table}`, `${kind} ${table} ${columns}`].some((call) => broken.includes(call)) &&
+        (kind !== 'update' || rows.length > 0)
       if (fails) return { data: null, error: { message: 'down' } }
       if (kind === 'delete') {
         // Deleting an account also updates every membership it invited, and the real database
@@ -43,7 +46,7 @@ const database = {
       return { data: one ? rows[0] ?? null : rows, error: null }
     }
     const query = {
-      select: () => query,
+      select: (wanted: string) => ((columns = wanted), query),
       delete: () => ((kind = 'delete'), query),
       update: (values: Row) => ((kind = 'update'), (patch = values), query),
       eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
@@ -168,12 +171,16 @@ describe('other people', () => {
     expect(steps).toEqual([])
   })
 
-  it("stops a teammate whose banners would disappear from the owner's workspace", async () => {
-    tables.SimpleBanners.push({ id: 'banner-max', userId: 'max' })
+  it.each([
+    [['Shop'], '“Shop”.'],
+    [['Shop', 'Blog', 'News'], '“Shop”, “Blog”, “News”.'],
+    [['Shop', 'Blog', 'News', 'Jobs', 'Help'], '“Shop”, “Blog”, “News” and 2 more.'],
+  ])("stops a teammate whose banners would disappear from the owner's websites, and names them: %j", async (names, listed) => {
+    tables.SimpleBanners.push(...names.map((name) => ({ id: name, name, userId: 'max' })))
     user('max').stripeSubscriptionId = 'sub_max'
     const result = await deleteAs('max')
     expect(result.status).toBe(409)
-    expect(result.error).toContain('workspace someone else owns')
+    expect(result.error).toContain(`workspace someone else owns: ${listed}`)
     expect(getStripe).not.toHaveBeenCalled()
     expect(steps).toEqual([])
   })
@@ -218,7 +225,8 @@ describe('the plan', () => {
     breakStripe()
     const result = await deleteAs('solo')
     expect(result.status).toBe(502)
-    expect(result.error).toContain('nothing was deleted')
+    // Never "couldn't cancel": with no answer from Stripe, the plan may have ended after all.
+    expect(result.error).toContain("couldn't confirm that your plan is cancelled, so nothing was deleted")
     expect(steps).toEqual([])
   })
 
@@ -286,11 +294,12 @@ describe('the plan', () => {
 })
 
 describe('when something fails', () => {
-  it.each(['User', 'Team', 'TeamMember', 'SimpleBanners', 'Payment'])(
+  // TeamMember is looked at twice: which workspaces is this person in, and who else is in theirs?
+  it.each(['User', 'Team', 'TeamMember team_id', 'TeamMember user_id', 'SimpleBanners', 'Payment'])(
     'changes nothing when looking in %s fails',
-    async (table) => {
-      if (table === 'Payment') user('solo').stripeSubscriptionId = null
-      broken = [`select ${table}`]
+    async (lookup) => {
+      if (lookup === 'Payment') user('solo').stripeSubscriptionId = null
+      broken = [`select ${lookup}`]
       const result = await deleteAs('solo')
       expect(result.status).toBe(500)
       expect(result.error).toContain('nothing was deleted')
@@ -313,11 +322,12 @@ describe('when something fails', () => {
 
   const PLAN = 'Your plan is cancelled.'
   const BANNERS = 'Your banners are deleted.'
+  const WORKSPACES = "You're no longer in any workspace."
   it.each([
-    { fails: 'delete User', plan: true, banners: true, says: [PLAN, BANNERS] },
+    { fails: 'delete User', plan: true, banners: true, says: [PLAN, BANNERS, WORKSPACES] },
     { fails: 'delete TeamMember', plan: true, banners: true, says: [PLAN, BANNERS] },
-    { fails: 'delete User', plan: false, banners: true, says: [BANNERS] },
-    { fails: 'delete User', plan: false, banners: false, says: [] },
+    { fails: 'delete User', plan: false, banners: true, says: [BANNERS, WORKSPACES] },
+    { fails: 'delete User', plan: false, banners: false, says: [WORKSPACES] },
     { fails: 'delete SimpleBanners', plan: true, banners: true, says: [PLAN] },
     { fails: 'delete SimpleBanners', plan: false, banners: true, says: [] },
   ])('says exactly what is already gone: $fails, plan $plan, banners $banners', async (when) => {
@@ -327,6 +337,13 @@ describe('when something fails', () => {
     const result = await deleteAs('solo')
     expect(result.status).toBe(500)
     expect(result.error).toContain("We couldn't finish deleting your account.")
-    expect([PLAN, BANNERS].filter((part) => result.error!.includes(part))).toEqual(when.says)
+    const said = [PLAN, BANNERS, WORKSPACES].filter((part) => result.error!.includes(part))
+    expect(said).toEqual(when.says)
+  })
+
+  it("doesn't mention workspaces to someone who wasn't in one", async () => {
+    tables.TeamMember = tables.TeamMember.filter((row) => row.user_id !== 'solo')
+    broken = ['delete User']
+    expect((await deleteAs('solo')).error).not.toContain('workspace')
   })
 })

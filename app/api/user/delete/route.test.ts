@@ -41,7 +41,7 @@ vi.mock('@supabase/supabase-js', () => ({
   },
 }))
 
-import { DELETE } from './route'
+import { DELETE, maxDuration } from './route'
 
 const deleteAccount = () => DELETE({} as never)
 
@@ -74,7 +74,9 @@ describe('DELETE /api/user/delete', () => {
     expect(stripe.cancel.mock.calls).toEqual([['sub_1']])
   })
 
-  it('gives Stripe 5 seconds and one retry, so the answer comes before the 30 second limit', async () => {
+  // Stripe at its slowest takes 21 seconds, clearing the saved banners up to 6 more.
+  it('has 60 seconds, and gives Stripe 5 with one retry, so the answer always comes in time', async () => {
+    expect(maxDuration).toBe(60)
     await deleteAccount()
     expect(options.stripe).toMatchObject({ timeout: 5000, maxNetworkRetries: 1 })
   })

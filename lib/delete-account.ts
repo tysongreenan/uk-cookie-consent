@@ -12,11 +12,17 @@ const TRY_AGAIN = 'Please try again, or email support@cookie-banner.ca.'
 const NOTHING_DELETED = `Something went wrong on our side, so nothing was deleted. ${TRY_AGAIN}`
 const TEAMMATES_LEFT =
   'Other people are still in your workspace and would lose it. Remove them in Team Settings first, then delete your account.'
-const BANNERS_SHARED =
-  'Your banners are part of a workspace someone else owns, and deleting your account would take them off its websites. Check with the owner, then delete those banners or leave that workspace first.'
 const PLAN_NOT_FOUND =
   "We couldn't find your yearly plan to cancel it, so nothing was deleted. Please email support@cookie-banner.ca."
-const PLAN_NOT_CANCELLED = `We couldn't cancel your plan, so nothing was deleted. ${TRY_AGAIN}`
+// Not "we couldn't cancel": the cancel may have worked while its answer got lost.
+const PLAN_NOT_CANCELLED = `We couldn't confirm that your plan is cancelled, so nothing was deleted. ${TRY_AGAIN}`
+
+/** Names the banners, because the dashboard doesn't show who made which. */
+const bannersShared = (names: string[]) => {
+  const shown = names.slice(0, 3).map((name) => `“${name}”`).join(', ')
+  const more = names.length > 3 ? ` and ${names.length - 3} more` : ''
+  return `You have banners in a workspace someone else owns: ${shown}${more}. Deleting your account takes them off every website that uses them. Check with the owner first, then delete them in your dashboard and try again.`
+}
 
 const nothingDeleted = (error: { message: string }): DeleteAccountResult => {
   console.error('[DELETE ACCOUNT] Stopped, nothing deleted:', error.message)
@@ -58,7 +64,7 @@ export async function deleteAccount(
       .maybeSingle(),
     supabase.from('Team').select('id').eq('owner_id', userId),
     supabase.from('TeamMember').select('team_id').eq('user_id', userId),
-    supabase.from('SimpleBanners').select('id').eq('userId', userId),
+    supabase.from('SimpleBanners').select('id, name').eq('userId', userId),
   ])
   if (person.error) return nothingDeleted(person.error)
   if (ownedTeams.error) return nothingDeleted(ownedTeams.error)
@@ -79,7 +85,9 @@ export async function deleteAccount(
 
   // Banners belong to whoever made them, and a workspace shows those of everyone in it.
   const inSomeoneElsesTeam = memberships.data.some(({ team_id }) => !ownedTeamIds.includes(team_id))
-  if (inSomeoneElsesTeam && banners.data.length > 0) return { error: BANNERS_SHARED, status: 409 }
+  if (inSomeoneElsesTeam && banners.data.length > 0) {
+    return { error: bannersShared(banners.data.map((banner) => banner.name)), status: 409 }
+  }
 
   // Lifetime plans and plans we set up by hand have no subscription, so nothing to cancel.
   const subscriptionId: string | null | undefined = person.data?.stripeSubscriptionId
@@ -117,7 +125,10 @@ export async function deleteAccount(
 
   const message = ["We couldn't finish deleting your account."]
   if (subscriptionId) message.push('Your plan is cancelled.')
-  if (failed === 'account' && banners.data.length > 0) message.push('Your banners are deleted.')
+  if (failed !== 'banners' && banners.data.length > 0) message.push('Your banners are deleted.')
+  if (failed === 'account' && memberships.data.length > 0) {
+    message.push("You're no longer in any workspace.")
+  }
   return { error: [...message, TRY_AGAIN].join(' '), status: 500 }
 }
 
@@ -129,14 +140,15 @@ async function endPlan(getStripe: GetStripe, subscriptionId: string): Promise<bo
       await subscriptions.cancel(subscriptionId)
     } catch (cancelError) {
       // Stripe refuses to cancel a plan twice, and a cancel can work while its answer gets
-      // lost. Only look it up now: more than two calls don't fit in the route's 30 seconds.
+      // lost. Only look it up now: two slow calls already take over 20 seconds, and the route
+      // has a time limit.
       const { status } = await subscriptions.retrieve(subscriptionId)
       if (!ENDED.includes(status)) throw cancelError
     }
     return true
   } catch (error) {
     console.error(
-      '[DELETE ACCOUNT] Plan not cancelled, nothing deleted:',
+      '[DELETE ACCOUNT] Plan not confirmed as cancelled, nothing deleted:',
       error instanceof Error ? error.message : error,
     )
     return false

@@ -30,7 +30,7 @@ import { resetPostHogIdentity } from '@/lib/analytics'
 const DELETED_WITH_ACCOUNT = [
   'Your cookie banners, which stop showing on your websites',
   'Your banner stats and secret keys',
-  'Your workspace and your login',
+  'Your own workspace, if you have one, and your login',
 ]
 const PLAN_ENDS_WITH_ACCOUNT =
   "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
@@ -197,7 +197,7 @@ export default function SettingsPage() {
         signOut({ callbackUrl: '/' })
       } else {
         // These messages say what to do next, so leave time to read them.
-        toast.error(data.error || 'Failed to delete account', { duration: 10_000 })
+        toast.error(data.error || 'Failed to delete account', { duration: 15_000 })
       }
     } catch (error) {
       console.error('Error deleting account:', error)

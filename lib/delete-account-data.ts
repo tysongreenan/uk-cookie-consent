@@ -16,7 +16,7 @@ export type AccountDeleteClient = {
 export async function deleteAccountOwnedRows(
   supabase: AccountDeleteClient,
   userId: string,
-): Promise<{ failed?: 'banners' | 'account' }> {
+): Promise<{ failed?: 'banners' | 'memberships' | 'account' }> {
   const { error: bannersError } = await supabase
     .from('SimpleBanners')
     .delete()
@@ -52,7 +52,7 @@ export async function deleteAccountOwnedRows(
 
   if (membershipsError) {
     console.error('[DELETE ACCOUNT] Memberships not deleted:', membershipsError.message)
-    return { failed: 'account' }
+    return { failed: 'memberships' }
   }
 
   const { error: userError } = await supabase

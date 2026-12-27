@@ -6,6 +6,10 @@ import { authOptions } from '@/lib/auth'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { deleteAccount } from '@/lib/delete-account'
 
+// Has to be here. In vercel.json the 30 seconds for all of app/api come first, and Vercel
+// takes the first rule that matches.
+export const maxDuration = 60
+
 // Never the public key as a fallback here: it can't see the account, which looks the
 // same as an account that's already deleted.
 const supabase = createClient(
@@ -19,8 +23,8 @@ const getStripe = () => {
   }
   return new Stripe(process.env.STRIPE_SECRET_KEY, {
     apiVersion: '2025-09-30.clover',
-    // Two calls with one retry each, plus the deletes, have to fit in this route's 30
-    // seconds. Otherwise the person gets a timeout and can't tell what was deleted.
+    // Two calls with one retry each, plus the deletes, have to fit in this route's time
+    // limit. Otherwise the person gets a timeout and can't tell what was deleted.
     timeout: 5000,
     maxNetworkRetries: 1,
   })
