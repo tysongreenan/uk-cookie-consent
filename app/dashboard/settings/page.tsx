@@ -23,7 +23,7 @@ import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'react-hot-toast'
-import { maskDeveloperKeyPrefix } from '@/lib/mcp-install'
+import { maskDeveloperKeyPrefix } from '@/lib/developer-key-mask'
 import { resetPostHogIdentity } from '@/lib/analytics'
 
 type DeveloperKey = {
@@ -70,7 +70,7 @@ export default function SettingsPage() {
         return res.json()
       })
       .then((data) => setDevKeys(data.keys || []))
-      .catch(() => toast.error('Failed to load developer keys'))
+      .catch(() => toast.error('Failed to load secret keys'))
       .finally(() => setIsLoadingDevKeys(false))
   }
 
@@ -133,10 +133,10 @@ export default function SettingsPage() {
         return
       }
       setNewDevKey(data.key)
-      toast.success('Developer API key created')
+      toast.success('Secret key created')
       loadDevKeys()
     } catch {
-      toast.error('Failed to create developer key')
+      toast.error('Failed to create secret key')
     } finally {
       setIsCreatingDevKey(false)
     }
@@ -153,7 +153,7 @@ export default function SettingsPage() {
         toast.error('Failed to revoke key')
         return
       }
-      toast.success('API key revoked')
+      toast.success('Secret key revoked')
       loadDevKeys()
     } catch {
       toast.error('Failed to revoke key')
@@ -378,7 +378,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Secret keys / MCP */}
+          {/* Secret keys */}
           <Card id="developer" className="scroll-mt-24 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center text-lg">
@@ -386,18 +386,10 @@ export default function SettingsPage() {
                 Secret keys
               </CardTitle>
               <CardDescription>
-                Keys that let Claude Code, Cursor, Grok, or ChatGPT act as you. They stay on this account until you revoke them. The full secret is shown once at mint — after that you only see a mask.
+                Keys that let your own tools use the Cookie Banner API as you. They stay on this account until you revoke them. You see the full key once, when you create it. After that only a short part of it shows.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground text-pretty">
-                Copying a prompt from{' '}
-                <Link href="/integrations/ai" className="font-medium text-foreground underline-offset-4 hover:underline">
-                  Set up with AI
-                </Link>{' '}
-                mints a secret key onto this account and puts it in the prompt.
-              </p>
-
               {newDevKey && (
                 <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-4">
                   <p className="text-sm font-medium flex items-center gap-2">
@@ -423,7 +415,7 @@ export default function SettingsPage() {
                   onClick={handleCreateDevKey}
                   disabled={isCreatingDevKey}
                 >
-                  {isCreatingDevKey ? 'Creating…' : 'Mint secret key'}
+                  {isCreatingDevKey ? 'Creating…' : 'Create secret key'}
                 </Button>
               </div>
 
@@ -431,7 +423,7 @@ export default function SettingsPage() {
                 <p className="text-sm text-muted-foreground">Loading keys…</p>
               ) : devKeys.filter((k) => !k.revoked_at).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No secret keys yet. They appear here as soon as you copy a prompt from Set up with AI, and they stay until you revoke them.
+                  No secret keys yet. Keys you create show up here and stay until you revoke them.
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -470,7 +462,7 @@ export default function SettingsPage() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Revoke this secret key?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Agents using {maskDeveloperKeyPrefix(k.prefix)} will stop working. This cannot be undone — mint a new key if you still need access.
+                                Anything using {maskDeveloperKeyPrefix(k.prefix)} will stop working. This cannot be undone. Create a new key if you still need access.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

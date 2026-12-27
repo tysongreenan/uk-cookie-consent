@@ -130,6 +130,12 @@ const nextConfig = {
         destination: '/free-cookie-banner',
         permanent: true,
       },
+      // This page is off for now, so the redirect is temporary.
+      {
+        source: '/integrations/ai',
+        destination: '/integrations',
+        permanent: false,
+      },
       // Legacy hosted policy short URLs (pre URL-shape change):
       // /p/orinha-media-5ac8d3c8 → /p/orinha-media-5ac8d3c8/privacy-policy
       // French policies are corrected to …/politique-de-confidentialite by the doc page.
