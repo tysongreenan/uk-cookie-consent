@@ -70,7 +70,7 @@ export default function SettingsPage() {
         return res.json()
       })
       .then((data) => setDevKeys(data.keys || []))
-      .catch(() => toast.error('Failed to load developer keys'))
+      .catch(() => toast.error('Failed to load secret keys'))
       .finally(() => setIsLoadingDevKeys(false))
   }
 
@@ -133,10 +133,10 @@ export default function SettingsPage() {
         return
       }
       setNewDevKey(data.key)
-      toast.success('Developer API key created')
+      toast.success('Secret key created')
       loadDevKeys()
     } catch {
-      toast.error('Failed to create developer key')
+      toast.error('Failed to create secret key')
     } finally {
       setIsCreatingDevKey(false)
     }
@@ -153,7 +153,7 @@ export default function SettingsPage() {
         toast.error('Failed to revoke key')
         return
       }
-      toast.success('API key revoked')
+      toast.success('Secret key revoked')
       loadDevKeys()
     } catch {
       toast.error('Failed to revoke key')
