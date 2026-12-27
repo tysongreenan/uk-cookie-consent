@@ -30,6 +30,7 @@ const mono = IBM_Plex_Mono({
 import { Providers } from './providers'
 import { Toaster } from 'react-hot-toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { HIDE_RESET_LINK } from '@/lib/reset-link'
 
 // Tell the browser both schemes are supported so dark-mode visitors get a dark
 // canvas before CSS loads (no white flash).
@@ -113,7 +114,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
 
-        {/* Google Consent Mode v2 — MUST be first, before any trackers or banner script */}
+        {/* First of all: takes the code and email out of a password reset link before any tracker reads the address */}
+        <script dangerouslySetInnerHTML={{ __html: HIDE_RESET_LINK }} />
+
+        {/* Google Consent Mode v2 — MUST come before any trackers or banner script */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
