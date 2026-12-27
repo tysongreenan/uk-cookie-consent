@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: 'max_keys',
-        message: 'Maximum of 5 active developer API keys. Revoke one first.',
+        message: 'You can have 5 active secret keys. Revoke one first.',
       },
       { status: 400 }
     )
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     prefix,
     name,
     message:
-      'Save this key now — it will not be shown again. Use it as COOKIE_BANNER_API_KEY for the MCP server.',
+      'Save this key now — it will not be shown again. Send it as Authorization: Bearer with each API request.',
   })
 }
 

@@ -11,7 +11,7 @@ type SignupNavigationDeps = {
 
 /** Header Sign up links preserve the current tools page as callbackUrl. */
 export function buildSignupHref(pathname: string): string {
-  if (pathname.startsWith('/tools/') || pathname.startsWith('/integrations/ai')) {
+  if (pathname.startsWith('/tools/')) {
     return `${SIGNUP_PATH}?callbackUrl=${encodeURIComponent(pathname)}`
   }
   return SIGNUP_PATH

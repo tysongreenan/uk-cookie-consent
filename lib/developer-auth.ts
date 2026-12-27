@@ -93,7 +93,7 @@ export async function requireDeveloperApiKey(
       {
         error: 'invalid_api_key',
         message:
-          'Missing or invalid API key. Use Authorization: Bearer cb_xxxxx (generate one at https://www.cookie-banner.ca/integrations/ai).',
+          'Missing or invalid API key. Use Authorization: Bearer cb_xxxxx (create one under Secret keys at https://www.cookie-banner.ca/dashboard/settings).',
       },
       { status: 401, headers: CORS_HEADERS }
     )

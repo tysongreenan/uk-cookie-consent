@@ -23,10 +23,9 @@ export function Header() {
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname() || '/'
-  const authCallback =
-    pathname.startsWith('/tools/') || pathname.startsWith('/integrations/ai')
-      ? `?callbackUrl=${encodeURIComponent(pathname)}`
-      : ''
+  const authCallback = pathname.startsWith('/tools/')
+    ? `?callbackUrl=${encodeURIComponent(pathname)}`
+    : ''
   const signupHref = buildSignupHref(pathname)
 
   const onSignupClick = (event: MouseEvent<HTMLAnchorElement>) => {
