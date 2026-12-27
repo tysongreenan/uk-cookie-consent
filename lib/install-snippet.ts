@@ -1,6 +1,10 @@
 /**
  * One-line hosted install snippet shown after a banner is saved.
  * Keep this in one place so dashboard, builder, and the code tab stay in sync.
+ *
+ * Consent cookies default to the site's root domain (auto), so subdomains share
+ * one choice. Optional runtime override before this tag:
+ *   window.CookieBannerOptions = { domain: 'example.com' }
  */
 export function hostedInstallSnippet(
   bannerId: string,
@@ -9,7 +13,7 @@ export function hostedInstallSnippet(
   const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://cookie-banner.ca').replace(/\/$/, '')
   const script = `<script src="${base}/api/v1/banner.js?id=${bannerId}" async></script>`
   if (options?.showBranding) {
-    return `${script}\n<noscript><a href="https://cookie-banner.ca/?ref=banner" rel="noopener" style="font-size:10px;color:rgba(128,128,128,0.5);text-decoration:none;">Cookie consent by cookie-banner.ca</a></noscript>`
+    return `${script}\n<noscript><a href="https://www.cookie-banner.ca/?ref=banner" rel="nofollow noopener" style="font-size:10px;color:rgba(128,128,128,0.5);text-decoration:none;">Cookie consent by cookie-banner.ca</a></noscript>`
   }
   return script
 }
@@ -100,4 +104,13 @@ export function dismissInstallNudge(): void {
   } catch {
     // ignore
   }
+}
+
+/**
+ * Standalone Accessibility Menu snippet — only for sites that do NOT use the
+ * hosted banner.js (the menu already ships inside that). Same id, own endpoint.
+ */
+export function a11yInstallSnippet(bannerId: string): string {
+  const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://cookie-banner.ca').replace(/\/$/, '')
+  return `<script src="${base}/api/v1/a11y.js?id=${bannerId}" async></script>`
 }

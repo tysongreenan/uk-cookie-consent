@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-hot-toast'
 
@@ -123,11 +125,15 @@ export default function PreferencesPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="relative mx-auto h-10 w-10">
-            <div className="absolute inset-0 rounded-full border-2 border-muted" />
-            <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
+        <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading preferences">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-96 max-w-full" />
           </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 w-full" />)}
+          </div>
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
         </div>
       </DashboardLayout>
     )
@@ -135,44 +141,46 @@ export default function PreferencesPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-3xl mx-auto space-y-8">
+      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[{ label: 'My Privacy' }, { label: 'Preferences' }]} />
 
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Cookie Preferences</h1>
-          <p className="text-muted-foreground text-sm mt-1">Set your global cookie preferences. The extension applies these automatically on every site.</p>
-        </div>
+        <PageHeader
+          title="Cookie Preferences"
+          description="Set your global cookie preferences. The extension applies these automatically on every site."
+        />
 
         {/* Quick Presets */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {presets.map(preset => (
-            <div
+            <button
               key={preset.id}
+              type="button"
+              aria-pressed={selectedPreset === preset.id}
               onClick={() => selectPreset(preset)}
-              className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+              className={`rounded-lg border p-4 text-left shadow-sm transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${
                 selectedPreset === preset.id
-                  ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                  : 'border-border hover:border-muted-foreground/50'
+                  ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                  : 'border-border bg-card hover:border-muted-foreground/50 hover:shadow-md'
               }`}
             >
               <preset.icon className={`h-5 w-5 mb-2 ${selectedPreset === preset.id ? 'text-primary' : 'text-muted-foreground'}`} />
               <p className="font-medium text-sm">{preset.title}</p>
               <p className="text-xs text-muted-foreground mt-1">{preset.description}</p>
               {preset.id === 'reject_all' && (
-                <Badge variant="secondary" className="mt-2 text-[10px]">Recommended</Badge>
+                <Badge variant="secondary" className="mt-2 font-sans text-[11px] normal-case tracking-normal">Recommended</Badge>
               )}
-            </div>
+            </button>
           ))}
         </div>
 
         {selectedPreset === 'custom' && (
-          <Badge variant="outline" className="text-xs">Custom configuration</Badge>
+          <Badge variant="outline" className="font-sans text-xs normal-case tracking-normal">Custom configuration</Badge>
         )}
 
         {/* Per-category toggles */}
         <div className="space-y-3">
           {/* Essential — always on */}
-          <Card className="opacity-60">
+          <Card className="opacity-60 shadow-sm">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Lock className="h-5 w-5 text-muted-foreground flex-shrink-0" />
@@ -186,7 +194,7 @@ export default function PreferencesPage() {
           </Card>
 
           {/* Functionality */}
-          <Card className={preferences.functionality === 'reject' ? 'bg-muted/30' : ''}>
+          <Card className={`shadow-sm ${preferences.functionality === 'reject' ? 'bg-muted/30' : ''}`}>
             <CardContent className="p-5 flex items-center justify-between cursor-pointer" onClick={() => toggleCategory('functionality')}>
               <div className="flex items-center gap-4">
                 <Settings className="h-5 w-5 text-muted-foreground flex-shrink-0" />
@@ -200,7 +208,7 @@ export default function PreferencesPage() {
           </Card>
 
           {/* Analytics */}
-          <Card className={preferences.analytics === 'reject' ? 'bg-muted/30' : ''}>
+          <Card className={`shadow-sm ${preferences.analytics === 'reject' ? 'bg-muted/30' : ''}`}>
             <CardContent className="p-5 flex items-center justify-between cursor-pointer" onClick={() => toggleCategory('analytics')}>
               <div className="flex items-center gap-4">
                 <BarChart3 className="h-5 w-5 text-muted-foreground flex-shrink-0" />
@@ -214,7 +222,7 @@ export default function PreferencesPage() {
           </Card>
 
           {/* Marketing */}
-          <Card className={preferences.marketing === 'reject' ? 'bg-muted/30' : ''}>
+          <Card className={`shadow-sm ${preferences.marketing === 'reject' ? 'bg-muted/30' : ''}`}>
             <CardContent className="p-5 flex items-center justify-between cursor-pointer" onClick={() => toggleCategory('marketing')}>
               <div className="flex items-center gap-4">
                 <Megaphone className="h-5 w-5 text-muted-foreground flex-shrink-0" />
@@ -237,7 +245,7 @@ export default function PreferencesPage() {
               exit={{ opacity: 0 }}
               className="flex items-center gap-2 text-sm text-muted-foreground"
             >
-              <CheckCircle className="h-4 w-4 text-green-500" />
+              <CheckCircle className="h-4 w-4 text-primary" />
               Saving...
             </motion.div>
           )}

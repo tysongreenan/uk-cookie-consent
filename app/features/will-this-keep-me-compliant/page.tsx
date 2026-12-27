@@ -3,14 +3,16 @@ import Link from 'next/link'
 import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
-  title: 'Will This Cookie Banner Keep Me Compliant? | Automatic Compliance Verification',
-  description: 'Yes. Our cookie banner automatically ensures GDPR, PIPEDA, CASL, and Quebec Law 25 compliance by blocking non-essential cookies until users consent. Learn how to verify compliance.',
+  title: 'Will This Cookie Banner Keep Me Compliant?',
+  description: 'What the banner does, and what it does not. Consent tools for GDPR, UK PECR, PIPEDA, and Quebec Law 25. A banner is not a legal opinion and does not make a site compliant by itself.',
   keywords: 'will cookie banner keep me compliant, cookie consent compliance verification, how to know if cookie banner is compliant, cookie banner compliance check, GDPR compliance verification, PIPEDA compliance check',
   openGraph: {
-    title: 'Will This Cookie Banner Keep Me Compliant? | Automatic Compliance Verification',
-    description: 'Yes. Our cookie banner automatically ensures GDPR, PIPEDA, CASL, and Quebec Law 25 compliance by blocking non-essential cookies until users consent.',
+    images: DEFAULT_OG_IMAGES,
+    title: 'Will This Cookie Banner Keep Me Compliant?',
+    description: 'What the banner does for GDPR, UK PECR, PIPEDA, and Quebec Law 25, and what still sits with you.',
     type: 'article',
   },
   alternates: {
@@ -21,35 +23,35 @@ export const metadata: Metadata = {
 const faqData = [
   {
     question: "Will this cookie banner keep me compliant with GDPR?",
-    answer: "Yes. Our cookie banner automatically blocks all non-essential cookies until users provide explicit opt-in consent, which meets GDPR requirements. The banner also provides granular consent controls, logs all consent decisions, and allows users to withdraw consent at any time."
+    answer: "For visitors in the EU, the banner can block non-essential cookies until someone opts in, offer choices by category, record the choice, and let them change it later. Those are GDPR and ePrivacy consent tools. They do not, by themselves, make a site GDPR compliant. You still need a privacy notice, a lawful basis for each use, and a check that the scripts actually wait for consent."
   },
   {
     question: "Does this work for PIPEDA compliance in Canada?",
-    answer: "Yes. Our banner meets PIPEDA requirements by obtaining meaningful consent before collecting personal information through cookies. It blocks tracking cookies until users consent and provides clear information about data collection purposes."
+    answer: "PIPEDA is still the federal law. Bill C-36, introduced on 15 June 2026, is not in force. The banner can present a clear notice and collect consent before tracking cookies run. Meaningful consent also depends on the words you show and on whether the information is sensitive. Implied consent can be enough for non-sensitive analytics when the notice is clear. Quebec visitors are under Law 25, which is stricter."
   },
   {
     question: "How do I verify my cookie banner is compliant?",
-    answer: "You can verify compliance by checking that cookies are blocked before consent, reviewing consent logs in your dashboard, testing the banner's behavior in browser DevTools, and ensuring all required privacy law features are enabled. Our dashboard provides compliance verification tools."
+    answer: "Open the site and use the browser storage panel. Before a choice, scripts you added in the builder should not have run. Consent logs exist on Pro Annual and Enterprise. The dashboard does not grade the banner against a statute."
   },
   {
     question: "What happens if privacy laws change?",
-    answer: "We automatically update our cookie banner solution when privacy laws change. You'll receive notifications about updates, and new compliance features are added automatically. This ensures your banner remains compliant without manual intervention."
+    answer: "Privacy law changes, and a banner does not update itself into compliance. UK PECR changed on 5 February 2026: low-risk statistics and appearance cookies can use an opt-out, while advertising still needs consent. EU law did not make that change. When a rule changes, review the banner settings and the copy against the current rule. The Terms say the tools do not guarantee full legal compliance."
   },
   {
     question: "Does this cover Quebec Law 25 requirements?",
-    answer: "Yes. Our banner fully supports Quebec Law 25 requirements including explicit consent (not implied), opt-in behavior, bilingual support (English and French), and granular cookie controls. All Quebec-specific requirements are built-in."
+    answer: "Law 25 has been fully in force since September 2024. The banner can require opt-in before non-essential identification or profiling technologies run, and it can be shown in English and French. Law 25 also requires a published privacy officer, privacy impact assessments in the cases the Act lists, and a contract with service providers. The banner does not do those."
   },
   {
     question: "How does this compare to other cookie banner solutions?",
-    answer: "Unlike many cookie banner solutions that require manual configuration, our banner automatically implements all compliance requirements. It blocks cookies by default, requires explicit consent, logs all decisions, and updates automatically when laws change. Most competitors require you to manually configure these features."
+    answer: "The banner can block non-essential cookies by default, ask for a choice by category, and keep a record of that choice. It does not read a statute and reconfigure itself when the law changes. UK PECR and EU GDPR diverged on 5 February 2026, so a single worldwide opt-in is a stricter setting, not a statement that every country requires it."
   },
   {
     question: "Do I need to configure anything for compliance?",
-    answer: "No. Compliance features are enabled by default. The banner automatically blocks non-essential cookies, requires explicit consent, and implements all required privacy law features. You only need to customize the design and text to match your brand."
+    answer: "You choose the consent model for the visitors you serve. EU visitors need opt-in before non-essential cookies. UK advertising cookies still need prior consent. UK statistics can use the February 2026 opt-out only if the use stays inside that exception and people can object for free. Quebec visitors need Law 25 opt-in. The words on the banner are part of the notice, so they need to match what the site actually does."
   },
   {
     question: "What if I have users in multiple countries?",
-    answer: "Our banner automatically detects user location and applies the appropriate privacy law requirements. For example, EU users get GDPR-compliant behavior, Canadian users get PIPEDA-compliant behavior, and Quebec users get Law 25-compliant behavior—all from one banner."
+    answer: "The banner can vary behaviour by location: opt-in for the EU, Law 25 opt-in for Quebec, meaningful consent for the rest of Canada, and an opt-out of sale or sharing for California, including Global Privacy Control. UK visitors are not EU visitors. Since 5 February 2026, PECR allows an opt-out for low-risk statistics and appearance cookies. Advertising still needs consent. Location detection does not replace a decision about which rule you are following."
   }
 ]
 
@@ -60,7 +62,7 @@ const breadcrumbData = [
 ]
 
 export default function WillThisKeepMeCompliantPage() {
-  const updatedDate = '2026-07-20'
+  const updatedDate = '2026-09-21'
   const publishedDate = '2025-01-15'
 
   // Article structured data
@@ -68,7 +70,7 @@ export default function WillThisKeepMeCompliantPage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Will This Cookie Banner Keep Me Compliant?",
-    "description": "Yes. Our cookie banner automatically ensures GDPR, PIPEDA, CASL, and Quebec Law 25 compliance by blocking non-essential cookies until users consent.",
+    "description": "What the banner does for GDPR, UK PECR, PIPEDA, and Quebec Law 25, and what still sits with the website owner.",
     "author": {
       "@type": "Organization",
       "name": "Cookie Banner Team"
@@ -89,22 +91,22 @@ export default function WillThisKeepMeCompliantPage() {
     }
   }
 
-  const directAnswer = "Yes. Our cookie banner automatically ensures compliance with GDPR, PIPEDA, CASL, and Quebec Law 25 by blocking all non-essential cookies until users provide explicit opt-in consent. The banner implements all required compliance mechanisms including cookie blocking, consent logging, granular controls, and automatic updates when privacy laws change. You can verify compliance through our dashboard's built-in verification tools."
+  const directAnswer = "The banner is a consent tool, not a guarantee. It can block non-essential cookies until someone opts in, record the choice, and let them change it. That matches EU GDPR and Quebec Law 25 for cookies. PIPEDA is still the federal Canadian law, and Bill C-36 is not in force. In the UK, since 5 February 2026, low-risk statistics and appearance cookies can use a simple opt-out, while advertising still needs consent. You still need a privacy notice, a check that scripts wait for the choice, and, in Quebec, a privacy officer. The Terms say the tools do not guarantee full legal compliance."
 
   const complianceFeatures = [
     {
-      title: "GDPR Compliant",
-      description: "Full compliance with EU's General Data Protection Regulation",
+      title: "EU consent tools",
+      description: "Opt-in before non-essential cookies, by category, with a record of the choice",
       className: "col-span-1 lg:col-span-2 border-b lg:border-r border-border",
     },
     {
-      title: "PIPEDA Compliant",
-      description: "Meets Canadian federal privacy law requirements",
+      title: "PIPEDA notice and consent",
+      description: "Clear notice before tracking. Federal PIPEDA is still in force.",
       className: "col-span-1 lg:col-span-2 border-b border-border",
     },
     {
-      title: "Quebec Law 25",
-      description: "Explicit consent and bilingual support built-in",
+      title: "Quebec Law 25 consent",
+      description: "Opt-in for non-essential tracking, with English and French",
       className: "col-span-1 lg:col-span-2 border-border",
     },
   ]
@@ -122,16 +124,16 @@ export default function WillThisKeepMeCompliantPage() {
       <FeaturePageLayout
         hero={{
           title: "Will This Cookie Banner Keep Me Compliant?",
-          description: "Automatic compliance verification for GDPR, PIPEDA, CASL, and Quebec Law 25",
-          badge: "Compliance Assurance",
+          description: "What the banner can do for GDPR, PIPEDA, and Quebec Law 25 consent, and what it cannot do.",
+          badge: "Consent tool",
           updatedDate: updatedDate,
-          ctaText: "Get Compliant Now",
+          ctaText: "Open the builder",
           ctaHref: "/builder",
           directAnswer: directAnswer,
           directAnswerLink: "/builder",
-          directAnswerLinkText: "Get compliant now"
+          directAnswerLinkText: "Open the builder"
         }}
-        ctaText="Get Compliant Now"
+        ctaText="Open the builder"
         ctaHref="/builder"
         relatedLinks={[
           { href: "/features/privacy-laws", text: "What Privacy Laws Does This Cover?" },
@@ -144,194 +146,114 @@ export default function WillThisKeepMeCompliantPage() {
       >
         {/* Features Section */}
         <ModernFeaturesSection
-          title="Comprehensive Compliance Coverage"
-          description="Our banner automatically ensures compliance with all major privacy laws"
+          title="Consent modes"
+          description="Consent tools for the laws that actually apply. The banner does not make a site compliant by itself."
           features={complianceFeatures}
         />
 
-        <h2 id="how-does-our-banner-automatically-ensure-compliance">How Does Our Banner Automatically Ensure Compliance?</h2>
+        <h2 id="how-does-our-banner-automatically-ensure-compliance">What the banner actually does</h2>
         
         <p>
-          Our cookie banner ensures compliance through multiple automatic mechanisms that work together to meet privacy law requirements without manual configuration.
+          The banner can block non-essential cookies until a visitor chooses, store that choice, and show the notice in more than one language. Those are tools. They do not replace a privacy notice, a privacy officer, or a check that your scripts wait for the choice.
         </p>
 
-        <h3>Automatic Cookie Blocking</h3>
+        <h3>Scripts you add can stay off until opt-in</h3>
         <p>
-          The banner automatically blocks all non-essential cookies (analytics, marketing, advertising) until users provide explicit consent. This means tracking scripts like Google Analytics, Facebook Pixel, and other marketing tools won't load until users click "Accept" or select specific cookie categories.
+          Scripts you add in the builder as analytics or marketing stay off until the visitor opts in.
+          The banner cannot block cookies set by other code on the page. A tag that loads first, or a
+          script you did not add here, can still set a cookie.
         </p>
 
-        <h3>Explicit Consent Requirements</h3>
+        <h3>Opt-in is a setting, not every law</h3>
         <p>
-          Unlike opt-out mechanisms that assume consent, our banner requires users to actively opt-in. This meets the strictest privacy law requirements including GDPR's explicit consent standard and Quebec Law 25's opt-in requirements. Users cannot be tracked without taking a clear action.
+          EU mode waits for opt-in before non-essential cookies. Quebec can use a Pro geo rule for the same idea.
+          PIPEDA can allow implied consent for non-sensitive analytics when the notice is clear. California mode
+          is an opt-out of sale or sharing, not the EU opt-in. You pick the mode. The product does not decide
+          the lawful basis for you.
         </p>
 
-        <h3>Consent Logging and Records</h3>
+        <h3>Consent logs are not on every plan</h3>
         <p>
-          Every consent decision is automatically logged with a timestamp, user choice, and IP address (anonymized). This creates an audit trail that demonstrates compliance if you're ever questioned by privacy regulators. You can access these logs through your dashboard at any time.
+          Pro Annual and Enterprise can store a consent log. The free plan and one-time Pro do not.
+          A log is a record of the choice. It is not a filing with a regulator, and it does not prove
+          the rest of the site is compliant.
         </p>
 
-        <h2 id="what-compliance-mechanisms-are-built-into-the-banner">What Compliance Mechanisms Are Built Into the Banner?</h2>
-        
-        <p>
-          Our banner includes multiple built-in compliance mechanisms that work automatically:
-        </p>
-
+        <h2 id="what-compliance-mechanisms-are-built-into-the-banner">What is built in</h2>
         <ul>
-          <li><strong>Cookie Blocking by Default:</strong> All non-essential cookies are blocked until consent is given</li>
-          <li><strong>Granular Consent Controls:</strong> Users can choose specific cookie categories (analytics, marketing, functionality)</li>
-          <li><strong>Consent Withdrawal:</strong> Users can change their preferences at any time through a persistent "Cookie Settings" link</li>
-          <li><strong>Bilingual Support:</strong> Full English and French support for Quebec Law 25 compliance</li>
-          <li><strong>Automatic Updates:</strong> When privacy laws change, our banner is updated automatically</li>
-          <li><strong>Consent Expiry Handling:</strong> Consent is automatically renewed according to each law's requirements (12 months for GDPR, 24 months for PIPEDA)</li>
+          <li><strong>Scripts you add:</strong> Analytics and marketing scripts added in the builder stay off until opt-in.</li>
+          <li><strong>Categories:</strong> Essential, functionality, analytics, and marketing.</li>
+          <li><strong>Change of mind:</strong> The visitor can reopen the choices.</li>
+          <li><strong>Languages:</strong> English, French, and 14 other languages. French text is not Law 25 compliance by itself.</li>
+          <li><strong>Expiry:</strong> You set how long the choice is stored. It is not a 12-month GDPR timer or a 24-month PIPEDA timer.</li>
+          <li><strong>Hosted script:</strong> Design changes publish from the dashboard. A statute change does not rewrite the banner.</li>
         </ul>
 
-        <h2 id="which-privacy-laws-does-this-banner-cover">Which Privacy Laws Does This Banner Cover?</h2>
-        
-        <p>
-          Our cookie banner covers all major privacy laws that require cookie consent:
-        </p>
-
-        <h3>Canadian Privacy Laws</h3>
+        <h2 id="which-privacy-laws-does-this-banner-cover">Which laws have a mode</h2>
+        <p>A mode is default copy and a default opt-in or opt-out. It is not a legal opinion.</p>
         <ul>
-          <li><strong>PIPEDA (Personal Information Protection and Electronic Documents Act):</strong> Federal Canadian privacy law requiring meaningful consent</li>
-          <li><strong>CASL (Canada's Anti-Spam Legislation):</strong> Requires consent before installing tracking software</li>
-          <li><strong>Quebec Law 25:</strong> Quebec's strict privacy law requiring explicit consent and bilingual support</li>
-          <li><strong>Alberta PIPA:</strong> Alberta's Personal Information Protection Act</li>
-          <li><strong>BC PIPA:</strong> British Columbia's Personal Information Protection Act</li>
+          <li><strong>Canada:</strong> A PIPEDA-style notice. There is no Alberta PIPA mode and no BC PIPA mode.</li>
+          <li><strong>CASL:</strong> Canada's anti-spam law. This product does not send email and has no CASL mode.</li>
+          <li><strong>Quebec Law 25:</strong> Pro can force opt-in for visitors in Quebec, and the banner can be in French. The banner does not appoint a privacy officer.</li>
+          <li><strong>EU:</strong> Opt-in before non-essential cookies.</li>
+          <li><strong>California:</strong> Opt-out of sale or sharing. Not a full CCPA program.</li>
         </ul>
-
-        <h3>International Privacy Laws</h3>
-        <ul>
-          <li><strong>GDPR (General Data Protection Regulation):</strong> EU's comprehensive data protection law</li>
-          <li><strong>CCPA (California Consumer Privacy Act):</strong> California's privacy law with opt-out requirements</li>
-        </ul>
-
         <p>
-          Learn more about <Link href="/features/privacy-laws" className="text-foreground underline">all privacy laws covered by our banner</Link>.
+          More on the modes: <Link href="/features/privacy-laws" className="text-foreground underline">privacy laws and this banner</Link>.
         </p>
 
-        <h2 id="how-do-i-verify-my-cookie-banner-is-compliant">How Do I Verify My Cookie Banner Is Compliant?</h2>
-        
-        <p>
-          You can verify compliance through multiple methods:
-        </p>
-
-        <h3>Dashboard Verification Tools</h3>
-        <p>
-          Our dashboard includes built-in compliance verification tools that check:
-        </p>
-        <ul>
-          <li>Whether cookies are being blocked before consent</li>
-          <li>If consent logging is working correctly</li>
-          <li>Whether all required privacy law features are enabled</li>
-          <li>If your banner text meets legal requirements</li>
-        </ul>
-
-        <h3>Browser DevTools Testing</h3>
-        <p>
-          You can verify cookie blocking manually:
-        </p>
+        <h2 id="how-do-i-verify-my-cookie-banner-is-compliant">How do I check the banner?</h2>
+        <p>There is no compliance certificate in the dashboard. You can check the behaviour yourself:</p>
         <ol>
-          <li>Open your website in a browser</li>
-          <li>Open DevTools (F12) and go to the Application/Storage tab</li>
-          <li>Check that no tracking cookies are present before clicking "Accept"</li>
-          <li>Click "Accept" and verify cookies are now set</li>
-          <li>Click "Reject" and verify cookies are removed</li>
+          <li>Open the site in a browser with DevTools.</li>
+          <li>Before a choice, confirm the scripts you added have not run.</li>
+          <li>Accept, and confirm those scripts run.</li>
+          <li>Reject, and confirm they stay off.</li>
         </ol>
-
-        <h3>Consent Log Review</h3>
         <p>
-          Review your consent logs in the dashboard to ensure:
+          On Pro Annual or Enterprise, the consent log shows the choice that was stored. It does not grade your banner text.
+          See <Link href="/features/how-it-works" className="text-foreground underline">how the banner works</Link>.
+        </p>
+
+        <h2 id="what-happens-if-privacy-laws-change">If the law changes</h2>
+        <p>
+          The hosted script can change when we ship a product update. That is not a legal update.
+          One-time Pro does not include features shipped later. Annual does. Neither plan rewrites
+          the banner when a statute changes. Review the mode and the words on the banner yourself.
+          The Terms say the tool does not guarantee full legal compliance.
+        </p>
+
+        <h2 id="how-does-this-compare-to-other-cookie-banner-solutions">What this is not</h2>
+        <p>
+          This is a banner you configure. It is not a tenant API, a scanner that blocks every cookie on the page,
+          or a service that files with a regulator.
+        </p>
+
+        <h2 id="ready-to-get-compliant">Next</h2>
+        <p>
+          Set the mode for the visitors you serve, then confirm the scripts you added follow that choice.
         </p>
         <ul>
-          <li>All consent decisions are being recorded</li>
-          <li>Timestamps are accurate</li>
-          <li>User choices are logged correctly</li>
+          <li>Block the scripts you added until opt-in, where you chose an opt-in mode</li>
+          <li>EU and a Quebec geo rule wait for opt-in. California is an opt-out. PIPEDA is a notice, not CASL</li>
+          <li>Consent logs are on Pro Annual and Enterprise</li>
+          <li>English and French, plus 14 other languages</li>
+          <li>You still write the privacy notice and review the setup when the law changes</li>
         </ul>
 
-        <p>
-          For detailed verification steps, see our guide on <Link href="/features/how-it-works" className="text-foreground underline">how to verify your cookie banner is working</Link>.
-        </p>
-
-        <h2 id="what-happens-if-privacy-laws-change">What Happens If Privacy Laws Change?</h2>
-        
-        <p>
-          When privacy laws change or new requirements are introduced, we automatically update our cookie banner solution. You'll receive email notifications about:
-        </p>
+        <h2 id="conclusion">Conclusion</h2>
         <ul>
-          <li>New compliance features being added</li>
-          <li>Changes to existing features</li>
-          <li>Recommended updates to your banner text</li>
-          <li>New privacy law coverage</li>
+          <li><strong>A banner does not keep you compliant.</strong> It can record a choice and hold back scripts you added.</li>
+          <li><strong>Modes, not every statute.</strong> Canada, the EU, and California. No Alberta mode, no BC mode, no CASL mode.</li>
+          <li><strong>No automatic legal updates.</strong> A statute change does not rewrite the banner.</li>
+          <li><strong>Check it in the browser.</strong> The dashboard does not grade the banner against a law.</li>
         </ul>
-
-        <p>
-          These updates are applied automatically—you don't need to reconfigure your banner. This ensures your website remains compliant without ongoing maintenance.
-        </p>
-
-        <h2 id="how-does-this-compare-to-other-cookie-banner-solutions">How Does This Compare to Other Cookie Banner Solutions?</h2>
-        
-        <p>
-          Unlike many cookie banner solutions, ours is designed for automatic compliance:
-        </p>
-
-        <h3>Automatic vs. Manual Configuration</h3>
-        <p>
-          Most cookie banner solutions require you to manually configure compliance features. You must:
-        </p>
-        <ul>
-          <li>Research which privacy laws apply to your website</li>
-          <li>Configure cookie blocking rules manually</li>
-          <li>Set up consent logging yourself</li>
-          <li>Update your banner when laws change</li>
-        </ul>
-
-        <p>
-          Our solution handles all of this automatically. Compliance features are enabled by default, and updates are applied automatically.
-        </p>
-
-        <h3>Built-in Compliance vs. Add-ons</h3>
-        <p>
-          Many solutions require additional plugins or configurations for full compliance. Our banner includes all compliance features built-in:
-        </p>
-        <ul>
-          <li>Cookie blocking (no additional scripts needed)</li>
-          <li>Consent logging (included in dashboard)</li>
-          <li>Multi-law support (automatic detection)</li>
-          <li>Bilingual support (built-in)</li>
-        </ul>
-
-        <h2 id="ready-to-get-compliant">Ready to Get Compliant?</h2>
-        
-        <p>
-          Our cookie banner automatically ensures compliance with all major privacy laws. Get started in minutes:
-        </p>
-
-        <ul>
-          <li>✓ Automatic cookie blocking until consent</li>
-          <li>✓ Compliance with GDPR, PIPEDA, CASL, Quebec Law 25, and more</li>
-          <li>✓ Built-in consent logging and verification tools</li>
-          <li>✓ Automatic updates when privacy laws change</li>
-          <li>✓ Zero manual configuration required</li>
-        </ul>
-
-        <h2 id="conclusion">Conclusion / TL;DR</h2>
-        
-        <p><strong>Key Takeaways:</strong></p>
-        <ul>
-          <li><strong>Yes, our cookie banner keeps you compliant:</strong> It automatically blocks cookies until consent, implements all required privacy law features, and updates automatically when laws change.</li>
-          <li><strong>Multiple compliance mechanisms:</strong> Cookie blocking, explicit consent, consent logging, granular controls, and automatic updates all work together to ensure compliance.</li>
-          <li><strong>Covers all major privacy laws:</strong> GDPR, PIPEDA, CASL, Quebec Law 25, Alberta PIPA, BC PIPA, and CCPA are all covered automatically.</li>
-          <li><strong>Easy verification:</strong> Use dashboard tools, browser DevTools, or consent logs to verify your banner is working correctly.</li>
-          <li><strong>Automatic updates:</strong> When privacy laws change, your banner is updated automatically—no manual configuration needed.</li>
-        </ul>
-
-        <p><strong>Next Steps:</strong></p>
+        <p><strong>Next steps:</strong></p>
         <ol>
-          <li>Create your compliant cookie banner in our dashboard</li>
-          <li>Customize the design to match your brand</li>
-          <li>Install the code on your website</li>
-          <li>Verify compliance using our built-in tools</li>
+          <li>Create a banner in the dashboard</li>
+          <li>Match the design to the site</li>
+          <li>Paste the async script</li>
+          <li>Check in the browser that the scripts you added wait for the choice</li>
         </ol>
 
         <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>

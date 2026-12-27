@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import remarkGfm from 'remark-gfm'
 import readingTime from 'reading-time'
 
 // Simple slug function for headings
@@ -15,20 +16,44 @@ function slugify(text: string): string {
     .trim()
 }
 
-// Custom remark plugin to add IDs to headings
-function remarkHeadingIds() {
+// All the text inside a node, including inside links, emphasis and code.
+function nodeText(node: any): string {
+  if (typeof node.value === 'string') return node.value
+  return (node.children || []).map(nodeText).join('')
+}
+
+export interface BlogHeading {
+  id: string
+  text: string
+  level: number
+}
+
+// Custom remark plugin to add IDs to headings. When given a list, it also
+// records each h2/h3 so the page can render "On this page" links on the server.
+function remarkHeadingIds(collect?: BlogHeading[]) {
   return (tree: any) => {
+    const used = new Map<string, number>()
     const visit = (node: any) => {
       if (node.type === 'heading') {
-        const text = node.children
+        // Plain-text children give the same ids as before (keeps old links
+        // working); headings that are all link/emphasis/code use the full text.
+        const plain = node.children
           .filter((child: any) => child.type === 'text')
           .map((child: any) => child.value)
           .join('')
-        
-        if (text) {
+        const base = slugify(plain) || slugify(nodeText(node))
+
+        if (base) {
+          // Repeated headings get -2, -3 so every link has its own target.
+          const seen = used.get(base) ?? 0
+          used.set(base, seen + 1)
+          const id = seen === 0 ? base : `${base}-${seen + 1}`
           node.data = node.data || {}
           node.data.hProperties = node.data.hProperties || {}
-          node.data.hProperties.id = slugify(text)
+          node.data.hProperties.id = id
+          if (collect && (node.depth === 2 || node.depth === 3)) {
+            collect.push({ id, text: nodeText(node).trim(), level: node.depth })
+          }
         }
       }
       
@@ -38,6 +63,32 @@ function remarkHeadingIds() {
     }
     
     visit(tree)
+  }
+}
+
+// Drop the hand-written "Table of Contents" section from post bodies. The page
+// already shows the same list in the sidebar (and a drawer on phones), so the
+// in-article copy only repeated it.
+function remarkStripInlineToc() {
+  return (tree: any) => {
+    const nodes: any[] = tree.children || []
+    const i = nodes.findIndex(
+      (node) =>
+        node.type === 'heading' &&
+        node.depth === 2 &&
+        /^table of contents$/i.test(
+          (node.children || [])
+            .filter((child: any) => child.type === 'text')
+            .map((child: any) => child.value)
+            .join('')
+            .trim()
+        )
+    )
+    if (i === -1) return
+    let end = i + 1
+    if (nodes[end]?.type === 'list') end++
+    if (nodes[end]?.type === 'thematicBreak') end++
+    nodes.splice(i, end - i)
   }
 }
 
@@ -81,6 +132,7 @@ export interface BlogPost {
   tags: string[]
   keywords?: string[]
   content: string
+  headings: BlogHeading[]
   readingTime: string
   published: boolean
   canonical?: string
@@ -239,11 +291,18 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   const { data, content } = parsed
 
   // Convert markdown to HTML with heading IDs
+  const headings: BlogHeading[] = []
   const processedContent = await remark()
-    .use(remarkHeadingIds)
+    .use(remarkGfm)
+    .use(remarkStripInlineToc)
+    .use(remarkHeadingIds, headings)
     .use(html, { sanitize: false })
     .process(content)
-  const contentHtml = processedContent.toString()
+  // Wide tables scroll sideways inside their own box instead of the page.
+  const contentHtml = processedContent
+    .toString()
+    .replace(/<table(\s[^>]*)?>/g, '<div class="table-scroll"><table$1>')
+    .replace(/<\/table>/g, '</table></div>')
 
   const stats = readingTime(content)
 
@@ -257,6 +316,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     image: typeof data.image === 'string' ? data.image : '',
     tags: Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === 'string') : [],
     content: contentHtml,
+    headings,
     readingTime: stats.text,
     published: data.published !== false,
     keywords: Array.isArray(data.keywords)

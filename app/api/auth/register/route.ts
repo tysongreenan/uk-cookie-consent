@@ -5,12 +5,8 @@ import { registrationRateLimit } from '@/lib/rate-limit'
 import { sanitizeEmail, sanitizeUserName, validatePassword } from '@/lib/sanitize'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { sendWelcomeEmail } from '@/lib/email'
-import {
-  captureServerEvent,
-  captureServerException,
-  getPostHogDistinctId,
-  getPostHogSessionId,
-} from '@/lib/posthog-server'
+import { capturePlanned, captureServerException, identityForUser } from '@/lib/posthog-server'
+import { planSignupFunnelCaptures } from '@/lib/posthog-identity'
 
 // Lazy initialization to avoid build-time errors
 // Use service role key for server-side operations (bypasses RLS)
@@ -81,33 +77,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (existingUser) {
-      // Check if this is an OAuth-only account (no password set) — link it by adding a password
-      const { data: fullUser } = await supabase
-        .from('User')
-        .select('id, password')
-        .eq('id', existingUser.id)
-        .single()
-
-      if (fullUser && !fullUser.password) {
-        // OAuth user registering with password — link the account
-        const hashedPassword = await bcrypt.hash(password, 12)
-        await supabase
-          .from('User')
-          .update({
-            password: hashedPassword,
-            name: sanitizedName || undefined,
-            updatedAt: new Date().toISOString()
-          })
-          .eq('id', fullUser.id)
-
-        console.log('✅ Account linked: Added password to OAuth account:', sanitizedEmail)
-        return NextResponse.json({
-          success: true,
-          user: { id: fullUser.id, email: sanitizedEmail, name: sanitizedName },
-          message: 'Account linked successfully. You can now sign in with either Google or email/password.'
-        })
-      }
-
+      // Never change an existing account here: nobody has proved they own this email. Someone who signed up with Google
+      // can add a password through "Forgot password", which goes to their inbox.
       return NextResponse.json(
         { error: 'User with this email already exists. Try signing in instead.' },
         { status: 400 }
@@ -267,34 +238,25 @@ export async function POST(request: NextRequest) {
     // Send welcome email (fire-and-forget)
     sendWelcomeEmail(sanitizedEmail, sanitizedName || '', isPrivacySignup ? 'privacy' : 'banner')
 
-    // Server-side signup_completed (aligned to client distinct ID when present)
-    const distinctId = getPostHogDistinctId(request, user.id)
-    const sessionId = getPostHogSessionId(request)
-    void captureServerEvent({
-      distinctId,
-      event: 'signup_completed',
-      sessionId,
-      properties: {
+    // Same distinct id the browser uses after identify(user.id). If this request
+    // still has the anonymous id, $identify merges that person in.
+    const identity = identityForUser(user.id, request)
+    void capturePlanned(
+      planSignupFunnelCaptures({
+        identity,
         method: 'credentials',
         product: isPrivacySignup ? 'privacy' : 'banner',
-        user_id: user.id,
-        has_banner_config: !!bannerConfig,
-      },
-    })
-
-    // If registration also created a banner from pending demo config, that's activation
-    if (bannerConfig) {
-      void captureServerEvent({
-        distinctId,
-        event: 'banner_created',
-        sessionId,
-        properties: {
-          source: 'signup_pending_config',
-          user_id: user.id,
-          is_first_banner: true,
-        },
+        userId: user.id,
+        completedProperties: { has_banner_config: !!bannerConfig },
+        bannerProperties: bannerConfig
+          ? {
+              source: 'signup_pending_config',
+              user_id: user.id,
+              is_first_banner: true,
+            }
+          : undefined,
       })
-    }
+    )
 
     return NextResponse.json({
       success: true,

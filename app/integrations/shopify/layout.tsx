@@ -1,9 +1,10 @@
 import { Metadata } from 'next'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
-  title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+  title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
   description:
-    'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, under 10KB, no monthly fees — just $99 one-time. Faster & cheaper than Cookiebot.',
+    'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, no monthly fees — just $99 one-time. Faster & cheaper than Cookiebot.',
   keywords: [
     'shopify cookie banner',
     'shopify cookie consent',
@@ -21,17 +22,18 @@ export const metadata: Metadata = {
     canonical: '/integrations/shopify',
   },
   openGraph: {
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+    images: DEFAULT_OG_IMAGES,
+    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
     description:
-      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, under 10KB, $99 one-time. Faster than Cookiebot.',
+      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, $99 one-time. Faster than Cookiebot.',
     type: 'article',
     url: '/integrations/shopify',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2026)',
+    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
     description:
-      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, under 10KB. No monthly fees.',
+      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. No monthly fees.',
   },
 }
 

@@ -1,45 +1,48 @@
 import { Skeleton } from '@/components/ui/skeleton'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
 
+// Mirrors the builder layout: header, section rail, editor column and preview window.
 export default function BuilderLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="border-b border-border h-16 flex items-center px-6">
-        <Skeleton className="h-6 w-32" />
-        <div className="ml-auto flex gap-3">
-          <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-8 w-20" />
+    <div className="min-h-screen bg-background" role="status" aria-label="Loading builder">
+      <div className="border-b border-border">
+        <div className="container mx-auto flex items-center gap-3 px-4 py-3">
+          <Skeleton className="h-8 w-8 rounded-md" />
+          <Skeleton className="h-6 w-40" />
+          <div className="ml-auto flex gap-2">
+            <Skeleton className="h-8 w-24 rounded-full" />
+            <Skeleton className="h-8 w-28 rounded-full" />
+          </div>
         </div>
       </div>
 
-      <div className="flex h-[calc(100vh-4rem)]">
-        {/* Settings panel */}
-        <div className="w-80 border-r border-border p-6 space-y-6 overflow-hidden">
-          <Skeleton className="h-6 w-24" />
-          {/* Tabs */}
-          <div className="flex gap-2">
-            <Skeleton className="h-9 w-20 rounded-md" />
-            <Skeleton className="h-9 w-20 rounded-md" />
-            <Skeleton className="h-9 w-20 rounded-md" />
-          </div>
-          {/* Settings fields */}
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ))}
-          {/* Color pickers */}
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
+      <div className="container mx-auto grid grid-cols-1 gap-6 px-4 py-8 lg:grid-cols-12">
+        {/* Section rail */}
+        <div className="lg:col-span-2">
+          <Skeleton className="mb-4 h-2 w-full rounded-full" />
+          <div className="flex gap-1 overflow-hidden lg:flex-col">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-32 flex-none rounded-lg lg:w-full" />
+            ))}
           </div>
         </div>
 
-        {/* Preview panel */}
-        <div className="flex-1 flex items-end justify-center p-8 bg-muted/20">
-          <Skeleton className="w-full max-w-2xl h-48 rounded-xl" />
+        {/* Editor */}
+        <div className="space-y-4 lg:col-span-6">
+          <Skeleton className="h-6 w-56" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+          <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-lg" />
+            ))}
+          </div>
+        </div>
+
+        {/* Preview window */}
+        <div className="lg:col-span-4">
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <Skeleton className="mb-4 h-6 w-32" />
+            <Skeleton className="h-[420px] w-full rounded-2xl" />
+          </div>
         </div>
       </div>
     </div>
