@@ -9,8 +9,8 @@ export type AccountDeleteClient = {
 }
 
 /**
- * Hosted banners live in SimpleBanners. ConsentBanner/Project deletes are
- * leftover-only and must not block account removal if those tables are gone.
+ * Hosted banners live in SimpleBanners. ConsentBanner, Project and UserLogo deletes
+ * are leftover-only and must not block account removal if those tables are gone.
  */
 export async function deleteAccountOwnedRows(
   supabase: AccountDeleteClient,
@@ -35,13 +35,9 @@ export async function deleteAccountOwnedRows(
     console.error('Leftover Project delete skipped:', leftoverProjects.error)
   }
 
-  const { error: logosError } = await supabase
-    .from('UserLogo')
-    .delete()
-    .eq('userId', userId)
-
-  if (logosError) {
-    return { error: 'Failed to delete logos' }
+  const leftoverLogos = await supabase.from('UserLogo').delete().eq('userId', userId)
+  if (leftoverLogos.error) {
+    console.error('Leftover UserLogo delete skipped:', leftoverLogos.error)
   }
 
   const { error: userError } = await supabase

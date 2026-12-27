@@ -37,12 +37,13 @@ describe('deleteAccountOwnedRows', () => {
     expect(client.deleted).toEqual(['SimpleBanners.userId=user-1'])
   })
 
-  it('still deletes the account when leftover ConsentBanner/Project deletes fail', async () => {
+  it('still deletes the account when leftover ConsentBanner, Project and UserLogo deletes fail', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const client = createClient({
       failOn: {
         ConsentBanner: 'relation "ConsentBanner" does not exist',
         Project: 'relation "Project" does not exist',
+        UserLogo: 'relation "UserLogo" does not exist',
       },
     })
 
