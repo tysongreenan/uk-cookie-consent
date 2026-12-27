@@ -8,6 +8,7 @@ import {
   savePendingBanner,
   writePendingBannerConfig,
 } from './builder-draft'
+import { isInstallPending } from './install-snippet'
 import type { BannerConfig } from '@/types'
 
 function createMemoryStorage(): Storage {
@@ -69,6 +70,19 @@ describe('savePendingBanner', () => {
       config: { name: 'Espace Ergo', position: 'top' },
     })
     expect(readPendingBannerConfig()).toBeNull()
+  })
+
+  it('asks for the first saved design to be installed next, and not for a later one', async () => {
+    vi.stubGlobal('localStorage', window.localStorage)
+    for (const id of ['first', 'second']) {
+      writePendingBannerConfig({ name: 'Mine' } as BannerConfig)
+      const send = answer(200, { bannerId: id })
+      await expect(savePendingBanner(send as unknown as typeof fetch, 'user-1')).resolves.toBe(
+        `/dashboard/builder?id=${id}`,
+      )
+    }
+    expect(isInstallPending('first')).toBe(true)
+    expect(isInstallPending('second')).toBe(false)
   })
 
   it.each([

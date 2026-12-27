@@ -31,7 +31,7 @@ function BuilderContent() {
     }
 
     saveStarted.current = true
-    void savePendingBanner().then((href) => router.push(href))
+    void savePendingBanner(fetch, session.user?.id).then((href) => router.push(href))
   }, [session, url, router])
 
   return (
