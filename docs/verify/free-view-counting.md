@@ -23,4 +23,4 @@ A visitor loads any page of a customer site that has the banner script. There is
 - Sampled impressions go out by a beacon when the page is hidden or closed. Playwright does not show this on a real unload. Dispatch `pagehide` on the page to see it.
 - A busy banner only sends 1 page load in 20. Force `Math.random` to test both branches.
 - The server accepts weight 20 only for a banner at least half-way to the threshold. A forged weight on a quiet banner counts as 1.
-- Browsers can keep an older copy of the script after a threshold is crossed (the ETag changes only on a banner edit or a deploy). Counts stay correct because the weight and the 1-in-N chance travel together.
+- Browsers and the CDN can keep an older copy of the script for a while after a threshold is crossed. Counts stay correct because the weight and the 1-in-N chance travel together.

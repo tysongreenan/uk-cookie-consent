@@ -12,7 +12,7 @@ let tableCalls: string[] = []
 let statRows: { impressions: number }[] = []
 let freeCount: { views: number } | null = null
 
-vi.mock('@/lib/rate-limit', () => ({ RateLimit: class { check = async () => ({ allowed: true }) } }))
+vi.mock('@/lib/memory-rate-limit', () => ({ MemoryRateLimit: class { check = async () => ({ allowed: true }) } }))
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: (table: string) => {
