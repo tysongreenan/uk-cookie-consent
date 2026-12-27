@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { PageHeader } from '@/components/dashboard/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -38,10 +40,10 @@ interface Summary {
 
 const CHART_COLORS = {
   handled: '#0E768C',
-  reject: '#d97757',
-  accept: '#788c5d',
-  custom: '#6a9bcc',
-  manual: '#b0aea5',
+  reject: '#0B5A6C',
+  accept: '#0E768C',
+  custom: '#5BB2C4',
+  manual: '#9CB0B5',
 }
 
 export default function PrivacyDashboard() {
@@ -94,13 +96,22 @@ export default function PrivacyDashboard() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center space-y-3">
-            <div className="relative mx-auto h-10 w-10">
-              <div className="absolute inset-0 rounded-full border-2 border-muted" />
-              <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
-            </div>
-            <p className="text-sm text-muted-foreground">Loading privacy dashboard...</p>
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading privacy dashboard">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="rounded-lg border border-border bg-card p-5 shadow-sm">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="mt-3 h-7 w-14" />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Skeleton className="h-72 w-full lg:col-span-2" />
+            <Skeleton className="h-72 w-full" />
           </div>
         </div>
       </DashboardLayout>
@@ -109,44 +120,41 @@ export default function PrivacyDashboard() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Breadcrumbs items={[{ label: 'My Privacy' }, { label: 'Overview' }]} />
 
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Privacy Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">Your personal cookie consent activity across the web.</p>
-        </div>
+        <PageHeader title="Privacy Dashboard" description="Your personal cookie consent activity across the web." />
 
         {/* Onboarding — shown when no extension data */}
         {!hasExtension && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="border-l-4 border-l-[#0E768C]">
+            <Card className="shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg">Get Started with Privacy Protection</CardTitle>
                 <CardDescription>Three steps to automate your cookie consent across every website.</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <Link href="/dashboard/privacy/preferences" className="group">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <Link href="/dashboard/privacy/preferences" className="group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">1</div>
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">1</div>
                       <div>
-                        <p className="font-medium group-hover:text-primary transition-colors">Set your preferences</p>
+                        <p className="font-medium transition-colors group-hover:text-primary">Set your preferences</p>
                         <p className="text-sm text-muted-foreground">Choose which cookies to accept or reject globally.</p>
                       </div>
                     </div>
                   </Link>
-                  <Link href="/dashboard/privacy/settings" className="group">
+                  <Link href="/dashboard/privacy/settings" className="group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">2</div>
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">2</div>
                       <div>
-                        <p className="font-medium group-hover:text-primary transition-colors">Generate an API key</p>
+                        <p className="font-medium transition-colors group-hover:text-primary">Generate an API key</p>
                         <p className="text-sm text-muted-foreground">Connect the Chrome extension to your account.</p>
                       </div>
                     </div>
                   </Link>
                   <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">3</div>
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">3</div>
                     <div>
                       <p className="font-medium">Install the extension</p>
                       <p className="text-sm text-muted-foreground">Coming soon to the Chrome Web Store.</p>
@@ -159,69 +167,40 @@ export default function PrivacyDashboard() {
         )}
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Banners Handled</p>
-                  <p className="text-2xl font-bold tracking-tight">{summary?.bannersHandled?.toLocaleString() || '0'}</p>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            { label: 'Banners Handled', value: summary?.bannersHandled?.toLocaleString() || '0', icon: ShieldCheck },
+            { label: 'Domains Protected', value: summary?.uniqueDomains?.toLocaleString() || '0', icon: Globe },
+            { label: 'Time Saved', value: timeSavedDisplay, icon: Clock },
+            {
+              label: 'Reject Rate',
+              value:
+                summary && summary.bannersHandled > 0
+                  ? `${((summary.autoRejects / summary.bannersHandled) * 100).toFixed(0)}%`
+                  : '0%',
+              icon: Shield,
+            },
+          ].map((kpi) => (
+            <Card key={kpi.label} className="overflow-hidden shadow-sm">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                    <p className="text-2xl font-medium tracking-tight tabular-nums">{kpi.value}</p>
+                  </div>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <kpi.icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E768C]/10">
-                  <ShieldCheck className="h-5 w-5 text-[#0E768C]" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Domains Protected</p>
-                  <p className="text-2xl font-bold tracking-tight">{summary?.uniqueDomains?.toLocaleString() || '0'}</p>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6a9bcc]/10">
-                  <Globe className="h-5 w-5 text-[#6a9bcc]" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Time Saved</p>
-                  <p className="text-2xl font-bold tracking-tight">{timeSavedDisplay}</p>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#788c5d]/10">
-                  <Clock className="h-5 w-5 text-[#788c5d]" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Reject Rate</p>
-                  <p className="text-2xl font-bold tracking-tight">
-                    {summary && summary.bannersHandled > 0
-                      ? `${((summary.autoRejects / summary.bannersHandled) * 100).toFixed(0)}%`
-                      : '0%'}
-                  </p>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d97757]/10">
-                  <Shield className="h-5 w-5 text-[#d97757]" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Activity Trend */}
-          <Card className="lg:col-span-2 overflow-hidden">
+          <Card className="overflow-hidden shadow-sm lg:col-span-2">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">30-Day Activity</CardTitle>
               <CardDescription className="text-xs">Banners handled per day</CardDescription>
@@ -260,7 +239,7 @@ export default function PrivacyDashboard() {
           </Card>
 
           {/* Action Breakdown */}
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden shadow-sm">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Action Breakdown</CardTitle>
               <CardDescription className="text-xs">How banners were handled</CardDescription>
@@ -308,8 +287,8 @@ export default function PrivacyDashboard() {
 
         {/* Quick links */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Link href="/dashboard/privacy/preferences">
-            <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+          <Link href="/dashboard/privacy/preferences" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Card className="group cursor-pointer shadow-sm transition-shadow duration-150 hover:shadow-md">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
                   <p className="font-medium">Cookie Preferences</p>
@@ -319,8 +298,8 @@ export default function PrivacyDashboard() {
               </CardContent>
             </Card>
           </Link>
-          <Link href="/dashboard/privacy/history">
-            <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+          <Link href="/dashboard/privacy/history" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Card className="group cursor-pointer shadow-sm transition-shadow duration-150 hover:shadow-md">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
                   <p className="font-medium">Consent History</p>
@@ -330,8 +309,8 @@ export default function PrivacyDashboard() {
               </CardContent>
             </Card>
           </Link>
-          <Link href="/dashboard/privacy/settings">
-            <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+          <Link href="/dashboard/privacy/settings" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Card className="group cursor-pointer shadow-sm transition-shadow duration-150 hover:shadow-md">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
                   <p className="font-medium">Extension Settings</p>

@@ -1,27 +1,48 @@
-import type { Metadata } from 'next'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import { Bricolage_Grotesque } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Inter, Inter_Tight, IBM_Plex_Mono, Caveat } from 'next/font/google'
 import './globals.css'
 
-const bricolage = Bricolage_Grotesque({
+// ToDesktop-style system (Mobbin reference): Inter for UI and body, Inter Tight
+// for headings, IBM Plex Mono for small badges, Caveat for hand-written notes.
+const sans = Inter({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-bricolage',
+  variable: '--font-sans',
+  display: 'swap',
+})
+const display = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-display',
+  display: 'swap',
+})
+const hand = Caveat({
+  subsets: ['latin'],
+  weight: ['500'],
+  variable: '--font-hand',
+  display: 'swap',
+})
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 })
 import { Providers } from './providers'
 import { Toaster } from 'react-hot-toast'
-import { UpdateAnnouncement } from '@/components/landing/update-announcement'
-import { AnnouncementProvider } from '@/lib/announcement-context'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+// Tell the browser both schemes are supported so dark-mode visitors get a dark
+// canvas before CSS loads (no white flash).
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+}
 
 export const metadata: Metadata = {
   title: {
-    default: 'Free Cookie Banner Generator for Canada — PIPEDA & Law 25 Compliant (2026)',
+    default: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
     template: '%s'
   },
-  description: 'Create a free cookie consent banner in 5 minutes. PIPEDA, Law 25, GDPR & CCPA compliant. Works on WordPress, Shopify, Webflow & any site. No code needed.',
+  description: 'Build a free cookie banner for Canadian sites. Set PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices, then paste one script on WordPress, Shopify, or any site.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'),
   icons: {
     icon: '/favicon.svg',
@@ -51,15 +72,15 @@ export const metadata: Metadata = {
     google: 'A3HHfv-cqaYqh6td64AMTu4v8TT8xuLZmpBQh2zWvBY',
   },
   openGraph: {
-    title: 'Free Cookie Banner Generator for Canada — PIPEDA & Law 25 Compliant (2026)',
-    description: 'Create a free cookie consent banner in 5 minutes. PIPEDA, Law 25, GDPR & CCPA compliant. Works on any site. No code needed.',
+    title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
+    description: 'Build a free cookie banner for Canadian sites. PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices. Paste one script on any site.',
     type: 'website',
     locale: 'en_CA',
   },
+  // No title or description here: pages would inherit the homepage's. X reads
+  // og:title, og:description and og:image when the twitter: ones are missing.
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Cookie Banner Generator for Canada — PIPEDA & Law 25 Compliant (2026)',
-    description: 'Create a free cookie consent banner in 5 minutes. GDPR, CCPA, PIPEDA & Law 25 compliant. Used by 1,000+ websites.',
   },
   robots: {
     index: true,
@@ -168,7 +189,7 @@ export default function RootLayout({
         {/* Google Analytics removed - should be configured per-banner via banner builder */}
         {/* This prevents "Invalid domain for site key" errors when testing banners */}
       </head>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} ${bricolage.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${display.variable} ${mono.variable} ${hand.variable} font-sans antialiased`} suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe 
@@ -179,10 +200,8 @@ export default function RootLayout({
           />
         </noscript>
         
-        <AnnouncementProvider>
-          <Providers>
+        <Providers>
             <TooltipProvider>
-            <UpdateAnnouncement />
             {children}
             <Toaster
               position="bottom-right"
@@ -196,8 +215,7 @@ export default function RootLayout({
               }}
             />
             </TooltipProvider>
-          </Providers>
-        </AnnouncementProvider>
+        </Providers>
       </body>
     </html>
   )

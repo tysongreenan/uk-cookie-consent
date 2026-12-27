@@ -5,18 +5,19 @@ import { Header } from '@/components/landing/header'
 import { AEOStructuredData } from '@/components/seo/aeo-structured-data'
 
 import { HeroV2 } from '@/components/landing/v2/hero-v2'
-import { PlatformStrip } from '@/components/landing/v2/platform-strip'
 import { BuilderHeader } from '@/components/landing/v2/builder-wrap'
 import { FeaturesBentoV2 } from '@/components/landing/v2/features-bento-v2'
 import { LanguageSectionV2 } from '@/components/landing/v2/language-section-v2'
+import { AccessibilitySectionV2 } from '@/components/landing/v2/accessibility-section-v2'
 import { ComparisonSection } from '@/components/landing/v2/comparison-section'
 import { PricingSection } from '@/components/landing/v2/pricing-section'
 import { FaqV2 } from '@/components/landing/v2/faq-v2'
 import { FinalCtaV2 } from '@/components/landing/v2/final-cta-v2'
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 
 export const metadata: Metadata = {
-  title: 'Free Cookie Banner Generator for Canada — PIPEDA & Law 25 Compliant (2026)',
-  description: 'Create a free cookie consent banner in 5 minutes. PIPEDA, Law 25, GDPR & CCPA compliant. Works on WordPress, Shopify, Webflow & any site. No code needed.',
+  title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
+  description: 'Build a free cookie banner for Canadian sites. Set PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices, then paste one script on WordPress, Shopify, or any site.',
   keywords: [
     'cookie banner',
     'cookie banners',
@@ -33,7 +34,6 @@ export const metadata: Metadata = {
     'CCPA cookie banner',
     'cookie banner WordPress',
     'cookie banner Shopify',
-    'cookie banner Webflow',
     'free cookie consent banner',
     'free cookie banner',
     'cookie consent',
@@ -41,8 +41,9 @@ export const metadata: Metadata = {
     'no code cookie banner',
   ],
   openGraph: {
-    title: 'Free Cookie Banner Generator for Canada — PIPEDA & Law 25 Compliant (2026)',
-    description: 'Create a free cookie consent banner in 5 minutes. PIPEDA, Law 25, GDPR & CCPA compliant. Works on any site. No code needed.',
+    images: DEFAULT_OG_IMAGES,
+    title: 'Free Cookie Banner Generator for Canada | PIPEDA & Law 25',
+    description: 'Build a free cookie banner for Canadian sites. PIPEDA, Quebec Law 25, GDPR, and CCPA consent choices. Paste one script on any site.',
     type: 'website',
     locale: 'en_CA',
   },
@@ -65,11 +66,11 @@ export default function HomePage() {
       <Header />
       <main>
         <HeroV2 />
-        <PlatformStrip />
         <BuilderHeader />
         <InteractiveBannerDemo />
         <FeaturesBentoV2 />
         <LanguageSectionV2 />
+        <AccessibilitySectionV2 />
         <ComparisonSection />
         <PricingSection />
         <FaqV2 />

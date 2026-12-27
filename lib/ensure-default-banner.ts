@@ -100,6 +100,8 @@ export async function persistWithSharedCreateLock(options: {
 
 export async function ensureDefaultBanner(options: {
   config: { name?: string }
+  /** Where the banner came from, for the numbers. */
+  source?: string
   hasQueryBannerId: boolean
   hasConsentBanner: boolean
   isCreateNewBanner?: boolean
@@ -151,7 +153,7 @@ export async function ensureDefaultBanner(options: {
         body: JSON.stringify({
           name: options.config.name || 'My Cookie Banner',
           config: options.config,
-          source: 'auto_mint',
+          source: options.source ?? 'auto_mint',
         }),
       })
       if (!createRes.ok) return null

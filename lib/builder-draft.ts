@@ -42,6 +42,32 @@ export function clearPendingBannerConfig(): void {
   storage.removeItem(PENDING_BANNER_CONFIG_KEY)
 }
 
+/**
+ * After signup: save the design made in the public builder, and say where to go next.
+ * The design stays in the browser until the server has it. The dashboard builder opens
+ * a kept one by itself, so a refused save (plan limit, no connection) never loses it.
+ */
+export async function savePendingBanner(fetchImpl: typeof fetch = fetch): Promise<string> {
+  const config = readPendingBannerConfig()
+  if (!config) {
+    clearPendingBannerConfig()
+    return '/dashboard/builder'
+  }
+  try {
+    const response = await fetchImpl('/api/banners/simple', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: config.name || 'My Cookie Banner', config }),
+    })
+    const { bannerId } = response.ok ? await response.json() : { bannerId: null }
+    if (!bannerId) return '/dashboard/builder'
+    clearPendingBannerConfig()
+    return `/dashboard/builder?id=${encodeURIComponent(bannerId)}`
+  } catch {
+    return '/dashboard/builder'
+  }
+}
+
 export function postPayBuilderHref(options: {
   existingBannerId?: string | null
   siteUrl?: string | null

@@ -11,7 +11,7 @@ interface DrawerContextType {
 
 const DrawerContext = createContext<DrawerContextType | undefined>(undefined);
 
-const useDrawer = () => {
+export const useDrawer = () => {
     const context = useContext(DrawerContext);
     if (!context) {
         throw new Error("Drawer components must be used within a Drawer");
@@ -48,13 +48,16 @@ export function Drawer({ children }: DrawerProps) {
 interface DrawerTriggerProps {
     children: React.ReactNode;
     className?: string;
+    "aria-label"?: string;
 }
 
-export function DrawerTrigger({ children, className }: DrawerTriggerProps) {
+export function DrawerTrigger({ children, className, "aria-label": ariaLabel }: DrawerTriggerProps) {
     const { setIsOpen } = useDrawer();
 
     return (
         <button
+            type="button"
+            aria-label={ariaLabel}
             onClick={() => setIsOpen(true)}
             className={cn(className)}
         >
