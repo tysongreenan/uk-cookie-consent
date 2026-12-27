@@ -85,30 +85,8 @@ export function DashboardClient() {
         console.error('Failed to fetch team info:', err)
       })
 
-      // Safety net: if signup redirect failed to reach /builder, auto-save pending config.
-      // After checkout, leave the draft for /dashboard/builder to recover into a real banner.
-      const pendingConfig = localStorage.getItem('pendingBannerConfig')
-      if (pendingConfig && !isJustPaid()) {
-        // Remove immediately to prevent duplicate saves on session changes
-        localStorage.removeItem('pendingBannerConfig')
-        try {
-          const config = JSON.parse(pendingConfig)
-          fetch('/api/banners', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: 'My Cookie Banner', config }),
-          }).then(res => {
-            if (res.ok) {
-              fetchBanners()
-              toast.success('Your banner configuration has been saved!')
-            }
-          }).catch(() => {
-            // Silently fail — user can still create manually
-          })
-        } catch {
-          // Invalid JSON — already removed from localStorage
-        }
-      }
+      // A design made before signup stays in the browser. With no banner yet, the redirect
+      // below goes to the builder, which opens that design and saves it as the first banner.
     }
   }, [session])
 
