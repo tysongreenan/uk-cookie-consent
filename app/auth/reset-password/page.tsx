@@ -1,20 +1,21 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { forgetResetLink, readResetLink } from '@/lib/reset-link'
 import { Loader2, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2 } from 'lucide-react'
 
 function ResetPasswordContent() {
-  const searchParams = useSearchParams()
   const router = useRouter()
-  const token = searchParams.get('token') || ''
-  const email = searchParams.get('email') || ''
+  // Only the browser has the link: the page head has already taken it out of the address.
+  const [link, setLink] = useState<ReturnType<typeof readResetLink> | null>(null)
+  useEffect(() => setLink(readResetLink()), [])
 
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -23,7 +24,15 @@ function ResetPasswordContent() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
 
-  if (!token || !email) {
+  if (!link) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
+
+  if (!link.token || !link.email) {
     return (
       <div>
         <div className="w-full space-y-6 text-center">
@@ -61,7 +70,7 @@ function ResetPasswordContent() {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, email, password }),
+        body: JSON.stringify({ ...link, password }),
       })
 
       const data = await res.json()
@@ -71,6 +80,7 @@ function ResetPasswordContent() {
         return
       }
 
+      forgetResetLink()
       setSuccess(true)
     } catch {
       setError('Something went wrong. Please try again.')
@@ -197,13 +207,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell>
       {/* Right Side - Form */}
-      <Suspense fallback={
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-        </div>
-      }>
-        <ResetPasswordContent />
-      </Suspense>
+      <ResetPasswordContent />
     </AuthShell>
   )
 }
