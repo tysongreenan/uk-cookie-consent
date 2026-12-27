@@ -1,18 +1,16 @@
 /**
  * DSAR Report Generator — Law 25 / GDPR Data Subject Access Requests
  *
- * Generates a structured report of all personal data held about a specific
- * individual, scoped to the requesting organization's data only.
+ * Consent choices are saved without a name, email address or IP address, and banner views only as daily
+ * totals. So a search by any of those can't match a record, and the report says why instead. The consent ID
+ * is the only thing that points at a saved choice.
  *
- * SECURITY: Every query MUST scope through the organization's banners/projects.
- * Never query by subject identifier alone without an org-level filter.
+ * SECURITY: Only look people up through search_consent_records_for_dsar, which stays within the
+ * requesting organization's records.
  */
 
-import { createHash } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
-import { prisma } from '@/lib/prisma'
 import type {
-  DSARIdentifierType,
   DSARReport,
   DSARReportSection,
   DataAccessRequest,
@@ -33,10 +31,18 @@ const LABELS: Record<string, Record<'en' | 'fr', string>> = {
     en: 'Every interaction with cookie consent banners operated by this organization.',
     fr: 'Chaque interaction avec les bannières de consentement aux cookies exploitées par cette organisation.',
   },
+  consent_records_empty: {
+    en: "The banner statistics are daily totals of views and choices. They contain no name, email address or IP address, so they can't be linked to one person.",
+    fr: 'Les statistiques des bannières sont des totaux quotidiens des affichages et des choix. Elles ne contiennent ni nom, ni adresse courriel, ni adresse IP; elles ne peuvent donc pas être reliées à une personne.',
+  },
   analytics_events: { en: 'Analytics Events', fr: 'Événements analytiques' },
   analytics_events_desc: {
     en: 'Banner view, accept, reject, and preference events recorded.',
     fr: 'Événements d\'affichage, d\'acceptation, de rejet et de préférences des bannières enregistrés.',
+  },
+  analytics_events_empty: {
+    en: "The banner statistics don't include individual events, only daily totals of views and choices.",
+    fr: 'Les statistiques des bannières ne contiennent pas les événements individuels, seulement des totaux quotidiens des affichages et des choix.',
   },
   technical_data: { en: 'Technical Data Collected', fr: 'Données techniques collectées' },
   technical_data_desc: {
@@ -58,9 +64,13 @@ const LABELS: Record<string, Record<'en' | 'fr', string>> = {
     en: 'Individual consent records showing each consent decision made by the data subject, including the consent reference ID, decision, cookie categories, and page visited.',
     fr: 'Enregistrements individuels de consentement montrant chaque décision prise par la personne concernée, incluant l\'identifiant de référence du consentement, la décision, les catégories de cookies et la page visitée.',
   },
-  truncated: {
-    en: 'Results truncated. Contact support for full export.',
-    fr: 'Résultats tronqués. Contactez le support pour une exportation complète.',
+  individual_consent_logs_empty: {
+    en: "When a consent choice is saved, it gets a random consent ID. No name, email address or IP address is saved with it, so it can't be found from one.",
+    fr: "Lorsqu'un choix de consentement est enregistré, il reçoit un identifiant aléatoire. Aucun nom, aucune adresse courriel ni aucune adresse IP n'est enregistré avec ce choix; il est donc impossible de le retrouver à partir de ces renseignements.",
+  },
+  individual_consent_logs_not_found: {
+    en: 'No consent record with this consent ID was found for this organization.',
+    fr: "Aucun enregistrement de consentement portant cet identifiant n'a été trouvé pour cette organisation.",
   },
   report_title: { en: 'Data Subject Access Report', fr: 'Rapport d\'accès aux données personnelles' },
 }
@@ -69,209 +79,41 @@ function t(key: string, lang: 'en' | 'fr'): string {
   return LABELS[key]?.[lang] || LABELS[key]?.en || key
 }
 
-// ── Org scoping ───────────────────────────────────────────────────────
-
-/** Get all banner IDs and project IDs owned by the organization */
-async function getOrgScope(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-  teamId: string | null
-) {
-  // Get projects: team-owned OR user-owned (before team existed)
-  const projectWhere = teamId
-    ? { OR: [{ teamId }, { userId, teamId: null }] }
-    : { userId }
-
-  const projects = await prisma.project.findMany({
-    where: projectWhere,
-    select: { id: true },
-  })
-  const projectIds = projects.map((p) => p.id)
-
-  // Get simple banners: team-owned OR user-owned (before team existed)
-  let bannerQuery = supabase.from('SimpleBanners').select('id')
-  if (teamId) {
-    bannerQuery = bannerQuery.or(`teamId.eq.${teamId},and(userId.eq.${userId},teamId.is.null)`)
-  } else {
-    bannerQuery = bannerQuery.eq('userId', userId)
-  }
-  const { data: banners } = await bannerQuery
-  const bannerIds = (banners || []).map((b: { id: string }) => b.id)
-
-  return { projectIds, bannerIds }
-}
-
 // ── Section generators ────────────────────────────────────────────────
 
-const ROW_LIMIT = 10_000
-
-async function generateConsentRecords(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  identifierType: DSARIdentifierType,
-  identifierValue: string,
-  bannerIds: string[],
-  lang: 'en' | 'fr'
-): Promise<DSARReportSection> {
-  if (bannerIds.length === 0) {
-    return {
-      name: t('consent_records', lang),
-      description: t('consent_records_desc', lang),
-      data: [],
-      refused: false,
-    }
-  }
-
-  const filterColumn = identifierType === 'ip' ? 'ip_address' : identifierType === 'email' ? 'email' : 'name'
-
-  const { data: visitors, count } = await supabase
-    .from('banner_visitors')
-    .select('date, banner_id, source, device, country, page_path, impressions, accepts, rejects, dismisses, gpc', { count: 'exact' })
-    .in('banner_id', bannerIds)
-    .ilike(filterColumn, identifierValue)
-    .order('date', { ascending: false })
-    .limit(ROW_LIMIT)
-
-  const section: DSARReportSection = {
-    name: t('consent_records', lang),
-    description: t('consent_records_desc', lang),
-    data: (visitors || []).map((v: Record<string, unknown>) => ({
-      date: v.date,
-      banner_id: v.banner_id,
-      source: v.source,
-      device: v.device,
-      country: v.country,
-      page_path: v.page_path,
-      impressions: v.impressions,
-      accepts: v.accepts,
-      rejects: v.rejects,
-      dismisses: v.dismisses,
-      gpc_signal: v.gpc,
-    })),
-    refused: false,
-  }
-
-  if (count && count > ROW_LIMIT) {
-    section.description += ` ${t('truncated', lang)}`
-  }
-
-  return section
+/** A section about the person: refused, filled, or empty with the reason why. */
+function subjectSection(
+  key: 'consent_records' | 'individual_consent_logs' | 'analytics_events',
+  request: DataAccessRequest,
+  lang: 'en' | 'fr',
+  rows: Record<string, unknown>[] = [],
+  emptyReason = t(`${key}_empty`, lang)
+): DSARReportSection {
+  const section = { name: t(key, lang), description: t(`${key}_desc`, lang), data: [] }
+  const refusal = request.refusedSections?.find((s) => s.section === key)
+  if (refusal) return { ...section, refused: true, refusalReason: refusal.reason }
+  if (rows.length === 0) return { ...section, refused: false, emptyReason }
+  return { ...section, data: rows, refused: false }
 }
 
-async function generateIndividualConsentLogs(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  identifierType: DSARIdentifierType,
-  identifierValue: string,
-  userId: string,
-  teamId: string | null,
-  bannerIds: string[],
-  lang: 'en' | 'fr'
-): Promise<DSARReportSection> {
-  const emptySection: DSARReportSection = {
-    name: t('individual_consent_logs', lang),
-    description: t('individual_consent_logs_desc', lang),
-    data: [],
-    refused: false,
-  }
-
-  if (bannerIds.length === 0) return emptySection
-
-  // Consent logs don't store PII (name/email) — only hashed cookie IDs and consent IDs
-  if (identifierType === 'name' || identifierType === 'email') return emptySection
-
-  let hashedCookieId: string | null = null
-  let consentId: string | null = null
-
-  if (identifierType === 'ip') {
-    hashedCookieId = createHash('sha256').update(identifierValue).digest('hex')
-  } else if (identifierType === 'consent_id') {
-    consentId = identifierValue
-  }
-
-  const { data: records, error } = await supabase.rpc('search_consent_records_for_dsar', {
-    p_user_id: userId,
-    p_team_id: teamId,
-    p_hashed_cookie_id: hashedCookieId,
-    p_consent_id: consentId,
-    p_limit: ROW_LIMIT,
+async function findByConsentId(request: DataAccessRequest): Promise<Record<string, unknown>[]> {
+  const { data, error } = await getSupabaseAdmin().rpc('search_consent_records_for_dsar', {
+    p_user_id: request.organizationUserId,
+    p_team_id: request.teamId,
+    p_consent_id: request.subjectIdentifierValue,
   })
+  // Without this, a failed search would tell the person that we hold nothing about them.
+  if (error) throw new Error(`Consent record search failed: ${error.message}`)
 
-  if (error || !records) return emptySection
-
-  const section: DSARReportSection = {
-    name: t('individual_consent_logs', lang),
-    description: t('individual_consent_logs_desc', lang),
-    data: (records as Record<string, unknown>[]).map((r) => ({
-      consent_id: r.consent_id,
-      recorded_at: r.recorded_at,
-      decision: r.decision,
-      categories: r.categories,
-      country: r.country,
-      page_path: r.page_path,
-      banner_id: r.banner_id,
-    })),
-    refused: false,
-  }
-
-  if (records.length >= ROW_LIMIT) {
-    section.description += ` ${t('truncated', lang)}`
-  }
-
-  return section
-}
-
-async function generateAnalyticsEvents(
-  identifierType: DSARIdentifierType,
-  identifierValue: string,
-  projectIds: string[],
-  lang: 'en' | 'fr'
-): Promise<DSARReportSection> {
-  if (projectIds.length === 0) {
-    return {
-      name: t('analytics_events', lang),
-      description: t('analytics_events_desc', lang),
-      data: [],
-      refused: false,
-    }
-  }
-
-  const where: Record<string, unknown> = { projectId: { in: projectIds } }
-  if (identifierType === 'ip') {
-    where.ipAddress = identifierValue
-  } else {
-    // BannerAnalytics doesn't store email or name — return empty for non-IP lookups
-    return {
-      name: t('analytics_events', lang),
-      description: t('analytics_events_desc', lang),
-      data: [],
-      refused: false,
-    }
-  }
-
-  const events = await prisma.bannerAnalytics.findMany({
-    where,
-    select: {
-      event: true,
-      userAgent: true,
-      ipAddress: true,
-      country: true,
-      createdAt: true,
-    },
-    orderBy: { createdAt: 'desc' },
-    take: ROW_LIMIT,
-  })
-
-  return {
-    name: t('analytics_events', lang),
-    description: t('analytics_events_desc', lang),
-    data: events.map((e) => ({
-      event: e.event,
-      user_agent: e.userAgent,
-      ip_address: e.ipAddress,
-      country: e.country,
-      timestamp: e.createdAt.toISOString(),
-    })),
-    refused: false,
-  }
+  return ((data || []) as Record<string, unknown>[]).map((r) => ({
+    consent_id: r.consent_id,
+    recorded_at: r.recorded_at,
+    decision: r.decision,
+    categories: r.categories,
+    country: r.country,
+    page_path: r.page_path,
+    banner_id: r.banner_id,
+  }))
 }
 
 function generateProcessingPurposes(lang: 'en' | 'fr'): DSARReportSection {
@@ -287,10 +129,11 @@ function generateProcessingPurposes(lang: 'en' | 'fr'): DSARReportSection {
     {
       category: lang === 'fr' ? 'Données techniques' : 'Technical Data',
       purpose: lang === 'fr'
-        ? 'Adresses IP et agents utilisateurs collectés pour détecter la fraude et fournir des analyses agrégées.'
-        : 'IP addresses and user agents collected for fraud detection and aggregate analytics.',
+        ? "L'adresse IP d'une requête sert à déterminer le pays et à limiter les abus. Les compteurs qui limitent les abus la conservent. Elle n'est pas enregistrée avec les choix de consentement ni avec les totaux."
+        : "A request's IP address is used to work out the country and to limit abuse. The counters that limit abuse store it. It is not saved with consent records or totals.",
       legal_basis: lang === 'fr' ? 'Intérêt légitime' : 'Legitimate interest',
-      retention: lang === 'fr' ? '24 mois' : '24 months',
+      // Nothing clears rate_limit_buckets yet. Put the real period here when something does.
+      retention: lang === 'fr' ? 'Aucune durée fixe' : 'No set period',
     },
     {
       category: lang === 'fr' ? 'Journaux de consentement individuels' : 'Individual Consent Logs',
@@ -358,65 +201,20 @@ export async function generateDSARReport(
   options: GenerateReportOptions
 ): Promise<DSARReport> {
   const startTime = Date.now()
-  const supabase = getSupabaseAdmin()
-  const { request, organizationName, language = 'en' } = options
-  const lang = language
+  const { request, organizationName, language: lang = 'en' } = options
 
-  // Build the set of refused section names for quick lookup
-  const refusedSet = new Set(
-    (request.refusedSections || []).map((s) => s.section)
-  )
+  // The form and the table only take a name, email or IP address so far.
+  const byConsentId = (request.subjectIdentifierType as string) === 'consent_id'
+  const records = byConsentId ? await findByConsentId(request) : []
 
-  // Get org-scoped banner and project IDs
-  const { projectIds, bannerIds } = await getOrgScope(
-    supabase,
-    request.organizationUserId,
-    request.teamId
-  )
-
-  // Generate sections in parallel (only non-refused ones query the DB)
-  const [consentRecords, individualConsentLogs, analyticsEvents] = await Promise.all([
-    refusedSet.has('consent_records')
-      ? Promise.resolve({
-          name: t('consent_records', lang),
-          description: t('consent_records_desc', lang),
-          data: [],
-          refused: true,
-          refusalReason: request.refusedSections.find((s) => s.section === 'consent_records')?.reason,
-        })
-      : generateConsentRecords(supabase, request.subjectIdentifierType, request.subjectIdentifierValue, bannerIds, lang),
-    refusedSet.has('individual_consent_logs')
-      ? Promise.resolve({
-          name: t('individual_consent_logs', lang),
-          description: t('individual_consent_logs_desc', lang),
-          data: [],
-          refused: true,
-          refusalReason: request.refusedSections.find((s) => s.section === 'individual_consent_logs')?.reason,
-        })
-      : generateIndividualConsentLogs(supabase, request.subjectIdentifierType, request.subjectIdentifierValue, request.organizationUserId, request.teamId, bannerIds, lang),
-    refusedSet.has('analytics_events')
-      ? Promise.resolve({
-          name: t('analytics_events', lang),
-          description: t('analytics_events_desc', lang),
-          data: [],
-          refused: true,
-          refusalReason: request.refusedSections.find((s) => s.section === 'analytics_events')?.reason,
-        })
-      : generateAnalyticsEvents(request.subjectIdentifierType, request.subjectIdentifierValue, projectIds, lang),
-  ])
-
-  const processingPurposes = generateProcessingPurposes(lang)
-  const retentionInfo = generateRetentionInfo(lang)
-
-  const sections: DSARReportSection[] = [
-    consentRecords,
-    individualConsentLogs,
-    analyticsEvents,
-    processingPurposes,
-    retentionInfo,
+  const subjectSections = [
+    subjectSection('consent_records', request, lang),
+    subjectSection(
+      'individual_consent_logs', request, lang, records,
+      t(byConsentId ? 'individual_consent_logs_not_found' : 'individual_consent_logs_empty', lang)
+    ),
+    subjectSection('analytics_events', request, lang),
   ]
-
-  const totalRecords = sections.reduce((sum, s) => sum + s.data.length, 0)
 
   return {
     generatedAt: new Date().toISOString(),
@@ -429,11 +227,11 @@ export async function generateDSARReport(
       name: organizationName,
       teamId: request.teamId || '',
     },
-    sections,
+    sections: [...subjectSections, generateProcessingPurposes(lang), generateRetentionInfo(lang)],
     language: lang,
     metadata: {
-      dataSourcesQueried: ['banner_visitors', 'consent_records', 'BannerAnalytics'],
-      recordsFound: totalRecords,
+      dataSourcesQueried: byConsentId ? ['consent_records'] : [],
+      recordsFound: subjectSections.reduce((sum, s) => sum + s.data.length, 0),
       generationDurationMs: Date.now() - startTime,
     },
   }
@@ -467,7 +265,7 @@ export function formatReportAsCSV(report: DSARReport): string {
       continue
     }
     if (section.data.length === 0) {
-      csv += '# No data found\n\n'
+      csv += `# ${section.emptyReason || 'No data found'}\n\n`
       continue
     }
 

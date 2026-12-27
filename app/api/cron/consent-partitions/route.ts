@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
 export const dynamic = 'force-dynamic'
+// Next 14 caches supabase-js calls in GET routes even with force-dynamic. A cached answer would skip the job.
+export const fetchCache = 'force-no-store'
 
 /** Returns the first day of a month `offset` months from `base`, as YYYY-MM-DD. */
 function monthStart(base: Date, offset: number): string {

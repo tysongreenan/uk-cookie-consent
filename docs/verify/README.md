@@ -6,6 +6,7 @@ How to prove a change works in the running app. One feature file per area; the m
 - `PORT=3047 npx next dev -p 3047` from the checkout you changed. Check the terminal path, so you are not looking at another worktree's server.
 - URL: http://localhost:3047
 - `.env.local` must exist (symlinked in agent worktrees).
+- Every page loads cookie-banner.ca's own live banner and Google's tag, on localhost too. In an automated browser, block every host except localhost, so tests never add to live numbers. It also gets rid of the banner that covers the lower buttons.
 
 ## Sign in locally
 - Real account: /auth/signin with email and password, or Google.
@@ -18,3 +19,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [public-scripts.md](public-scripts.md): the two scripts customer sites load (banner.js, a11y.js) and keeping their database reads out of the paid cache.
 - [account-deletion.md](account-deletion.md): deleting an account from Settings, including cancelling the plan first.
 - [password-reset.md](password-reset.md): Forgot password, the reset page, and keeping reset links away from trackers.
+- [data-requests.md](data-requests.md): reports for visitors who ask what is stored about them.
