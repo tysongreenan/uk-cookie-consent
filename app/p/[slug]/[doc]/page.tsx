@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 interface HostedPolicyPageProps {
-  params: { slug: string; doc: string } | Promise<{ slug: string; doc: string }>
+  params: Promise<{ slug: string; doc: string }>
 }
 
 function resolveBusinessName(policy: any): string {
@@ -52,7 +52,7 @@ function preparePolicyHtml(html: string): string {
 }
 
 export async function generateMetadata({ params }: HostedPolicyPageProps): Promise<Metadata> {
-  const { slug, doc } = await Promise.resolve(params)
+  const { slug, doc } = await params
 
   if (!isPolicyDocSegment(doc)) {
     return { title: 'Privacy Policy Not Found' }
@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: HostedPolicyPageProps): Promi
  * {uniqueKey} is unique per policy. The last segment is the same for everyone.
  */
 export default async function HostedPolicyPage({ params }: HostedPolicyPageProps) {
-  const { slug, doc } = await Promise.resolve(params)
+  const { slug, doc } = await params
 
   if (!isPolicyDocSegment(doc)) {
     notFound()

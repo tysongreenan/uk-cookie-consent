@@ -27,6 +27,7 @@
 - Sign in error path: submit a wrong password and expect the destructive Alert text.
 - Dark mode: Playwright `colorScheme: 'dark'` (next-themes defaults to system).
 - Sideways scroll: `document.documentElement.scrollWidth - innerWidth` must be 0 at 390 and 1440.
+- Late pages: after a build, `grep -rl '<div hidden id="S:' .next/server/app` must list nothing. A hit is a page that shows its loading placeholder first and its real content late. React 19 does that to any block over 12.8 kB, and it looks fine on a fast computer. `app/loading-files.test.ts` guards the usual cause.
 
 ## What usually lies
 - The banner preview's colors come from banner config, not the site theme. Blue or green buttons inside the preview are not a restyle miss.
@@ -34,7 +35,7 @@
 - The dev server shows a 500 while any agent has a half-written file. Check the dev log before blaming your change.
 - A fake session may not be able to save. The builder then opens on Install snippet with "Copy saves this banner" and no code, and copying shows "Copy failed". That is the error path working, not a bug.
 - What makes a visit the "first" is in localStorage: `cookie_banner_has_ever_created:<user id>`, and `cb-install-snippet-copied:<banner id>` (`0` made in this browser, `1` copied). With neither, it is an older banner or another computer, and the builder says nothing about installing. The save's own answer (`isFirstBanner`) can rule it out too.
-- The page test fakes the address. After a save the builder puts `?id=` there with `history.replaceState`, and Next 14.2 keeps `useSearchParams` in step. Check that in a real browser after a Next upgrade.
+- The page test fakes the address. After a save the builder puts `?id=` there with `history.replaceState`, and Next keeps `useSearchParams` in step (checked on 15.5). Check that in a real browser after a Next upgrade.
 - To save for real, use a throwaway Postgres with PostgREST in front (DATABASE_URL and NEXT_PUBLIC_SUPABASE_URL), never the live database.
 - PostHog ignores headless browsers, so no event arrives and it looks broken. Set a normal user agent and hide `navigator.webdriver` first.
 - The site's own cookie banner covers the bottom of screenshots. Dismiss it, or crop it out.

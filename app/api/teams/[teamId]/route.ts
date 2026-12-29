@@ -13,10 +13,8 @@ const supabase = createClient(
 )
 
 // GET /api/teams/[teamId] - Get team details
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { teamId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -102,10 +100,8 @@ export async function GET(
 }
 
 // PATCH /api/teams/[teamId] - Update team
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { teamId: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -182,10 +178,8 @@ export async function PATCH(
 }
 
 // DELETE /api/teams/[teamId] - Delete team (owner only)
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { teamId: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

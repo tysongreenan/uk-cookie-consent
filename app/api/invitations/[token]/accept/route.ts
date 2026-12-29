@@ -9,10 +9,8 @@ const supabase = createClient(
 )
 
 // POST /api/invitations/[token]/accept - Accept invitation
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { token: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

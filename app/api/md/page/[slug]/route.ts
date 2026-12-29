@@ -4,10 +4,8 @@ import { formatPageAsAgentMarkdown, getPageSourceByKey } from '@/lib/seo/page-ma
 
 export const runtime = 'nodejs'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { slug: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const page = getPageSourceByKey(params.slug)
   if (!page) {
     return new NextResponse(formatMarkdownNotFound(params.slug), {

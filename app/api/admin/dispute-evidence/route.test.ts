@@ -61,7 +61,7 @@ describe('chargeback evidence route', () => {
     expect(log).toHaveBeenCalled()
   })
 
-  // Without this, Next 14 keeps the first database answer and serves it for good.
+  // Without this, Next 14 kept the first database answer and served it for good.
   it('never serves a cached answer', async () => {
     expect((await import('./route')).fetchCache).toBe('force-no-store')
   })

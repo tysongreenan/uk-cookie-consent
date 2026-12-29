@@ -7,10 +7,8 @@ const supabase = createClient(
 )
 
 // GET /api/invitations/[token] - Get invitation details
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { token: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params
   try {
     const { data: invitation, error } = await supabase
       .from('TeamInvitation')

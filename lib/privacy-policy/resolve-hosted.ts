@@ -83,6 +83,12 @@ export async function resolvePublishedPolicy(key: string): Promise<PolicyLookup>
     }
   }
 
+  // The database didn't answer, so the policy may well exist. Throwing gives a
+  // 500, which crawlers retry. "Missing" gives a 404, which they drop.
+  if (slugError || idError || prevError) {
+    throw new Error('Hosted policy lookup failed')
+  }
+
   return { kind: 'missing' }
 }
 

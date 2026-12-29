@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
     const policyOutput = await generatePolicyFromInputs(parsed.data)
 
     const userId = session?.user?.id
-    const identity = userId ? identityForUser(userId, request) : null
+    const identity = userId ? await identityForUser(userId, request) : null
     void capturePlanned(
       planServerCapture({
         distinctId: identity?.distinctId || getPostHogDistinctId(request, 'anonymous'),

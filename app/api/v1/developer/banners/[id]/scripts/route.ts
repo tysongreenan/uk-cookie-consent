@@ -27,7 +27,7 @@ function getSupabase() {
   )
 }
 
-type RouteContext = { params: { id: string } }
+type RouteContext = { params: Promise<{ id: string }> }
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS })
@@ -68,7 +68,8 @@ async function persistConfig(
 /**
  * GET /api/v1/developer/banners/:id/scripts
  */
-export async function GET(request: NextRequest, { params }: RouteContext) {
+export async function GET(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 
@@ -95,7 +96,8 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
  * POST /api/v1/developer/banners/:id/scripts
  * Attach a tracking template (GA4, GTM, Meta, …) or a custom script.
  */
-export async function POST(request: NextRequest, { params }: RouteContext) {
+export async function POST(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 
@@ -149,7 +151,8 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
  * DELETE /api/v1/developer/banners/:id/scripts
  * Body: { script_id }
  */
-export async function DELETE(request: NextRequest, { params }: RouteContext) {
+export async function DELETE(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 

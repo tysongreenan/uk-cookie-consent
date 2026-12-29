@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Cookie Banner Generator - Demo',
@@ -160,12 +161,12 @@ export default function DemoPage() {
               >
                 Create Free Account
               </a>
-              <a
+              <Link
                 href="/"
                 className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors"
               >
                 Learn More
-              </a>
+              </Link>
             </div>
           </div>
 

@@ -50,9 +50,9 @@ function js(body: string, init: { status?: number; cache: string; cdn?: string; 
 }
 
 export const dynamic = 'force-dynamic'
-// force-dynamic alone does not stop Next 14 from caching the Supabase reads, so
+// force-dynamic alone did not stop Next 14 from caching the Supabase reads, so
 // menu settings and the rate limit were answered from the first cached copy,
-// with no expiry.
+// with no expiry. Keep this, whatever Next's default is.
 export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {

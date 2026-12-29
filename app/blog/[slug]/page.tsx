@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Metadata } from 'next'
-import { getPostBySlug, getAllPostSlugs, isValidBlogSlug } from '@/lib/blog/blog'
+import { getPostBySlug, getAllPosts, isValidBlogSlug } from '@/lib/blog/blog'
 import { ArrowLeft, ChevronDown, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -19,12 +19,11 @@ import { BlogCTA } from '@/components/blog/blog-cta'
 import { getAuthor } from '@/lib/authors'
 import { formatDate } from '@/lib/utils'
 
-// Generate static params for all blog posts
+// Every published post is built ahead. Any other address is a normal 404 page.
+export const dynamicParams = false
+
 export async function generateStaticParams() {
-  const slugs = getAllPostSlugs()
-  return slugs.map((slug) => ({
-    slug,
-  }))
+  return getAllPosts().map(({ slug }) => ({ slug }))
 }
 
 const SITE_URL = 'https://www.cookie-banner.ca'
@@ -35,11 +34,12 @@ function absolutePostUrl(slug: string): string {
 }
 
 // Generate metadata for SEO
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>
+  }
+): Promise<Metadata> {
+  const params = await props.params
   if (!isValidBlogSlug(params.slug)) {
     return {
       title: 'Post Not Found',
@@ -100,11 +100,12 @@ export async function generateMetadata({
   }
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: { slug: string }
-}) {
+export default async function BlogPostPage(
+  props: {
+    params: Promise<{ slug: string }>
+  }
+) {
+  const params = await props.params
   if (!isValidBlogSlug(params.slug)) {
     notFound()
   }

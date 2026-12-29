@@ -79,10 +79,11 @@ const etagFor = (script: string) => `"${createHash('sha256').update(script).dige
 const lookupFailed = (error: { code?: string } | null) => Boolean(error && error.code !== 'PGRST116')
 
 export const dynamic = 'force-dynamic'
-// force-dynamic alone does not stop Next 14 from saving every Supabase read in
+// force-dynamic alone did not stop Next 14 from saving every Supabase read in
 // its fetch cache. The random x-request-id above made each one a new entry that
 // was never read again (Vercel bills cache writes), and the rate-limit answer
-// was replayed from cache instead of being checked.
+// was replayed from cache instead of being checked. Keep this, whatever Next's
+// default is.
 export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {

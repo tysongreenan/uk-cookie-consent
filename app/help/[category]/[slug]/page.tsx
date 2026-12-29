@@ -23,7 +23,8 @@ export function generateStaticParams() {
   return getAllHelpArticles().map((a) => ({ category: a.category, slug: a.slug }))
 }
 
-export async function generateMetadata({ params }: { params: { category: string; slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ category: string; slug: string }> }): Promise<Metadata> {
+  const params = await props.params
   const article = await getHelpArticle(params.category, params.slug)
   if (!article) return { title: 'Not Found', robots: { index: false, follow: false } }
   const url = `${SITE_URL}${helpArticlePath(article)}`
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: { params: { category: string;
   }
 }
 
-export default async function HelpArticlePage({ params }: { params: { category: string; slug: string } }) {
+export default async function HelpArticlePage(props: { params: Promise<{ category: string; slug: string }> }) {
+  const params = await props.params
   const article = await getHelpArticle(params.category, params.slug)
   const category = getHelpCategory(params.category)
   if (!article || !category) notFound()
