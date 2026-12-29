@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -61,5 +61,35 @@ describe('daily clean-up of the rate limit counters', () => {
   it('runs every day', () => {
     const { crons } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { crons: { path: string; schedule: string }[] }
     expect(crons.find((c) => c.path === '/api/cron/cleanup-rate-limits')?.schedule).toMatch(/^\d+ \d+ \* \* \*$/)
+  })
+
+  // A longer limit would lose counters it still needs. To add one, keep the counters longer in a new migration
+  // and change "up to 2 days" in the data request report.
+  it('keeps the counters at least as long as the longest limit in the app', () => {
+    const cleanup = readdirSync('supabase/migrations')
+      .sort()
+      .map((file) => readFileSync(`supabase/migrations/${file}`, 'utf8'))
+      .filter((sql) => /FUNCTION public\.cleanup_rate_limit_buckets\(\)\s+RETURNS/.test(sql))
+      .at(-1)
+    const hoursKept = Number(cleanup?.match(/window_start < now\(\) - interval '(\d+) hours'/)?.[1])
+
+    const limits = ['app', 'lib'].flatMap((dir) =>
+      readdirSync(dir, { recursive: true })
+        .map((file) => `${dir}/${file}`)
+        .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+        .flatMap((file) =>
+          readFileSync(file, 'utf8')
+            .split('= new RateLimit(')
+            .slice(1)
+            .map((options) => ({ file, windowMs: options.match(/^\{[^}]*?\bwindowMs: (\d+(?: \* \d+)*),/)?.[1] }))
+        )
+    )
+
+    expect(limits).not.toEqual([])
+    for (const { file, windowMs } of limits) {
+      expect(windowMs, `${file}: write windowMs as numbers, like 60 * 60 * 1000`).toBeDefined()
+      const hours = windowMs!.split(' * ').reduce((total, n) => total * Number(n), 1) / (60 * 60 * 1000)
+      expect(hours, `${file}: hours this limit looks back`).toBeLessThanOrEqual(hoursKept)
+    }
   })
 })

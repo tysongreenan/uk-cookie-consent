@@ -23,8 +23,7 @@ $$;
 REVOKE ALL ON FUNCTION public.cleanup_rate_limit_buckets() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.cleanup_rate_limit_buckets() TO service_role;
 
--- 2. Only the server writes to this table. Live has been set up this way since 2026-12-28; this keeps the
---    migrations in step with it.
+-- 2. Only the server writes to this table. This keeps the migrations in step with live.
 REVOKE INSERT, UPDATE ON TABLE public."User" FROM authenticated;
 DROP POLICY IF EXISTS "Users can insert their own data" ON public."User";
 DROP POLICY IF EXISTS "Users can update own record" ON public."User";
