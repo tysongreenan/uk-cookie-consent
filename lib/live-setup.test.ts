@@ -12,11 +12,11 @@ const files = (dir: string): string[] =>
 // Mistakes that pass every other check here and only show up on the live site.
 describe('live setup', () => {
   // Vercel can't reach the address Prisma uses, so whatever uses it always fails. Use supabase-js instead.
-  it('no feature uses Prisma, apart from two old addresses nobody calls', () => {
+  it('no feature uses Prisma', () => {
     const users = ['app', 'lib', 'components'].flatMap(files)
       .filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith('.test.ts'))
       .filter((f) => /from ['"](@prisma\/client|@\/lib\/prisma)['"]/.test(fs.readFileSync(path.join(root, f), 'utf8')))
-    expect(users.sort()).toEqual(['app/api/admin/revenue/route.ts', 'app/api/showcase/route.ts', 'lib/prisma.ts'])
+    expect(users).toEqual([])
   })
 
   // Vercel uses the first pattern that matches a file, so a broad one near the top hides the rest.
