@@ -43,6 +43,14 @@ describe('looking up a hosted policy', () => {
     await expect(resolvePublishedPolicy('olive-shop')).rejects.toThrow('lookup failed')
   })
 
+  // Some of these characters make the database refuse the last lookup, and "{}" matches every policy.
+  it('says missing without asking when the address cannot belong to a policy', async () => {
+    answers = []
+    for (const key of ['a{b', '{}', 'a"b', 'a\\b', 'a,b', 'wp-login.php', '../x', ' ']) {
+      await expect(resolvePublishedPolicy(key)).resolves.toEqual({ kind: 'missing' })
+    }
+  })
+
   it('still finds a policy by id when only the slug lookup failed', async () => {
     const policy = { id: 'pol-1', slug: null, language: 'en' }
     answers = [down, { data: policy, error: null }]
