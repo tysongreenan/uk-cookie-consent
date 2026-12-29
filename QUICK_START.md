@@ -65,7 +65,6 @@ git push origin develop  # or master
 - **Webhooks**: https://dashboard.stripe.com/webhooks
 - **Payments**: https://dashboard.stripe.com/payments
 - **Upgrade Page**: https://www.cookie-banner.ca/upgrade
-- **Revenue API**: https://www.cookie-banner.ca/api/admin/revenue?period=30d
 
 ## 🎯 Revenue Goal
 

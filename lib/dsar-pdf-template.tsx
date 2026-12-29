@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   emptySection: {
     fontSize: 9,
-    color: '#999',
+    color: '#333',
     fontStyle: 'italic',
     marginBottom: 10,
   },
@@ -167,7 +167,7 @@ function ReportSection({ section }: { section: DSARReportSection }) {
       <View>
         <Text style={styles.sectionTitle}>{section.name}</Text>
         <Text style={styles.sectionDescription}>{section.description}</Text>
-        <Text style={styles.emptySection}>No data found for this section.</Text>
+        <Text style={styles.emptySection}>{section.emptyReason || 'No data found for this section.'}</Text>
       </View>
     )
   }

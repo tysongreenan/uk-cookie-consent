@@ -1,17 +1,20 @@
 /**
  * Dispute Evidence Generator
  *
- * Pulls together all evidence needed to respond to a Stripe chargeback:
+ * Pulls together what we have on file to respond to a Stripe chargeback:
  * user profile, audit log, service usage, and payment history.
+ *
+ * It goes to a bank, so it only says what the database shows, and a failed lookup throws:
+ * evidence that wrongly says "0 banners" is worse than no evidence.
  */
 
 import { createClient } from '@supabase/supabase-js'
-import { prisma } from '@/lib/prisma'
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
-  if (!url || !key) throw new Error('Supabase config missing')
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  // The public key would read nothing here, without an error.
+  if (!url || !key) throw new Error('Supabase config missing: SUPABASE_SERVICE_ROLE_KEY is required for dispute evidence')
   return createClient(url, key)
 }
 
@@ -21,9 +24,8 @@ export interface DisputeEvidence {
     name: string | null
     email: string
     registeredAt: string
-    planTier: string
     upgradedAt: string | null
-    stripeCustomerId: string | null
+    stripeCustomerId: string
   }
   productDescription: string
   accessLog: Array<{
@@ -33,13 +35,13 @@ export interface DisputeEvidence {
     details: Record<string, unknown>
   }>
   serviceUsage: {
-    bannersCreated: number
+    bannersOnAccount: number
     bannerNames: string[]
   }
   payments: Array<{
     amount: number
     currency: string
-    status: string
+    type: string
     createdAt: string
     stripePaymentIntentId: string | null
   }>
@@ -48,7 +50,20 @@ export interface DisputeEvidence {
 }
 
 const PRODUCT_DESCRIPTION =
-  'cookie-banner.ca Pro Plan - Lifetime Access. A premium digital SaaS service providing GDPR/PECR-compliant cookie consent banner management for websites, including advanced customization, analytics, geo-targeting, and priority support. Access is delivered immediately upon purchase.'
+  'cookie-banner.ca Pro Plan. A premium digital SaaS service providing GDPR/PECR-compliant cookie consent banner management for websites, including advanced customization, analytics, geo-targeting, and priority support. Access is delivered immediately upon purchase.'
+
+const LOG_LIMIT = 500
+
+const PAYMENT_TYPES: Record<string, string> = {
+  one_time: 'one-time payment',
+  subscription: 'annual subscription',
+  subscription_renewal: 'annual subscription renewal',
+}
+
+function read<T>(what: string, result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(`${what} lookup failed: ${result.error.message}`)
+  return result.data
+}
 
 export async function generateDisputeEvidence(
   stripeCustomerId: string
@@ -56,134 +71,130 @@ export async function generateDisputeEvidence(
   const supabase = getSupabaseAdmin()
 
   // 1. Find user by Stripe customer ID
-  const user = await prisma.user.findFirst({
-    where: { stripeCustomerId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      createdAt: true,
-      planTier: true,
-      upgradedAt: true,
-      stripeCustomerId: true,
-    },
-  })
+  const user = read('User', await supabase
+    .from('User')
+    .select('id, name, email, createdAt, upgradedAt, stripeCustomerId')
+    .eq('stripeCustomerId', stripeCustomerId)
+    .maybeSingle())
 
   if (!user) return null
 
-  // 2. Pull audit log
-  const { data: auditEntries } = await supabase
-    .from('audit_log')
-    .select('action, ip_address, created_at, metadata')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(500)
+  // This column has no time zone. It holds UTC.
+  const registeredAt = new Date(`${user.createdAt}Z`)
 
-  // 3. Pull banners
-  const { data: banners } = await supabase
-    .from('SimpleBanners')
-    .select('name, created_at')
-    .eq('userId', user.id)
+  // 2. Pull audit log, banners and payments
+  const [auditResult, bannerResult, paymentResult] = await Promise.all([
+    supabase
+      .from('audit_log')
+      .select('action, ip_address, created_at, metadata')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(LOG_LIMIT),
+    supabase
+      .from('SimpleBanners')
+      .select('name')
+      .eq('userId', user.id),
+    supabase
+      .from('Payment')
+      .select('amount, currency, status, paymentType, createdAt, stripePaymentIntentId')
+      .eq('userId', user.id)
+      .order('createdAt', { ascending: true }),
+  ])
+  // Read newest first, so a long history loses its oldest entries. Listed oldest first.
+  const auditEntries = (read('audit_log', auditResult) || []).reverse()
+  const logNote = auditEntries.length === LOG_LIMIT ? `Only the latest ${LOG_LIMIT} entries of the access log are counted here.` : null
+  const banners = read('SimpleBanners', bannerResult) || []
+  const payments = read('Payment', paymentResult) || []
 
-  // 4. Pull payments
-  const payments = await prisma.payment.findMany({
-    where: { userId: user.id },
-    select: {
-      amount: true,
-      currency: true,
-      status: true,
-      createdAt: true,
-      stripePaymentIntentId: true,
-    },
-    orderBy: { createdAt: 'asc' },
-  })
-
-  // 5. Format access log
-  const accessLog = (auditEntries || []).map((e) => ({
+  // 3. Format access log
+  const accessLog = auditEntries.map((e) => ({
     action: e.action,
     ip: e.ip_address,
     timestamp: e.created_at,
     details: e.metadata || {},
   }))
 
-  // 6. Distinct IPs and login count
+  // 4. Logins and distinct IPs. Logins are saved without an IP address, other actions can have one.
   const loginEntries = accessLog.filter((e) => e.action === 'login')
-  const distinctIps = new Set(loginEntries.map((e) => e.ip).filter(Boolean))
+  const distinctIps = new Set(accessLog.map((e) => e.ip).filter(Boolean)).size
   const firstLogin = loginEntries[0]?.timestamp
   const lastLogin = loginEntries[loginEntries.length - 1]?.timestamp
 
-  // 7. Build access activity log text
+  // 5. Build access activity log text
   const accessLines = [
     `Customer: ${user.name || 'N/A'} (${user.email})`,
-    `Account created: ${formatDate(user.createdAt)}`,
+    `Account created: ${formatDate(registeredAt)}`,
     user.upgradedAt ? `Account upgraded to Pro plan: ${formatDate(user.upgradedAt)}` : null,
-    loginEntries.length > 0
-      ? `Total logins: ${loginEntries.length} from ${distinctIps.size} distinct IP(s)`
-      : null,
-    firstLogin ? `First login: ${formatDate(new Date(firstLogin))}` : null,
-    lastLogin && lastLogin !== firstLogin
-      ? `Last login: ${formatDate(new Date(lastLogin))}`
-      : null,
+    'Our access log started on 2026-11-04 and keeps the last 13 months.',
+    logNote,
+    loginEntries.length > 0 ? `Logins on record: ${loginEntries.length}` : null,
+    distinctIps > 0 ? `Distinct IP addresses on record: ${distinctIps}` : null,
+    firstLogin && !logNote ? `First login on record: ${formatDate(firstLogin)}` : null,
+    lastLogin && (logNote || lastLogin !== firstLogin) ? `Last login on record: ${formatDate(lastLogin)}` : null,
     ...accessLog.map(
-      (e) =>
-        `${formatDate(new Date(e.timestamp))} — ${e.action}${e.ip ? ` (IP: ${e.ip})` : ''}`
+      (e) => `${formatDate(e.timestamp)} — ${e.action}${e.ip ? ` (IP: ${e.ip})` : ''}`
     ),
   ].filter(Boolean)
 
-  const accessActivityLogText = accessLines.join('\n')
-
-  // 8. Build summary text
-  const bannerCount = banners?.length || 0
-  const bannerNames = (banners || []).map((b) => b.name).filter(Boolean)
-  const paymentAmount = payments[0] ? (payments[0].amount / 100).toFixed(2) : '99.00'
-  const paymentCurrency = payments[0]?.currency?.toUpperCase() || 'USD'
-
+  // 6. Build summary text
   const summaryParts = [
-    `This transaction was authorized by ${user.name || 'the cardholder'} (${user.email}).`,
-    `The customer registered on ${formatDate(user.createdAt)}${user.upgradedAt ? ` and upgraded to Pro on ${formatDate(user.upgradedAt)}` : ''} via a one-time payment of $${paymentAmount} ${paymentCurrency}.`,
+    `This Stripe customer (${user.stripeCustomerId}) is the cookie-banner.ca account of ${user.name ? `${user.name} (${user.email})` : user.email}.`,
+    `The account was created on ${formatDate(registeredAt)}${user.upgradedAt ? ` and upgraded to Pro on ${formatDate(user.upgradedAt)}` : ''}.`,
   ]
 
-  if (bannerCount > 0) {
-    summaryParts.push(
-      `They have actively used the service, creating ${bannerCount} cookie banner${bannerCount > 1 ? 's' : ''}.`
-    )
+  if (payments.length > 0) {
+    // The Stripe webhook marks all of a customer's payments, so a status can't say which one was disputed or refunded.
+    const lines = payments.map((p) => {
+      const status = ['succeeded', 'disputed', 'refunded'].includes(p.status) ? '' : `, ${p.status}`
+      return `$${(p.amount / 100).toFixed(2)} ${p.currency.toUpperCase()} on ${formatDate(p.createdAt).slice(0, 10)} (${PAYMENT_TYPES[p.paymentType] || p.paymentType}${status})`
+    })
+    summaryParts.push(`Payments on record: ${lines.join(', ')}.`)
+    if (payments.some((p) => p.status === 'refunded')) summaryParts.push('At least one payment was refunded in full.')
+  }
+
+  if (banners.length > 0) {
+    summaryParts.push(`The account has ${banners.length} cookie banner${banners.length > 1 ? 's' : ''}.`)
   }
 
   if (loginEntries.length > 0) {
     summaryParts.push(
-      `Their access log shows ${loginEntries.length} login${loginEntries.length > 1 ? 's' : ''} from ${distinctIps.size} distinct IP${distinctIps.size > 1 ? 's' : ''}.`
+      `Its access log shows ${loginEntries.length} login${loginEntries.length > 1 ? 's' : ''}.`
     )
   }
 
+  if (distinctIps > 0) {
+    summaryParts.push(`Logged activity came from ${distinctIps} distinct IP address${distinctIps > 1 ? 'es' : ''}.`)
+  }
+
+  if (logNote) summaryParts.push(logNote)
+
   summaryParts.push(
-    'The product is a self-service SaaS tool for cookie consent banner generation and management delivered immediately upon purchase.',
-    'No communication was received from the cardholder prior to this dispute — they did not contact cookie-banner.ca to request a refund or report any issue.'
+    'The product is a self-service SaaS tool for cookie consent banner generation and management delivered immediately upon purchase.'
   )
 
   return {
     generatedAt: new Date().toISOString(),
     customer: {
       name: user.name,
-      email: user.email!,
-      registeredAt: user.createdAt.toISOString(),
-      planTier: user.planTier,
-      upgradedAt: user.upgradedAt?.toISOString() || null,
+      email: user.email,
+      registeredAt: registeredAt.toISOString(),
+      upgradedAt: user.upgradedAt ? new Date(user.upgradedAt).toISOString() : null,
       stripeCustomerId: user.stripeCustomerId,
     },
     productDescription: PRODUCT_DESCRIPTION,
     accessLog,
     serviceUsage: {
-      bannersCreated: bannerCount,
-      bannerNames,
+      bannersOnAccount: banners.length,
+      bannerNames: banners.map((b) => b.name).filter(Boolean),
     },
     payments: payments.map((p) => ({
       amount: p.amount,
       currency: p.currency,
-      status: p.status,
-      createdAt: p.createdAt.toISOString(),
+      type: p.paymentType,
+      createdAt: new Date(p.createdAt).toISOString(),
       stripePaymentIntentId: p.stripePaymentIntentId,
     })),
-    accessActivityLogText,
+    accessActivityLogText: accessLines.join('\n'),
     summaryText: summaryParts.join(' '),
   }
 }

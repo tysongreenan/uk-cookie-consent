@@ -103,14 +103,6 @@ vercel --prod
    - ✅ Can download receipt
    - ✅ Return URL works
 
-### Test 4: Revenue Analytics (Admin)
-1. Ensure `ADMIN_EMAILS` env var is set (defaults to `greenantyson@gmail.com`)
-2. Access: `https://www.cookie-banner.ca/api/admin/revenue?period=30d`
-3. Verify:
-   - ✅ Shows correct revenue
-   - ✅ Shows payment count
-   - ✅ Shows recent transactions
-
 ## Monitoring
 
 ### Daily Checks (First Week)

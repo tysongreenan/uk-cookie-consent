@@ -745,6 +745,8 @@ export interface DSARReportSection {
   data: Record<string, unknown>[]
   refused: boolean
   refusalReason?: string
+  /** Why `data` is empty, in the report's language. Printed instead of a table. */
+  emptyReason?: string
 }
 
 export interface DSARReport {

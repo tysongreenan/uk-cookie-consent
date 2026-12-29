@@ -308,7 +308,7 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
         {/* Info box */}
         <div className="mb-5 rounded-lg border border-border bg-muted/50 p-3">
           <p className="text-xs text-foreground">
-            <strong>Note:</strong> Our cookie banner collects only aggregate, anonymized data (total accept/reject counts). No personal information such as IP addresses, names, or emails is stored. The generated response will confirm this to the requester.
+            <strong>Note:</strong> Consent choices are saved without a name, email or IP address, and banner views are only counted as daily totals. So the report won&apos;t list any records for this person. It explains why to the requester.
           </p>
         </div>
 

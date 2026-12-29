@@ -119,18 +119,6 @@ SELECT * FROM "Payment" ORDER BY "createdAt" DESC LIMIT 10;
 SELECT email, "planTier", "upgradedAt" FROM "User" WHERE "planTier" = 'pro';
 ```
 
-## Revenue Analytics
-
-Access revenue dashboard (admin only):
-```
-GET /api/admin/revenue?period=30d
-```
-
-Admin emails are configured via the `ADMIN_EMAILS` environment variable (comma-separated), or default to `greenantyson@gmail.com`:
-```bash
-ADMIN_EMAILS=greenantyson@gmail.com
-```
-
 ## Common Issues & Solutions
 
 ### Issue: Webhook not receiving events
