@@ -82,13 +82,13 @@ describe('data access report', () => {
     }
   }, 20_000)
 
-  // The abuse counters keep IP addresses, and nothing clears them yet. Consent records never had them.
+  // The abuse counters keep IP addresses until the daily clean-up. Consent records never had them.
   it('says what really happens to IP addresses', async () => {
     for (const language of ['en', 'fr'] as const) {
       const row = (await report('ip', '203.0.113.50', language)).sections[3].data[1]
       expect(row.purpose).toMatch(language === 'fr' ? /compteurs .* la conservent.*pas enregistrée avec les choix/ : /counters .* store it.*not saved with consent records/)
       expect(row.purpose).not.toMatch(/user agent|agents utilisateurs/)
-      expect(row.retention).toBe(language === 'fr' ? 'Aucune durée fixe' : 'No set period')
+      expect(row.retention).toBe(language === 'fr' ? "Jusqu'à 2 jours" : 'Up to 2 days')
     }
   })
 

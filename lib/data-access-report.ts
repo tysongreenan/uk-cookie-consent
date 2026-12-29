@@ -132,8 +132,8 @@ function generateProcessingPurposes(lang: 'en' | 'fr'): DSARReportSection {
         ? "L'adresse IP d'une requête sert à déterminer le pays et à limiter les abus. Les compteurs qui limitent les abus la conservent. Elle n'est pas enregistrée avec les choix de consentement ni avec les totaux."
         : "A request's IP address is used to work out the country and to limit abuse. The counters that limit abuse store it. It is not saved with consent records or totals.",
       legal_basis: lang === 'fr' ? 'Intérêt légitime' : 'Legitimate interest',
-      // Nothing clears rate_limit_buckets yet. Put the real period here when something does.
-      retention: lang === 'fr' ? 'Aucune durée fixe' : 'No set period',
+      // Cleared by app/api/cron/cleanup-rate-limits: once a day, every counter that started over 24 hours ago.
+      retention: lang === 'fr' ? "Jusqu'à 2 jours" : 'Up to 2 days',
     },
     {
       category: lang === 'fr' ? 'Journaux de consentement individuels' : 'Individual Consent Logs',
