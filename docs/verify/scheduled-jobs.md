@@ -1,0 +1,20 @@
+# Scheduled jobs
+
+## What exists
+Vercel calls these on a schedule (`crons` in `vercel.json`, times in UTC). The code is in `app/api/cron/<name>/route.ts`.
+- `cleanup-rate-limits`, every day: deletes the counters behind the rate limits once they are 24 hours old. They hold IP addresses. The data request report says "Up to 2 days" because of this job (`lib/data-access-report.ts`).
+- `cleanup-audit-log`, every Sunday: deletes log entries older than 13 months.
+- `consent-partitions`, monthly on the 20th: makes the tables for the next 3 months of consent records.
+- `dsar-deadlines`, every day: reminders for data requests.
+- `banner-health`, every 10 minutes: emails when the banner script stops working.
+
+## How to drive it
+- `curl -H "authorization: Bearer $CRON_SECRET" http://localhost:3047/api/cron/cleanup-rate-limits` answers `{"success":true,"deleted":N}`. Without the key it answers 401.
+- Try it on a copy of the live structure with made-up rows: some 25 hours old, one 2 hours old. Only the old ones go. Add two more old rows and call it again: the second call must delete those too.
+- Tests: `npx vitest run app/api/cron`
+
+## What usually lies
+- On Next 14 a job could say "success" and do nothing, because a production build repeated its first database answer. `next dev` never showed it. Next 15 stopped saving those answers. The clean-up jobs keep `fetchCache = 'force-no-store'`, so a setting or an upgrade can't bring it back.
+- "success" can come from the job while the database function does less than you think. Look at the rows.
+- Nobody gets an email when a clean-up job fails. It only shows in the Vercel log.
+- Database functions reach live by hand, after the merge. A job that needs a new one fails until then.

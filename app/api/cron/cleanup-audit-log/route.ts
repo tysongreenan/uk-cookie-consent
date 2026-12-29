@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
 export const dynamic = 'force-dynamic'
+// A saved database answer would skip the job. Keep this, whatever Next's default is.
+export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {
   // Verify cron secret
