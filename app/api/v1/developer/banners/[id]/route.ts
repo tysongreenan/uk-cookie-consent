@@ -28,7 +28,7 @@ function getSupabase() {
   )
 }
 
-type RouteContext = { params: { id: string } }
+type RouteContext = { params: Promise<{ id: string }> }
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS })
@@ -37,7 +37,8 @@ export async function OPTIONS() {
 /**
  * GET /api/v1/developer/banners/:id
  */
-export async function GET(request: NextRequest, { params }: RouteContext) {
+export async function GET(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 
@@ -80,7 +81,8 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
  * PATCH /api/v1/developer/banners/:id
  * Partial update: name, isActive, and/or config fields (merged into existing config).
  */
-export async function PATCH(request: NextRequest, { params }: RouteContext) {
+export async function PATCH(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 
@@ -276,7 +278,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 /**
  * DELETE /api/v1/developer/banners/:id
  */
-export async function DELETE(request: NextRequest, { params }: RouteContext) {
+export async function DELETE(request: NextRequest, props: RouteContext) {
+  const params = await props.params
   const auth = await requireDeveloperApiKey(request)
   if (!isDeveloperAuthContext(auth)) return auth
 

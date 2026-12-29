@@ -9,10 +9,8 @@ const supabase = createClient(
 )
 
 // POST /api/teams/[teamId]/leave - Leave a workspace
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { teamId: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

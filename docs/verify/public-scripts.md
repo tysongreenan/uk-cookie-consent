@@ -22,7 +22,7 @@ A visitor loads any page of a customer site that has the script tag.
 
 ## What usually lies
 - `next dev` caches differently. Only a production build shows this problem.
-- `force-dynamic` looks like it turns caching off. In Next 14 route handlers it does not cover `fetch`, and supabase-js uses `fetch`.
+- `force-dynamic` looks like it turns caching off. In Next 14 route handlers it did not cover `fetch`, and supabase-js uses `fetch`. Next 15 stopped saving those by default. Keep `fetchCache = 'force-no-store'` anyway, so a setting or an upgrade can't bring it back.
 - In production the CDN hides changes for up to 30 minutes, plus one more visit. Saving the banner in the builder or through the API clears it. A plan change or a direct database edit does not: run `vercel cache invalidate --tag banner-<id>`. Add `&nocache=1` to skip the CDN.
 - Vercel overwrites the `x-vercel-ip-*` headers, so step 5 only works locally.
 - A longer CDN time looks like a saving and is the opposite. Browsers count the copy's `age` against their hour, so past an hour every page view becomes a billed request.

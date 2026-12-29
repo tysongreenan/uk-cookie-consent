@@ -11,8 +11,9 @@ const supabase = createClient(
 // DELETE /api/teams/[teamId]/invitations/[invitationId] - Cancel invitation
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { teamId: string; invitationId: string } }
+  props: { params: Promise<{ teamId: string; invitationId: string }> }
 ) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

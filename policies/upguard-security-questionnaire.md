@@ -352,7 +352,7 @@ Strong authentication required: MFA on all administrative access, secure httpOnl
 ## Section 5 — Software Development
 
 **Q 5.1.1** — Yes
-Cookie Banner Generator develops a SaaS application built with Next.js 14, React, TypeScript, and PostgreSQL. Development follows the Change Management Policy with Git-based version control, PR reviews, automated preview deployments, and OWASP Top 10 awareness.
+Cookie Banner Generator develops a SaaS application built with Next.js 15, React, TypeScript, and PostgreSQL. Development follows the Change Management Policy with Git-based version control, PR reviews, automated preview deployments, and OWASP Top 10 awareness.
 
 **Q 5.2.1** — Yes
 The Vulnerability Management Policy (effective 2026-03-28) defines detection sources (Dependabot, GitHub Security Advisories, npm audit, OWASP Top 10), CVSS-based severity classification, remediation SLAs (Critical: 24h, High: 7 days, Medium: 30 days), exception handling, and quarterly metrics.

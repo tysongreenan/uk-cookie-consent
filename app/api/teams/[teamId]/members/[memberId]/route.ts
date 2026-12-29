@@ -11,8 +11,9 @@ const supabase = createClient(
 // PATCH /api/teams/[teamId]/members/[memberId] - Update member role
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { teamId: string; memberId: string } }
+  props: { params: Promise<{ teamId: string; memberId: string }> }
 ) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -87,8 +88,9 @@ export async function PATCH(
 // DELETE /api/teams/[teamId]/members/[memberId] - Remove member
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { teamId: string; memberId: string } }
+  props: { params: Promise<{ teamId: string; memberId: string }> }
 ) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

@@ -1,7 +1,7 @@
 # UK Cookie Consent
 
 ## Tech Stack
-- **Framework:** Next.js 14, React 18, TypeScript
+- **Framework:** Next.js 15, React 19, TypeScript
 - **Database:** PostgreSQL (Supabase), Prisma ORM
 - **Auth:** NextAuth.js
 - **Styling:** Tailwind CSS, Radix UI, Framer Motion
@@ -16,7 +16,7 @@
 ### Main Coder (Opus) — Primary agent
 **Role:** Writes all code, coordinates the team, makes architectural decisions.
 **Skills:**
-- Next.js 14 App Router, React Server Components
+- Next.js 15 App Router, React Server Components
 - TypeScript, async/await, Promises
 - Prisma ORM — schema design, queries, migrations
 - NextAuth.js — authentication and authorization

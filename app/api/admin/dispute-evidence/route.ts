@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateDisputeEvidence } from '@/lib/dispute-evidence'
 
 export const dynamic = 'force-dynamic'
-// Next 14 caches supabase-js calls in GET routes even with force-dynamic.
+// Next 14 saved supabase-js answers in GET routes even with force-dynamic. Keep this, whatever Next's default is.
 export const fetchCache = 'force-no-store'
 
 export async function GET(request: NextRequest) {

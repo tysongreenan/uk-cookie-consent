@@ -22,13 +22,13 @@ import { sanitizeEmail } from '@/lib/sanitize'
 import { capturePlanned, identityForUser } from '@/lib/posthog-server'
 import { planServerCapture, planSignupFunnelCaptures } from '@/lib/posthog-identity'
 
-function captureAuthEvent(
+async function captureAuthEvent(
   userId: string,
   event: string,
   properties: Record<string, unknown>
 ) {
-  const identity = identityForUser(userId)
-  void capturePlanned(
+  const identity = await identityForUser(userId)
+  await capturePlanned(
     planServerCapture({
       distinctId: identity.distinctId,
       event,
@@ -164,7 +164,7 @@ export const authOptions: NextAuthOptions = {
 
           // Log successful login (no request object available in authorize callback)
           logActivity(user.id, AuditAction.LOGIN, null, { email: user.email, provider: 'credentials' })
-          captureAuthEvent(user.id, 'login_completed', {
+          void captureAuthEvent(user.id, 'login_completed', {
             method: 'credentials',
             email: user.email,
           })
@@ -290,7 +290,7 @@ export const authOptions: NextAuthOptions = {
           ;(user as any).hasCommentTool = existingUser.hasCommentTool ?? false
 
           logActivity(existingUser.id, AuditAction.LOGIN, null, { email, provider: 'google' })
-          captureAuthEvent(existingUser.id, 'login_completed', {
+          void captureAuthEvent(existingUser.id, 'login_completed', {
             method: 'google',
             email,
           })
@@ -367,7 +367,7 @@ export const authOptions: NextAuthOptions = {
         logActivity(userId, AuditAction.REGISTER, null, { email, provider: 'google' })
         void capturePlanned(
           planSignupFunnelCaptures({
-            identity: identityForUser(userId),
+            identity: await identityForUser(userId),
             method: 'google',
             product: 'banner',
             userId,

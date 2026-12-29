@@ -30,9 +30,9 @@ export function getPostHogServer(): PostHog | null {
 
 type HeaderSource = { headers: { get(name: string): string | null } }
 
-function readCookie(name: string): string | undefined {
+async function readCookie(name: string): Promise<string | undefined> {
   try {
-    const raw = cookies().get(name)?.value
+    const raw = (await cookies()).get(name)?.value
     if (!raw) return undefined
     return decodeURIComponent(raw).trim() || undefined
   } catch {
@@ -44,25 +44,25 @@ function readCookie(name: string): string | undefined {
  * Anonymous id from the consented browser. Header wins; the short-lived cookie
  * covers OAuth and NextAuth callbacks that cannot set custom headers.
  */
-export function readBrowserPostHogContext(request?: HeaderSource | null): {
+export async function readBrowserPostHogContext(request?: HeaderSource | null): Promise<{
   browserDistinctId?: string
   browserSessionId?: string
-} {
+}> {
   const headerDistinct = request?.headers.get('x-posthog-distinct-id')?.trim() || undefined
   const headerSession = request?.headers.get('x-posthog-session-id')?.trim() || undefined
 
   return {
-    browserDistinctId: headerDistinct || readCookie(POSTHOG_DISTINCT_COOKIE),
-    browserSessionId: headerSession || readCookie(POSTHOG_SESSION_COOKIE),
+    browserDistinctId: headerDistinct || (await readCookie(POSTHOG_DISTINCT_COOKIE)),
+    browserSessionId: headerSession || (await readCookie(POSTHOG_SESSION_COOKIE)),
   }
 }
 
 /** Canonical person for a signed-in user: DB id, plus the anonymous id to merge. */
-export function identityForUser(
+export async function identityForUser(
   userId: string,
   request?: HeaderSource | NextRequest | null
-): PostHogIdentity {
-  const browser = readBrowserPostHogContext(request)
+): Promise<PostHogIdentity> {
+  const browser = await readBrowserPostHogContext(request)
   return resolvePostHogIdentity({
     userId,
     browserDistinctId: browser.browserDistinctId,

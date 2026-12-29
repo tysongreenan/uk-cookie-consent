@@ -1,5 +1,4 @@
 import { Metadata } from 'next'
-import { Suspense } from 'react'
 import { getAllPosts } from '@/lib/blog/blog'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
@@ -115,37 +114,35 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         </div>
 
         <div className="max-w-[1200px] mx-auto w-full px-6 lg:px-0">
-          <Suspense fallback={<div>Loading articles...</div>}>
-            {filteredPosts.length === 0 ? (
-              <div className="py-12 text-center border-x border-border">
-                <p className="text-muted-foreground">No blog posts found. Check back soon!</p>
-              </div>
-            ) : (
-              <div
-                className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 relative overflow-hidden border-x border-border ${
-                  filteredPosts.length < 4 ? 'border-b' : 'border-b-0'
-                }`}
-              >
-                {filteredPosts.map((post, index) => {
-                  const date = new Date(post.date)
-                  const formattedDate = formatDate(date)
-                  const showRightBorder = filteredPosts.length < 3 || (index + 1) % 3 !== 0
+          {filteredPosts.length === 0 ? (
+            <div className="py-12 text-center border-x border-border">
+              <p className="text-muted-foreground">No blog posts found. Check back soon!</p>
+            </div>
+          ) : (
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 relative overflow-hidden border-x border-border ${
+                filteredPosts.length < 4 ? 'border-b' : 'border-b-0'
+              }`}
+            >
+              {filteredPosts.map((post, index) => {
+                const date = new Date(post.date)
+                const formattedDate = formatDate(date)
+                const showRightBorder = filteredPosts.length < 3 || (index + 1) % 3 !== 0
 
-                  return (
-                    <BlogCard
-                      key={post.slug}
-                      url={`/blog/${post.slug}`}
-                      title={post.title}
-                      description={post.description}
-                      date={formattedDate}
-                      thumbnail={post.image}
-                      showRightBorder={showRightBorder}
-                    />
-                  )
-                })}
-              </div>
-            )}
-          </Suspense>
+                return (
+                  <BlogCard
+                    key={post.slug}
+                    url={`/blog/${post.slug}`}
+                    title={post.title}
+                    description={post.description}
+                    date={formattedDate}
+                    thumbnail={post.image}
+                    showRightBorder={showRightBorder}
+                  />
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
       <Footer />

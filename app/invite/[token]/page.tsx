@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
@@ -31,7 +31,8 @@ interface InvitationData {
   }
 }
 
-export default function InvitePage({ params }: { params: { token: string } }) {
+export default function InvitePage(props: { params: Promise<{ token: string }> }) {
+  const params = use(props.params)
   const { data: session, status: sessionStatus } = useSession()
   const [invitation, setInvitation] = useState<InvitationData | null>(null)
   const [loading, setLoading] = useState(true)

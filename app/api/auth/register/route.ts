@@ -240,7 +240,7 @@ export async function POST(request: NextRequest) {
 
     // Same distinct id the browser uses after identify(user.id). If this request
     // still has the anonymous id, $identify merges that person in.
-    const identity = identityForUser(user.id, request)
+    const identity = await identityForUser(user.id, request)
     void capturePlanned(
       planSignupFunnelCaptures({
         identity,

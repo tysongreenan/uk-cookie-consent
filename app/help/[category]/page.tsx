@@ -11,7 +11,8 @@ export function generateStaticParams() {
   return getActiveHelpCategories().map((c) => ({ category: c.slug }))
 }
 
-export function generateMetadata({ params }: { params: { category: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const params = await props.params
   const category = getHelpCategory(params.category)
   if (!category) return { title: 'Not Found', robots: { index: false, follow: false } }
   return {
@@ -21,7 +22,8 @@ export function generateMetadata({ params }: { params: { category: string } }): 
   }
 }
 
-export default function HelpCategoryPage({ params }: { params: { category: string } }) {
+export default async function HelpCategoryPage(props: { params: Promise<{ category: string }> }) {
+  const params = await props.params
   const category = getHelpCategory(params.category)
   const articles = getArticlesInCategory(params.category)
   if (!category || articles.length === 0) notFound()

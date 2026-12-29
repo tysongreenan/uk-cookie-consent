@@ -23,9 +23,9 @@ type PageParams = { slug: string }
 export default async function LegacyHostedPolicyRedirect({
   params,
 }: {
-  params: PageParams | Promise<PageParams>
+  params: Promise<PageParams>
 }) {
-  const { slug } = await Promise.resolve(params)
+  const { slug } = await params
   const key = typeof slug === 'string' ? slug.trim() : ''
 
   if (!key) {

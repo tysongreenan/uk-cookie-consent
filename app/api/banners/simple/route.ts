@@ -103,7 +103,7 @@ function rejectCookies() {
     console.log('✅ Simple Save: Banner created successfully:', bannerId)
     logActivity(session.user.id, AuditAction.BANNER_CREATE, request, { bannerId, bannerName })
 
-    const identity = identityForUser(session.user.id, request)
+    const identity = await identityForUser(session.user.id, request)
     const source = typeof bannerData.source === 'string' ? bannerData.source : undefined
     void capturePlanned(
       planServerCapture({

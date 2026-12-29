@@ -1,5 +1,8 @@
 import { getAllPosts } from '@/lib/blog/blog'
 
+// Next 15 no longer makes a plain GET static by itself. The answer is the same for everyone, so build it once.
+export const dynamic = 'force-static'
+
 export async function GET() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
   const posts = getAllPosts()

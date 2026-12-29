@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
 
+// Next 15 no longer makes a plain GET static by itself. The answer is the same for everyone, so build it once.
+export const dynamic = 'force-static'
+
 export async function GET() {
   try {
     // Basic health check

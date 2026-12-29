@@ -19,7 +19,9 @@ function getServiceClient() {
 export async function resolvePublishedPolicy(key: string): Promise<PolicyLookup> {
   const supabase = getServiceClient()
   const normalized = typeof key === 'string' ? key.trim() : ''
-  if (!supabase || !normalized) return { kind: 'missing' }
+  // Slugs and ids are letters, digits and dashes. Some other characters make the last lookup an error, and an
+  // error means "the database didn't answer" below.
+  if (!supabase || !/^[\w-]+$/.test(normalized)) return { kind: 'missing' }
 
   // 1) Current slug
   const { data: bySlug, error: slugError } = await supabase
@@ -81,6 +83,12 @@ export async function resolvePublishedPolicy(key: string): Promise<PolicyLookup>
       kind: 'redirect',
       path: publicPolicyPath(byPrevious.slug, byPrevious.language),
     }
+  }
+
+  // The database didn't answer, so the policy may well exist. Throwing gives a
+  // 500, which crawlers retry. "Missing" gives a 404, which they drop.
+  if (slugError || idError || prevError) {
+    throw new Error('Hosted policy lookup failed')
   }
 
   return { kind: 'missing' }

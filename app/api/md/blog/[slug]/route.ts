@@ -8,10 +8,8 @@ import {
 
 export const runtime = 'nodejs'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { slug: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const post = getPostSourceBySlug(params.slug)
 
   if (!post || !post.published) {

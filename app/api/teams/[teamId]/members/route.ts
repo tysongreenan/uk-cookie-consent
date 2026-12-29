@@ -9,10 +9,8 @@ const supabase = createClient(
 )
 
 // GET /api/teams/[teamId]/members - Get team members
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { teamId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

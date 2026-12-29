@@ -1,6 +1,6 @@
 # Cookie Consent Builder
 
-A modern web application for creating and managing professional cookie consent banners. Built with Next.js 14, TypeScript, and Tailwind CSS.
+A modern web application for creating and managing professional cookie consent banners. Built with Next.js 15, TypeScript, and Tailwind CSS.
 
 <!-- Production deployment ready - all TypeScript errors resolved -->
 
@@ -17,7 +17,7 @@ A modern web application for creating and managing professional cookie consent b
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, React, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 15, React, TypeScript, Tailwind CSS
 - **Backend**: Next.js API Routes, Prisma ORM
 - **Database**: PostgreSQL
 - **Authentication**: NextAuth.js
@@ -76,7 +76,7 @@ A modern web application for creating and managing professional cookie consent b
 ## Project Structure
 
 ```
-├── app/                    # Next.js 14 app directory
+├── app/                    # Next.js 15 app directory
 │   ├── api/               # API routes
 │   ├── dashboard/         # Dashboard pages
 │   ├── auth/              # Authentication pages
