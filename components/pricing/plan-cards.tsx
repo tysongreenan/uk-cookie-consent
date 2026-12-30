@@ -124,8 +124,8 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
         </div>
         {noLimit ? (sizes ? <p className="mt-1.5 font-medium">No view limit for you</p> : null) : (
           <div className="mt-1.5 text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
-            <p>{sizes ? <>Views a month. {topupLine(plan).replace(/ views$/, '')} {info}</> : topupLine(plan)}</p>
-            <p>{runOutPoint(plan)}</p>
+            <p>{sizes ? <>Views a month. {topupLine(plan).replace(/ views$/, '')}</> : topupLine(plan)}</p>
+            <p>{runOutPoint(plan)} {sizes ? info : null}</p>
           </div>
         )}
       </div>
