@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { usageViewer } from '@/lib/plan-usage'
+import { limitFor } from '@/lib/usage-math'
 import { fallbackFor, planPrice, topupPrice } from '@/lib/stripe-plans'
 import { TOPUP_KIND } from '@/lib/topups'
 
@@ -36,7 +37,7 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     return refuse(`This workspace runs on ${viewer.ownerName || 'its owner'}'s plan, so only they can buy for it. Switch to your own workspace to buy for yourself.`, 403)
   }
   const { data: user, error } = await supabase
-    .from('User').select('planTier, stripeCustomerId, stripeSubscriptionId').eq('id', userId).single()
+    .from('User').select('planTier, stripeCustomerId, stripeSubscriptionId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', userId).single()
   if (error || !user) throw new Error(error?.message || 'account not found')
   const current: string = user.planTier || 'free'
 
@@ -49,6 +50,9 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
 
   if ('topups' in purchase) {
     if (!isMeteredPlan(current)) return refuse('Your plan has no view limit, so there is nothing to add.')
+    const { data: extra, error: extraError } = await supabase.from('view_accounts').select('limits_apply_from').eq('account_id', userId).maybeSingle()
+    if (extraError) throw new Error(extraError.message)
+    if (!limitFor({ ...user, planTier: current, limitsApplyFrom: extra?.limits_apply_from }).applies) return refuse('Your plan has no view limit right now, so there is nothing to add.')
     const price = await topupPrice(stripe)
     const metadata = { kind: TOPUP_KIND, userId, plan: current, views: String(PLAN_SETTINGS[current].topupViews * purchase.topups) }
     const session = await stripe.checkout.sessions.create({
@@ -71,9 +75,13 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     if (!isMeteredPlan(current) || !user.stripeSubscriptionId || !user.stripeCustomerId) return refuse(BY_HAND)
     return changePlan({ stripe, current, plan, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl })
   }
-  if (current === 'free' && user.stripeSubscriptionId) {
+  if (user.stripeSubscriptionId) {
     // Refunded, but the yearly plan was left running: buying now would bill them for two.
-    const old = await stripe.subscriptions.retrieve(user.stripeSubscriptionId).catch(() => null)
+    // Only "no such subscription" means there is none; when Stripe can't be asked, nothing is sold.
+    const old = await stripe.subscriptions.retrieve(user.stripeSubscriptionId).catch((error) => {
+      if (error?.code === 'resource_missing') return null
+      throw error
+    })
     if (old && !['canceled', 'incomplete_expired'].includes(old.status)) return refuse(BY_HAND)
   }
   if (ownsPro && plan === 'starter') return refuse('You already own Pro, which includes everything in Starter.')
@@ -99,9 +107,11 @@ async function loyaltyCoupon(stripe: Stripe): Promise<string> {
   const id = process.env.STRIPE_COUPON_LOYALTY
   if (!id) throw new Error('STRIPE_COUPON_LOYALTY is not set. Not selling.')
   const full = PLAN_SETTINGS.pro_annual.yearlyUsd * 100
-  const { amount_off, percent_off, valid } = await stripe.coupons.retrieve(id)
+  const { amount_off, percent_off, valid, currency, duration } = await stripe.coupons.retrieve(id)
   const pays = Math.round(full - (amount_off ?? (full * (percent_off ?? 0)) / 100))
   if (!valid || pays !== LOYALTY_YEARLY_USD * 100) throw new Error(`The loyalty coupon makes yearly Pro ${pays} cents, the site says ${LOYALTY_YEARLY_USD * 100}. Not selling.`)
+  // "$49 a year" is every year, so a coupon for the first year only is not enough.
+  if (duration !== 'forever' || (amount_off && currency !== 'usd')) throw new Error(`The loyalty coupon is ${duration}, ${currency ?? 'any currency'}. It has to be forever, in usd. Not selling.`)
   return id
 }
 

@@ -3,9 +3,11 @@ import Stripe from 'stripe'
 import { PLAN_SETTINGS, TOPUP_USD } from '@/lib/plan-settings'
 import { fakeSupabase } from '@/lib/test-support/fake-supabase'
 
-const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any }))
+const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any, invoice: null as any }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
 vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
+const told = vi.hoisted(() => [] as string[])
+vi.mock('@/lib/admin-email', () => ({ notifyAdmins: async (subject: string) => void told.push(subject) }))
 vi.mock('@/lib/dispute-evidence', () => ({ generateDisputeEvidence: vi.fn() }))
 const purged = vi.hoisted(() => [] as string[])
 vi.mock('@/lib/banner-cache', () => ({ invalidateBannerCache: async (id: string) => void purged.push(id) }))
@@ -14,7 +16,8 @@ vi.mock('@/lib/stripe-client', () => ({
   getStripe: () => ({
     webhooks: real.webhooks,
     subscriptions: { retrieve: async () => world.subscription },
-    paymentIntents: { retrieve: async () => world.payment },
+    paymentIntents: { retrieve: async () => { if (!world.payment) throw new Error('Stripe is down'); return world.payment } },
+    invoicePayments: { list: async () => ({ data: world.invoice ? [{ invoice: world.invoice }] : [] }) },
   }),
 }))
 import { POST } from './route'
@@ -47,6 +50,8 @@ beforeEach(() => {
   credited = new Set()
   calls = []
   world.payment = { metadata: {} }
+  world.invoice = null
+  told.length = 0
   world.rpcs = {
     settle_view_usage: () => (calls.push('settle'), {}),
     credit_view_topup: (a: any) => {
@@ -208,6 +213,53 @@ it.each([{ cancelTo: 'pro_lifetime' }, {}])('someone with lifetime Pro and a yea
   setUser(both)
   await send('charge.refunded', { ...charge, payment_intent: 'pi_lifetime' })
   await send('customer.subscription.deleted', world.subscription)
+  expect(user().planTier).toBe('free')
+})
+
+it('refunding the difference for a bigger plan leaves the plan and tells us', async () => {
+  setUser({ planTier: 'business', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
+  world.subscription = subscription('business')
+  world.invoice = { id: 'in_1', billing_reason: 'subscription_update' }
+  const charge = { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_up', amount: 5000, amount_refunded: 5000, refunded: true, metadata: {} }
+  expect(await send('charge.refunded', charge)).toBe(200)
+  expect(user().planTier).toBe('business')
+  expect(told).toHaveLength(1)
+  world.invoice = { id: 'in_2', billing_reason: 'subscription_cycle' }
+  await send('charge.refunded', charge)
+  expect(user().planTier).toBe('free')
+})
+
+it('lifetime Pro survives a refund or chargeback of an older yearly plan', async () => {
+  const both = { planTier: 'pro_lifetime', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1', stripePaymentIntentId: 'pi_lifetime' }
+  setUser(both)
+  await send('charge.refunded', { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_yearly', amount: 4900, amount_refunded: 4900, refunded: true, metadata: {} })
+  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_yearly', amount: 4900 })
+  expect(user().planTier).toBe('pro_lifetime')
+})
+
+it('a refunded lifetime purchase leaves no mark, and its old event sent again gives nothing', async () => {
+  const purchase = { id: 'cs_2', mode: 'payment', payment_status: 'paid', customer: 'cus_1', payment_intent: 'pi_1', amount_total: 9900, currency: 'usd', metadata: { userId: 'u1', billingCycle: 'one_time' } }
+  await send('checkout.session.completed', purchase)
+  expect(user()).toMatchObject({ planTier: 'pro_lifetime', stripePaymentIntentId: 'pi_1' })
+  await send('charge.refunded', { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900, amount_refunded: 9900, refunded: true, metadata: {} })
+  const after = { planTier: 'free', stripePaymentIntentId: null, loyaltyUpgradeEligible: false }
+  expect(user()).toMatchObject(after)
+  await send('checkout.session.completed', purchase)
+  expect(user()).toMatchObject(after)
+})
+
+it('someone who owns Pro for life never drops to Starter, whatever they pick at Stripe', async () => {
+  setUser({ planTier: 'business', stripeSubscriptionId: 'sub_1' })
+  world.subscription = subscription('starter', { metadata: { cancelTo: 'pro_lifetime' } })
+  await send('customer.subscription.updated', world.subscription)
+  expect(user().planTier).toBe('pro_annual')
+})
+
+it('a chargeback is handled with the new pricing off, even when Stripe cannot be asked what was bought', async () => {
+  vi.stubEnv('NEW_PRICING_FROM', '')
+  world.payment = null
+  setUser({ planTier: 'pro_lifetime', stripeCustomerId: 'cus_1', stripePaymentIntentId: 'pi_1' })
+  expect(await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900 })).toBe(200)
   expect(user().planTier).toBe('free')
 })
 

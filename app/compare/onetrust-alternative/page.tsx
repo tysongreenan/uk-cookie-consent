@@ -61,7 +61,7 @@ const faqData = [
   },
   {
     question: "Does OneTrust have a free plan?",
-    answer: `OneTrust previously offered a free cookie consent tool called 'OneTrust Free', but it was discontinued. They now offer limited trials through their sales team. Cookie-Banner.ca offers a permanent free plan with 1 cookie banner, 7 layouts, GDPR and CCPA compliance, ${byPricing('Google Consent Mode v2, and unlimited pages.', `Google Consent Mode v2, and ${NOW.freeViews}.`)} The free plan includes 'Powered by' branding, ${byPricing('which is removed on the $99 one-time Pro plan.', `which is removed on paid plans, from ${NOW.starter}.`)}`
+    answer: `OneTrust previously offered a free cookie consent tool called 'OneTrust Free', but it was discontinued. They now offer limited trials through their sales team. Cookie-Banner.ca offers a permanent free plan with 1 cookie banner, 7 layouts, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, ${byPricing('Google Consent Mode v2, and unlimited pages.', `Google Consent Mode v2, and ${NOW.freeViews}.`)} The free plan includes 'Powered by' branding, ${byPricing('which is removed on the $99 one-time Pro plan.', `which is removed on paid plans, from ${NOW.starter}.`)}`
   },
   {
     question: "Is OneTrust overkill for a single website?",

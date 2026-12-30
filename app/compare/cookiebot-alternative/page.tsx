@@ -53,7 +53,7 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best free Cookiebot alternative in 2026?",
-    answer: `Cookie-Banner.ca is a strong free Cookiebot alternative. The free plan includes 1 cookie banner, 7 layouts, GDPR and CCPA compliance, and Google Consent Mode v2 support. The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
+    answer: `Cookie-Banner.ca is a strong free Cookiebot alternative. The free plan includes 1 cookie banner, 7 layouts, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, and Google Consent Mode v2 support. The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
   },
   {
     question: "How much does Cookiebot cost per year?",
@@ -97,7 +97,7 @@ const faqData = [
   },
   {
     question: "Can I use a free Cookiebot alternative for a commercial website?",
-    answer: `Yes. Cookie-Banner.ca's free plan can be used on ${byPricing('commercial websites with unlimited pages.', `commercial websites, up to ${NOW.freeViews}.`)} The free plan includes 1 cookie banner, 4 layout options, GDPR and CCPA compliance, and Google Consent Mode v2 support. ${byPricing("The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan.", `The banner carries 'Powered by' branding, which is removed on paid plans, from ${NOW.starter}.`)}`
+    answer: `Yes. Cookie-Banner.ca's free plan can be used on ${byPricing('commercial websites with unlimited pages.', `commercial websites, up to ${NOW.freeViews}.`)} The free plan includes 1 cookie banner, 4 layout options, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, and Google Consent Mode v2 support. ${byPricing("The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan.", `The banner carries 'Powered by' branding, which is removed on paid plans, from ${NOW.starter}.`)}`
   },
   {
     question: "What happens to my consent data if I switch from Cookiebot?",
@@ -1032,7 +1032,7 @@ export default function CookiebotAlternativePage() {
                   {
                     icon: DollarSign,
                     title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
-                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages. It', `GDPR/CCPA compliance, and ${NOW.freeViews}. It`)} does include "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
+                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages. It', `GDPR and CCPA modes, and ${NOW.freeViews}. It`)} does include "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
                   },
                   {
                     icon: Zap,

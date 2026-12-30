@@ -599,7 +599,7 @@ export default function TermlyAlternativePage() {
                   {
                     icon: DollarSign,
                     title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
-                    desc: `${byPricing('No subscription. The free plan', 'The free plan')} includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR/CCPA compliance, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} adds unlimited banners, 14 layouts, analytics, and more.`,
+                    desc: `${byPricing('No subscription. The free plan', 'The free plan')} includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR and CCPA modes, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} adds unlimited banners, 14 layouts, analytics, and more.`,
                   },
                   {
                     icon: Zap,

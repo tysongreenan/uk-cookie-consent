@@ -42,7 +42,8 @@ export interface AccountRow {
  */
 export function limitStartFor(row: AccountRow, now: Date): string | null {
   const tier = row.plan_tier || 'free'
-  if (row.limits_apply_from || (row.owns_lifetime && tier !== 'free')) return null
+  // Without an address there is no telling them, and so no limit.
+  if (!row.email || row.limits_apply_from || (row.owns_lifetime && tier !== 'free')) return null
   if (limitFor({ planTier: tier, createdAt: row.created_at, upgradedAt: row.upgraded_at }, now).applies) return null
   const earliest = isoDay(new Date(now.getTime() + NOTICE_DAYS * DAY_MS))
   if (tier === 'free') {
@@ -117,7 +118,7 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   const usage = await loadUsage(supabase, id, now)
   if (!usage.limit || !usage.plan || usage.limit.status === 'fine') return 0
   // After a top-up or a move to another plan, running low again is news again.
-  const period = `${settled.month}/${settled.allowance}/${usage.topups.length}`
+  const period = `${settled.month}/${settled.allowance}/${usage.topups[0]?.date ?? 'none'}`
   const { status } = usage.limit
 
   if (status === 'near') return once(supabase, id, 'near', period, () => mail(row, nearEmail(usage, row.name)))
@@ -132,18 +133,17 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   const plan = usage.plan
   // A corrected count can take an account back under its limit and its stop day with it. Going
   // over again on a later day is a new notice with a new week, or the stop would never return.
-  return once(supabase, id, 'used-up', `${period}/${settled.ran_out_at.slice(0, 10)}`, async () => {
-    if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
-      const sent = await mail(row, usedUpEmail(usage, null, row.name))
-      if (sent) await tellUs(row, plan, usage.used)
-      return sent
-    }
-    const stopsAt = new Date(now.getTime() + GRACE_DAYS * DAY_MS)
-    const inTime = isoDay(stopsAt) < usage.resetsOn
-    if (!(await mail(row, usedUpEmail(usage, inTime ? stopsAt.toISOString() : null, row.name)))) return false
-    if (inTime) await setStop(supabase, settled, stopsAt)
-    return true
-  })
+  const usedUp = `${period}/${settled.ran_out_at.slice(0, 10)}`
+  if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
+    return once(supabase, id, 'used-up', usedUp, () => mail(row, usedUpEmail(usage, null, row.name)), () => tellUs(row, plan, usage.used))
+  }
+  if (settled.stops_at) return 0
+  const stopFrom = (sent: Date) => new Date(sent.getTime() + GRACE_DAYS * DAY_MS)
+  const inTime = (stop: Date) => isoDay(stop) < usage.resetsOn
+  const sent = await once(supabase, id, 'used-up', usedUp, () => mail(row, usedUpEmail(usage, inTime(stopFrom(now)) ? stopFrom(now).toISOString() : null, row.name)))
+  const told = sent ? now : await sentAt(supabase, id, 'used-up', usedUp)
+  if (told && inTime(stopFrom(told))) await setStop(supabase, settled, stopFrom(told))
+  return sent
 }
 
 /** Only while it is still used up, and never moves a day that was already set. */
@@ -165,12 +165,13 @@ async function tellUs(row: AccountRow, plan: MeteredPlan, used: number): Promise
 }
 
 async function tellLimitStarts(supabase: Db, row: AccountRow, from: string): Promise<number> {
-  return once(supabase, row.account_id, 'limits-start', from, async () => {
-    if (!(await mail(row, limitsStartEmail((row.plan_tier || 'free') as MeteredPlan, from, row.views, row.name)))) return false
-    const { error } = await supabase.from('view_accounts').upsert({ account_id: row.account_id, limits_apply_from: from }, { onConflict: 'account_id' })
+  const id = row.account_id
+  const sent = await once(supabase, id, 'limits-start', from, () => mail(row, limitsStartEmail((row.plan_tier || 'free') as MeteredPlan, from, row.views, row.name)))
+  if (sent || (await sentAt(supabase, id, 'limits-start', from))) {
+    const { error } = await supabase.from('view_accounts').upsert({ account_id: id, limits_apply_from: from }, { onConflict: 'account_id' })
     if (error) throw new Error(error.message)
-    return true
-  })
+  }
+  return sent
 }
 
 const mail = async (row: AccountRow, { subject, text, html }: PlanEmail): Promise<boolean> =>
@@ -179,18 +180,28 @@ const mail = async (row: AccountRow, { subject, text, html }: PlanEmail): Promis
 /**
  * Sends one notice at most once. Claimed first, so two runs can't both send it; given
  * back when it didn't leave, so next hour tries again. Returns how many were sent.
+ * Marked right after it left: what follows from it can fail without sending it again.
  */
-async function once(supabase: Db, account_id: string, kind: string, period: string, send: () => Promise<boolean>): Promise<number> {
+async function once(supabase: Db, account_id: string, kind: string, period: string, send: () => Promise<boolean>, after?: () => Promise<void>): Promise<number> {
   const { data: mine, error } = await supabase.rpc('claim_plan_notice', { p_account_id: account_id, p_kind: kind, p_period: period })
   if (error) throw new Error(error.message)
   if (!mine) return 0
   const notice = () => ({ account_id, kind, period })
   if (await send()) {
-    const { error: markError } = await supabase.from('plan_notices').update({ sent_at: new Date().toISOString() }).match(notice())
+    const mark = () => supabase.from('plan_notices').update({ sent_at: new Date().toISOString() }).match(notice())
+    const { error: markError } = (await mark()).error ? await mark() : { error: null }
     if (markError) throw new Error(markError.message)
+    await after?.()
     return 1
   }
   const { error: giveBackError } = await supabase.from('plan_notices').delete().match(notice()).is('sent_at', null)
   if (giveBackError) throw new Error(giveBackError.message)
   throw new Error(`"${kind}" email for account ${account_id} was not sent`)
+}
+
+/** When a notice left, or null. Lets the next hour finish what should have followed from it. */
+async function sentAt(supabase: Db, account_id: string, kind: string, period: string): Promise<Date | null> {
+  const { data, error } = await supabase.from('plan_notices').select('sent_at').match({ account_id, kind, period }).maybeSingle()
+  if (error) throw new Error(error.message)
+  return parseTime(data?.sent_at)
 }

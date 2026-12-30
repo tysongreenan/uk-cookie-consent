@@ -12,6 +12,8 @@ vi.mock('./banner-cache', () => ({ invalidateBannerCache: async (id: string) => 
 let now = new Date('2027-03-10T12:00:00Z')
 const free = PLAN_SETTINGS.free.monthlyViews
 let tables: Record<string, any[]>
+/** A table whose updates fail. */
+let broken = ''
 
 /** One account with one banner. `views` were all counted on the 9th. */
 function account(id: string, planTier: string, views: number, extra: Partial<AccountRow> & Record<string, unknown> = {}) {
@@ -25,7 +27,17 @@ function account(id: string, planTier: string, views: number, extra: Partial<Acc
     subscription_ends_at: null, has_subscription: false, owns_lifetime: false, limits_apply_from: null, last_settled: null, ...extra,
   })
 }
-const run = () => runUsageJob(fakeSupabase(tables, {
+const failing = (db: any) => ({ ...db, from: (table: string) => {
+  const query = db.from(table)
+  if (table === broken) {
+    const fail = { error: { message: 'database down' } }
+    const refuse: any = { eq: () => refuse, is: () => refuse, not: () => refuse, then: (done: any) => Promise.resolve(fail).then(done) }
+    query.update = () => refuse
+    query.upsert = () => refuse
+  }
+  return query
+} })
+const run = () => runUsageJob(failing(fakeSupabase(tables, {
   accounts_with_views: ({ p_month }) => (p_month === '2027-03-01' ? tables.list : tables.lastMonth || []),
   // The database's own sums are tested in plan-usage.db.test.ts.
   settle_view_usage: (a) => {
@@ -41,7 +53,7 @@ const run = () => runUsageJob(fakeSupabase(tables, {
     tables.plan_notices.push({ account_id: a.p_account_id, kind: a.p_kind, period: a.p_period, sent_at: null })
     return true
   },
-}) as any, now)
+})) as any, now)
 const month = () => tables.view_usage_months[0]
 
 beforeEach(() => {
@@ -51,8 +63,9 @@ beforeEach(() => {
   tables = { User: [], Team: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_usage_months: [], view_topups: [], plan_notices: [], list: [] }
   Object.assign(mail, { sent: [], works: true, admin: [] })
   purged.length = 0
+  broken = ''
 })
-afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('does nothing at all while the new pricing is off', async () => {
   vi.stubEnv('NEW_PRICING_FROM', '')
@@ -182,9 +195,27 @@ describe('accounts from before the new pricing', () => {
   })
 })
 
+it.each([['free', 'view_usage_months', {}], ['free', 'view_accounts', { created_at: '2026-01-01', upgraded_at: '2026-01-01' }]] as const)(
+  'sends the email once when what follows from it (%s, %s) fails, and finishes it next hour', async (plan, table, extra) => {
+  vi.useFakeTimers({ toFake: ['Date'], now })
+  account('a', plan, free * 5, extra)
+  broken = table
+  expect(await run()).toMatchObject({ failed: 1 })
+  expect(mail.sent).toHaveLength(1)
+  broken = ''
+  now = new Date('2027-03-10T14:00:00Z')
+  await run()
+  expect(mail.sent).toHaveLength(1)
+  if (table === 'view_accounts') expect(tables.view_accounts).toEqual([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
+  else expect(month().stops_at?.slice(0, 10)).toBe('2027-03-17')
+})
+
 describe('limitStartFor', () => {
+  it('nobody gets a limit when there is no address to tell them', () => {
+    expect(limitStartFor(row({ plan_tier: 'free', views: free, email: null }), now)).toBeNull()
+  })
   const row = (extra: Partial<AccountRow>): AccountRow => ({
-    account_id: 'a', views: 5_000_000, plan_tier: 'pro_annual', email: '', name: '', created_at: '2026-01-01', upgraded_at: '2026-05-01',
+    account_id: 'a', views: 5_000_000, plan_tier: 'pro_annual', email: 'a@example.com', name: '', created_at: '2026-01-01', upgraded_at: '2026-05-01',
     subscription_ends_at: null, has_subscription: true, owns_lifetime: false, limits_apply_from: null, last_settled: null, ...extra,
   })
   it('yearly customers: the month after a renewal that is 30 to 45 days ahead', () => {

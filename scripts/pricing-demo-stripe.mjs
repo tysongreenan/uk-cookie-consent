@@ -129,7 +129,7 @@ export function fakeStripe({ app, secret, tables }) {
     const [, , kind, one, two] = url.pathname.split('/')
     const creating = request.method === 'POST'
     if (kind === 'prices') return one ? found(priceById(one)) : json({ object: 'list', data: prices.filter((p) => p.lookup_key === url.searchParams.get('lookup_keys[0]')) })
-    if (kind === 'coupons') return json({ id: one, valid: true, amount_off: LOYALTY_OFF, percent_off: null })
+    if (kind === 'coupons') return json({ id: one, valid: true, amount_off: LOYALTY_OFF, percent_off: null, currency: 'usd', duration: 'forever' })
     if (kind === 'subscriptions') return found(subscriptions.get(one))
     if (kind === 'invoices') return json({ object: 'list', data: [] })
     if (kind === 'checkout') return creating ? open(startCheckout(parseForm(body))) : found(sessions.get(two))

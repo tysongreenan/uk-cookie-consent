@@ -3,6 +3,9 @@
 --
 -- A banner's views belong to the owner of the workspace its maker is working in, as in
 -- banner.js. The number is the raw count: bot floods are taken out later, per account.
+-- The job reads a month of every account at once, each hour; the older index starts with the user.
+CREATE INDEX IF NOT EXISTS idx_banner_stats_date ON banner_stats(date);
+
 CREATE OR REPLACE FUNCTION accounts_with_views(p_month date)
 RETURNS TABLE (
   account_id TEXT, views bigint, plan_tier TEXT, email TEXT, name TEXT,

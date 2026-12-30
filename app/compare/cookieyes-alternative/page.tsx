@@ -53,7 +53,7 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best free CookieYes alternative in 2026?",
-    answer: `Cookie-Banner.ca is a strong free CookieYes alternative. The free plan includes 1 cookie banner, 7 layouts, GDPR and CCPA compliance, ${byPricing('Google Consent Mode v2 support, and unlimited pages.', `Google Consent Mode v2 support, and ${NOW.freeViews}.`)} The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
+    answer: `Cookie-Banner.ca is a strong free CookieYes alternative. The free plan includes 1 cookie banner, 7 layouts, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, ${byPricing('Google Consent Mode v2 support, and unlimited pages.', `Google Consent Mode v2 support, and ${NOW.freeViews}.`)} The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
   },
   {
     question: "How much does CookieYes cost per year?",
@@ -698,7 +698,7 @@ export default function CookieYesAlternativePage() {
                   {
                     icon: DollarSign,
                     title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
-                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR/CCPA compliance, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
+                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR and CCPA modes, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
                   },
                   {
                     icon: Zap,
