@@ -120,7 +120,7 @@ function records(userId, bannerIds, count, days, teamId = null) {
     tables.consent_records.push({
       id: uuid(9e9 + tables.consent_records.length), banner_id: bannerIds[i % bannerIds.length], user_id: userId, team_id: teamId,
       consent_id: uuid(8e9 + tables.consent_records.length), hashed_cookie_id: 'a'.repeat(64), decision,
-      recorded_at: new Date(now.getTime() - (i * days * DAY) / count).toISOString(),
+      recorded_at: new Date(now.getTime() - (i * days * DAY) / count).toISOString().replace('Z', '+00:00'),
       categories: { analytics: decision !== 'reject', marketing: allowed, functionality: allowed }, country: COUNTRIES[i % 6], page_path: PAGES[i % 5],
     })
   }
