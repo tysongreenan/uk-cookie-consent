@@ -5,6 +5,8 @@ import { Footer } from '@/components/landing/footer'
 import { InnerHero } from '@/components/integrations/inner-hero'
 import { Pill } from '@/components/integrations/pill'
 import Link from 'next/link'
+import { NewPricingPage } from '@/components/pricing/new-pricing-page'
+import { newPricingOn } from '@/lib/plan-settings'
 
 const FREE_FEATURES = [
   'GDPR, PIPEDA & CCPA modes',
@@ -90,6 +92,8 @@ function PlanHead({
 }
 
 export default function PricingPage() {
+  if (newPricingOn()) return <NewPricingPage />
+
   // Developer-defined schema — not user input
   const productSchema = {
     "@context": "https://schema.org",

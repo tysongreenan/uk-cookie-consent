@@ -1,0 +1,124 @@
+/**
+ * Opens this checkout with the new pricing switched on and made-up accounts.
+ *
+ *   node scripts/pricing-demo.mjs        then open http://localhost:4048
+ *
+ * Nothing real is behind it: the database is a list in this file's memory, there is
+ * no email key, and the Stripe key is not a key. It refuses to start next to an env
+ * file, so it can't pick up live settings by accident.
+ */
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { accounts, tables } from './pricing-demo-data.mjs'
+
+const APP = Number(process.env.PORT || 4047)
+const DB = APP + 1
+const SECRET = 'pricing-demo-only'
+const { encode } = createRequire(import.meta.url)('next-auth/jwt')
+
+const envFile = ['.env', '.env.local', '.env.development', '.env.development.local'].find((f) => existsSync(f))
+if (envFile) {
+  console.error(`Stopped: ${envFile} is in this folder, and the demo must not read real settings.`)
+  process.exit(1)
+}
+
+// ── A small stand-in for Supabase's REST interface ──────────────────
+const compare = {
+  eq: (a, b) => String(a) === b,
+  neq: (a, b) => String(a) !== b,
+  gt: (a, b) => String(a) > b,
+  gte: (a, b) => String(a) >= b,
+  lt: (a, b) => String(a) < b,
+  lte: (a, b) => String(a) <= b,
+  is: (a, b) => (b === 'null' ? a == null : String(a) === b),
+  in: (a, b) => b.slice(1, -1).split(',').map((v) => v.replace(/^"|"$/g, '')).includes(String(a)),
+}
+function matches(row, params) {
+  for (const [column, condition] of params) {
+    if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns', 'or'].includes(column)) continue
+    const negated = condition.startsWith('not.')
+    const [, op, value] = condition.slice(negated ? 4 : 0).match(/^(\w+)\.(.*)$/s) || []
+    if (compare[op] && compare[op](row[column], value) === negated) return false
+  }
+  return true
+}
+const readBody = (request) => new Promise((done) => {
+  let text = ''
+  request.on('data', (part) => (text += part)).on('end', () => done(text ? JSON.parse(text) : null))
+})
+
+async function rest(request, response, url) {
+  const send = (status, body) => {
+    response.writeHead(status, { 'Content-Type': 'application/json' })
+    response.end(body === undefined ? '' : JSON.stringify(body))
+  }
+  const name = decodeURIComponent(url.pathname.replace('/rest/v1/', ''))
+  const body = await readBody(request)
+  if (name.startsWith('rpc/')) return send(200, null)
+  const table = (tables[name] ??= [])
+  let rows
+  if (request.method === 'POST') {
+    rows = [body].flat().map((row) => ({ id: crypto.randomUUID(), ...row }))
+    table.push(...rows)
+  } else {
+    rows = table.filter((row) => matches(row, url.searchParams))
+    if (request.method === 'PATCH') rows.forEach((row) => Object.assign(row, body))
+    if (request.method === 'DELETE') tables[name] = table.filter((row) => !rows.includes(row))
+  }
+  const [column, direction] = (url.searchParams.get('order') || '').split(',')[0].split('.')
+  if (column) rows = [...rows].sort((a, b) => (String(a[column]) < String(b[column]) ? -1 : 1) * (direction === 'desc' ? -1 : 1))
+  const from = Number(url.searchParams.get('offset') || 0)
+  if (url.searchParams.has('limit')) rows = rows.slice(from, from + Number(url.searchParams.get('limit')))
+  if (request.headers.accept?.includes('vnd.pgrst.object')) {
+    return rows.length === 1 ? send(200, rows[0]) : send(406, { code: 'PGRST116', message: 'no rows' })
+  }
+  send(200, rows)
+}
+
+// ── Pick an account ─────────────────────────────────────────────────
+const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
+<h1>Pricing demo</h1><p>Everything here is made up. Paying, emails and the live database are not connected.</p>
+<h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
+<h2>Signed in as</h2><ul>${accounts.map((a) => `<li><a href="/as/${a.id}">${a.label}</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
+<p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
+
+createServer(async (request, response) => {
+  const url = new URL(request.url, `http://localhost:${DB}`)
+  if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url)
+  if (url.pathname.startsWith('/as/')) {
+    const user = tables.User.find((row) => row.id === url.pathname.slice(4))
+    const passwordMark = createHash('sha256').update('').digest('hex')
+    const token = user && await encode({
+      secret: SECRET,
+      token: { id: user.id, sub: user.id, name: user.name, email: user.email, planTier: user.planTier, currentTeamId: user.currentTeamId, passwordMark, rememberMe: true, iat: Math.floor(Date.now() / 1000) },
+    })
+    const to = url.searchParams.get('to') || '/dashboard/usage'
+    response.writeHead(302, {
+      Location: `http://localhost:${APP}${/^\/[\w/#-]*$/.test(to) ? to : '/'}`,
+      'Set-Cookie': `next-auth.session-token=${token || ''}; Path=/; HttpOnly; SameSite=Lax${token ? '' : '; Max-Age=0'}`,
+    })
+    return response.end()
+  }
+  response.writeHead(200, { 'Content-Type': 'text/html' })
+  response.end(picker())
+}).listen(DB, 'localhost')
+
+const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], {
+  stdio: 'inherit',
+  env: {
+    PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
+    NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10),
+    NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
+    NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
+    STRIPE_SECRET_KEY: 'sk_test_not_a_key',
+  },
+})
+console.log(`\n  Pricing demo: http://localhost:${DB}  (site on ${APP})\n`)
+const stop = () => { app.kill(); process.exit() }
+process.on('SIGINT', stop)
+process.on('SIGTERM', stop)
+app.on('exit', stop)
