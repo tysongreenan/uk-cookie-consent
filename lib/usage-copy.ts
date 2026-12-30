@@ -118,7 +118,7 @@ export function stepCopy(step: NextStep, usage: UsageSummary): { label: string; 
     const { yearlyUsd } = PLAN_SETTINGS[step.plan]
     return {
       label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${formatUsd(yearlyUsd)} a year`,
-      why: `At ${formatPace(usage.monthlyPace ?? 0)} a month, ${planLabelFor(step.plan)} costs less than topping up.`,
+      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.used, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs less than topping up.`,
     }
   }
   const views = PLAN_SETTINGS[usage.plan].topupViews * step.count

@@ -27,7 +27,7 @@ export function NoticeBox({ notice, children }: { notice: Notice; children?: Rea
           <p className="mt-1 max-w-[65ch] text-pretty text-sm text-muted-foreground">{notice.body}</p>
         </div>
       </div>
-      {children ? <div className="shrink-0">{children}</div> : null}
+      {children ? <div className="shrink-0 empty:hidden">{children}</div> : null}
     </section>
   )
 }

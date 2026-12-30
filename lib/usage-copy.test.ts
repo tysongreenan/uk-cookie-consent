@@ -99,3 +99,9 @@ it('endLine says when a cancelled plan ends and what comes after', () => {
   expect(endLine(usage({}, { ends: { on: '2027-11-08', then: 'free' }, monthlyPace: 600 }))).not.toContain('stop')
   expect(endLine(usage(null, { ends: { on: '2027-11-08', then: 'pro_lifetime' } }))).toContain('you keep Pro, with no view limit')
 })
+
+it('gives a real number as the reason to move up, even before there is a pace', () => {
+  const step = { kind: 'plan', plan: 'pro_annual' } as const
+  expect(stepCopy(step, usage({}, { monthlyPace: 90_000 }))!.why).toContain('At about 90,000 views a month')
+  expect(stepCopy(step, usage({}, { used: 60_000, monthlyPace: null }))!.why).toMatch(/^With 60,000 views this month, /)
+})

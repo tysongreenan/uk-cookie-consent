@@ -368,10 +368,12 @@ export async function POST(request: NextRequest) {
         await supabase
           .from('User')
           .update({
-            // Paying for a bigger plan doesn't undo a cancellation.
-            ...(planChange && renewalUser.subscriptionStatus === ENDING ? {} : { subscriptionStatus: 'active' }),
-            // Paying the difference for a bigger plan doesn't move the renewal date.
-            ...(planChange ? {} : { subscriptionEndsAt: yearFromNowIso() }),
+            // A payment doesn't undo a cancellation: only customer.subscription.updated says it was turned back on.
+            ...(renewalUser.subscriptionStatus === ENDING ? {} : {
+              subscriptionStatus: 'active',
+              // Paying the difference for a bigger plan doesn't move the renewal date.
+              ...(planChange ? {} : { subscriptionEndsAt: yearFromNowIso() }),
+            }),
           })
           .eq('id', renewalUser.id)
 
@@ -427,7 +429,9 @@ export async function POST(request: NextRequest) {
           // Cancelled, or turned back on. Events can arrive out of order, so ask Stripe which it is now.
           const cancelTouched = endOf(subscription) !== null || subUser.subscriptionStatus === ENDING
           const latest = cancelTouched && newStatus !== 'canceled' ? await getStripe().subscriptions.retrieve(subscription.id) : null
-          const ends = latest && latest.status !== 'canceled' ? endOf(latest) : null
+          // An old event that arrives after the plan is over changes nothing.
+          if (latest?.status === 'canceled') break
+          const ends = latest ? endOf(latest) : null
           const renews = latest && !ends ? periodEnd(latest) : null
           const { error } = await supabase
             .from('User')

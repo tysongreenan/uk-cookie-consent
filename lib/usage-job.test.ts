@@ -236,3 +236,14 @@ describe('limitStartFor', () => {
     expect(limitStartFor(row({ plan_tier: 'free', views: free }), new Date('2027-03-02T00:00:00Z'))).toBe('2027-04-01')
   })
 })
+
+it('a cancelled plan is not told a limit is coming, and does not hold up those who are', async () => {
+  const renewing = { limits_apply_from: null, subscription_ends_at: '2027-04-20T00:00:00Z', has_subscription: true, created_at: '2026-04-20', upgraded_at: '2026-04-20' }
+  for (let i = 0; i < MAX_LIMIT_NOTICES; i++) {
+    account(`gone${i}`, 'pro_annual', 10, renewing)
+    Object.assign(tables.User[i], { subscriptionStatus: 'ending', subscriptionEndsAt: '2027-04-20T00:00:00Z' })
+  }
+  account('stays', 'pro_annual', 10, renewing)
+  await run()
+  expect(mail.sent.map((m) => m.to)).toEqual(['stays@example.com'])
+})

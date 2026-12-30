@@ -73,6 +73,10 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
       // Whoever was looked at longest ago goes first, so a run that is cut short never skips the same people.
       .sort((a, b) => (a.last_settled || '').localeCompare(b.last_settled || ''))
 
+  // Cancelled: the plan ends instead of renewing, so there is no limit to announce.
+  const ending = new Set((await allRows<{ id: string }>((a, b) =>
+    supabase.from('User').select('id').eq('planTier', 'pro_annual').eq('subscriptionStatus', ENDING).order('id').range(a, b))).map((row) => row.id))
+
   let limitNotices = 0
   const jobs: (() => Promise<void>)[] = []
   // On the 1st, last month gets its final count: its last hour came in after the last run.
@@ -81,7 +85,7 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
     for (const row of await accounts(last)) if (close(row)) jobs.push(async () => void (await settleAccount(supabase, row.account_id, now, last)))
   }
   for (const row of await accounts(month)) {
-    const start = limitStartFor(row, now)
+    const start = ending.has(row.account_id) ? null : limitStartFor(row, now)
     if (start && limitNotices < MAX_LIMIT_NOTICES) {
       limitNotices++
       jobs.push(async () => { result.sent += await tellLimitStarts(supabase, row, start) })
@@ -166,10 +170,6 @@ async function tellUs(row: AccountRow, plan: MeteredPlan, used: number): Promise
 
 async function tellLimitStarts(supabase: Db, row: AccountRow, from: string): Promise<number> {
   const id = row.account_id
-  // Cancelled: the plan ends instead of renewing, so there is no limit to announce.
-  const { data: account, error: accountError } = await supabase.from('User').select('subscriptionStatus').eq('id', id).maybeSingle()
-  if (accountError) throw new Error(accountError.message)
-  if (row.plan_tier === 'pro_annual' && account?.subscriptionStatus === ENDING) return 0
   const sent = await once(supabase, id, 'limits-start', from, () => mail(row, limitsStartEmail((row.plan_tier || 'free') as MeteredPlan, from, row.views, row.name)))
   if (sent || (await sentAt(supabase, id, 'limits-start', from))) {
     const { error } = await supabase.from('view_accounts').upsert({ account_id: id, limits_apply_from: from }, { onConflict: 'account_id' })
