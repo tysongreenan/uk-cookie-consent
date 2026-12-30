@@ -65,7 +65,7 @@ const privacyPolicyInputsSchema = z.object({
   country: z.string().min(1, 'Country is required').max(100),
   province: z.string().max(100).optional(),
   // Data URLs can be large (a few hundred KB); cap to keep payload sane.
-  logoUrl: z.string().max(500_000).optional(),
+  logoUrl: z.string().max(540_000, 'Logo must be under 400 KB').optional(),
   dataCollected: z.array(z.string().max(100)).default([]),
   collectionMethods: z.array(z.string().max(100)).default([]),
   cookieCategories: z.array(z.string().max(100)).default([]),

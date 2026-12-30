@@ -51,7 +51,7 @@ const inputsSchema = z.object({
   contactEmail: z.string().min(1, 'Contact email is required').email('Enter a valid contact email').max(200),
   country: z.string().min(1, 'Country is required').max(100),
   province: z.string().max(100).optional(),
-  logoUrl: z.string().max(500_000).optional(),
+  logoUrl: z.string().max(540_000, 'Logo must be under 400 KB').optional(),
   cookies: z.array(cookieDetailSchema).max(200).default([]),
   cookieCategories: z.array(z.string().max(100)).default([]),
   thirdPartyServices: z.array(z.string().max(100)).default([]),

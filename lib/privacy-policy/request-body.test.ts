@@ -33,6 +33,15 @@ describe.each(Object.entries(routes))('%s policy generator input limits', (_name
     expect((await post(inputs)).status).toBe(200)
   })
 
+  it('accepts the largest logo the form allows', async () => {
+    const logoUrl = 'data:image/png;base64,' + 'a'.repeat(Math.ceil(400_000 / 3) * 4)
+    expect((await post({ ...inputs, logoUrl })).status).toBe(200)
+  })
+
+  it('refuses a body that is not a form', async () => {
+    expect((await post('x'.repeat(1000))).status).toBe(400)
+  })
+
   it('refuses a list that is too long, in plain words', async () => {
     const res = await post({ ...inputs, thirdPartyServices: Array(201).fill('x') })
     expect(res.status).toBe(400)
