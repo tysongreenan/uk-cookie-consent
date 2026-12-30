@@ -4,6 +4,7 @@
 All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/plan-settings.ts`). While it is off, every page and script must be the same as before.
 - Prices, monthly views, top-up sizes and what happens over the limit: `lib/plan-settings.ts`, nowhere else.
 - `/pricing`: plan cards, a traffic check that looks a domain up in our own list (`data/busy-sites.bin`), a comparison table.
+- The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price and views, button, a thin line, then what the plan does (`PLAN_POINTS` in `lib/plan-copy.ts`). `BUTTON_AT` moves the button to the bottom.
 - `/upgrade`, `/upgrade/success`, `/dashboard/usage`, the billing card in Settings, and a notice on the dashboard when views run low.
 - `/api/upgrade/checkout` opens Stripe for a plan or for top-ups. It refuses to sell when Stripe's price and the settings differ. `/api/stripe/webhook` hands out what was bought.
 - `/api/cron/plan-usage`, hourly: adds up views, uses top-ups, sends the emails, and sets the day a free banner stops.
@@ -24,6 +25,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 6. Tests: `npx vitest run lib/plan lib/usage lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
+- A true flag in `lib/plan-restrictions.ts` only says a plan allows a feature, not that it works. Data requests can't find anyone by name or email, and policy version history is saved but has no page. Check a feature before putting it on a card.
 - The switch is read at build time for browser code. Changing it needs a new deployment.
 - The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.

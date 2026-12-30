@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { PLAN_POINTS, cardFor } from '@/lib/plan-copy'
+import { pointsFor } from '@/lib/plan-copy'
 import { PLAN_SETTINGS, formatUsd, type MeteredPlan } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
 
@@ -12,6 +12,7 @@ export function NewUpgradePrompt({ feature, description, variant, plan, classNam
 }) {
   const { name, yearlyUsd } = PLAN_SETTINGS[plan]
   const price = `${formatUsd(yearlyUsd)} a year`
+  const { heading, points } = pointsFor(plan)
   const href = `/upgrade?plan=${plan}`
 
   if (variant === 'inline') {
@@ -28,8 +29,9 @@ export function NewUpgradePrompt({ feature, description, variant, plan, classNam
       <div className={cn('rounded-lg border border-border bg-card p-6 shadow-sm', className)}>
         <h3 className="text-lg font-medium">{feature} comes with {name}</h3>
         {description ? <p className="mt-1 text-pretty text-sm text-muted-foreground">{description}</p> : null}
-        <ul className="mt-4 space-y-2 text-sm">
-          {PLAN_POINTS[cardFor(plan)].map((point) => (
+        <p className="mt-4 text-sm text-muted-foreground">{heading}</p>
+        <ul className="mt-2 space-y-2 text-sm">
+          {points.map((point) => (
             <li key={point} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{point}</li>
           ))}
         </ul>

@@ -15,7 +15,7 @@ import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
   LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
-import { LIFETIME_BUSINESS_LINE, VIEW_EXPLAINED } from '@/lib/plan-copy'
+import { LIFETIME_BUSINESS_LINE, VIEW_EXPLAINED, buttonNote } from '@/lib/plan-copy'
 import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
@@ -169,6 +169,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         onSize={setSize}
         current={current}
         ownsLifetime={usage.ownsLifetime}
+        note={(plan) => (above(plan) && !usage.ends ? buttonNote(plan) : null)}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
           if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
@@ -230,7 +231,6 @@ function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
         <p className="mt-1 text-sm text-muted-foreground">The yearly price is {formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)} for new customers. Yours is {formatUsd(LOYALTY_YEARLY_USD)} because you already paid for Pro.</p>
         <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
           <li>Consent logs: a record of each choice, to show who agreed to what</li>
-          <li>Version history for your hosted privacy policy</li>
           <li>Your own look for the Accessibility Menu</li>
           <li>Features we add while you subscribe</li>
         </ul>

@@ -10,6 +10,8 @@ import type { PlanFeatures } from '@/types'
 export const CARD_PLANS = ['free', 'starter', 'pro_annual', 'business'] as const
 export type CardPlan = (typeof CARD_PLANS)[number]
 
+type BusinessPlan = (typeof BUSINESS_SIZES)[number]
+
 export const cardFor = (plan: MeteredPlan): CardPlan => (isBusiness(plan) ? 'business' : (plan as CardPlan))
 
 export const PLAN_FOR: Record<CardPlan, string> = {
@@ -19,25 +21,49 @@ export const PLAN_FOR: Record<CardPlan, string> = {
   business: 'Large stores and news sites',
 }
 
-/** What sets each plan apart, after the views, extra views and running out every card starts with. Short on purpose. */
-export const PLAN_POINTS: Record<CardPlan, string[]> = {
-  free: ['1 banner with a "Powered by" link', 'GDPR, PIPEDA and CCPA modes'],
-  starter: ['1 banner, no "Powered by" link', 'Help by email'],
-  pro_annual: ['Starter, plus unlimited banners', 'Statistics and consent logs', 'Location rules, like Quebec'],
-  business: ['Everything in Pro', `Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}`],
+/** Under the thin line on a card: what the plan does for you. One line each where it fits, five at most. */
+export interface PlanPoints { heading: string; points: string[] }
+
+/** Only what works today and is on this plan in lib/plan-restrictions.ts. Views and running out have their own place on the card. */
+export const PLAN_POINTS: Record<CardPlan, PlanPoints> = {
+  free: {
+    heading: 'Free includes:',
+    points: ['Scripts you add wait for a yes', 'GDPR, PIPEDA, CCPA modes', 'Shows in 16 languages', 'Accessibility menu included', '1 banner, "Powered by" link'],
+  },
+  starter: { heading: 'Everything in Free, plus:', points: ['No "Powered by" link', 'Help by email'] },
+  pro_annual: {
+    heading: 'Everything in Starter, plus:',
+    points: ['Unlimited banners', 'Different rules by location', 'A record of each choice', 'See how many people accept', 'Hosted privacy policy page'],
+  },
+  business: {
+    heading: 'Everything in Pro, plus:',
+    points: [`Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}`],
+  },
 }
 
 /** Business for someone who owns Pro for life: they have no view limit to raise, so little is left. */
-export const LIFETIME_BUSINESS_POINTS: Record<(typeof BUSINESS_SIZES)[number], string[]> = {
-  business: ['Nothing more than yearly Pro'],
-  business_max: ['Everything in yearly Pro', 'Support from a person'],
+const LIFETIME_BUSINESS_POINTS: Record<BusinessPlan, PlanPoints> = {
+  business: { heading: 'Nothing more than yearly Pro', points: [] },
+  business_max: { heading: 'Everything in yearly Pro, plus:', points: ['Support from a person'] },
 }
+
+export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
+  if (!isBusiness(plan)) return PLAN_POINTS[cardFor(plan)]
+  if (noLimit) return LIFETIME_BUSINESS_POINTS[plan as BusinessPlan]
+  const times = PLAN_SETTINGS[plan].monthlyViews / PLAN_SETTINGS.pro_annual.monthlyViews
+  const support = plan === 'business_max' ? ['Support from a person'] : PLAN_POINTS.business.points
+  return { heading: PLAN_POINTS.business.heading, points: [`${formatViews(times)} times the views of Pro`, ...support] }
+}
+
+/** Under the button on a card. */
+export const buttonNote = (plan: MeteredPlan): string => (plan === 'free' ? 'No card needed' : 'Cancel any time')
+
 export const LIFETIME_BUSINESS_LINE =
   `Business adds one thing for you: support from a person, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size.`
 
 /** On the cards: the one line that says what running out means. */
 export const runOutPoint = (plan: MeteredPlan): string =>
-  PLAN_SETTINGS[plan].whenOver === 'stop' ? `Run out: banner pauses in ${GRACE_DAYS} days` : 'Run out: banner stays on'
+  PLAN_SETTINGS[plan].whenOver === 'stop' ? `Run out: banner stops after ${GRACE_DAYS} days` : 'Run out: your banner stays on'
 
 export const VIEW_EXPLAINED =
   "A view is counted each time your banner is shown to someone who hasn't chosen yet. People who already accepted or declined don't count."

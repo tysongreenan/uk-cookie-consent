@@ -1,14 +1,17 @@
 'use client'
 
 import { useId, type ReactNode } from 'react'
-import { Check, Pause } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Pill } from '@/components/integrations/pill'
 import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
-import { CARD_PLANS, LIFETIME_BUSINESS_POINTS, PLAN_FOR, PLAN_POINTS, cardFor, extraUsageInfo, runOutPoint, topupLine, viewsInfo, type CardPlan } from '@/lib/plan-copy'
+import { CARD_PLANS, PLAN_FOR, buttonNote, cardFor, extraUsageInfo, pointsFor, runOutPoint, topupLine, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
 
 export type BusinessSize = (typeof BUSINESS_SIZES)[number]
+
+/** Where the button sits: 'top' is under the price, 'bottom' is under the features. */
+const BUTTON_AT = 'top' as 'top' | 'bottom'
 
 interface PlanCardsProps {
   /** Chosen size inside the Business card, or null while the visitor hasn't picked one. */
@@ -21,10 +24,12 @@ interface PlanCardsProps {
   ownsLifetime?: boolean
   /** The button. Gets the exact plan, size included. */
   action: (plan: MeteredPlan) => ReactNode
+  /** The small line under the button. Null where the button isn't for buying. */
+  note?: (plan: MeteredPlan) => string | null
 }
 
-/** Name, price, button, then about five points. Rows line up across cards. */
-export function PlanCards({ size, onSize, highlight, current, ownsLifetime, action }: PlanCardsProps) {
+/** Name, price with its views, button, a thin line, then what the plan does. Rows line up across cards. */
+export function PlanCards({ size, onSize, highlight, current, ownsLifetime, action, note = buttonNote }: PlanCardsProps) {
   return (
     <div className="-mb-4 grid grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-4">
       {CARD_PLANS.map((card) => {
@@ -40,8 +45,9 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
             label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
             highlighted={highlighted}
             noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
-            sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
+            sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} noLimit={Boolean(ownsLifetime)} /> : null}
             action={action(plan)}
+            note={note(plan)}
           />
         )
       })}
@@ -49,7 +55,7 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
   )
 }
 
-function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, action }: {
+function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, action, note }: {
   card: CardPlan
   plan: MeteredPlan
   yearlyUsd: number
@@ -58,15 +64,43 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
   noLimit: boolean
   sizes: ReactNode
   action: ReactNode
+  note: string | null
 }) {
   const settings = PLAN_SETTINGS[plan]
-  const points = noLimit && card === 'business' ? LIFETIME_BUSINESS_POINTS[plan as BusinessSize] : PLAN_POINTS[card]
+  const { heading, points } = pointsFor(plan, noLimit)
+  const info = noLimit ? null : (
+    <InfoTip label={`About views on ${settings.name}`}>
+      <p>{viewsInfo(plan)}</p>
+      <p className="mt-2">{topupLine(plan)}. {extraUsageInfo(plan)}</p>
+    </InfoTip>
+  )
+  const button = (
+    <div key="button" className={BUTTON_AT === 'top' ? 'pb-4 pt-4' : 'pt-5'}>
+      {action}
+      {note ? <p className="mt-2 text-center text-xs text-muted-foreground">{note}</p> : null}
+    </div>
+  )
+  const features = (
+    <div key="features" className="-mx-5 border-t border-border px-5 pt-4 text-sm">
+      <p className="text-muted-foreground">{heading}</p>
+      {points.length ? (
+        <ul className="mt-2.5 flex flex-col gap-2">
+          {points.map((point) => (
+            <li key={point} className="flex items-start gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0 text-pretty">{point}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
   return (
     <article
       id={`plan-${card}`}
       aria-labelledby={`plan-${card}-name`}
       className={cn(
-        'mb-4 flex scroll-mt-24 flex-col rounded-lg border bg-card p-6 shadow-sm transition-colors duration-200 md:row-span-4 md:grid md:grid-rows-subgrid',
+        'mb-4 flex scroll-mt-24 flex-col rounded-lg border bg-card p-5 shadow-sm transition-colors duration-200 md:row-span-4 md:grid md:grid-rows-subgrid',
         highlighted ? 'border-primary' : 'border-border',
       )}
     >
@@ -78,50 +112,33 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
         <p className="mt-0.5 text-sm text-muted-foreground">{PLAN_FOR[card]}</p>
       </div>
 
-      <p className="mt-5 flex items-baseline whitespace-nowrap gap-x-1.5">
-        <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(yearlyUsd)}</span>
-        <span className="text-sm text-muted-foreground">{yearlyUsd ? 'USD a year' : 'no card needed'}</span>
-      </p>
-
-      <div className="mt-5">{action}</div>
-
-      <div className="mt-5 text-sm">
-        {sizes}
-        <ul className="flex flex-col gap-2.5">
-          {noLimit ? <Point><span className="font-medium">No view limit for you</span></Point> : (
-            <>
-              <Point>
-                <span className="font-medium">{formatViewsShort(settings.monthlyViews)} views a month</span>{' '}
-                <InfoTip label={`About views on ${settings.name}`}>{viewsInfo(plan)}</InfoTip>
-              </Point>
-              <Point>
-                {topupLine(plan)}{' '}
-                <InfoTip label={`About extra views on ${settings.name}`}>{extraUsageInfo(plan)}</InfoTip>
-              </Point>
-              <Point icon={settings.whenOver === 'stop' ? Pause : Check}>{runOutPoint(plan)}</Point>
-            </>
-          )}
-          {points.map((point) => <Point key={point}>{point}</Point>)}
-        </ul>
+      <div className="mt-4">
+        <p className="flex items-baseline gap-x-1.5 whitespace-nowrap">
+          <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(yearlyUsd)}</span>
+          <span className="text-sm text-muted-foreground">USD a year</span>
+        </p>
+        <div className="mt-4 flex min-h-11 items-center gap-1">
+          {sizes ?? <p className="font-medium">{noLimit ? 'No view limit for you' : `${formatViewsShort(settings.monthlyViews)} views a month`}</p>}
+          {sizes ? null : info}
+        </div>
+        {noLimit ? null : (
+          <div className="mt-1.5 text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
+            <p>{topupLine(plan)} {sizes ? info : null}</p>
+            <p>{runOutPoint(plan)}</p>
+          </div>
+        )}
       </div>
+
+      {BUTTON_AT === 'top' ? [button, features] : [features, button]}
     </article>
   )
 }
 
-function Point({ icon: Icon = Check, children }: { icon?: typeof Check; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', Icon === Check ? 'text-primary' : 'text-muted-foreground')} aria-hidden="true" />
-      <span className="min-w-0 text-pretty">{children}</span>
-    </li>
-  )
-}
-
 /** Both sizes and both prices, always visible. Real radio buttons: arrow keys and screen readers just work. */
-function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (size: BusinessSize) => void; current?: MeteredPlan | null }) {
+function SizeChoice({ size, onSize, current, noLimit }: { size: BusinessSize; onSize: (size: BusinessSize) => void; current?: MeteredPlan | null; noLimit: boolean }) {
   const name = useId()
   return (
-    <fieldset className="mb-3">
+    <fieldset className="min-w-0 flex-1">
       <legend className="sr-only">Size: views a month and yearly price</legend>
       <div className="grid grid-cols-2 rounded-md border border-border bg-muted/60 p-0.5">
         {BUSINESS_SIZES.map((option) => (
@@ -133,7 +150,7 @@ function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (si
             )}
           >
             <input type="radio" name={name} value={option} checked={option === size} onChange={() => onSize(option)} className="sr-only" />
-            <span className="font-medium">{formatViewsShort(PLAN_SETTINGS[option].monthlyViews)}</span>
+            <span className="whitespace-nowrap text-sm font-medium">{formatViewsShort(PLAN_SETTINGS[option].monthlyViews)}{noLimit ? '' : ' views'}</span>
             <span className="text-xs tabular-nums">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : ' a year'}</span>
           </label>
         ))}
