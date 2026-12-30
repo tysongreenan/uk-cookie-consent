@@ -22,6 +22,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -52,15 +53,15 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best OneTrust alternative for small businesses in 2026?",
-    answer: "Cookie-Banner.ca is an excellent OneTrust alternative for small and mid-size businesses. While OneTrust targets enterprises with $10,000+/year contracts and multi-month implementations, Cookie-Banner.ca offers the same core compliance features (GDPR, CCPA, PIPEDA, Google Consent Mode v2) with a free plan or a one-time $99 Pro upgrade. Setup takes 5 minutes, not 5 months."
+    answer: `Cookie-Banner.ca is an excellent OneTrust alternative for small and mid-size businesses. While OneTrust targets enterprises with $10,000+/year contracts and multi-month implementations, Cookie-Banner.ca offers the same core compliance features (GDPR, CCPA, PIPEDA, Google Consent Mode v2) ${byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Setup takes 5 minutes, not 5 months.`
   },
   {
     question: "How much does OneTrust actually cost?",
-    answer: "OneTrust does not publicly list pricing. Based on industry reports and customer reviews, OneTrust cookie consent pricing typically starts at $10,000-$15,000 per year for small deployments, scaling to $50,000-$100,000+ per year for enterprise-wide privacy programs. Pricing requires a sales demo and custom quote. Cookie-Banner.ca offers a free plan or $99 one-time Pro -- no sales calls required."
+    answer: `OneTrust does not publicly list pricing. Based on industry reports and customer reviews, OneTrust cookie consent pricing typically starts at $10,000-$15,000 per year for small deployments, scaling to $50,000-$100,000+ per year for enterprise-wide privacy programs. Pricing requires a sales demo and custom quote. Cookie-Banner.ca offers ${byPricing('a free plan or $99 one-time Pro --', `a free plan or yearly plans from ${NOW.starter} --`)} no sales calls required.`
   },
   {
     question: "Does OneTrust have a free plan?",
-    answer: "OneTrust previously offered a free cookie consent tool called 'OneTrust Free', but it was discontinued. They now offer limited trials through their sales team. Cookie-Banner.ca offers a permanent free plan with 1 cookie banner, 7 layouts, GDPR and CCPA compliance, Google Consent Mode v2, and unlimited pages. The free plan includes 'Powered by' branding, which is removed on the $99 one-time Pro plan."
+    answer: `OneTrust previously offered a free cookie consent tool called 'OneTrust Free', but it was discontinued. They now offer limited trials through their sales team. Cookie-Banner.ca offers a permanent free plan with 1 cookie banner, 7 layouts, GDPR and CCPA compliance, ${byPricing('Google Consent Mode v2, and unlimited pages.', `Google Consent Mode v2, and ${NOW.freeViews}.`)} The free plan includes 'Powered by' branding, ${byPricing('which is removed on the $99 one-time Pro plan.', `which is removed on paid plans, from ${NOW.starter}.`)}`
   },
   {
     question: "Is OneTrust overkill for a single website?",
@@ -72,11 +73,11 @@ const faqData = [
   },
   {
     question: "Can Cookie-Banner.ca handle enterprise compliance requirements?",
-    answer: "Cookie-Banner.ca has modes for GDPR, CCPA/CPRA and PIPEDA, a Quebec Law 25 geo rule, and Google Consent Mode v2. Pro ($99 one-time or $99 a year) includes analytics, team collaboration, unlimited banners and 14 layouts. If you only need cookie consent and not a full privacy program, it costs a fraction of OneTrust."
+    answer: `Cookie-Banner.ca has modes for GDPR, CCPA/CPRA and PIPEDA, a Quebec Law 25 geo rule, and Google Consent Mode v2. Pro ${byPricing('($99 one-time or $99 a year)', `(${NOW.pro})`)} includes analytics, team collaboration, unlimited banners and 14 layouts. If you only need cookie consent and not a full privacy program, it costs a fraction of OneTrust.`
   },
   {
     question: "OneTrust vs Cookiebot: which is cheaper?",
-    answer: "Cookiebot is significantly cheaper than OneTrust. Cookiebot starts at $9/month ($108/year) for a single domain, while OneTrust typically costs $10,000+/year. However, both use recurring subscriptions that add up over time. Cookie-Banner.ca offers a free plan, Pro at $99 once, or Pro at $99 per year. The one-time plan does not include features shipped later."
+    answer: `Cookiebot is significantly cheaper than OneTrust. Cookiebot starts at $9/month ($108/year) for a single domain, while OneTrust typically costs $10,000+/year. However, both use recurring subscriptions that add up over time. ${byPricing('Cookie-Banner.ca offers a free plan, Pro at $99 once, or Pro at $99 per year. The one-time plan does not include features shipped later.', `Cookie-Banner.ca offers a free plan, Starter at ${NOW.starter}, and Pro at ${NOW.pro}.`)}`
   },
   {
     question: "Does OneTrust slow down website performance?",
@@ -98,7 +99,7 @@ export default function OneTrustAlternativePage() {
       <StructuredData
         type="article"
         data={{
-          title: "OneTrust Alternative: Cookie Consent Free or $99 Once",
+          title: byPricing('OneTrust Alternative: Cookie Consent Free or $99 Once', `OneTrust Alternative: Cookie Consent Free or ${NOW.proUsd} a Year`),
           description: "Compare OneTrust vs Cookie-Banner.ca. Enterprise-grade cookie consent without enterprise pricing. Full feature comparison, migration guide, and FAQ.",
           datePublished: "2025-06-01",
           dateModified: "2026-05-20",
@@ -158,7 +159,7 @@ export default function OneTrustAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca gives you a cookie banner for GDPR, CCPA and PIPEDA with a free plan or a one-time $99 Pro upgrade. Lightweight script about 28 KB gzipped. No sales calls, no enterprise contracts.
+                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca gives you a cookie banner for GDPR, CCPA and PIPEDA {byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Lightweight script about 28 KB gzipped. No sales calls, no enterprise contracts.
                 </p>
               </motion.div>
 
@@ -315,12 +316,12 @@ export default function OneTrustAlternativePage() {
                     <tr className="border-b border-border bg-muted/50">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Free</td>
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
-                      <td className="py-4 px-4 text-muted-foreground">Any website, unlimited pages</td>
+                      <td className="py-4 px-4 text-muted-foreground">{byPricing('Any website, unlimited pages', `Any website, ${NOW.freeViews}`)}</td>
                       <td className="py-4 px-4 text-muted-foreground">No -- instant signup</td>
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 once (lifetime)</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once (lifetime)', NOW.pro)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited banners, analytics, teams</td>
                       <td className="py-4 px-4 text-foreground font-semibold">No -- instant signup</td>
                     </tr>
@@ -332,7 +333,7 @@ export default function OneTrustAlternativePage() {
                 {[
                   { value: '$10K+/yr', label: 'Minimum estimated OneTrust cost for cookie consent alone' },
                   { value: '$100K+/yr', label: 'OneTrust enterprise-wide privacy program cost' },
-                  { value: '$99 once', label: 'Cookie-Banner.ca Pro -- one-time, lifetime access', highlight: true },
+                  { value: byPricing('$99 once', NOW.pro), label: byPricing('Cookie-Banner.ca Pro -- one-time, lifetime access', `Cookie-Banner.ca Pro -- unlimited banners, ${NOW.proViews}`), highlight: true },
                 ].map((item, i) => (
                   <motion.div
                     key={item.value}
@@ -399,7 +400,7 @@ export default function OneTrustAlternativePage() {
                     { feature: "Google Consent Mode v2", onetrust: true, ours: true },
                     { feature: "IAB TCF 2.2 Support", onetrust: true, ours: true },
                     { feature: "Automatic Cookie Scanning", onetrust: true, ours: true },
-                    { feature: "Free Plan Available", onetrust: false, ours: "1 banner, unlimited pages" },
+                    { feature: "Free Plan Available", onetrust: false, ours: byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`) },
                     { feature: "Self-Serve Signup", onetrust: false, ours: true },
                     { feature: "Setup Time", onetrust: "Weeks to months", ours: "5 minutes" },
                     { feature: "Custom Banner Design", onetrust: "Template-based", ours: "14 layouts (Pro)" },
@@ -434,7 +435,7 @@ export default function OneTrustAlternativePage() {
             </motion.div>
 
             <p className="text-sm text-muted-foreground text-center max-w-4xl mx-auto">
-              Feature data as of April 2026. OneTrust offers additional enterprise privacy features (data mapping, DSAR automation, vendor management) that are outside the scope of cookie consent. &quot;Pro&quot; features require the $99 one-time Cookie-Banner.ca Pro plan.
+              Feature data as of April 2026. OneTrust offers additional enterprise privacy features (data mapping, DSAR automation, vendor management) that are outside the scope of cookie consent. &quot;Pro&quot; features {byPricing('require the $99 one-time Cookie-Banner.ca Pro plan.', `require the Cookie-Banner.ca Pro plan at ${NOW.pro}.`)}
             </p>
           </div>
         </section>
@@ -471,7 +472,7 @@ export default function OneTrustAlternativePage() {
 
                 <h3 className="font-heading text-foreground">The Pricing Gap</h3>
                 <p>
-                  OneTrust&apos;s cookie consent module alone typically costs <strong className="text-foreground">$10,000-$15,000 per year</strong>. That buys dedicated support and features built for large compliance teams. Cookie-Banner.ca covers the core cookie consent part, with GDPR, CCPA and PIPEDA modes and Google Consent Mode v2, for a <strong className="text-foreground">one-time $99 payment</strong>. Over 3 years, that is $30,000-$45,000 versus $99 total.
+                  OneTrust&apos;s cookie consent module alone typically costs <strong className="text-foreground">$10,000-$15,000 per year</strong>. That buys dedicated support and features built for large compliance teams. Cookie-Banner.ca covers the core cookie consent part, with GDPR, CCPA and PIPEDA modes and Google Consent Mode v2, {byPricing(<>for a <strong className="text-foreground">one-time $99 payment</strong>. Over 3 years, that is $30,000-$45,000 versus $99 total.</>, <>for <strong className="text-foreground">{NOW.pro}</strong>. Over 3 years, that is $30,000-$45,000 versus {NOW.proFor(3)}.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Setup and Time to Value</h3>
@@ -507,14 +508,14 @@ export default function OneTrustAlternativePage() {
                   </thead>
                   <tbody>
                     {[
-                      { category: "Starting Price", onetrust: "$10,000+/year", ours: "Free (forever)" },
-                      { category: "Paid Plan", onetrust: "$10K-$100K+/year", ours: "$99 one-time" },
-                      { category: "3-Year Total Cost", onetrust: "$30,000-$300,000+", ours: "$99" },
+                      { category: "Starting Price", onetrust: "$10,000+/year", ours: byPricing('Free (forever)', 'Free') },
+                      { category: "Paid Plan", onetrust: "$10K-$100K+/year", ours: byPricing('$99 one-time', `${NOW.starterUsd} or ${NOW.pro}`) },
+                      { category: "3-Year Total Cost", onetrust: "$30,000-$300,000+", ours: byPricing('$99', `${NOW.starterFor(3)} (Starter) or ${NOW.proFor(3)} (Pro)`) },
                       { category: "Setup Time", onetrust: "Weeks to months", ours: "5 minutes" },
                       { category: "Sales Demo Required", onetrust: "Yes", ours: "No" },
                       { category: "Script Size", onetrust: "~80KB+", ours: "About 28 KB gzipped" },
                       { category: "Loading", onetrust: "Synchronous", ours: "Async (non-blocking)" },
-                      { category: "Free Tier", onetrust: "Discontinued", ours: "1 banner, unlimited pages" },
+                      { category: "Free Tier", onetrust: "Discontinued", ours: byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`) },
                       { category: "PIPEDA / Law 25", onetrust: "Supported", ours: "Native support" },
                       { category: "Google Consent Mode v2", onetrust: "Yes", ours: "Yes" },
                       { category: "IAB TCF 2.2", onetrust: "Yes", ours: "Yes" },
@@ -543,7 +544,7 @@ export default function OneTrustAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: OneTrust vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      OneTrust is built for enterprise privacy programs. If you need data mapping, DSAR automation and vendor risk management across a global organization, it does that. If your main need is a cookie banner, which is the most common case, Cookie-Banner.ca costs far less. Free plan available, $99 one-time Pro.
+                      OneTrust is built for enterprise privacy programs. If you need data mapping, DSAR automation and vendor risk management across a global organization, it does that. If your main need is a cookie banner, which is the most common case, Cookie-Banner.ca costs far less. {byPricing('Free plan available, $99 one-time Pro.', `Free plan available, Pro is ${NOW.pro}.`)}
                     </p>
                   </div>
                 </div>
@@ -576,7 +577,7 @@ export default function OneTrustAlternativePage() {
                   {
                     icon: DollarSign,
                     title: 'Save $10,000+/Year',
-                    desc: 'Replace OneTrust\'s $10K+/year cookie consent with Cookie-Banner.ca\'s free plan or $99 one-time Pro. Redirect your budget to product, marketing, or hiring.',
+                    desc: `Replace OneTrust's $10K+/year cookie consent with Cookie-Banner.ca's ${byPricing('free plan or $99 one-time Pro.', `free plan or Pro at ${NOW.pro}.`)} Redirect your budget to product, marketing, or hiring.`,
                   },
                   {
                     icon: Zap,
@@ -601,7 +602,7 @@ export default function OneTrustAlternativePage() {
                   {
                     icon: Users,
                     title: 'Built for Your Scale',
-                    desc: 'Whether you have 1 website or 50, Cookie-Banner.ca Pro covers unlimited banners and team members for a single $99 payment. No per-domain charges.',
+                    desc: `Whether you have 1 website or 50, Cookie-Banner.ca Pro covers unlimited banners and team members ${byPricing('for a single $99 payment. No per-domain charges.', `for ${NOW.pro}, up to ${NOW.proViews} in total. No per-domain charges.`)}`,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon
@@ -688,7 +689,7 @@ export default function OneTrustAlternativePage() {
                     <h3 className="font-heading font-semibold text-primary text-lg mb-4">Cookie-Banner.ca Advantage</h3>
                     <ul className="space-y-3">
                       {[
-                        'Free plan or $99 one-time Pro payment',
+                        byPricing('Free plan or $99 one-time Pro payment', `Free plan, or paid plans from ${NOW.starter}`),
                         'Instant self-serve signup, no demos',
                         '5-minute setup with visual builder',
                         'About 28 KB gzipped async script for fast pages',
@@ -712,7 +713,7 @@ export default function OneTrustAlternativePage() {
                 className="mt-8 grid md:grid-cols-3 gap-4"
               >
                 {[
-                  { value: '$99', label: 'Pro, once or per year' },
+                  { value: byPricing('$99', NOW.proUsd), label: byPricing('Pro, once or per year', 'Pro, per year') },
                   { value: '< 10KB', label: 'Script size, async loading' },
                   { value: '5 min', label: 'Average setup time' },
                 ].map((stat, i) => (
@@ -921,7 +922,7 @@ export default function OneTrustAlternativePage() {
                 </h2>
 
                 <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                  Build your cookie banner for free with the visual builder. No sales demos, no enterprise contracts. Upgrade to Pro for $99 one-time when you need unlimited banners and analytics.
+                  Build your cookie banner for free with the visual builder. No sales demos, no enterprise contracts. {byPricing('Upgrade to Pro for $99 one-time when', `Upgrade to Pro for ${NOW.pro} when`)} you need unlimited banners and analytics.
                 </p>
 
                 <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">

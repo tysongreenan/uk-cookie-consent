@@ -22,6 +22,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -52,7 +53,7 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best free Cookiebot alternative in 2026?",
-    answer: "Cookie-Banner.ca is a strong free Cookiebot alternative. The free plan includes 1 cookie banner, 7 layouts, GDPR and CCPA compliance, and Google Consent Mode v2 support. The free plan includes \"Powered by\" branding. For unlimited banners, 14 layouts, analytics, and branding removal, the Pro plan is a one-time $99 payment."
+    answer: `Cookie-Banner.ca is a strong free Cookiebot alternative. The free plan includes 1 cookie banner, 7 layouts, GDPR and CCPA compliance, and Google Consent Mode v2 support. The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
   },
   {
     question: "How much does Cookiebot cost per year?",
@@ -60,11 +61,11 @@ const faqData = [
   },
   {
     question: "Does Cookiebot work with Shopify?",
-    answer: "Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about 28 KB gzipped, with no monthly fees. Our Shopify integration guide walks you through setup in under 5 minutes."
+    answer: `Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about 28 KB gzipped, ${byPricing('with no monthly fees. Our Shopify', 'and paid plans are billed once a year. Our Shopify')} integration guide walks you through setup in under 5 minutes.`
   },
   {
     question: "Is Cookiebot really free?",
-    answer: "Cookiebot offers a limited free tier for websites with fewer than 100 subpages and very basic features. For any real website, you will need a paid plan starting at $9/month. Cookie-Banner.ca offers a free plan that includes 1 banner, 7 layouts, and unlimited pages, with \"Powered by\" branding. Pro ($99 one-time or $99 a year) removes the branding and adds unlimited banners, 14 layouts, analytics and team features."
+    answer: `Cookiebot offers a limited free tier for websites with fewer than 100 subpages and very basic features. For any real website, you will need a paid plan starting at $9/month. Cookie-Banner.ca offers a free plan that includes 1 banner, ${byPricing('7 layouts, and unlimited pages, with "Powered by"', `7 layouts, and ${NOW.freeViews}, with "Powered by"`)} branding. Pro ${byPricing('($99 one-time or $99 a year)', `(${NOW.pro})`)} removes the branding and adds unlimited banners, 14 layouts, analytics and team features.`
   },
   {
     question: "How do I migrate from Cookiebot to Cookie-Banner.ca?",
@@ -72,11 +73,11 @@ const faqData = [
   },
   {
     question: "What is the difference between Cookiebot and CookieYes?",
-    answer: "Cookiebot and CookieYes are both paid cookie consent platforms. CookieYes is slightly cheaper (starting at $10/month vs $9/month) and offers a slightly more generous free tier. However, both have limitations on domains and pageviews on paid plans. Cookie-Banner.ca offers a free plan with 1 banner and 7 layouts, or a $99 one-time Pro plan with unlimited banners and advanced features."
+    answer: `Cookiebot and CookieYes are both paid cookie consent platforms. CookieYes is slightly cheaper (starting at $10/month vs $9/month) and offers a slightly more generous free tier. However, both have limitations on domains and pageviews on paid plans. Cookie-Banner.ca offers a free plan with 1 banner and 7 layouts, or ${byPricing('a $99 one-time Pro plan with unlimited', `a Pro plan at ${NOW.pro} with unlimited`)} banners and advanced features.`
   },
   {
     question: "Is Complianz better than Cookiebot?",
-    answer: "Complianz is a WordPress-specific plugin that costs $49/year for a single site, while Cookiebot works across platforms but starts at $108/year. Complianz is better value for WordPress-only sites. Cookie-Banner.ca works across all platforms (WordPress, Shopify, React, and more) with a free plan or $99 one-time Pro."
+    answer: `Complianz is a WordPress-specific plugin that costs $49/year for a single site, while Cookiebot works across platforms but starts at $108/year. Complianz is better value for WordPress-only sites. Cookie-Banner.ca works across all platforms (WordPress, Shopify, React, and more) with ${byPricing('a free plan or $99 one-time Pro.', `a free plan or paid plans from ${NOW.starter}.`)}`
   },
   {
     question: "Does Cookiebot slow down my website?",
@@ -84,7 +85,7 @@ const faqData = [
   },
   {
     question: "Cookiebot vs OneTrust: which is better for small businesses?",
-    answer: "OneTrust is a large enterprise privacy platform, with pricing that typically starts at several thousand dollars a year. Cookiebot is much cheaper ($9-199/month) but still uses monthly subscriptions. For small businesses, both are overkill. Cookie-Banner.ca offers a free plan for basic needs or Pro for $99 one-time or $99 a year, which adds analytics and unlimited banners. There are no sales calls."
+    answer: `OneTrust is a large enterprise privacy platform, with pricing that typically starts at several thousand dollars a year. Cookiebot is much cheaper ($9-199/month) but ${byPricing('still uses monthly subscriptions', 'still charges every month')}. For small businesses, both are overkill. Cookie-Banner.ca offers a free plan for basic needs or ${byPricing('Pro for $99 one-time or $99 a year, which', `Pro for ${NOW.pro}, which`)} adds analytics and unlimited banners. There are no sales calls.`
   },
   {
     question: "Does Cookiebot work with React or Next.js?",
@@ -96,7 +97,7 @@ const faqData = [
   },
   {
     question: "Can I use a free Cookiebot alternative for a commercial website?",
-    answer: "Yes. Cookie-Banner.ca's free plan can be used on commercial websites with unlimited pages. The free plan includes 1 cookie banner, 4 layout options, GDPR and CCPA compliance, and Google Consent Mode v2 support. The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan."
+    answer: `Yes. Cookie-Banner.ca's free plan can be used on ${byPricing('commercial websites with unlimited pages.', `commercial websites, up to ${NOW.freeViews}.`)} The free plan includes 1 cookie banner, 4 layout options, GDPR and CCPA compliance, and Google Consent Mode v2 support. ${byPricing("The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan.", `The banner carries 'Powered by' branding, which is removed on paid plans, from ${NOW.starter}.`)}`
   },
   {
     question: "What happens to my consent data if I switch from Cookiebot?",
@@ -110,9 +111,9 @@ export default function CookiebotAlternativePage() {
       <StructuredData
         type="article"
         data={{
-          title: "Cookiebot Alternative: Free Plan or $99 Once (2026)",
+          title: byPricing('Cookiebot Alternative: Free Plan or $99 Once (2026)', `Cookiebot Alternative: Free Plan or ${NOW.starterUsd} a Year (2026)`),
           description:
-            "Drop Cookiebot's $9–$199/mo plans. Free PIPEDA banner for Canada, or $99 once. Law 25 geo-targeting on Pro. One script about 28 KB gzipped, about 5 minutes.",
+            `Drop Cookiebot's $9–$199/mo plans. ${byPricing('Free PIPEDA banner for Canada, or $99 once.', `Free PIPEDA banner for Canada, or from ${NOW.starter}.`)} Law 25 geo-targeting on Pro. One script about 28 KB gzipped, about 5 minutes.`,
           datePublished: "2025-01-01",
           dateModified: "2026-09-14",
         }}
@@ -171,7 +172,7 @@ export default function CookiebotAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Cookiebot&apos;s paid plans shown on this page run about $9 to $199 per month. A free tier is limited to small sites. Check Cookiebot for the current price. This page compares that with a free banner or $99 once.
+                  Cookiebot&apos;s paid plans shown on this page run about $9 to $199 per month. A free tier is limited to small sites. Check Cookiebot for the current price. This page compares that with {byPricing('a free banner or $99 once.', `a free banner or a yearly plan from ${NOW.starter}.`)}
                 </p>
                 <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
                   Pricing and features reviewed September 14, 2026. Plan limits and prices can change; confirm current vendor pricing before you buy.
@@ -239,9 +240,9 @@ export default function CookiebotAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "Monthly cost", ours: "Free / $99 one-time", cookiebot: "$9–$199/mo", cookieyes: "$10–$49/mo", complianz: "$49/yr (WP only)" },
-                    { feature: "Annual cost", ours: "$0 or $99 total", cookiebot: "$108–$2,388/yr", cookieyes: "$120–$588/yr", complianz: "$49/yr" },
-                    { feature: "Free plan pages", ours: "Unlimited", cookiebot: "100 subpages", cookieyes: "100 pages", complianz: "N/A" },
+                    { feature: "Monthly cost", ours: byPricing('Free / $99 one-time', `Free, or from ${NOW.starter}`), cookiebot: "$9–$199/mo", cookieyes: "$10–$49/mo", complianz: "$49/yr (WP only)" },
+                    { feature: "Annual cost", ours: byPricing('$0 or $99 total', `$0, ${NOW.starterUsd} or ${NOW.proUsd}`), cookiebot: "$108–$2,388/yr", cookieyes: "$120–$588/yr", complianz: "$49/yr" },
+                    { feature: "Free plan pages", ours: byPricing('Unlimited', `No page limit, ${NOW.freeViews}`), cookiebot: "100 subpages", cookieyes: "100 pages", complianz: "N/A" },
                     { feature: "GDPR mode", ours: true, cookiebot: true, cookieyes: true, complianz: true },
                     { feature: "CCPA mode", ours: true, cookiebot: true, cookieyes: true, complianz: true },
                     { feature: "PIPEDA / Law 25", ours: true, cookiebot: "Limited", cookieyes: false, complianz: false },
@@ -424,14 +425,14 @@ export default function CookiebotAlternativePage() {
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
                       <td className="py-4 px-4 text-muted-foreground">Unlimited</td>
-                      <td className="py-4 px-4 text-muted-foreground">Unlimited</td>
+                      <td className="py-4 px-4 text-muted-foreground">{byPricing('Unlimited', `No page limit, ${NOW.freeViews}`)}</td>
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 once</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 total</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
-                      <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
+                      <td className="py-4 px-4 text-foreground font-semibold">{byPricing('Unlimited', `No page limit, ${NOW.proViews}`)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -441,7 +442,7 @@ export default function CookiebotAlternativePage() {
                 {[
                   { value: '$108/yr', label: 'Minimum Cookiebot cost for a single domain with 500+ pages' },
                   { value: '$2,388/yr', label: 'Cookiebot Enterprise for unlimited domains' },
-                  { value: '$99 once', label: 'Cookie-Banner.ca Pro -- one-time, lifetime access', highlight: true },
+                  { value: byPricing('$99 once', NOW.pro), label: byPricing('Cookie-Banner.ca Pro -- one-time, lifetime access', `Cookie-Banner.ca Pro -- any number of domains, ${NOW.proViews}`), highlight: true },
                 ].map((item, i) => (
                   <motion.div
                     key={item.value}
@@ -565,14 +566,14 @@ export default function CookiebotAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">Cookiebot Pricing 2026: The Bottom Line</h3>
                     <p className="text-muted-foreground">
-                      Even Cookiebot&apos;s cheapest paid plan ($9/month) costs more per year than Cookie-Banner.ca&apos;s one-time Pro plan ($99). For agencies or multi-site businesses, Cookiebot&apos;s per-domain pricing adds up fast -- $588/year for 3 domains, $2,388/year for unlimited. Cookie-Banner.ca charges the same $99 whether you run 1 site or 100.
+                      Even Cookiebot&apos;s cheapest paid plan ($9/month) {byPricing("costs more per year than Cookie-Banner.ca's one-time Pro plan ($99).", `costs more per year than Cookie-Banner.ca Pro (${NOW.pro}).`)} For agencies or multi-site businesses, Cookiebot&apos;s per-domain pricing adds up fast -- $588/year for 3 domains, $2,388/year for unlimited. {byPricing('Cookie-Banner.ca charges the same $99 whether you run 1 site or 100.', `Cookie-Banner.ca has no charge per domain: Pro covers all your sites, up to ${NOW.proViews} in total.`)}
                     </p>
                   </div>
                 </div>
               </motion.div>
 
               <p className="text-sm text-muted-foreground text-center">
-                The free plan includes 1 banner, 7 layouts, and &quot;Powered by&quot; branding. See our full <Link href="/pricing" className="text-primary underline hover:no-underline font-medium">pricing page</Link> for details.
+                {byPricing('The free plan includes 1 banner, 7 layouts, and "Powered by" branding. See', `The free plan includes 1 banner, 7 layouts, ${NOW.freeViews}, and "Powered by" branding. See`)} our full <Link href="/pricing" className="text-primary underline hover:no-underline font-medium">pricing page</Link> for details.
               </p>
             </div>
           </div>
@@ -620,8 +621,8 @@ export default function CookiebotAlternativePage() {
                     { feature: "PIPEDA (Canada) Support", cookiebot: false, cookieyes: false, complianz: false, ours: true },
                     { feature: "Google Consent Mode v2", cookiebot: true, cookieyes: true, complianz: true, ours: true },
                     { feature: "Automatic Cookie Scanning", cookiebot: true, cookieyes: true, complianz: "WP only", ours: true },
-                    { feature: "Free Plan Available", cookiebot: "100 pages", cookieyes: "100 pages", complianz: false, ours: "1 banner, unlimited pages" },
-                    { feature: "No Monthly Subscription", cookiebot: false, cookieyes: false, complianz: "Annual", ours: "$99 one-time Pro" },
+                    { feature: "Free Plan Available", cookiebot: "100 pages", cookieyes: "100 pages", complianz: false, ours: byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`) },
+                    { feature: byPricing('No Monthly Subscription', 'Paid plans from'), cookiebot: false, cookieyes: false, complianz: byPricing('Annual', '$49/yr'), ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Custom Banner Design", cookiebot: "Limited", cookieyes: "Basic", complianz: "Good", ours: "14 layouts (Pro)" },
                     { feature: "Script Size", cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "WP plugin", ours: "About 28 KB gzipped" },
                     { feature: "Consent Analytics", cookiebot: true, cookieyes: true, complianz: "Basic", ours: "Pro" },
@@ -652,7 +653,7 @@ export default function CookiebotAlternativePage() {
             </motion.div>
 
             <p className="text-sm text-muted-foreground text-center max-w-4xl mx-auto">
-              Feature data as of March 2026. &quot;Pro&quot; features require the $99 one-time Cookie-Banner.ca Pro plan. Free plan includes 1 banner, 7 layouts, and &quot;Powered by&quot; branding. Check each provider&apos;s website for the latest pricing.
+              Feature data as of March 2026. &quot;Pro&quot; features {byPricing('require the $99 one-time Cookie-Banner.ca Pro plan. Free plan includes 1 banner, 7 layouts,', `require the Cookie-Banner.ca Pro plan at ${NOW.pro}. Free plan includes 1 banner, 7 layouts, ${NOW.freeViews},`)} and &quot;Powered by&quot; branding. Check each provider&apos;s website for the latest pricing.
             </p>
           </div>
         </section>
@@ -692,7 +693,7 @@ export default function CookiebotAlternativePage() {
                   CookieYes starts at <strong className="text-foreground">$10/month</strong> (billed annually) compared to Cookiebot&apos;s $9/month. CookieYes offers a slightly more generous free tier -- 100 pages on a single domain versus Cookiebot&apos;s 100 subpages. For most businesses, neither free tier is adequate.
                 </p>
                 <p>
-                  At the enterprise level, CookieYes costs $149/month for unlimited domains, while Cookiebot charges $199/month. Over a year, that is a $600 difference -- but both are expensive compared to Cookie-Banner.ca&apos;s $99 one-time Pro plan.
+                  At the enterprise level, CookieYes costs $149/month for unlimited domains, while Cookiebot charges $199/month. Over a year, that is a $600 difference -- but both are {byPricing("expensive compared to Cookie-Banner.ca's $99 one-time Pro plan.", `expensive compared to Cookie-Banner.ca Pro at ${NOW.pro}.`)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Performance</h3>
@@ -718,7 +719,7 @@ export default function CookiebotAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: Cookiebot vs CookieYes</h3>
                     <p className="text-muted-foreground">
-                      If you are choosing between Cookiebot and CookieYes, CookieYes offers slightly better value at the enterprise level. But consider whether you need a monthly subscription at all -- Cookie-Banner.ca delivers core compliance features on a free plan, with a one-time $99 Pro upgrade for advanced features like analytics, unlimited banners, and team collaboration.
+                      If you are choosing between Cookiebot and CookieYes, CookieYes offers slightly better value at the enterprise level. {byPricing('But consider whether you need a monthly subscription at all -- Cookie-Banner.ca delivers core compliance features on a free plan, with a one-time $99 Pro upgrade for advanced', `But consider whether you need to pay every month -- Cookie-Banner.ca delivers core compliance features on a free plan, with Pro at ${NOW.pro} for advanced`)} features like analytics, unlimited banners, and team collaboration.
                     </p>
                   </div>
                 </div>
@@ -790,7 +791,7 @@ export default function CookiebotAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: Cookiebot vs Complianz</h3>
                     <p className="text-muted-foreground">
-                      Complianz is the better paid option for WordPress-only sites due to lower annual costs. But if you need cross-platform support, want a lightweight script, or prefer a one-time payment over annual renewals, Cookie-Banner.ca is worth considering.
+                      Complianz is the better paid option for WordPress-only sites due to lower annual costs. But if you need cross-platform support, want a lightweight script, {byPricing('or prefer a one-time payment over annual renewals,', 'or run several sites from one account,')} Cookie-Banner.ca is worth considering.
                     </p>
                   </div>
                 </div>
@@ -831,7 +832,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Pricing Model</h3>
                 <p>
-                  Cookiebot uses <strong className="text-foreground">monthly per-domain pricing</strong> that scales with page count. A single site with 500+ subpages costs $9/month ($108/year). Multi-site businesses or agencies pay $49-$199/month. Cookie-Banner.ca offers a <strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade that never renews. Over 3 years, a Cookiebot Essential subscription costs $324 versus $99 total for Cookie-Banner.ca Pro.
+                  Cookiebot uses <strong className="text-foreground">monthly per-domain pricing</strong> that scales with page count. A single site with 500+ subpages costs $9/month ($108/year). Multi-site businesses or agencies pay $49-$199/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade that never renews. Over 3 years, a Cookiebot Essential subscription costs $324 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans are billed once a year and depend on banner views, not domains: Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a Cookiebot Essential subscription costs $324 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
@@ -867,12 +868,12 @@ export default function CookiebotAlternativePage() {
                   </thead>
                   <tbody>
                     {[
-                      { category: "Starting Price", cookiebot: "$9/month", ours: "Free (forever)" },
-                      { category: "Paid Plan", cookiebot: "$9-$199/month", ours: "$99 one-time" },
-                      { category: "3-Year Total Cost", cookiebot: "$324-$7,164", ours: "$99" },
+                      { category: "Starting Price", cookiebot: "$9/month", ours: byPricing('Free (forever)', 'Free') },
+                      { category: "Paid Plan", cookiebot: "$9-$199/month", ours: byPricing('$99 one-time', `${NOW.starterUsd} or ${NOW.pro}`) },
+                      { category: "3-Year Total Cost", cookiebot: "$324-$7,164", ours: byPricing('$99', `${NOW.starterFor(3)} (Starter) or ${NOW.proFor(3)} (Pro)`) },
                       { category: "Script Size", cookiebot: "~50KB+", ours: "About 28 KB gzipped" },
                       { category: "Loading", cookiebot: "Synchronous", ours: "Async (non-blocking)" },
-                      { category: "Free Tier Pages", cookiebot: "100 subpages", ours: "Unlimited" },
+                      { category: "Free Tier Pages", cookiebot: "100 subpages", ours: byPricing('Unlimited', `No page limit, ${NOW.freeViews}`) },
                       { category: "PIPEDA / Law 25", cookiebot: "Manual config", ours: "Native support" },
                       { category: "Google Consent Mode v2", cookiebot: "Yes", ours: "Yes" },
                       { category: "IAB TCF 2.2", cookiebot: "Yes", ours: "Yes" },
@@ -902,7 +903,7 @@ export default function CookiebotAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: Cookiebot vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      Cookiebot is a well-established platform with broad enterprise features. But for small to mid-size businesses, agencies, and developers who want a lightweight, affordable cookie consent tool with Canadian settings, Cookie-Banner.ca is better value, especially with its free plan and one-time Pro price.
+                      Cookiebot is a well-established platform with broad enterprise features. But for small to mid-size businesses, agencies, and developers who want a lightweight, affordable cookie consent tool with Canadian settings, Cookie-Banner.ca is better value, {byPricing('especially with its free plan and one-time Pro price.', `especially with its free plan and yearly plans from ${NOW.starter}.`)}
                     </p>
                   </div>
                 </div>
@@ -948,7 +949,7 @@ export default function CookiebotAlternativePage() {
                 </ul>
 
                 <p>
-                  Cookie-Banner.ca offers a <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify integration</Link> that installs in under 3 minutes. The script is about 28 KB gzipped and loads asynchronously. The free plan works for a single banner, or upgrade to Pro for $99 one-time to get unlimited banners and analytics.
+                  Cookie-Banner.ca offers a <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify integration</Link> that installs in under 3 minutes. The script is about 28 KB gzipped and loads asynchronously. The free plan works for a single banner, {byPricing('or upgrade to Pro for $99 one-time to get', `or upgrade to Pro for ${NOW.pro} to get`)} unlimited banners and analytics.
                 </p>
               </motion.div>
 
@@ -989,7 +990,7 @@ export default function CookiebotAlternativePage() {
                     <h3 className="font-heading font-semibold text-primary text-lg mb-4">Cookie-Banner.ca on Shopify</h3>
                     <ul className="space-y-3">
                       {[
-                        'Free plan available, or $99 one-time Pro',
+                        byPricing('Free plan available, or $99 one-time Pro', `Free plan available, paid plans from ${NOW.starter}`),
                         'About 28 KB gzipped, loads asynchronously',
                         'Shopify integration guide included',
                         'Handles Shopify default cookies',
@@ -1030,8 +1031,8 @@ export default function CookiebotAlternativePage() {
                 {[
                   {
                     icon: DollarSign,
-                    title: 'Free Plan + $99 Pro',
-                    desc: 'The free plan includes 1 banner, 7 layouts, GDPR/CCPA compliance, and unlimited pages. It does include "Powered by" branding. Pro ($99 one-time) removes branding and adds unlimited banners, 14 layouts, analytics, and team features.',
+                    title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
+                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages. It', `GDPR/CCPA compliance, and ${NOW.freeViews}. It`)} does include "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
                   },
                   {
                     icon: Zap,
@@ -1056,7 +1057,7 @@ export default function CookiebotAlternativePage() {
                   {
                     icon: Users,
                     title: 'Analytics & Team (Pro)',
-                    desc: 'Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on Pro Annual and Enterprise.',
+                    desc: `Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on ${FULL_PRO}.`,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon
@@ -1244,7 +1245,7 @@ export default function CookiebotAlternativePage() {
                 </h2>
 
                 <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                  Build your cookie banner for free with the visual builder. Upgrade to Pro for $99 one-time when you need unlimited banners and analytics.
+                  Build your cookie banner for free with the visual builder. {byPricing('Upgrade to Pro for $99 one-time when', `Upgrade to Pro for ${NOW.pro} when`)} you need unlimited banners and analytics.
                 </p>
 
                 <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">
