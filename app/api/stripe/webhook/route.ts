@@ -35,11 +35,21 @@ const yearFromNowIso = () => {
   return d.toISOString()
 }
 
-/** A refund ends the plan. Someone who owned Pro for life before a yearly plan of the new pricing keeps that. */
-async function planAfterRefund(user: { planTier: string; stripeSubscriptionId: string | null }) {
-  if (user.stripeSubscriptionId && YEARLY_PLANS.includes(user.planTier as MeteredPlan)) {
+/**
+ * A refund ends the plan it paid for. Someone who also bought Pro for life keeps that,
+ * unless the lifetime purchase is what was refunded.
+ */
+async function planAfterRefund(
+  user: { planTier: string; stripeSubscriptionId: string | null; stripePaymentIntentId: string | null },
+  refundedPayment: string | null,
+) {
+  const lifetime = user.stripePaymentIntentId
+  if (user.stripeSubscriptionId && YEARLY_PLANS.includes(user.planTier as MeteredPlan) && !(lifetime && lifetime === refundedPayment)) {
     const { metadata } = await getStripe().subscriptions.retrieve(user.stripeSubscriptionId)
-    if (metadata.cancelTo === 'pro_lifetime') return { planTier: 'pro_lifetime', billingCycle: 'one_time', subscriptionStatus: null }
+    // Subscriptions from before the new pricing carry no note; the stored payment says it then.
+    if (metadata.cancelTo ? metadata.cancelTo === 'pro_lifetime' : lifetime) {
+      return { planTier: 'pro_lifetime', billingCycle: 'one_time', subscriptionStatus: null }
+    }
   }
   return { planTier: 'free', billingCycle: null, subscriptionStatus: null }
 }
@@ -406,6 +416,15 @@ export async function POST(request: NextRequest) {
           break
         }
 
+        // Refunded or charged back before the subscription ended: the plan is already gone,
+        // and ending the subscription must not hand Pro back.
+        if (!YEARLY_PLANS.includes(deletedSubUser.planTier)) {
+          const { error } = await supabase.from('User').update({ subscriptionStatus: 'canceled' }).eq('id', deletedSubUser.id)
+          if (error) throw new Error(error.message)
+          console.log('[WEBHOOK] Subscription canceled, plan had already ended:', { userId: deletedSubUser.id })
+          break
+        }
+
         const newPlan = tierAfterCancel(deletedSub.metadata, deletedSubUser.planTier)
         const { error: cancelErr } = await supabase
           .from('User')
@@ -476,7 +495,7 @@ export async function POST(request: NextRequest) {
 
         const { data: refundUser } = await supabase
           .from('User')
-          .select('id, email, "planTier", "stripeSubscriptionId"')
+          .select('id, email, "planTier", "stripeSubscriptionId", "stripePaymentIntentId"')
           .eq('stripeCustomerId', refundCustomerId)
           .maybeSingle()
 
@@ -487,7 +506,7 @@ export async function POST(request: NextRequest) {
 
         await supabase
           .from('User')
-          .update(await planAfterRefund(refundUser))
+          .update(await planAfterRefund(refundUser, charge.payment_intent as string | null))
           .eq('id', refundUser.id)
 
         await supabase

@@ -182,6 +182,35 @@ it('a refunded plan goes to Free, or back to the Pro someone already owned', asy
   }
 })
 
+it('refunding a yearly plan and then cancelling it never ends in lifetime Pro', async () => {
+  const charge = { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900, amount_refunded: 9900, refunded: true, metadata: {} }
+  const old = subscription('pro_annual', { metadata: {} })
+  world.subscription = old
+  setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
+  await send('charge.refunded', charge)
+  await send('customer.subscription.deleted', old)
+  expect(user()).toMatchObject({ planTier: 'free', subscriptionStatus: 'canceled' })
+
+  setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
+  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900 })
+  await send('customer.subscription.deleted', old)
+  expect(user().planTier).toBe('free')
+})
+
+it.each([{ cancelTo: 'pro_lifetime' }, {}])('someone with lifetime Pro and a yearly plan (%o) loses only what was refunded', async (metadata) => {
+  const charge = { id: 'ch_1', customer: 'cus_1', amount: 9900, amount_refunded: 9900, refunded: true, metadata: {} }
+  world.subscription = subscription('pro_annual', { metadata })
+  const both = { planTier: 'pro_annual', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1', stripePaymentIntentId: 'pi_lifetime' }
+  setUser(both)
+  await send('charge.refunded', { ...charge, payment_intent: 'pi_yearly' })
+  await send('customer.subscription.deleted', world.subscription)
+  expect(user().planTier).toBe('pro_lifetime')
+  setUser(both)
+  await send('charge.refunded', { ...charge, payment_intent: 'pi_lifetime' })
+  await send('customer.subscription.deleted', world.subscription)
+  expect(user().planTier).toBe('free')
+})
+
 it('still handles the one-time purchase and the old yearly price', async () => {
   vi.stubEnv('NEW_PRICING_FROM', '')
   await send('checkout.session.completed', { ...bought('pro_annual'), metadata: { userId: 'u1', billingCycle: 'annual' } })
