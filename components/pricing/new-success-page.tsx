@@ -13,7 +13,7 @@ import { postPayBuilderHref } from '@/lib/builder-draft'
 import { PLAN_SETTINGS, formatViews, isMeteredPlan, planLabelFor } from '@/lib/plan-settings'
 import { readLastSiteUrl } from '@/lib/scan-url'
 
-type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null }
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; limited?: boolean }
 type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
 type State = Paid | { step: 'loading' } | { step: 'unpaid' } | { step: 'unknown' }
 
@@ -28,13 +28,17 @@ async function look(sessionId: string | null, changedTo: string | null): Promise
     if (!response.ok) throw new Error(String(response.status))
     const s = await response.json()
     if (!s.paid) return { step: 'unpaid' }
-    return { step: s.activated ? 'done' : 'waiting', bought: { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl } }
+    const bought: Purchase = { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl }
+    if (!s.activated) return { step: 'waiting', bought }
+    // Someone who also owns lifetime Pro has no view limit, whatever the plan says.
+    if (s.kind === 'plan') bought.limited = await fetch('/api/account/usage').then((r) => r.json()).then((d) => Boolean(d.usage?.limit)).catch(() => false)
+    return { step: 'done', bought }
   }
   if (!isMeteredPlan(changedTo)) return { step: 'unknown' }
   const response = await fetch('/api/account/usage')
   if (!response.ok) throw new Error(String(response.status))
   const { usage } = await response.json()
-  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null } }
+  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null, limited: Boolean(usage?.limit) } }
 }
 
 /** Where Stripe sends people after paying. Waits until the account has what they bought, then says so. */
@@ -123,7 +127,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   const plan = isMeteredPlan(bought.plan) ? bought.plan : null
   return (
-    <Message good title={`You're on ${what}`} body={`${plan ? `Your plan includes ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. ` : ''}It renews once a year, and you can cancel any time in Settings.`}>
+    <Message good title={`You're on ${what}`} body={`${plan && bought.limited ? `Your plan includes ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. ` : ''}It renews once a year, and you can cancel any time in Settings.`}>
       {bannerId
         ? <Button asChild size="lg"><Link href="/dashboard">Go to your dashboard</Link></Button>
         : <Button asChild size="lg"><Link href={postPayBuilderHref({ siteUrl: readLastSiteUrl() })}>Make your first banner</Link></Button>}

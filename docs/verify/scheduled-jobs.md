@@ -7,7 +7,8 @@ Vercel calls these on a schedule (`crons` in `vercel.json`, times in UTC). The c
 - `consent-partitions`, monthly on the 20th: makes the tables for the next 3 months of consent records.
 - `dsar-deadlines`, every day: reminders for data requests.
 - `banner-health`, every 10 minutes: emails when the banner script stops working.
-- `traffic-spike`, every hour: emails `ADMIN_EMAILS` when a banner's views look like a bot. That means at least 3 times its normal day and 50,000 views over it, while accepts and rejects did not rise with them (`lib/traffic-spike.ts`). One email per banner per incident, then an all-clear. Customers are never emailed. A flood at about 8 times normal is caught within 9 hours, whatever time it starts. Free banners aren't checked: they have no daily totals.
+- `plan-usage`, every hour: view limits, top-ups and their emails. Answers `{"ok":true,"off":true}` until the new pricing is on (`plans-and-usage.md`).
+- `traffic-spike`, every hour: emails `ADMIN_EMAILS` when a banner's views look like a bot. That means at least 3 times its normal day and 50,000 views over it, while accepts and rejects did not rise with them (`lib/traffic-spike.ts`). One email per banner per incident, then an all-clear. Customers are never emailed. A flood at about 8 times normal is caught within 9 hours, whatever time it starts. Free banners are only checked once the new pricing is on (`plans-and-usage.md`): until then they have no daily totals.
 
 ## How to drive it
 - `curl -H "authorization: Bearer $CRON_SECRET" http://localhost:3047/api/cron/cleanup-rate-limits` answers `{"success":true,"deleted":N}`. Without the key it answers 401.
