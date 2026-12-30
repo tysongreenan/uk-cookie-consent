@@ -22,10 +22,11 @@ vi.mock('@supabase/supabase-js', () => ({
         select: () => q,
         eq: (_c: string, v: string) => { id = v; return q },
         gte: async () => ({ data: statRows, error: null }),
-        maybeSingle: async () => ({ data: table === 'free_view_counts' ? freeCount : (banners[id] ?? null), error: null }),
+        maybeSingle: async () => ({ data: freeCount, error: null }),
         single: async () => {
-          const row = (table === 'User' ? users : teams)[id]
-          return row ? { data: row, error: null } : { data: null, error: { message: 'none' } }
+          const row = ({ User: users, Team: teams, SimpleBanners: banners } as Record<string, Record<string, any>>)[table][id]
+          if (row?.fail) return { data: null, error: { code: '08006', message: 'connection failure' } }
+          return row ? { data: row, error: null } : { data: null, error: { code: 'PGRST116', message: 'none' } }
         },
       }
       return q
@@ -37,7 +38,7 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
 }))
 
-const post = async (event: Record<string, unknown>, headers: Record<string, string> = {}, bannerId?: string) => {
+const post = async (event: Record<string, unknown>, headers: Record<string, string> = {}, bannerId: string | undefined = PB) => {
   const { POST } = await import('./route')
   const { NextRequest } = await import('next/server')
   const res = await POST(new NextRequest('https://x/api/v1/track', {
@@ -53,7 +54,7 @@ describe('/api/v1/track', () => {
   beforeEach(() => {
     users = { [U]: { planTier: 'pro', currentTeamId: null } }
     teams = {}
-    banners = {}
+    banners = { [PB]: { userId: U, isActive: true } }
     rpcs = []
     tableCalls = []
     statRows = []
@@ -76,7 +77,7 @@ describe('/api/v1/track', () => {
   it('counts a banner view for a free user, and stores no analytics', async () => {
     users = { [U]: { planTier: 'free', currentTeamId: null } }
     const B = '33333333-3333-4333-8333-333333333333'
-    banners = { [U]: { id: B } }
+    banners = { [B]: { userId: U, isActive: true } }
     const { POST } = await import('./route')
     const { NextRequest } = await import('next/server')
     const send = async (weight: unknown) => (await POST(new NextRequest('https://x/api/v1/track', {
@@ -108,7 +109,35 @@ describe('/api/v1/track', () => {
     expect(rpcs).toEqual([])
   })
 
-  it('lets one request carry at most 3 weighted events', async () => {
+  it('stores no statistics for a banner that is unknown, switched off or someone else\'s', async () => {
+    expect(await post({}, {}, '33333333-3333-4333-8333-333333333333')).toEqual({ success: false, reason: 'unknown_banner' })
+    banners[PB].userId = OWNER
+    expect(await post({})).toEqual({ success: false, reason: 'unknown_banner' })
+    banners[PB] = { userId: U, isActive: false, updatedAt: '2026-01-01T00:00:00Z' }
+    expect(await post({})).toEqual({ success: false, reason: 'inactive_banner' })
+    expect(rpcs).toEqual([])
+  })
+
+  it('says so when the database does not answer, instead of calling the account free', async () => {
+    users[U] = { fail: true }
+    expect(await post({})).toEqual({ success: false })
+    expect(rpcs).toEqual([])
+  })
+
+  it('refuses odd bodies and skips odd events', async () => {
+    const { POST } = await import('./route')
+    const { NextRequest } = await import('next/server')
+    const send = async (body: unknown) => (await POST(new NextRequest('https://x/api/v1/track', { method: 'POST', body: JSON.stringify(body) }))).status
+    const events = [{ type: 'impression' }]
+    for (const body of [null, [], { userId: U, events }, { userId: [U], bannerId: PB, events }, { userId: U, bannerId: PB, events: [] }, { userId: U, bannerId: PB, events, padding: 'x'.repeat(16384) }]) {
+      expect(await send(body)).toBe(400)
+    }
+    expect(await send({ userId: U, bannerId: PB, events: [null, 'x', { type: ['accept'] }, { type: 'made_up' }, { type: 'accept', pagePath: '=1+1' }] })).toBe(200)
+    expect(rpcs.map((r) => r.fn)).toEqual(['record_banner_stat', 'record_banner_visitor'])
+    expect(rpcs[1].args.p_page_path).toBe('/')
+  })
+
+  it('makes at most 10 database writes, of which at most 3 events are weighted', async () => {
     statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D }]
     const { POST } = await import('./route')
     const { NextRequest } = await import('next/server')
@@ -117,7 +146,8 @@ describe('/api/v1/track', () => {
       body: JSON.stringify({ userId: U, bannerId: PB, events: Array.from({ length: 10 }, () => ({ type: 'impression', weight: 20 })) }),
     }))
     const weights = rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)
-    expect(weights).toEqual([20, 20, 20, 1, 1, 1, 1, 1, 1, 1])
+    expect(weights).toEqual([20, 20, 20, 1, 1])
+    expect(rpcs).toHaveLength(10)
   })
 
   it('does not count a view for a paid user', async () => {
@@ -134,15 +164,13 @@ describe('/api/v1/track', () => {
     expect(visitor).toMatchObject({ p_weight: 20, p_page_path: '/products/*' })
   })
 
-  it('counts weight 20 as 1 with the exact page on a quiet banner or with no bannerId', async () => {
+  it('counts weight 20 as 1 with the exact page on a quiet banner', async () => {
     statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D - 1 }]
     await post({ weight: 20, pagePath: '/products/shoes/123' }, {}, PB)
-    statRows = [{ impressions: 10_000_000 }]
-    await post({ weight: 20, pagePath: '/products/shoes/123' })
     const stats = rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)
     const pages = rpcs.filter((r) => r.fn === 'record_banner_visitor').map((r) => r.args.p_page_path)
-    expect(stats).toEqual([1, 1])
-    expect(pages).toEqual(['/products/shoes/123', '/products/shoes/123'])
+    expect(stats).toEqual([1])
+    expect(pages).toEqual(['/products/shoes/123'])
   })
 
   it('makes no banner_stats query when no event claims weight 20', async () => {
@@ -157,9 +185,9 @@ describe('/api/v1/track', () => {
     expect(rpcs.find((r) => r.fn === 'record_banner_visitor')!.args).toMatchObject({ p_weight: 1, p_page_path: '/products/shoes/123' })
   })
 
-  it('does one query for a directly paying user', async () => {
+  it('asks only for the account and the banner for a directly paying user', async () => {
     await post({})
-    expect(tableCalls).toEqual(['User'])
+    expect(tableCalls).toEqual(['User', 'SimpleBanners'])
   })
 
   it('prefers the request country header over the client value', async () => {
