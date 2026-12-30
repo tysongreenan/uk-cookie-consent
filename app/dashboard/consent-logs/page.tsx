@@ -361,6 +361,11 @@ export default function ConsentLogsPage() {
                   Retry
                 </Button>
               </div>
+            ) : logs.length === 0 && download && (bannerId || dateFrom || dateTo || consentIdSearch || decision !== 'all') ? (
+              <div className="px-4 py-16 text-center">
+                <h3 className="text-lg font-medium">No records match these filters</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Try other days, or another banner.</p>
+              </div>
             ) : logs.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">

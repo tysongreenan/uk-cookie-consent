@@ -53,7 +53,7 @@ import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { UpgradePrompt } from '@/components/dashboard/upgrade-prompt'
 import { ChoiceTotals } from '@/components/usage/choice-totals'
 import { canAccessFeature } from '@/lib/plan-restrictions'
-import { newPricingOn } from '@/lib/plan-settings'
+import { PLAN_SETTINGS, formatUsd, newPricingOn } from '@/lib/plan-settings'
 import type { PlanTier } from '@/types'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import Link from 'next/link'
@@ -507,10 +507,10 @@ export default function AnalyticsPage() {
 
         {!analyticsEnabled && showTotals ? (
           <>
-            <ChoiceTotals expected={expectTotals} />
+            {expectTotals || session?.user?.currentTeamId ? <ChoiceTotals expected={expectTotals} /> : null}
             {expectTotals
               ? <UpgradePrompt feature="The full statistics page" description="Every day, by country, device and page, for each banner." variant="banner" />
-              : <UpgradePrompt feature="Analytics Dashboard" description="Upgrade to Pro to track impressions, acceptance rates, decision time, and traffic estimation with detailed analytics." variant="banner" />}
+              : <UpgradePrompt feature="The full statistics page" description={`Every day, by country, device and page, for each banner. Only want to know how many accept and decline? Starter has that, for ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year.`} variant="banner" />}
           </>
         ) : !analyticsEnabled ? (
           <UpgradePrompt
