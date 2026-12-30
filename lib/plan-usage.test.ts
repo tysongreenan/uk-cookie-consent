@@ -63,7 +63,7 @@ it('shows usage to the owner and admins only', async () => {
   const who = (id: string) => usageViewer(db(world()), id)
   expect(await who('owner')).toMatchObject({ access: 'owner', accountId: 'owner' })
   expect(await who('solo')).toMatchObject({ access: 'owner', accountId: 'solo' })
-  expect(await who('admin')).toEqual({ access: 'view', accountId: 'owner', ownerName: 'Olive' })
+  expect(await who('admin')).toEqual({ access: 'view', accountId: 'owner', ownerName: 'Olive', teamId: 'team' })
   expect(await who('editor')).toMatchObject({ access: 'none' })
   expect(await who('removed')).toMatchObject({ access: 'owner', accountId: 'removed' })
 })

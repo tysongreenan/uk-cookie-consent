@@ -272,17 +272,20 @@ export interface UsageViewer {
   access: 'owner' | 'view' | 'none'
   accountId: string
   ownerName: string | null
+  /** The workspace this was decided for. Null on their own account, or when they aren't in it any more. */
+  teamId: string | null
 }
 
 /** Whose usage this person sees: the owner of the workspace they are in, read fresh from the database. */
 export async function usageViewer(supabase: Db, userId: string): Promise<UsageViewer> {
-  const own: UsageViewer = { access: 'owner', accountId: userId, ownerName: null }
+  const own: UsageViewer = { access: 'owner', accountId: userId, ownerName: null, teamId: null }
   const { data: user, error } = await supabase.from('User').select('currentTeamId').eq('id', userId).single()
   if (error) throw new Error(error.message)
   if (!user?.currentTeamId) return own
   const { data: team, error: teamError } = await supabase.from('Team').select('owner_id').eq('id', user.currentTeamId).maybeSingle()
   if (teamError) throw new Error(teamError.message)
-  if (!team?.owner_id || team.owner_id === userId) return own
+  if (!team?.owner_id) return own
+  if (team.owner_id === userId) return { ...own, teamId: user.currentTeamId }
   const [{ data: member, error: memberError }, { data: owner }] = await Promise.all([
     supabase.from('TeamMember').select('role').eq('team_id', user.currentTeamId).eq('user_id', userId).maybeSingle(),
     supabase.from('User').select('name, email').eq('id', team.owner_id).maybeSingle(),
@@ -294,6 +297,7 @@ export async function usageViewer(supabase: Db, userId: string): Promise<UsageVi
     access: hasTeamPermission(member.role as TeamRole, 'admin') ? 'view' : 'none',
     accountId: team.owner_id,
     ownerName: owner?.name || owner?.email || null,
+    teamId: user.currentTeamId,
   }
 }
 

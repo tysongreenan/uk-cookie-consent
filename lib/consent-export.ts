@@ -34,18 +34,8 @@ export async function exportAccess(supabase: Db, userId: string): Promise<{ acce
   if (error || !account) throw new Error(error?.message || 'account not found')
   if (!canAccessFeature((account.planTier || 'free') as PlanTier, 'hasConsentExport')) return { access: 'plan' }
   if (viewer.access === 'none') return { access: 'role' }
-
-  const { data: user, error: userError } = await supabase.from('User').select('currentTeamId').eq('id', userId).single()
-  if (userError) throw new Error(userError.message)
-  const teamId: string | null = user?.currentTeamId || null
-  if (!teamId) return { access: 'yes', scope: { userId, teamId: null } }
-  const [{ data: team, error: teamError }, { data: member, error: memberError }] = await Promise.all([
-    supabase.from('Team').select('owner_id').eq('id', teamId).maybeSingle(),
-    supabase.from('TeamMember').select('role').eq('team_id', teamId).eq('user_id', userId).maybeSingle(),
-  ])
-  if (teamError || memberError) throw new Error((teamError || memberError)!.message)
-  // Removed from the workspace, but still pointing at it: only their own records.
-  return { access: 'yes', scope: { userId, teamId: team && (team.owner_id === userId || member) ? teamId : null } }
+  // The workspace the check above was about. Someone removed from it gets only their own records.
+  return { access: 'yes', scope: { userId, teamId: viewer.teamId } }
 }
 
 interface ConsentRecord {
