@@ -18,6 +18,8 @@ const RECOVERED = 'health.traffic_recovered'
 const QUERY_TIMEOUT_MS = 8000
 // An incident stays open at least this long, so a level hovering near the line can't email all day.
 const MIN_OPEN_MS = 24 * 60 * 60 * 1000
+// Past this, leave the remaining banners for next hour: being cut off mid-alert would lose it.
+const STOP_STARTING_MS = 40_000
 // How far back a flood's first day is looked for, on top of the history needed to know "normal".
 const LOOKBACK_DAYS = HISTORY_DAYS * 2
 
@@ -66,6 +68,7 @@ async function describe(supabase: SupabaseClient, banner: Banner, spike: Spike, 
     }),
   )
 
+  // The breakdown can't be asked for one past day, so yesterday's includes today.
   const when = spike.isToday ? `so far today (${spike.date}, up to ${now.toISOString().slice(11, 16)} UTC)` : `yesterday (${spike.date} UTC)`
   return {
     subject: `cookie-banner.ca: "${banner.name}" views look like a bot`,
@@ -73,10 +76,18 @@ async function describe(supabase: SupabaseClient, banner: Banner, spike: Spike, 
       `A banner is getting far more views than usual, without more people accepting or rejecting. That looks like a bot, though it can't be certain.`,
       `Banner: ${banner.name} (${banner.bannerId})\nSite: ${site}\nAccount: ${owner?.email || 'unknown'}`,
       `Views ${when}: ${count(spike.views)}. Normal for that long: about ${count(spike.normalViews)} (${(spike.views / spike.normalViews).toFixed(1)}x).\nAccepts and rejects: ${count(spike.choices)}. Normal: about ${count(spike.normalChoices)}.`,
-      breakdown.filter(Boolean).join('\n') || 'No country or device details recorded.',
+      breakdown.some(Boolean)
+        ? [`Where the views came from, ${spike.isToday ? 'today' : 'yesterday and today together'}:`, ...breakdown.filter(Boolean)].join('\n')
+        : 'No country or device details recorded.',
       `It began on ${spike.since} (UTC). You'll get one more email when the views come back down.`,
     ].join('\n\n'),
   }
+}
+
+/** Nobody got the email: take the incident row back so the next run tries again. */
+async function unclaim(supabase: SupabaseClient, token: string): Promise<void> {
+  const { error } = await supabase.from('audit_log').delete().eq('metadata->>token', token).abortSignal(deadline())
+  if (error) console.error('[TRAFFIC] could not take back an unsent incident row:', token, error.message)
 }
 
 export async function GET(request: NextRequest) {
@@ -86,6 +97,7 @@ export async function GET(request: NextRequest) {
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.SUPABASE_SERVICE_ROLE_KEY || '')
   const now = new Date()
+  const started = performance.now()
   const today = now.toISOString().slice(0, 10)
 
   // A banner can't be MIN_EXTRA_VIEWS over normal with fewer views than that, so this skips everyone small.
@@ -133,6 +145,11 @@ export async function GET(request: NextRequest) {
   let failed = 0
 
   for (const banner of banners) {
+    if (performance.now() - started > STOP_STARTING_MS) {
+      failed++
+      flagged.add(banner.bannerId)
+      continue
+    }
     try {
       const spike = findSpike(await loadDays(supabase, banner, today), now)
       if (!spike) continue
@@ -145,11 +162,12 @@ export async function GET(request: NextRequest) {
       const { error } = await supabase
         .from('audit_log')
         .insert({ user_id: null, action: ALERT, metadata: { token, banner_id: banner.bannerId, name: banner.name, since: spike.since } })
+        .abortSignal(deadline())
       if (error) throw new Error(error.message)
       if (await notifyAdmins(subject, text)) alerted++
       else {
         failed++
-        await supabase.from('audit_log').delete().eq('metadata->>token', token)
+        await unclaim(supabase, token)
       }
     } catch (e) {
       failed++
@@ -161,11 +179,16 @@ export async function GET(request: NextRequest) {
 
   for (const [bannerId, row] of Array.from(latest)) {
     if (row.action !== ALERT || flagged.has(bannerId) || now.getTime() - Date.parse(row.created_at) < MIN_OPEN_MS) continue
+    const token = crypto.randomUUID()
     const { error } = await supabase
       .from('audit_log')
-      .insert({ user_id: null, action: RECOVERED, metadata: { banner_id: bannerId } })
+      .insert({ user_id: null, action: RECOVERED, metadata: { token, banner_id: bannerId } })
+      .abortSignal(deadline())
     if (error) failed++
-    else await notifyAdmins('cookie-banner.ca: banner views are back to normal', `Banner "${row.metadata.name}" (${bannerId}) is no longer far above its normal number of views, as of ${now.toISOString()}.`)
+    else if (!(await notifyAdmins('cookie-banner.ca: banner views are back to normal', `Banner "${row.metadata.name}" (${bannerId}) is no longer far above its normal number of views, as of ${now.toISOString()}.`))) {
+      failed++
+      await unclaim(supabase, token)
+    }
   }
 
   return NextResponse.json({ ok: failed === 0, checked: banners.length, alerted }, { status: failed ? 500 : 200 })

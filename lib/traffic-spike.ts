@@ -8,6 +8,8 @@
 export const SPIKE_RATIO = 3
 /** ...and at least this many views above it, so small sites never trigger. */
 export const MIN_EXTRA_VIEWS = 50_000
+/** Real visitors choose: at least this share of the extra views must show up as extra choices. */
+export const MIN_EXTRA_CHOICE_SHARE = 0.01
 /** Normal is the median of the days with views in this many days before the one checked. */
 export const HISTORY_DAYS = 14
 /** A banner with fewer days of history than this has no normal level yet. */
@@ -57,8 +59,10 @@ function checkDay(days: Day[], date: string, fraction: number): Omit<Spike, 'isT
   const normalChoices = normal.choices * fraction
   const viewsRatio = day.views / normalViews
   if (viewsRatio < SPIKE_RATIO || day.views - normalViews < MIN_EXTRA_VIEWS) return null
-  // Choices rose at least half as much as views did: people are really there.
-  if (day.choices / Math.max(normalChoices, 1) >= viewsRatio / 2) return null
+  // Choices rose at least half as much as views did: people are really there. The second test
+  // stops a banner with hardly any choices being cleared by a handful of them.
+  const rose = day.choices / Math.max(normalChoices, 1) >= viewsRatio / 2
+  if (rose && day.choices - normalChoices >= (day.views - normalViews) * MIN_EXTRA_CHOICE_SHARE) return null
   return { date, views: day.views, choices: day.choices, normalViews, normalChoices, normalDayViews: normal.views }
 }
 

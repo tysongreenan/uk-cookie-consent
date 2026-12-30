@@ -54,6 +54,11 @@ describe('findSpike', () => {
     expect(findSpike([...normal(-20, -1), day(0, 250_000, 90_000)], NOON)).toBeNull()
   })
 
+  it('is not put off by a handful of choices on a banner that hardly gets any', () => {
+    const days = [...normal(-20, -1).map((d) => ({ ...d, choices: 10 })), day(0, 500_000, 60)]
+    expect(findSpike(days, NOON)).not.toBeNull()
+  })
+
   it('says nothing about a brand-new banner with no history', () => {
     expect(findSpike([day(0, 900_000, 100)], NOON)).toBeNull()
     expect(findSpike([...normal(-6, -1), day(0, 900_000, 100)], NOON)).toBeNull()

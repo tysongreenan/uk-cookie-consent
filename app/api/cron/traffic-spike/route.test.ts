@@ -28,8 +28,8 @@ vi.mock('@supabase/supabase-js', () => ({
         in: (c: string, v: unknown[]) => { filters.push((r) => v.includes(r[c])); return q },
         maybeSingle: async () => ({ data: result().data?.[0] ?? null, error: null }),
         then: (ok: (v: unknown) => unknown) => ok(result()),
-        insert: async (row: Row) => { tables[table].unshift({ ...row, created_at: new Date().toISOString() }); return { error: null } },
-        delete: () => ({ eq: async (_c: string, token: string) => { tables[table] = tables[table].filter((r) => r.metadata.token !== token); return { error: null } } }),
+        insert: (row: Row) => { tables[table].unshift({ ...row, created_at: new Date().toISOString() }); return { abortSignal: async () => ({ error: null }) } },
+        delete: () => ({ eq: (_c: string, token: string) => { tables[table] = tables[table].filter((r) => r.metadata.token !== token); return { abortSignal: async () => ({ error: null }) } } }),
       }
       return q
     },
@@ -112,6 +112,15 @@ describe('traffic spike cron', () => {
     emailWorks = true
     await run(`${TODAY}T13:00:00Z`)
     expect(sent).toHaveLength(1)
+  })
+
+  it('tries the all-clear again when its email did not go out', async () => {
+    await run()
+    emailWorks = false
+    expect((await run(`${date(2)}T12:00:00Z`)).status).toBe(500)
+    emailWorks = true
+    await run(`${date(2)}T13:00:00Z`)
+    expect(sent.map((e) => e.subject)).toEqual([expect.stringContaining('look like a bot'), expect.stringContaining('back to normal')])
   })
 
   it.each(['banner_stats', 'audit_log', 'SimpleBanners'])('sends nothing when %s cannot be read', async (table) => {
