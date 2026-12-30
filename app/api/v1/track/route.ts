@@ -21,10 +21,15 @@ const CORS_HEADERS = {
 const VALID_EVENT_TYPES = ['impression', 'accept', 'reject', 'dismiss', 'custom']
 const VALID_DEVICES = new Set(['mobile', 'tablet', 'desktop'])
 const MAX_WEIGHTED_EVENTS_PER_REQUEST = 3
-// The script never queues more than 5 banner events (2 calls each) or 10 menu events (1 call each).
-const MAX_DATABASE_CALLS_PER_REQUEST = 10
+// The script never queues more than 5 banner events (2 rows each) or 10 menu events (1 row each).
+const MAX_DATABASE_WRITES_PER_REQUEST = 10
 // Ten real events are about 4 KB.
 const MAX_BODY_BYTES = 16 * 1024
+
+// Database errors after which nothing was saved and one more try makes sense: the function is missing, or it
+// stopped on an error and was rolled back. Not in here: a lost connection or no answer (it may have been saved, and
+// a statistic must never count twice), and a database that is full, busy or shutting down (codes 08 and 5x).
+const NOTHING_SAVED = /^(PGRST202|(?!08|40003)[0-4][0-9A-Z]{4}|(P0|XX)[0-9A-Z]{3})$/
 
 // 30 requests per minute per IP (one page load = ~2 requests max)
 const trackRateLimit = new MemoryRateLimit({
@@ -37,6 +42,67 @@ function getSupabase() {
     process.env.NEXT_PUBLIC_SUPABASE_URL || '',
     process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   )
+}
+
+type BannerEvent = {
+  type: string
+  source: string
+  device: string
+  country: string
+  page_path: string
+  decision_time_ms: number | null
+  is_returning: boolean
+  gpc: boolean
+  weight: number
+}
+
+/** Saves the daily totals and the visitor rows in one call, or in two calls per event if that one can't run. */
+async function saveBannerEvents(
+  supabase: ReturnType<typeof getSupabase>,
+  userId: string,
+  bannerId: string,
+  date: string,
+  events: BannerEvent[]
+) {
+  if (events.length === 0) return
+
+  const { error } = await supabase.rpc('record_banner_events', {
+    p_user_id: userId,
+    p_banner_id: bannerId,
+    p_date: date,
+    p_events: events,
+  })
+  if (!error) return
+
+  const tryAgain = NOTHING_SAVED.test(error.code ?? '')
+  console.error('[TRACK] events RPC failed:', { userId, bannerId, tryAgain, code: error.code, error: error.message })
+  if (!tryAgain) return
+
+  await Promise.all(events.flatMap((event) => {
+    const shared = {
+      p_user_id: userId,
+      p_banner_id: bannerId,
+      p_date: date,
+      p_event_type: event.type,
+      p_decision_time_ms: event.decision_time_ms,
+      p_gpc: event.gpc,
+      p_weight: event.weight,
+    }
+    const calls = {
+      stat: supabase.rpc('record_banner_stat', { ...shared, p_is_returning: event.is_returning }),
+      visitor: supabase.rpc('record_banner_visitor', {
+        ...shared,
+        p_source: event.source,
+        p_device: event.device,
+        p_country: event.country,
+        p_page_path: event.page_path,
+      }),
+    }
+    return Object.entries(calls).map(async ([type, call]) => {
+      const { error } = await call
+      if (error) console.error(`[TRACK] ${type} RPC failed:`, { userId, bannerId, event: event.type, error: error.message })
+    })
+  }))
 }
 
 export async function POST(request: NextRequest) {
@@ -125,8 +191,9 @@ export async function POST(request: NextRequest) {
     // into a cached script, so it is only a fallback.
     const headerCountry = request.headers.get('x-vercel-ip-country')
 
-    // Build all RPC calls first, then fire in parallel
-    const rpcCalls: PromiseLike<{ event: string; type: 'stat' | 'visitor' | 'a11y'; error: any }>[] = []
+    const a11yEvents: string[] = []
+    const bannerEvents: BannerEvent[] = []
+    let writes = 0
 
     // A sampled page view sends at most an impression and a decision. Capping
     // weighted events per request limits how far a forged request can inflate
@@ -140,17 +207,11 @@ export async function POST(request: NextRequest) {
 
     for (const event of events) {
       if (!VALID_EVENT_TYPES.includes(event.type) && !isA11yTrackEvent(event.type)) continue
-      if (rpcCalls.length + (isA11yTrackEvent(event.type) ? 1 : 2) > MAX_DATABASE_CALLS_PER_REQUEST) break
+      writes += isA11yTrackEvent(event.type) ? 1 : 2
+      if (writes > MAX_DATABASE_WRITES_PER_REQUEST) break
 
       if (isA11yTrackEvent(event.type)) {
-        rpcCalls.push(
-          supabase.rpc('increment_a11y_stat', {
-            p_user_id: userId,
-            p_date: today,
-            p_event_type: event.type,
-            p_banner_id: bannerId,
-          }).then(r => ({ event: event.type, type: 'a11y' as const, error: r.error }))
-        )
+        a11yEvents.push(event.type)
         continue
       }
 
@@ -180,43 +241,31 @@ export async function POST(request: NextRequest) {
       if (weight > 1 && ++weightedEvents > MAX_WEIGHTED_EVENTS_PER_REQUEST) weight = 1
       const safePagePath = weight > 1 ? sectionPath(pagePath) : pagePath
 
-      rpcCalls.push(
-        supabase.rpc('record_banner_stat', {
-          p_user_id: userId,
-          p_date: today,
-          p_event_type: eventType,
-          p_decision_time_ms: decisionTime,
-          p_is_returning: Boolean(event.isReturning),
-          p_banner_id: bannerId,
-          p_gpc: safeGpc,
-          p_weight: weight
-        }).then(r => ({ event: eventType, type: 'stat' as const, error: r.error }))
-      )
-
-      rpcCalls.push(
-        supabase.rpc('record_banner_visitor', {
-          p_user_id: userId,
-          p_banner_id: bannerId,
-          p_date: today,
-          p_event_type: eventType,
-          p_source: safeSource,
-          p_device: safeDevice,
-          p_country: safeCountry,
-          p_page_path: safePagePath,
-          p_decision_time_ms: decisionTime,
-          p_gpc: safeGpc,
-          p_weight: weight
-        }).then(r => ({ event: eventType, type: 'visitor' as const, error: r.error }))
-      )
+      bannerEvents.push({
+        type: eventType,
+        source: safeSource,
+        device: safeDevice,
+        country: safeCountry,
+        page_path: safePagePath,
+        decision_time_ms: decisionTime,
+        is_returning: Boolean(event.isReturning),
+        gpc: safeGpc,
+        weight,
+      })
     }
 
-    // Fire all RPCs in parallel
-    const results = await Promise.all(rpcCalls)
-    for (const r of results) {
-      if (r.error) {
-        console.error(`[TRACK] ${r.type} RPC failed:`, { userId, bannerId, event: r.event, error: r.error.message })
-      }
-    }
+    await Promise.all([
+      saveBannerEvents(supabase, userId, bannerId, today, bannerEvents),
+      ...a11yEvents.map(async (type) => {
+        const { error } = await supabase.rpc('increment_a11y_stat', {
+          p_user_id: userId,
+          p_date: today,
+          p_event_type: type,
+          p_banner_id: bannerId,
+        })
+        if (error) console.error('[TRACK] a11y RPC failed:', { userId, bannerId, event: type, error: error.message })
+      }),
+    ])
 
     return NextResponse.json(
       { success: true },

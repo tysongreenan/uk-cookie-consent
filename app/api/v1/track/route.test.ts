@@ -11,6 +11,7 @@ let rpcs: { fn: string; args: any }[] = []
 let tableCalls: string[] = []
 let statRows: { impressions: number }[] = []
 let freeCount: { views: number } | null = null
+let rpcErrors: Record<string, { code?: string; message: string }> = {}
 
 const cache = vi.hoisted(() => new Map<string, any>())
 const ttls = vi.hoisted(() => [] as unknown[])
@@ -39,7 +40,7 @@ vi.mock('@supabase/supabase-js', () => ({
     },
     rpc: (fn: string, args: any) => {
       rpcs.push({ fn, args })
-      return Promise.resolve({ error: null })
+      return Promise.resolve({ error: rpcErrors[fn] ?? null })
     },
   }),
 }))
@@ -54,7 +55,8 @@ const post = async (event: Record<string, unknown>, headers: Record<string, stri
   }))
   return res.json()
 }
-const visitorCountry = () => rpcs.find((r) => r.fn === 'record_banner_visitor')?.args.p_country
+/** The banner events of every request, in the order they were sent to the database. */
+const savedEvents = () => rpcs.filter((r) => r.fn === 'record_banner_events').flatMap((r) => r.args.p_events)
 
 describe('/api/v1/track', () => {
   beforeEach(() => {
@@ -66,13 +68,15 @@ describe('/api/v1/track', () => {
     tableCalls = []
     statRows = []
     freeCount = null
+    rpcErrors = {}
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   it('stores events for a free team member on the owner\'s paid plan', async () => {
     users = { [U]: { planTier: 'free', currentTeamId: 't1' }, [OWNER]: { planTier: 'pro' } }
     teams = { t1: { owner_id: OWNER } }
     expect(await post({})).toEqual({ success: true })
-    expect(rpcs.some((r) => r.fn === 'record_banner_stat')).toBe(true)
+    expect(savedEvents()).toHaveLength(1)
   })
 
   it('still rejects a free user with no paid team, and stores nothing', async () => {
@@ -141,11 +145,11 @@ describe('/api/v1/track', () => {
       expect(await send(body)).toBe(400)
     }
     expect(await send({ userId: U, bannerId: PB, events: [null, 'x', { type: ['accept'] }, { type: 'made_up' }, { type: 'accept', pagePath: '=1+1' }] })).toBe(200)
-    expect(rpcs.map((r) => r.fn)).toEqual(['record_banner_stat', 'record_banner_visitor'])
-    expect(rpcs[1].args.p_page_path).toBe('/')
+    expect(rpcs).toHaveLength(1)
+    expect(savedEvents()).toMatchObject([{ type: 'accept', page_path: '/' }])
   })
 
-  it('makes at most 10 database writes, of which at most 3 events are weighted', async () => {
+  it('saves at most 5 banner events, of which at most 3 events are weighted', async () => {
     statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D }]
     const { POST } = await import('./route')
     const { NextRequest } = await import('next/server')
@@ -153,9 +157,8 @@ describe('/api/v1/track', () => {
       method: 'POST',
       body: JSON.stringify({ userId: U, bannerId: PB, events: Array.from({ length: 10 }, () => ({ type: 'impression', weight: 20 })) }),
     }))
-    const weights = rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)
-    expect(weights).toEqual([20, 20, 20, 1, 1])
-    expect(rpcs).toHaveLength(10)
+    expect(savedEvents().map((e) => e.weight)).toEqual([20, 20, 20, 1, 1])
+    expect(rpcs).toHaveLength(1)
   })
 
   it('does not count a view for a paid user', async () => {
@@ -166,19 +169,13 @@ describe('/api/v1/track', () => {
   it('counts a sampled event 20 times and stores the page by section, for a busy banner', async () => {
     statRows = [{ impressions: 100_000 }, { impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D - 100_000 }]
     await post({ weight: 20, pagePath: '/products/shoes/123' }, {}, PB)
-    const stat = rpcs.find((r) => r.fn === 'record_banner_stat')!.args
-    const visitor = rpcs.find((r) => r.fn === 'record_banner_visitor')!.args
-    expect(stat.p_weight).toBe(20)
-    expect(visitor).toMatchObject({ p_weight: 20, p_page_path: '/products/*' })
+    expect(savedEvents()).toMatchObject([{ weight: 20, page_path: '/products/*' }])
   })
 
   it('counts weight 20 as 1 with the exact page on a quiet banner', async () => {
     statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D - 1 }]
     await post({ weight: 20, pagePath: '/products/shoes/123' }, {}, PB)
-    const stats = rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)
-    const pages = rpcs.filter((r) => r.fn === 'record_banner_visitor').map((r) => r.args.p_page_path)
-    expect(stats).toEqual([1])
-    expect(pages).toEqual(['/products/shoes/123'])
+    expect(savedEvents()).toMatchObject([{ weight: 1, page_path: '/products/shoes/123' }])
   })
 
   it('makes no banner_stats query when no event claims weight 20', async () => {
@@ -193,13 +190,12 @@ describe('/api/v1/track', () => {
     expect(tableCalls.sort()).toEqual(['SimpleBanners', 'User', 'banner_stats'])
     expect(ttls).toContain(300)
     expect(new Set(ttls).size).toBe(1)
-    expect(rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)).toEqual([20, 20, 20, 20, 20])
+    expect(savedEvents().map((e) => e.weight)).toEqual([20, 20, 20, 20, 20])
   })
 
   it('counts an ordinary event once, keeps the exact page, and ignores a made-up weight', async () => {
     await post({ weight: 5000, pagePath: '/products/shoes/123' })
-    expect(rpcs.find((r) => r.fn === 'record_banner_stat')!.args.p_weight).toBe(1)
-    expect(rpcs.find((r) => r.fn === 'record_banner_visitor')!.args).toMatchObject({ p_weight: 1, p_page_path: '/products/shoes/123' })
+    expect(savedEvents()).toMatchObject([{ weight: 1, page_path: '/products/shoes/123' }])
   })
 
   it('asks only for the account and the banner for a directly paying user', async () => {
@@ -209,14 +205,56 @@ describe('/api/v1/track', () => {
 
   it('prefers the request country header over the client value', async () => {
     await post({ country: 'GB' }, { 'x-vercel-ip-country': 'CA' })
-    expect(visitorCountry()).toBe('CA')
+    expect(savedEvents()[0].country).toBe('CA')
   })
 
   it('falls back to the client country, then unknown', async () => {
     await post({ country: 'GB' }, { 'x-vercel-ip-country': 'bad' })
-    expect(visitorCountry()).toBe('GB')
+    expect(savedEvents()[0].country).toBe('GB')
     rpcs = []
     await post({})
-    expect(visitorCountry()).toBe('unknown')
+    expect(savedEvents()[0].country).toBe('unknown')
+  })
+
+  const day = () => new Date().toISOString().slice(0, 10)
+  const choice = { type: 'custom', decisionTime: 1234.4, gpc: true, isReturning: true, source: 'Google', device: 'mobile', country: 'CA', pagePath: '/a' }
+
+  it('sends everything about an event in one call', async () => {
+    await post(choice)
+    expect(rpcs).toEqual([{ fn: 'record_banner_events', args: { p_user_id: U, p_banner_id: PB, p_date: day(), p_events: [
+      { type: 'accept', source: 'google', device: 'mobile', country: 'CA', page_path: '/a', decision_time_ms: 1234, is_returning: true, gpc: true, weight: 1 },
+    ] } }])
+  })
+
+  it('counts menu events and banner events against one limit, and only calls for what there is', async () => {
+    const { POST } = await import('./route')
+    const { NextRequest } = await import('next/server')
+    const send = (events: string[]) => POST(new NextRequest('https://x/api/v1/track', {
+      method: 'POST', body: JSON.stringify({ userId: U, bannerId: PB, events: events.map((type) => ({ type })) }),
+    }))
+    await send(['a11y_toggle', 'impression', 'accept', 'impression', 'accept', 'impression'])
+    expect(savedEvents()).toHaveLength(4)
+    expect(rpcs.map((r) => r.fn).sort()).toEqual(['increment_a11y_stat', 'record_banner_events'])
+    rpcs = []
+    await send(['a11y_toggle'])
+    expect(rpcs.map((r) => r.fn)).toEqual(['increment_a11y_stat'])
+  })
+
+  // PGRST202: no such function. The rest are errors the database rolled back.
+  it.each(['PGRST202', '42883', '42501', '40P01', '23503', 'P0001', 'XX000'])('uses the two older calls after %s, where nothing was saved', async (code) => {
+    rpcErrors.record_banner_events = { code, message: 'x' }
+    expect(await post(choice)).toEqual({ success: true })
+    const shared = { p_user_id: U, p_banner_id: PB, p_date: day(), p_event_type: 'accept', p_decision_time_ms: 1234, p_gpc: true, p_weight: 1 }
+    expect(rpcs.slice(1)).toEqual([
+      { fn: 'record_banner_stat', args: { ...shared, p_is_returning: true } },
+      { fn: 'record_banner_visitor', args: { ...shared, p_source: 'google', p_device: 'mobile', p_country: 'CA', p_page_path: '/a' } },
+    ])
+  })
+
+  // No answer, a lost connection, a gateway page: it may have been saved. 5x: the database is full, busy or stopping.
+  it.each([undefined, '', 'ECONNRESET', 'EPIPE', 'PGRST000', 'PGRST001', 'PGRST003', '08006', '40003', '53300', '55P03', '57014', '57P01'])('never saves twice after %s', async (code) => {
+    rpcErrors.record_banner_events = { code, message: 'x' }
+    expect(await post(choice)).toEqual({ success: true })
+    expect(rpcs.map((r) => r.fn)).toEqual(['record_banner_events'])
   })
 })
