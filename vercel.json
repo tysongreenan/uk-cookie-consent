@@ -24,6 +24,9 @@
     "app/api/cron/banner-health/route.ts": {
       "maxDuration": 60
     },
+    "app/api/cron/traffic-spike/route.ts": {
+      "maxDuration": 60
+    },
     "app/api/**/*.ts": {
       "maxDuration": 30
     }
@@ -48,6 +51,10 @@
     {
       "path": "/api/cron/banner-health",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/traffic-spike",
+      "schedule": "23 * * * *"
     }
   ]
 }
