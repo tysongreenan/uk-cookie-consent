@@ -4,10 +4,10 @@
  *   node scripts/pricing-demo.mjs        then open http://localhost:4048
  *
  * Nothing real is behind it: the database is a list in this file's memory, there is
- * no email key, and paying goes to a pretend page (pricing-demo-stripe.mjs). It refuses to start next to an env
+ * no email key (the monthly report is caught and shown here), and paying goes to a pretend page (pricing-demo-stripe.mjs). It refuses to start next to an env
  * file, so it can't pick up live settings by accident.
  */
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -104,13 +104,37 @@ const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
 <h1>Pricing demo</h1><p>Everything here is made up. Paying is pretend: no card, no money. Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
-<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
+<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a>${tables.User.find((u) => u.id === a.id).planTier.startsWith('business') ? ` · <a href="/report/${a.id}">monthly report email</a>` : ''}</li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
+
+/** Runs the real job for one account, as on the 1st of this month, and shows the email it would have sent. */
+const caught = []
+const showReport = async (id, response) => {
+  const at = `${new Date().toISOString().slice(0, 7)}-01T14:00:00Z`
+  tables.plan_notices = (tables.plan_notices || []).filter((n) => n.account_id !== id)
+  caught.length = 0
+  const failed = await new Promise((done) => execFile('npx', ['vite-node', '--config', 'vitest.config.ts', 'scripts/pricing-demo-report.ts', id, at], {
+    env: { ...process.env, ...appEnv, RESEND_API_KEY: 're_demo', RESEND_BASE_URL: `http://localhost:${DB}` },
+  }, (error, out, err) => done(error ? String(err || error) : '')))
+  const text = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const [mail] = caught
+  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+  response.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Monthly report</title><body style="margin:0;font:15px/1.5 system-ui">
+<p style="margin:0;padding:12px 16px;background:#f3f4f6">${failed ? `Failed: <pre>${text(failed)}</pre>` : mail ? `<b>${text(mail.subject)}</b><br>To ${text(mail.to)}, as on the 1st of this month. Only here, the total for the year also has the days since.` : 'No email: this account is not on Business, turned the report off, or has nothing to report.'}</p>
+${mail ? mail.html.replaceAll('https://www.cookie-banner.ca', `http://localhost:${APP}`) : ''}</body></html>`)
+}
 
 const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables })
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
+  // Where the email package sends to, in the report script only.
+  if (url.pathname === '/emails' && request.method === 'POST') {
+    caught.push(JSON.parse(await readBody(request)))
+    response.writeHead(200, { 'Content-Type': 'application/json' })
+    return response.end('{"id":"demo"}')
+  }
+  if (url.pathname.startsWith('/report/')) return showReport(url.pathname.slice(8), response)
   if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url, await readBody(request))
   if (/^\/(v1|pay|bill|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
   if (url.pathname.startsWith('/as/')) {
@@ -131,16 +155,17 @@ createServer(async (request, response) => {
   response.end(picker())
 }).listen(DB, 'localhost')
 
+const appEnv = {
+  PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
+  NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - SWITCHED_ON_DAYS_AGO * 86400_000).toISOString().slice(0, 10),
+  NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
+  NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
+  STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+  STRIPE_PRICE_ANNUAL: 'price_pro_annual', STRIPE_COUPON_LOYALTY: 'loyalty',
+}
 const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], {
   stdio: 'inherit',
-  env: {
-    PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
-    NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - SWITCHED_ON_DAYS_AGO * 86400_000).toISOString().slice(0, 10),
-    NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
-    NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
-    STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
-    STRIPE_PRICE_ANNUAL: 'price_pro_annual', STRIPE_COUPON_LOYALTY: 'loyalty',
-  },
+  env: appEnv,
 })
 console.log(`\n  Pricing demo: http://localhost:${DB}  (site on ${APP})\n`)
 const stop = () => { app.kill(); process.exit() }

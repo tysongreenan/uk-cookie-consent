@@ -41,12 +41,6 @@ const failing = (db: any) => ({ ...db, from: (table: string) => {
 const run = () => runUsageJob(failing(fakeSupabase(tables, {
   accounts_with_views: ({ p_month }) => (p_month >= '2027-03-01' ? tables.list : tables.lastMonth || []),
   ...planFunctions(() => tables, () => now),
-  claim_plan_notice: (a) => {
-    const key = `${a.p_account_id} ${a.p_kind} ${a.p_period}`
-    if (tables.plan_notices.some((n) => `${n.account_id} ${n.kind} ${n.period}` === key)) return false
-    tables.plan_notices.push({ account_id: a.p_account_id, kind: a.p_kind, period: a.p_period, sent_at: null })
-    return true
-  },
 })) as any, now)
 const month = () => tables.view_periods[0]
 

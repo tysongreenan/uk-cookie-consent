@@ -20,7 +20,8 @@ import {
 import { User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
 import { BillingPlan } from '@/components/usage/billing-plan'
-import { newPricingOn } from '@/lib/plan-settings'
+import { MonthlyReportSetting } from '@/components/usage/monthly-report-setting'
+import { isBusiness, newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -392,6 +393,8 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {newPricingOn() && isBusiness(planTier) ? <MonthlyReportSetting /> : null}
 
           {/* Secret keys */}
           <Card id="developer" className="scroll-mt-24 shadow-sm">

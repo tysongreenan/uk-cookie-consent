@@ -32,7 +32,7 @@ describe('plan cards', () => {
     expect([starter.maxBanners, starter.hasBrandingRemoval, starter.supportLevel]).toEqual([1, true, 'email'])
     expect(pro.maxBanners).toBe('unlimited')
     expect([free.hasChoiceTotals, starter.hasChoiceTotals]).toEqual([false, true])
-    expect([pro, PLAN_FEATURES.business, PLAN_FEATURES.business_max].map((plan) => plan.hasConsentExport)).toEqual([false, true, true])
+    expect([pro, PLAN_FEATURES.business, PLAN_FEATURES.business_max].map((plan) => plan.hasConsentExport && plan.hasMonthlyReport)).toEqual([false, true, true])
     for (const key of ['hasGeoTargeting', 'hasConsentLogs', 'hasInternalAnalytics', 'hasPrivacyPolicyGenerator'] as const) {
       expect([key, starter[key], pro[key]]).toEqual([key, false, true])
     }
@@ -47,9 +47,9 @@ describe('plan cards', () => {
 
   it('Business says what it adds, and support only on the size that has it', () => {
     expect(PLAN_SETTINGS.business.topupViews).toBeGreaterThan(PLAN_SETTINGS.pro_annual.topupViews)
-    expect(words(pointsFor('business'))).toEqual(['Download consent records', 'Cheaper extra views'])
-    expect(words(pointsFor('business_max'))).toEqual(['Download consent records', 'Cheaper extra views', 'Support from a person'])
-    expect(words(pointsFor('business', true))).toEqual(['Download consent records'])
-    expect(words(pointsFor('business_max', true))).toEqual(['Download consent records', 'Support from a person'])
+    expect(words(pointsFor('business'))).toEqual(['Download consent records', 'Monthly report', 'Cheaper extra views'])
+    expect(words(pointsFor('business_max'))).toEqual(['Download consent records', 'Monthly report', 'Cheaper extra views', 'Support from a person'])
+    expect(words(pointsFor('business', true))).toEqual(['Download consent records', 'Monthly report'])
+    expect(words(pointsFor('business_max', true))).toEqual(['Download consent records', 'Monthly report', 'Support from a person'])
   })
 })

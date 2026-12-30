@@ -2,7 +2,8 @@
  * The hourly look at everyone's views (app/api/cron/plan-usage): writes down what a
  * month or a billing year used, sends the emails, and sets the day a free banner stops.
  * Free is looked at every hour, because it can stop. Paid plans have a whole year's views
- * and don't stop, so once a day is enough, and it keeps the database quiet.
+ * and don't stop, so once a day is enough, and it keeps the database quiet. At the start
+ * of a month it also sends Business its report (lib/monthly-report.ts), after everything else.
  *
  * It errs on the side of keeping banners on. A stop day is written only after the email
  * about it was sent, so a job that fails, or an email that doesn't leave, stops nothing.
@@ -14,7 +15,9 @@ import { notifyAdmins } from '@/lib/admin-email'
 import { sendEmail } from '@/lib/email'
 import { viewMonth } from '@/lib/free-views'
 import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, yearUsedUpEmail, type PlanEmail } from '@/lib/plan-emails'
-import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, formatViews, isBusiness, isMeteredPlan, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { reportsDue, sendMonthReport } from '@/lib/monthly-report'
+import { once, sentAt } from '@/lib/plan-notices'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, formatViews, isBusiness, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { allRows, loadUsage, refreshBanners, settleAccount, type SettledPeriod, type UsageSummary } from '@/lib/plan-usage'
 import { ENDING, isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
 
@@ -103,6 +106,14 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
       jobs.push(async () => { result.sent += await checkAccount(supabase, row, now) })
     }
   }
+
+  // Last, so a report never holds up a notice, and trouble finding out who gets one stops nothing else.
+  const reports = await reportsDue(supabase, now).catch((error) => {
+    result.failed++
+    console.error('[PLAN USAGE] monthly reports:', error instanceof Error ? error.message : error)
+    return []
+  })
+  for (const account of reports) jobs.push(async () => { result.sent += await sendMonthReport(supabase, account, now) })
 
   const work = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
@@ -218,32 +229,3 @@ async function tellLimitStarts(supabase: Db, row: AccountRow, from: string, now:
 
 const mail = async (row: AccountRow, { subject, text, html }: PlanEmail): Promise<boolean> =>
   row.email ? sendEmail({ to: row.email, subject, text, html }) : false
-
-/**
- * Sends one notice at most once. Claimed first, so two runs can't both send it; given
- * back when it didn't leave, so next hour tries again. Returns how many were sent.
- * Marked right after it left: what follows from it can fail without sending it again.
- */
-async function once(supabase: Db, account_id: string, kind: string, period: string, send: () => Promise<boolean>, after?: () => Promise<void>): Promise<number> {
-  const { data: mine, error } = await supabase.rpc('claim_plan_notice', { p_account_id: account_id, p_kind: kind, p_period: period })
-  if (error) throw new Error(error.message)
-  if (!mine) return 0
-  const notice = () => ({ account_id, kind, period })
-  if (await send()) {
-    const mark = () => supabase.from('plan_notices').update({ sent_at: new Date().toISOString() }).match(notice())
-    const { error: markError } = (await mark()).error ? await mark() : { error: null }
-    if (markError) throw new Error(markError.message)
-    await after?.()
-    return 1
-  }
-  const { error: giveBackError } = await supabase.from('plan_notices').delete().match(notice()).is('sent_at', null)
-  if (giveBackError) throw new Error(giveBackError.message)
-  throw new Error(`"${kind}" email for account ${account_id} was not sent`)
-}
-
-/** When a notice left, or null. Lets the next hour finish what should have followed from it. */
-async function sentAt(supabase: Db, account_id: string, kind: string, period: string): Promise<Date | null> {
-  const { data, error } = await supabase.from('plan_notices').select('sent_at').match({ account_id, kind, period }).maybeSingle()
-  if (error) throw new Error(error.message)
-  return parseTime(data?.sent_at)
-}

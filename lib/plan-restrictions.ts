@@ -19,6 +19,7 @@ const PRO_FEATURES_BASE: Omit<PlanFeatures, 'tier' | 'includesNewFeatures' | 'su
   hasConsentLogs: true,
   hasChoiceTotals: true,
   hasConsentExport: false,
+  hasMonthlyReport: false,
   hasPrivacyPolicyGenerator: true,
   hasPrivacyPolicyVersioning: false,
   hasTcfSupport: true,
@@ -47,6 +48,7 @@ const FREE_FEATURES: PlanFeatures = {
   hasConsentLogs: false,
   hasChoiceTotals: false,
   hasConsentExport: false,
+  hasMonthlyReport: false,
   hasPrivacyPolicyGenerator: false,
   hasPrivacyPolicyVersioning: false,
   hasTcfSupport: false,
@@ -89,11 +91,12 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
     includesNewFeatures: true,
     supportLevel: 'priority_plus'
   },
-  // Pro for busier sites, plus the consent records as a file. Two sizes; only the larger has support from a person.
+  // Pro for busier sites, plus the consent records as a file and a monthly report. Two sizes; only the larger has support from a person.
   business: {
     tier: 'business',
     ...PRO_FEATURES_BASE,
     hasConsentExport: true,
+    hasMonthlyReport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'priority_plus'
@@ -102,6 +105,7 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
     tier: 'business_max',
     ...PRO_FEATURES_BASE,
     hasConsentExport: true,
+    hasMonthlyReport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'dedicated'
@@ -172,6 +176,8 @@ export function canAccessFeature(userTier: PlanTier, feature: keyof PlanFeatures
       return features.hasChoiceTotals
     case 'hasConsentExport':
       return features.hasConsentExport
+    case 'hasMonthlyReport':
+      return features.hasMonthlyReport
     case 'hasPrivacyPolicyGenerator':
       return features.hasPrivacyPolicyGenerator
     case 'hasPrivacyPolicyVersioning':

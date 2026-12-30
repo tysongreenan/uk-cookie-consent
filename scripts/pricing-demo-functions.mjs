@@ -86,5 +86,13 @@ export function planFunctions(getTables, now = () => new Date()) {
       if (m) waive(m)
       return true
     },
+    claim_plan_notice(a) {
+      const notices = (getTables().plan_notices ??= [])
+      const old = notices.find((n) => n.account_id === a.p_account_id && n.kind === a.p_kind && n.period === a.p_period)
+      if (!old) notices.push({ account_id: a.p_account_id, kind: a.p_kind, period: a.p_period, claimed_at: stamp(), sent_at: null })
+      else if (old.sent_at || now() - Date.parse(old.claimed_at) <= 3_600_000) return false
+      else old.claimed_at = stamp()
+      return true
+    },
   }
 }

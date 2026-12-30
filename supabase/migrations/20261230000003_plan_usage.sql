@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS view_accounts (
   year_anchor date,
   -- The day a paid plan ended and the account went to Free. That month counts from here.
   free_from date,
+  -- When they turned the monthly report off. NULL means on. Stays when the plan changes.
+  monthly_report_off_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

@@ -105,6 +105,10 @@ add(19, 'Lifetime customer who added yearly Pro', 'pro_annual', { used: 310_000,
 add(20, 'Pro, cancelled, runs until the end of its year', 'pro_annual', { used: 6100, subscriptionStatus: 'ending', subscriptionEndsAt: at(325) })
 add(21, 'Free, a cancelled Pro plan ended this month', 'free', { used: 3900, subscriptionStatus: 'canceled', freeFrom: day(Math.min(6, dayOfMonth - 1)) })
 add(22, 'Lifetime customer who moved up to Business', 'business', { used: 1_310_000, stripePaymentIntentId: 'pi_demo22' })
+// For the monthly report: seven banners, a banner that stopped being shown, and a first month.
+add(34, 'Business, seven banners, a year in', 'business', { daily: 21_000, joinedAgo: 300, busy: [0, 75, 1.15], banners: [['Main store', 0.45], ['Outlet', 0.2], ['A very long banner name that somebody typed for the holiday campaign landing page 2026', 0.12], ['Blog', 0.1], ['Help center', 0.08], ['Careers', 0.03], ['Press', 0.02]] })
+add(35, 'Business, banner not shown last month', 'business_max', { daily: 9000, joinedAgo: 200, busy: [0, dayOfMonth + 31, 0] })
+add(36, 'Business, first month, nothing to compare yet', 'business', { daily: 14_000, joinedAgo: dayOfMonth + 17 })
 const boss = add(16, 'Workspace owner on Pro', 'pro_annual', { used: 141_000, name: 'Alex Demo' })
 const admin = add(17, 'Workspace admin (not the owner)', 'free', { banners: [] })
 const editor = add(18, 'Workspace editor (not the owner)', 'free', { banners: [] })

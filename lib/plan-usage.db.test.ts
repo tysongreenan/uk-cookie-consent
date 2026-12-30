@@ -364,6 +364,14 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
 
   it('lets one sender claim an email, and a dead claim be retried', async () => {
     const claim = async () => (await sql(`SELECT claim_plan_notice('ann', 'used_100', '${MONTH}') AS mine`))[0].mine
+    // The demo's stand-in has to answer the same: first claim, too soon, an hour later, and after it was sent.
+    const pretend = { plan_notices: [] as any[] }
+    const claimPretend = () => planFunctions(() => pretend).claim_plan_notice({ p_account_id: 'ann', p_kind: 'used_100', p_period: MONTH })
+    expect([claimPretend(), claimPretend()]).toEqual([true, false])
+    pretend.plan_notices[0].claimed_at = new Date(Date.now() - 7_200_000).toISOString()
+    expect(claimPretend()).toBe(true)
+    Object.assign(pretend.plan_notices[0], { claimed_at: new Date(Date.now() - 7_200_000).toISOString(), sent_at: new Date().toISOString() })
+    expect(claimPretend()).toBe(false)
     expect((await Promise.all(Array.from({ length: 8 }, claim))).filter(Boolean)).toHaveLength(1)
     await sql(`UPDATE plan_notices SET claimed_at = now() - interval '2 hours' RETURNING 1`)
     expect(await claim()).toBe(true)
@@ -383,6 +391,13 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     await sql(`INSERT INTO "User" (id, "planTier") VALUES ('still', 'starter') ON CONFLICT DO NOTHING`)
     await sql(`INSERT INTO view_accounts (account_id, year_anchor) VALUES ('still', '2027-01-01'), ('quiet', '2027-01-01'), ('boss', '2027-01-01')`)
     expect((await sql(`SELECT account_id, views FROM accounts_with_views('${MONTH}') ORDER BY account_id`)).map((r) => [r.account_id, r.views])).toEqual([['ann', 7], ['boss', 15], ['still', 0]])
+  })
+
+  it('remembers who turned the monthly report off, whatever their plan does', async () => {
+    await sql(`INSERT INTO view_accounts (account_id, monthly_report_off_at) VALUES ('ann', now()) ON CONFLICT (account_id) DO UPDATE SET monthly_report_off_at = now()`)
+    await sql(`SELECT start_view_free('ann', '2027-03-05')::text`)
+    await sql(`SELECT start_view_year('ann', '2027-04-05', '2028-04-05', 12000000)::text`)
+    expect((await sql(`SELECT monthly_report_off_at IS NOT NULL AS off FROM view_accounts WHERE account_id = 'ann'`))[0].off).toBe(true)
   })
 
   it('is closed to everyone but the service role', async () => {

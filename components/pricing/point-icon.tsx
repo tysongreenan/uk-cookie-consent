@@ -1,5 +1,5 @@
 import {
-  Accessibility, BadgeCheck, Banknote, BarChart3, FileDown, Infinity as Unlimited, Languages, LifeBuoy, Mail, MapPin, PanelBottom, PieChart, ScrollText, ShieldCheck, Tag,
+  Accessibility, BadgeCheck, Banknote, BarChart3, CalendarDays, FileDown, Infinity as Unlimited, Languages, LifeBuoy, Mail, MapPin, PanelBottom, PieChart, ScrollText, ShieldCheck, Tag,
   type LucideIcon,
 } from 'lucide-react'
 import type { PointIconName } from '@/lib/plan-copy'
@@ -8,7 +8,7 @@ const ICONS: Record<PointIconName, LucideIcon> = {
   banner: PanelBottom, languages: Languages, google: Tag, accessibility: Accessibility,
   totals: PieChart, noLink: BadgeCheck, staysOn: ShieldCheck, email: Mail,
   unlimited: Unlimited, location: MapPin, records: ScrollText, statistics: BarChart3,
-  download: FileDown, cheaper: Banknote, person: LifeBuoy,
+  download: FileDown, report: CalendarDays, cheaper: Banknote, person: LifeBuoy,
 }
 
 /** The small picture in front of a feature. The words say it all, so screen readers skip it. */

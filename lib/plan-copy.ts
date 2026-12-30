@@ -23,13 +23,14 @@ export const PLAN_FOR: Record<CardPlan, string> = {
 
 export type PointIconName =
   | 'banner' | 'languages' | 'google' | 'accessibility' | 'totals' | 'noLink' | 'staysOn' | 'email'
-  | 'unlimited' | 'location' | 'records' | 'statistics' | 'download' | 'cheaper' | 'person'
+  | 'unlimited' | 'location' | 'records' | 'statistics' | 'download' | 'report' | 'cheaper' | 'person'
 export interface PlanPoint { text: string; icon: PointIconName }
 /** Under the thin line on a card: four features at most, 2 to 4 words each. The rest is in the comparison table. */
 export interface PlanPoints { heading: string; points: PlanPoint[] }
 
 const point = (icon: PointIconName, text: string): PlanPoint => ({ icon, text })
 const DOWNLOAD = point('download', 'Download consent records')
+const REPORT = point('report', 'Monthly report')
 const PERSON = point('person', 'Support from a person')
 
 /** Only what works today and is on this plan in lib/plan-restrictions.ts, best first. */
@@ -54,8 +55,8 @@ export const PLAN_POINTS: Record<Exclude<CardPlan, 'business'>, PlanPoints> = {
 
 /** Business for someone who owns Pro for life: they have no view limit, so views don't count for them. */
 const LIFETIME_BUSINESS_POINTS: Record<BusinessPlan, PlanPoints> = {
-  business: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD] },
-  business_max: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD, PERSON] },
+  business: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD, REPORT] },
+  business_max: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD, REPORT, PERSON] },
 }
 
 export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
@@ -63,11 +64,11 @@ export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
   if (noLimit) return LIFETIME_BUSINESS_POINTS[plan]
   // One top-up costs the same everywhere and adds more here.
   const cheaper = PLAN_SETTINGS[plan].topupViews > PLAN_SETTINGS.pro_annual.topupViews ? [point('cheaper', 'Cheaper extra views')] : []
-  return { heading: 'Everything in Pro, plus:', points: [DOWNLOAD, ...cheaper, ...(plan === 'business_max' ? [PERSON] : [])] }
+  return { heading: 'Everything in Pro, plus:', points: [DOWNLOAD, REPORT, ...cheaper, ...(plan === 'business_max' ? [PERSON] : [])] }
 }
 
 export const LIFETIME_BUSINESS_LINE =
-  `Business adds your consent records as a file and, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size, support from a person.`
+  `Business adds your consent records as a file, a monthly report and, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size, support from a person.`
 
 /** The one line under the cards. */
 export const RUN_OUT_LINE = `Run out? Add more views for ${formatUsd(TOPUP_USD)}. ${
@@ -132,6 +133,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   feature('Location rules, Quebec included', 'hasGeoTargeting'),
   feature('Consent records', 'hasConsentLogs'),
   feature('Download consent records', 'hasConsentExport'),
+  feature('Monthly report by email', 'hasMonthlyReport'),
   feature('Hosted privacy policies', 'hasPrivacyPolicyGenerator'),
   feature('Your logo on the banner', 'hasImageUpload'),
   feature('Pop-up and slide-in layouts', 'hasCustomLayouts'),

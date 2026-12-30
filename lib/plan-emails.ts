@@ -3,26 +3,30 @@
  * which one. Every number comes from the settings or the account's own usage.
  */
 import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, includedViews, type MeteredPlan } from '@/lib/plan-settings'
+import type { MonthReport } from '@/lib/monthly-report'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
+import { reportOffLinks } from '@/lib/report-link'
 import type { UsageSummary } from '@/lib/plan-usage'
-import { OFF_MEANS, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
+import { nextMonthStart } from '@/lib/usage-math'
+import { OFF_MEANS, dayAndYear, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
 
-export interface PlanEmail { subject: string; text: string; html: string }
+export interface PlanEmail { subject: string; text: string; html: string; headers?: Record<string, string> }
 
 const SITE = 'https://www.cookie-banner.ca'
+const statisticsUrl = `${SITE}/dashboard/analytics`
 const usageUrl = `${SITE}/dashboard/usage`
 /** Opens the payment page for one top-up, after signing in where needed. */
 const addUrl = `${usageUrl}?add=1`
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-function email(subject: string, name: string | null | undefined, paragraphs: (string | null | undefined)[], button: { label: string; url: string }): PlanEmail {
+function email(subject: string, name: string | null | undefined, paragraphs: (string | null | undefined)[], button: { label: string; url: string }, off?: { line: string; label: string; url: string }): PlanEmail {
   const lines = [`Hi ${name?.trim().split(/\s+/)[0] || 'there'},`, ...paragraphs.filter((p): p is string => Boolean(p))]
   const p = (text: string) => `<p style="color:#374151;font-size:15px;line-height:1.6;margin:0 0 16px">${escape(text)}</p>`
   return {
     subject,
-    text: [...lines, `${button.label}: ${button.url}`, 'Questions? Just reply to this email.', 'cookie-banner.ca'].join('\n\n'),
-    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 16px">${lines.map(p).join('')}<p style="margin:24px 0"><a href="${button.url}" style="display:inline-block;background:#0E768C;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">${escape(button.label)}</a></p>${p('Questions? Just reply to this email.')}<p style="color:#6b7280;font-size:13px;margin:24px 0 0">cookie-banner.ca</p></div>`,
+    text: [...lines, `${button.label}: ${button.url}`, 'Questions? Just reply to this email.', ...(off ? [`${off.line} ${off.label}: ${off.url}`] : []), 'cookie-banner.ca'].join('\n\n'),
+    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 16px">${lines.map(p).join('')}<p style="margin:24px 0"><a href="${button.url}" style="display:inline-block;background:#0E768C;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">${escape(button.label)}</a></p>${p('Questions? Just reply to this email.')}${off ? `<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:24px 0 0">${escape(off.line)} <a href="${escape(off.url)}" style="color:#6b7280">${escape(off.label)}</a></p>` : ''}<p style="color:#6b7280;font-size:13px;margin:24px 0 0">cookie-banner.ca</p></div>`,
   }
 }
 
@@ -125,4 +129,64 @@ export function limitsStartEmail(plan: MeteredPlan, from: string, views: number,
     ],
     { label: 'See your usage', url: usageUrl },
   )
+}
+
+/** "March": the report comes days after the month, so the year goes without saying. */
+const monthOnly = (month: string): string => longDay(month).split(' ')[0]
+
+/** "12% more than in February". */
+function changeWords(views: number, before: { month: string; views: number }): string {
+  const percent = Math.round((views / before.views - 1) * 100)
+  const than = `in ${monthOnly(before.month)}`
+  if (!percent) return `about the same as ${than}`
+  return percent > 0 ? `${formatViews(percent)}% more than ${than}` : `${Math.min(99, -percent)}% fewer than ${than}`
+}
+
+/** How the year is going: the yearly total where there is one, this calendar year where there is no limit. */
+function yearWords(usage: UsageSummary, report: MonthReport): string | null {
+  const { limit, plan } = usage
+  if (!limit || !plan) {
+    if (!report.soFar) return null
+    return `That makes ${report.soFar.about ? 'about ' : ''}${formatCount(report.soFar.views, report.soFar.about)} views ${report.month.slice(5, 7) === '12' ? '' : 'so far '}in ${report.month.slice(0, 4)}.`
+  }
+  const included = formatViews(limit.included)
+  if (limit.left <= 0) return `Your ${included} views for the year are used up.${PLAN_SETTINGS[plan].whenOver === 'stop' ? '' : ' Your banner stays on.'}`
+  if (usage.used >= limit.included) return `Your ${included} views for the year are used up. You're on your added views now, with ${formatCount(limit.topupLeft, usage.about)} left.`
+  if (usage.period.start >= nextMonthStart(report.month)) return `A new year of views started on ${longDay(usage.period.start)}: ${included} for the year.`
+  const pace = limit.runsOutOn
+    ? ` At this pace they run out around ${dayAndYear(limit.runsOutOn)}.`
+    : usage.monthlyPace === null ? '' : ` At this pace that's enough until your year starts again on ${resetDay(usage)}.`
+  return `Your year so far: ${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)} of ${included} views.${pace}`
+}
+
+/** Business, at the start of a month: how the month before went. */
+export function monthReportEmail(usage: UsageSummary, report: MonthReport, accountId: string, name?: string | null): PlanEmail {
+  const month = monthOnly(report.month)
+  const { views, before, share, shareBefore } = report
+  const about = report.about ? 'about ' : ''
+  const banner = usage.banners.length > 1 ? 'Your banners' : 'Your banner'
+  const count = (n: number) => `${about}${formatCount(n, report.about)} ${n === 1 ? 'view' : 'views'}`
+  const moved = share !== null && shareBefore !== null && share !== shareBefore ? `, ${share > shareBefore ? 'up' : 'down'} from ${shareBefore}%` : ''
+  const off = reportOffLinks(accountId)
+  const body = views
+    ? [
+        `${banner} had ${count(views)} in ${month}${before?.views ? `, ${changeWords(views, before)}` : ''}.`,
+        share === null ? null : `People accepted ${share}% of the time${moved}.`,
+        ...report.banners.map((b) => `${b.name}: ${count(b.views)}, ${b.share}% accepted`),
+        report.moreBanners ? `And ${report.moreBanners} more ${report.moreBanners === 1 ? 'banner' : 'banners'}, on your statistics page.` : null,
+        yearWords(usage, report),
+      ]
+    : [
+        `${banner} had no views in ${month}.${before?.views ? ` In ${monthOnly(before.month)} there were ${count(before.views)}.` : ''}`,
+        `If you didn't expect that, check that our line of code is ${before?.views ? 'still ' : ''}on your site.`,
+      ]
+  return {
+    ...email(
+      views ? `${banner} in ${month}: ${count(views)}` : `${banner} had no views in ${month}`, name, body,
+      { label: 'See your statistics', url: statisticsUrl },
+      { line: "Don't want this each month?", label: 'Turn it off', url: off.page },
+    ),
+    // Lets Gmail and others show their own "Unsubscribe" button. They send a POST, a link scanner only opens addresses.
+    headers: { 'List-Unsubscribe': `<${off.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  }
 }

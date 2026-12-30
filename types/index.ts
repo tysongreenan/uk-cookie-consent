@@ -602,6 +602,8 @@ export interface PlanFeatures {
   hasChoiceTotals: boolean
   /** Download the consent records as a CSV file. Business and up. */
   hasConsentExport: boolean
+  /** An email at the start of each month about the month before. Business only. */
+  hasMonthlyReport: boolean
   hasPrivacyPolicyGenerator: boolean
   hasPrivacyPolicyVersioning: boolean
   hasTcfSupport: boolean

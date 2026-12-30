@@ -26,6 +26,7 @@ interface SendEmailOptions {
   subject: string
   html: string
   text?: string
+  headers?: Record<string, string>
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
@@ -40,6 +41,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
       subject: options.subject,
       html: options.html,
       text: options.text,
+      ...(options.headers ? { headers: options.headers } : {}),
     })
 
     if (error) {
