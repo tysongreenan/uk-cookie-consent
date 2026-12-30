@@ -17,6 +17,11 @@ let tables: Record<string, any[]> = {}
 let saved: any[] = []
 let rpcs: { fn: string; args: any }[] = []
 
+const cache = vi.hoisted(() => new Map<string, any>())
+vi.mock('@vercel/functions', () => ({
+  waitUntil: () => {},
+  getCache: () => ({ get: async (key: string) => cache.get(key) ?? null, set: async (key: string, value: any) => { cache.set(key, value) } }),
+}))
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: (table: string) => {
@@ -93,6 +98,7 @@ async function visit(page: string, act: (window: any) => void) {
 const click = (selector: string) => (window: any) => window.document.querySelector(selector).click()
 
 beforeEach(() => {
+  cache.clear()
   saved = []
   rpcs = []
   tables = {

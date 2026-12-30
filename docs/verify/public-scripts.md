@@ -8,6 +8,8 @@
 - These two, `/api/v1/track` and `/api/v1/consent-log` count requests per visitor in the server's memory (`lib/memory-rate-limit.ts`), not in the database.
 - `/api/v1/track` and `/api/v1/consent-log` only take requests for a banner that exists, belongs to the account and is on (or was switched off less than two days ago: browsers still have the script). Both share `lib/visitor-endpoint.ts`.
 - Limits per address and server: 120 consent records and 30 statistics requests a minute. A consent record may be 4 KB and holds the three categories only. A statistics request makes at most 10 database writes.
+- Those two remember the banner and plan lookups for 5 minutes in Vercel's runtime cache (`lib/visitor-lookups.ts`), so a plan or banner change can take that long to reach them. It is shared by all servers and costs money per read and write: only a yes is remembered, never a refusal. A remembered answer never refuses a consent record; the database is asked again first.
+- `banner.js` gives all its database reads together 2 seconds. After that it answers as if the database is down (503, `no-store`), because the page waits for the script.
 - A consent record is legal proof, and the browser never hears about a refusal. If the database doesn't answer a check, the record is saved unchecked; look for `keeping the record unchecked` in the logs. `lib/visitor-payloads.test.ts` runs the real script and posts what it sends; keep it passing.
 - Tests: `npx vitest run app/api/v1 lib/visitor-payloads.test.ts lib/banner-route.test.ts lib/banner-cache.test.ts lib/memory-rate-limit.test.ts`
 

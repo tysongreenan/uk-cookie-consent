@@ -115,8 +115,8 @@ export function paidWindowStart(now: Date = new Date()): string {
   return d.toISOString().split('T')[0]
 }
 
-/** A banner's impressions over the last 30 UTC days. Returns 0 on any error. */
-export async function paidViewsLast30Days(supabase: any, userId: string, bannerId: string, now: Date = new Date()): Promise<number> {
+/** A banner's impressions over the last 30 UTC days. Null if the database didn't answer. */
+export async function paidViewsLast30Days(supabase: any, userId: string, bannerId: string, now: Date = new Date()): Promise<number | null> {
   try {
     const { data, error } = await supabase
       .from('banner_stats')
@@ -124,9 +124,9 @@ export async function paidViewsLast30Days(supabase: any, userId: string, bannerI
       .eq('user_id', userId)
       .eq('banner_id', bannerId)
       .gte('date', paidWindowStart(now))
-    if (error) return 0
+    if (error) return null
     return (data || []).reduce((sum: number, r: { impressions: number | null }) => sum + (Number(r.impressions) || 0), 0)
   } catch {
-    return 0
+    return null
   }
 }

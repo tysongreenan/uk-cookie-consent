@@ -40,8 +40,12 @@ const VERCEL_CDN_CACHE_CONTROL = 'public, s-maxage=1800, stale-while-revalidate=
 const DISABLED_CDN_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=60'
 const NO_STORE_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate'
 
+// The script tag holds up the customer's page until we answer. If the database is
+// slow, stop asking after this long (all lookups together) and treat it as down.
+const DATABASE_TIMEOUT_MS = 2000
+
 // Lazy initialization to avoid build-time errors and ensure service role key is used
-function getSupabaseClient() {
+function getSupabaseClient(signal: AbortSignal) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   // Use service role key for public banner access (bypasses RLS)
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
@@ -52,6 +56,7 @@ function getSupabaseClient() {
 
   return createClient(url, key, {
     global: {
+      fetch: (input, init) => fetch(input, { ...init, signal }),
       headers: {
         // Bypass Supabase/PostgREST/Kong caching to always get fresh data
         'Cache-Control': 'no-cache, no-store',
@@ -134,7 +139,8 @@ export async function GET(request: NextRequest) {
     }
     
     // No in-memory cache: every run reads the banner from the database.
-    const supabase = getSupabaseClient()
+    const timeout = AbortSignal.timeout(DATABASE_TIMEOUT_MS)
+    const supabase = getSupabaseClient(timeout)
     const { data: banner, error: bannerError } = await supabase
       .from('SimpleBanners')
       .select('id, name, config, "isActive", "userId"')
@@ -709,6 +715,9 @@ ${a11yLoaderJs}
 })();
 `
     
+    // A read that was cut off (plan, view counts) leaves a script nobody should keep.
+    const incomplete = planLookupFailed || timeout.aborted
+
     return new NextResponse(combinedScript, {
       headers: {
         'Content-Type': 'application/javascript; charset=utf-8',
@@ -717,8 +726,8 @@ ${a11yLoaderJs}
         // purged by tag on edit) and is never forwarded downstream.
         // The cache tag lets banner writes purge all variants instantly
         // (lib/banner-cache.ts).
-        'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,
-        ...(planLookupFailed ? {} : { 'Vercel-CDN-Cache-Control': noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL }),
+        'Cache-Control': incomplete ? NO_STORE_CACHE_CONTROL : browserCacheControl,
+        ...(incomplete ? {} : { 'Vercel-CDN-Cache-Control': noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL }),
         'Vercel-Cache-Tag': `banner-${bannerId}`,
         'Vary': vary,
         'ETag': etagFor(combinedScript),

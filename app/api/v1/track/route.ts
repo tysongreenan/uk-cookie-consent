@@ -5,13 +5,12 @@ import { isA11yTrackEvent } from '@/lib/accessibility'
 import {
   FREE_VIEW_EVENT,
   FREE_WEIGHT_ACCEPT_FROM_VIEWS,
-  PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D,
-  paidViewsLast30Days,
   safeViewWeight,
   sectionPath,
   viewMonth,
 } from '@/lib/free-views'
-import { cleanPagePath, isUuid, loadBannerAccess, readJsonObject } from '@/lib/visitor-endpoint'
+import { cleanPagePath, isUuid, readJsonObject } from '@/lib/visitor-endpoint'
+import { getBannerAccess, isBusyBanner } from '@/lib/visitor-lookups'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -75,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     // Both ids are public in banner.js. Without this check a made-up request could
     // file numbers under banners that don't exist or belong to someone else.
-    const access = await loadBannerAccess(supabase, userId, bannerId)
+    const access = await getBannerAccess(supabase, userId, bannerId)
     if (access.status === 'lookup_failed') {
       console.error('[TRACK] Lookup failed:', { userId, bannerId, error: access.error })
       return NextResponse.json({ success: false }, { status: 503, headers: CORS_HEADERS })
@@ -137,9 +136,7 @@ export async function POST(request: NextRequest) {
     // Weight 20 is only honoured for a banner that is really busy. One lookup,
     // and only when some event claims it, so ordinary banners cost nothing extra.
     const claimsWeight = events.some((e) => !isA11yTrackEvent(e.type) && safeViewWeight(e.weight) > 1)
-    const honourWeight = claimsWeight
-      ? (await paidViewsLast30Days(supabase, userId, bannerId)) >= PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D
-      : false
+    const honourWeight = claimsWeight && await isBusyBanner(supabase, userId, bannerId)
 
     for (const event of events) {
       if (!VALID_EVENT_TYPES.includes(event.type) && !isA11yTrackEvent(event.type)) continue

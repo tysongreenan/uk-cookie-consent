@@ -12,6 +12,15 @@ let rpcs: string[] = []
 let rows: Record<string, Record<string, any>> = {}
 let insertErrors: any[] = []
 let inserts: any[] = []
+let reads: string[] = []
+
+const cache = vi.hoisted(() => new Map<string, any>())
+const ttls = vi.hoisted(() => [] as unknown[])
+vi.mock('@vercel/functions', () => ({
+  waitUntil: () => {},
+  getCache: () => ({ get: async (key: string) => { if (cacheBroken) throw new Error('cache'); return cache.get(key) ?? null }, set: async (key: string, value: any, options: any) => { ttls.push(options?.ttl); if (cacheBroken) throw new Error('cache'); cache.set(key, value) } }),
+}))
+let cacheBroken = false
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -21,6 +30,7 @@ vi.mock('@supabase/supabase-js', () => ({
         select: () => q,
         eq: (column: string, value: string) => { expect(column).toBe('id'); id = value; return q },
         single: async () => {
+          reads.push(table)
           const row = rows[table]?.[id]
           if (row?.fail) return { data: null, error: { code: '08006', message: 'connection failure' } }
           return row ? { data: row, error: null } : { data: null, error: { code: 'PGRST116', message: 'no rows' } }
@@ -57,6 +67,9 @@ describe('/api/v1/consent-log', () => {
     address++
     saved = []
     inserts = []
+    reads = []
+    cache.clear()
+    cacheBroken = false
     rpcs = []
     insertErrors = []
     rows = {
@@ -134,6 +147,13 @@ describe('/api/v1/consent-log', () => {
       insertErrors = [{ message: 'down' }, { message: 'down' }]
       expect((await post()).status).toBe(500)
     })
+
+    it('the cache', async () => {
+      cacheBroken = true
+      expect(await answer()).toEqual({ success: true })
+      expect(await answer()).toEqual({ success: true })
+      expect(saved).toHaveLength(2)
+    })
   })
 
   describe('checks the banner', () => {
@@ -148,6 +168,7 @@ describe('/api/v1/consent-log', () => {
     it('must be on, or switched off less than two days ago: browsers still have the script', async () => {
       rows.SimpleBanners[BANNER] = { userId: USER, isActive: false, updatedAt: new Date(Date.now() - SWITCHED_OFF_GRACE_MS + 60_000).toISOString() }
       expect(await answer()).toEqual({ success: true })
+      cache.clear()
       rows.SimpleBanners[BANNER].updatedAt = new Date(Date.now() - SWITCHED_OFF_GRACE_MS - 60_000).toISOString()
       expect(await answer()).toEqual({ success: false, reason: 'inactive_banner' })
       expect(saved).toHaveLength(1)
@@ -160,6 +181,36 @@ describe('/api/v1/consent-log', () => {
       rows.User[OWNER] = { planTier: 'pro_annual' }
       expect(await answer()).toEqual({ success: true })
       expect(saved[0].team_id).toBe('t1')
+    })
+  })
+
+  describe('remembers a yes for a few minutes', () => {
+    it('so the next records need no lookups', async () => {
+      for (let i = 0; i < 5; i++) await post()
+      expect(reads.sort()).toEqual(['SimpleBanners', 'User'])
+      expect(saved).toHaveLength(5)
+      expect(new Set(ttls)).toEqual(new Set([300]))
+    })
+
+    it('but never refuses on an old answer: a plan bought a minute ago counts', async () => {
+      cache.set(`visitor-access:v1:${USER}:${BANNER}`, { status: 'ok', teamId: null, plans: [{ tier: 'free', featureFreezeDate: null }] })
+      expect(await answer()).toEqual({ success: true })
+    })
+
+    it('and asks again when the remembered answer makes no sense', async () => {
+      for (const odd of [{ status: 'ok' }, 'x', 5, { status: 'ok', plans: 'x' }]) {
+        cache.set(`visitor-access:v1:${USER}:${BANNER}`, odd)
+        expect(await answer()).toEqual({ success: true })
+      }
+    })
+
+    it('and remembers no refusal, so made-up ids fill nothing', async () => {
+      await post({ bannerId: '99999999-9999-4999-8999-999999999999' })
+      rows.User[USER].planTier = 'free'
+      await post()
+      rows.User = { [USER]: { fail: true } }
+      await post()
+      expect(cache.size).toBe(0)
     })
   })
 

@@ -89,8 +89,8 @@ describe('free view counting', () => {
 
   it('returns 0 when the lookup fails', async () => {
     const boom = { from: () => { throw new Error('down') } }
-    expect(await paidViewsLast30Days(boom, U, B)).toBe(0)
+    expect(await paidViewsLast30Days(boom, U, B)).toBeNull()
     const errored = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ gte: async () => ({ data: null, error: { message: 'x' } }) }) }) }) }) }
-    expect(await paidViewsLast30Days(errored, U, B)).toBe(0)
+    expect(await paidViewsLast30Days(errored, U, B)).toBeNull()
   })
 })
