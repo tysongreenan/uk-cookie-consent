@@ -15,5 +15,5 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const domain = cleanDomain(body?.domain)
   if (!domain) return NextResponse.json({ error: 'Enter a domain like yoursite.com.' }, { status: 400 })
-  return NextResponse.json(answerFor(domain, siteSize(domain)))
+  return NextResponse.json(answerFor(siteSize(domain)))
 }

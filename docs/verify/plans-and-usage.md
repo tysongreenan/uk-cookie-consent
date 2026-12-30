@@ -4,6 +4,7 @@
 All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/plan-settings.ts`). While it is off, every page and script must be the same as before.
 - Prices, monthly views, top-up sizes and what happens over the limit: `lib/plan-settings.ts`, nowhere else.
 - `/pricing`: plan cards, a traffic check that looks a domain up in our own list (`data/busy-sites.bin`), a comparison table.
+- The traffic check always names a plan, as a guess: `lib/traffic-estimate.ts`, with the sources and sums in `docs/traffic-estimate.md`. Try `https://www.gymshark.com/` (Business, 6 million), a made-up name (Free) and `name.myshopify.com` (Free, not Shopify's size). The answer has its own space above the cards, so nothing may move when it appears.
 - The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price, views a month, button, a thin line, then three features at most (`PLAN_POINTS` in `lib/plan-copy.ts`). The year's total, the $5 pack and what running out means are behind the info icon, in the table and in the questions. `BUTTON_AT` moves the button to the bottom.
 - `/upgrade`, `/upgrade/success`, `/dashboard/usage`, the billing card in Settings, and a notice on the dashboard when views run low.
 - `/api/upgrade/checkout` opens Stripe for a plan or for top-ups. It refuses to sell when Stripe's price and the settings differ. `/api/stripe/webhook` hands out what was bought.
