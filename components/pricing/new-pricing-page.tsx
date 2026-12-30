@@ -39,7 +39,7 @@ const QUESTIONS: [string, ReactNode][] = [
       It&apos;s one payment, not a subscription. The views are only used after the views in your plan, they don&apos;t expire, and you keep them if you change plan.
     </>
   )],
-  ["I don't know my views. What should I pick?", "Free. Once the banner is on your site we count the real views, and your account shows which plan fits."],
+  ["I don't know my views. What should I pick?", "Type your domain in the box at the top of this page and we'll suggest a plan."],
   ['Is that price per year?', `Yes. Paid plans are billed once a year in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
   ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the year you paid for ends, then you go back to Free. There is a 30-day refund, and Free never needs a card.</>],
   ['I bought Pro once, for life. What changes?', `Nothing. You keep everything you bought, with no view limit. If you want the features we add later, your yearly price is ${formatUsd(LOYALTY_YEARLY_USD)} instead of ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)}.`],

@@ -1,49 +1,82 @@
-import { cheapestPlan, formatViewsShort, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, formatViewsShort, type MeteredPlan } from '@/lib/plan-settings'
+
+/** The size groups of the public list: "among the 1,000 busiest", "among the 5,000 busiest" and so on. */
+export const SIZE_GROUPS = [1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000] as const
+export type SizeGroup = (typeof SIZE_GROUPS)[number]
+
+/** Typical banner views a month in each group. Sources and sums: docs/traffic-estimate.md. */
+export const TYPICAL_VIEWS: Record<SizeGroup, number> = {
+  1_000: 115_000_000,
+  5_000: 27_000_000,
+  10_000: 9_000_000,
+  50_000: 3_500_000,
+  100_000: 2_000_000,
+  500_000: 400_000,
+  1_000_000: 150_000,
+}
+
+/** Groups where the next size down is about as likely. */
+const CLOSE: SizeGroup[] = [100_000, 500_000]
 
 export interface TrafficAnswer {
-  /** 'found': sure enough to name a plan. 'unknown': we can't tell, and say so. */
-  status: 'found' | 'unknown'
-  /** The domain as we read it: "sway.ca" for "https://www.sway.ca/". */
-  domain: string
-  /** "over 3 million banner views a month", or empty when we can't tell. */
-  title: string
-  /** The plan to point at. Free when we can't tell. */
   plan: MeteredPlan
-  /** We can't put a number on it, but it is far past what Free includes. */
-  busy?: boolean
+  /** "Business fits." */
+  title: string
+  /** "About 1 million views a month, our best guess." */
+  basis: string
 }
 
-/**
- * What a site in the top 10,000 has at the very least. Checked in December 2026 against sites
- * that publish their page views: those in this group had 20 million a month or more. Not
- * every page view shows the banner, so this counts one in seven.
- */
-const TOP_SITE_VIEWS = 3_000_000
+const LARGEST = PLAN_ORDER[PLAN_ORDER.length - 1]
 
-/**
- * Names a plan only when the site's size leaves no doubt. Smaller groups in the list span
- * ten times or more in views, which could mean Pro as well as Business, so they get no plan.
- */
-export function answerFor(domain: string, size: 'top' | 'busy' | null): TrafficAnswer {
-  if (size !== 'top') return { status: 'unknown', domain, title: '', plan: 'free', busy: size === 'busy' }
-  return { status: 'found', domain, title: `over ${formatViewsShort(TOP_SITE_VIEWS)} banner views a month`, plan: cheapestPlan(TOP_SITE_VIEWS) }
+/** Always names a plan. A site that isn't in the list is most likely a small one, but how small we can't say: no number. */
+export function answerFor(size: SizeGroup | null): TrafficAnswer {
+  if (size === null) {
+    return {
+      plan: 'free',
+      title: `Start on ${PLAN_SETTINGS.free.name}.`,
+      basis: "Yours looks like a smaller site; we'll tell you if you need more.",
+    }
+  }
+  const views = TYPICAL_VIEWS[size]
+  const plan = PLAN_ORDER.find((plan) => PLAN_SETTINGS[plan].monthlyViews >= views)
+  if (!plan) {
+    const { name, monthlyViews } = PLAN_SETTINGS[LARGEST]
+    return { plan: LARGEST, title: `${name} is the closest.`, basis: `Over ${formatViewsShort(monthlyViews)} views a month, our best guess.` }
+  }
+  return { plan, title: `${PLAN_SETTINGS[plan].name} fits.`, basis: `About ${formatViewsShort(views)} views a month, our best guess.${CLOSE.includes(size) ? ' You can switch later.' : ''}` }
 }
 
+/** Sites where each path is somebody else's page: "etsy.com/shop/name" says nothing about the shop's size. */
+const PAGES_OF_OTHERS = /^(?:([a-z]{2}|m|web|business)\.)?(facebook\.com|instagram\.com|tiktok\.com|x\.com|twitter\.com|youtube\.com|linkedin\.com|etsy\.com|linktr\.ee|medium\.com|google\.[a-z.]{2,6}|(?:sites|maps|business)\.google\.com|github\.com|pinterest\.[a-z.]{2,6}|patreon\.com|yelp\.[a-z.]{2,6}|tripadvisor\.[a-z.]{2,6}|ebay\.[a-z.]{2,6}|reddit\.com|t\.me|wa\.me|threads\.(?:com|net))$/
+
+/** Endings that don't exist, and what people meant. */
+const WRONG_ENDINGS: [RegExp, string][] = [[/\.(con|cmo|comm|vom|xom|ocm)$/, '.com'], [/\.(ogr|orgg)$/, '.org'], [/\.(nte|nett)$/, '.net']]
+
 /**
- * "https://www.Shop.example/page" -> "shop.example", or null when it isn't a public
- * domain name. Only ever used to look something up in a list: never to open the site.
+ * What to look up: "https://www.Shop.example/page" -> "shop.example", or null when it isn't
+ * a public domain name. Forgives the usual slips in typing. For a page on somebody else's
+ * site the path stays on, which matches nothing in the list. Never used to open the site.
  */
 export function cleanDomain(input: unknown): string | null {
   if (typeof input !== 'string' || input.length > 300) return null
-  let host: string
+  const typed = input
+    .trim()
+    .replace(/^[<"'(]+|[>"')]+$/g, '')
+    .replace(/^h?t?tps?[:;]?[/\\]+/i, '') // https://, http:/, https//, ttps://
+    .replace(/^https?[:;]/i, '')
+    .replace(/^[/\\]+/, '')
+    .replace(/^w{2,4}[.,](?=[^/?#]*[^/?#.,\s][.,][^/?#.,\s])/i, '') // but "www.com" is a site
+    .replace(/^[^/?#]*/, (host) => host.replace(/,/g, '.').replace(/\s*\.+\s*/g, '.').replace(/^\.|\.$/g, ''))
+  if (!typed || /^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(typed)) return null
+  let url: URL
   try {
-    const typed = input.trim()
-    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`)
-    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port) return null
-    host = url.hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '')
+    url = new URL(`https://${typed}`)
   } catch {
     return null
   }
-  if (host.length > 253 || !/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(host)) return null
-  return host
+  if (url.username || url.password) return null
+  let host = url.hostname.toLowerCase()
+  for (const [wrong, right] of WRONG_ENDINGS) host = host.replace(wrong, right)
+  if (host.length > 253 || !/^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(host)) return null
+  return PAGES_OF_OTHERS.test(host) && url.pathname !== '/' ? host + url.pathname : host
 }

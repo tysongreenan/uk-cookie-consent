@@ -35,7 +35,7 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
     <>
       {heading}
       {withTrafficBox ? <div className="mt-6"><TrafficBox onPlan={point} /></div> : null}
-      <div className={withTrafficBox ? 'mt-4' : ''}>
+      <div>
         <PlanCards
           size={size}
           onSize={pickSize}
