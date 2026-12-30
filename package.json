@@ -35,14 +35,14 @@
     "@radix-ui/react-tabs": "^1.0.4",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-pdf/renderer": "^4.3.2",
-    "@sentry/nextjs": "^10.47.0",
+    "@sentry/nextjs": "^10.78.3",
     "@sparticuz/chromium": "^131.0.1",
     "@supabase/supabase-js": "^2.39.0",
     "@types/bcryptjs": "^2.4.6",
-    "@vercel/functions": "^3.7.5",
+    "@vercel/functions": "^3.13.0",
     "ai": "^6.0.185",
     "bcryptjs": "^3.0.2",
-    "cheerio": "^1.1.2",
+    "cheerio": "^1.2.0",
     "chroma-js": "^3.1.2",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
@@ -56,8 +56,8 @@
     "next-auth": "^4.24.15",
     "next-themes": "^0.4.6",
     "playwright-core": "^1.49.0",
-    "posthog-js": "^1.364.7",
-    "posthog-node": "^5.21.2",
+    "posthog-js": "^1.467.17",
+    "posthog-node": "^5.74.0",
     "prisma": "^5.7.1",
     "radix-ui": "^1.4.0",
     "react": "^19.1.10",
@@ -93,7 +93,7 @@
     "eslint-config-next": "^15.5.31",
     "jsdom": "^25.0.1",
     "playwright": "^1.49.0",
-    "postcss": "^8.4.32",
+    "postcss": "^8.5.23",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.3.3",
     "vitest": "^2.1.9"
@@ -101,6 +101,9 @@
   "overrides": {
     "lucide-react": {
       "react": "$react"
+    },
+    "next": {
+      "postcss": "$postcss"
     }
   }
 }
