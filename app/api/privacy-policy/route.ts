@@ -15,6 +15,7 @@ import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessFeature } from '@/lib/plan-restrictions'
 import { isTeamMember } from '@/lib/team-permissions'
+import { cleanPolicyHtml } from '@/lib/privacy-policy/clean-html'
 import type { PlanTier } from '@/types'
 
 function getSupabase() {
@@ -132,7 +133,8 @@ export async function POST(request: NextRequest) {
     // ── Parse body ──────────────────────────────────────────────────
 
     const body = await request.json()
-    const { name, inputs, content_html, content_json, jurisdictions, language } = body
+    const { name, inputs, content_json, jurisdictions, language } = body
+    const contentHtml = cleanPolicyHtml(body.content_html)
 
     if (!name || typeof name !== 'string') {
       return NextResponse.json({ error: 'Policy name is required' }, { status: 400 })
@@ -164,7 +166,7 @@ export async function POST(request: NextRequest) {
         team_id: teamId,
         name,
         inputs,
-        content_html: content_html || '',
+        content_html: contentHtml,
         content_json: content_json || { sections: [] },
         jurisdictions: jurisdictions || [],
         language: language || 'en',
@@ -190,7 +192,7 @@ export async function POST(request: NextRequest) {
         policy_id: policyId,
         version: 1,
         inputs,
-        content_html: content_html || '',
+        content_html: contentHtml,
         content_json: content_json || { sections: [] },
         created_at: new Date().toISOString(),
       })

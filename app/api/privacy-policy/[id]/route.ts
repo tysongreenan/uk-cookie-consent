@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js'
 import { canAccessFeature } from '@/lib/plan-restrictions'
 import { checkTeamPermission } from '@/lib/team-permissions'
 import { suggestSlugs, validateSlug } from '@/lib/privacy-policy/slug'
+import { cleanPolicyHtml } from '@/lib/privacy-policy/clean-html'
 import type { PlanTier, TeamPermission } from '@/types'
 
 function getSupabase() {
@@ -39,7 +40,7 @@ function serializePolicy(row: any) {
     businessName: inputs.businessName || row.name || 'Untitled',
     status: row.status,
     slug: row.slug || undefined,
-    contentHtml: row.content_html || '',
+    contentHtml: cleanPolicyHtml(row.content_html),
     contentJson: row.content_json || { sections: [] },
     inputs,
     metadata: {
@@ -173,6 +174,10 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     const body = await request.json()
     const { name, inputs, content_html, content_json, jurisdictions, language, slug } = body
 
+    if (content_html != null && typeof content_html !== 'string') {
+      return NextResponse.json({ error: 'Policy content must be text' }, { status: 400 })
+    }
+
     const contentChanging =
       content_html !== undefined ||
       content_json !== undefined ||
@@ -258,7 +263,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     const updatePayload: Record<string, unknown> = {
       name: name ?? existing.name,
       inputs: inputs ?? existing.inputs,
-      content_html: content_html ?? existing.content_html,
+      content_html: content_html == null ? existing.content_html : cleanPolicyHtml(content_html),
       content_json: content_json ?? existing.content_json,
       jurisdictions: jurisdictions ?? existing.jurisdictions,
       language: language ?? existing.language,

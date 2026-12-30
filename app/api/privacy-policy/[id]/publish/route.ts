@@ -19,6 +19,7 @@ import {
   suggestSlugs,
   validateSlug,
 } from '@/lib/privacy-policy/slug'
+import { cleanPolicyHtml } from '@/lib/privacy-policy/clean-html'
 import type { PlanTier } from '@/types'
 
 function getSupabase() {
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
       businessName: inputs.businessName || updated.name || 'Untitled',
       status: updated.status,
       slug: updated.slug || undefined,
-      contentHtml: updated.content_html || '',
+      contentHtml: cleanPolicyHtml(updated.content_html),
       contentJson: updated.content_json || { sections: [] },
       inputs,
       metadata: {

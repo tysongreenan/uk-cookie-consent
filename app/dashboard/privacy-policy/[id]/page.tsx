@@ -606,14 +606,8 @@ export default function PolicyDetailPage() {
   )
 }
 
-/**
- * Renders server-generated privacy policy HTML.
- * The content is produced by our own generator (lib/privacy-policy/generator)
- * from Zod-validated inputs -- it is not arbitrary user-supplied HTML.
- */
-// Injects server-generated HTML via Object.assign to keep the JSX free of
-// the dangerous-inner-HTML attribute (content is server-generated from our
-// own Zod-validated inputs, not arbitrary user input).
+// Policy HTML comes from the API, which runs it through cleanPolicyHtml
+// (lib/privacy-policy/clean-html) before sending it.
 function injectHtml(el: HTMLElement | null, html: string) {
   if (el) Object.assign(el, { innerHTML: html })
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
+import { cleanPolicyHtml, jsonForScript } from '@/lib/privacy-policy/clean-html'
 import {
   isPolicyDocSegment,
   publicPolicyUrl,
@@ -214,7 +215,7 @@ export default async function HostedPolicyPage({ params }: HostedPolicyPageProps
         }
       : null
 
-  const policyHtml = preparePolicyHtml(policy.content_html || '')
+  const policyHtml = cleanPolicyHtml(preparePolicyHtml(policy.content_html || ''))
 
   const jurisdictionLabels: Record<string, string> = {
     gdpr: 'GDPR',
@@ -231,16 +232,16 @@ export default async function HostedPolicyPage({ params }: HostedPolicyPageProps
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonForScript(webPageSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonForScript(breadcrumbSchema) }}
       />
       {faqSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonForScript(faqSchema) }}
         />
       )}
 
