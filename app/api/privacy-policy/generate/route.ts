@@ -12,6 +12,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { RateLimit } from '@/lib/rate-limit'
 import { z } from 'zod'
+import { readPolicyBody } from '@/lib/privacy-policy/request-body'
 import { generatePolicyFromInputs } from '@/lib/privacy-policy/generator'
 import {
   capturePlanned,
@@ -64,7 +65,7 @@ const privacyPolicyInputsSchema = z.object({
   country: z.string().min(1, 'Country is required').max(100),
   province: z.string().max(100).optional(),
   // Data URLs can be large (a few hundred KB); cap to keep payload sane.
-  logoUrl: z.string().max(500_000).optional(),
+  logoUrl: z.string().max(540_000, 'Logo must be under 400 KB').optional(),
   dataCollected: z.array(z.string().max(100)).default([]),
   collectionMethods: z.array(z.string().max(100)).default([]),
   cookieCategories: z.array(z.string().max(100)).default([]),
@@ -101,14 +102,12 @@ export async function POST(request: NextRequest) {
 
     // ── Parse & validate ────────────────────────────────────────────
 
-    let body: unknown
-    try {
-      body = await request.json()
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    const read = await readPolicyBody(request)
+    if (!read.ok) {
+      return NextResponse.json({ error: read.error, field: read.field }, { status: read.status })
     }
 
-    const parsed = privacyPolicyInputsSchema.safeParse(body)
+    const parsed = privacyPolicyInputsSchema.safeParse(read.body)
     if (!parsed.success) {
       const flat = parsed.error.flatten()
       const fieldErrors = flat.fieldErrors as Record<string, string[] | undefined>

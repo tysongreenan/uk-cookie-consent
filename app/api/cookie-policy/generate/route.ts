@@ -11,6 +11,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { RateLimit } from '@/lib/rate-limit'
 import { z } from 'zod'
+import { readPolicyBody } from '@/lib/privacy-policy/request-body'
 import { generateCookiePolicy } from '@/lib/cookie-policy/generator'
 
 const unauthRateLimit = new RateLimit({
@@ -50,7 +51,7 @@ const inputsSchema = z.object({
   contactEmail: z.string().min(1, 'Contact email is required').email('Enter a valid contact email').max(200),
   country: z.string().min(1, 'Country is required').max(100),
   province: z.string().max(100).optional(),
-  logoUrl: z.string().max(500_000).optional(),
+  logoUrl: z.string().max(540_000, 'Logo must be under 400 KB').optional(),
   cookies: z.array(cookieDetailSchema).max(200).default([]),
   cookieCategories: z.array(z.string().max(100)).default([]),
   thirdPartyServices: z.array(z.string().max(100)).default([]),
@@ -71,14 +72,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    let body: unknown
-    try {
-      body = await request.json()
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    const read = await readPolicyBody(request)
+    if (!read.ok) {
+      return NextResponse.json({ error: read.error, field: read.field }, { status: read.status })
     }
 
-    const parsed = inputsSchema.safeParse(body)
+    const parsed = inputsSchema.safeParse(read.body)
     if (!parsed.success) {
       const flat = parsed.error.flatten()
       const fieldErrors = flat.fieldErrors as Record<string, string[] | undefined>
