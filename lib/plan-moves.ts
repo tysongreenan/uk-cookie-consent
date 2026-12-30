@@ -56,13 +56,15 @@ export async function movePaidYear(supabase: Db, userId: string, from: string, t
   if (current > day) await move(current)
 
   // Someone without a limit so far who picked Starter, which has one: only views from today count.
+  // Going back and forth within a year keeps the first day, or each time would start the count again.
   const [{ data: user, error }, { data: extra, error: extraError }] = await Promise.all([
     supabase.from('User').select('planTier, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', userId).single(),
-    supabase.from('view_accounts').select('limits_apply_from').eq('account_id', userId).maybeSingle(),
+    supabase.from('view_accounts').select('limits_apply_from, starter_from').eq('account_id', userId).maybeSingle(),
   ])
   if (error || extraError || !user) throw new Error(error?.message || extraError?.message || 'account not found')
   const limited = (planTier: string) => limitFor({ ...user, planTier, limitsApplyFrom: extra?.limits_apply_from }).applies
-  if (to === 'starter' && !limited(from) && !ownsLifetimePro({ ...user, planTier: from })) {
+  const sinceEarlier = Boolean(extra?.starter_from && extra.starter_from >= billingYear(anchor, day).start)
+  if (to === 'starter' && !sinceEarlier && !limited(from) && !ownsLifetimePro({ ...user, planTier: from })) {
     const { error: startError } = await supabase.from('view_accounts').upsert({ account_id: userId, starter_from: day }, { onConflict: 'account_id' })
     if (startError) throw new Error(startError.message)
   }

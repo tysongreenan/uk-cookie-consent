@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS view_periods (
   allowance bigint NOT NULL DEFAULT 0,      -- what this period really has: differs after a move partway
   topup_used bigint NOT NULL DEFAULT 0,
   waived bigint NOT NULL DEFAULT 0,         -- views over the limit we don't charge a top-up for
+  waived_by_move bigint NOT NULL DEFAULT 0, -- the part of waived that came from moving down; moving up again takes it back
   ran_out_at timestamptz,                   -- included views and top-ups are both used up
   stops_at timestamptz,                     -- set only after the "used up" email was sent
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -165,6 +166,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 -- A repeat does nothing: the row remembers which plan it was last worked out for.
 -- Moving up, like a top-up, buys new views: what went over before it is waived. Moving
 -- down never charges views from before it to the added ones: those were in the plan then.
+-- Moving up again takes that back, or going down and up would add views for nothing.
 -- Must stay the same sum as moveUp in lib/usage-math.ts, which shows it before they pay.
 CREATE OR REPLACE FUNCTION move_view_plan(
   p_account_id TEXT, p_starts_on date, p_ends_on date, p_day date, p_from_views bigint, p_to_views bigint
@@ -174,6 +176,8 @@ DECLARE
   m view_periods;
   added bigint;
   total bigint;
+  let_go bigint;
+  back bigint := 0;
 BEGIN
   INSERT INTO view_accounts (account_id) VALUES (p_account_id) ON CONFLICT DO NOTHING;
   PERFORM 1 FROM view_accounts WHERE account_id = p_account_id FOR UPDATE;
@@ -185,13 +189,18 @@ BEGIN
   END IF;
   added := round((p_to_views - m.plan_views)::numeric * LEAST(GREATEST(m.ends_on - p_day, 0), m.ends_on - m.starts_on) / (m.ends_on - m.starts_on));
   total := GREATEST(m.allowance + added, 0);
+  let_go := CASE
+      WHEN added > 0 AND m.ran_out_at IS NOT NULL THEN GREATEST(m.views - m.allowance - m.topup_used, m.waived)
+      WHEN added < 0 THEN GREATEST(LEAST(m.views, m.allowance + m.waived) - total, m.waived)
+      ELSE m.waived END;
+  IF added > 0 THEN
+    back := LEAST(m.waived_by_move, added, let_go);
+  END IF;
   UPDATE view_periods SET
     plan_views = p_to_views,
     allowance = total,
-    waived = CASE
-      WHEN added > 0 AND m.ran_out_at IS NOT NULL THEN GREATEST(m.views - m.allowance - m.topup_used, m.waived)
-      WHEN added < 0 THEN GREATEST(LEAST(m.views, m.allowance + m.waived) - total, m.waived)
-      ELSE m.waived END,
+    waived = let_go - back,
+    waived_by_move = CASE WHEN added < 0 THEN m.waived_by_move + let_go - m.waived ELSE m.waived_by_move - back END,
     ran_out_at = CASE WHEN added > 0 THEN NULL ELSE m.ran_out_at END,
     stops_at = CASE WHEN added > 0 THEN NULL ELSE m.stops_at END,
     updated_at = now()

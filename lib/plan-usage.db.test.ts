@@ -244,6 +244,21 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       expect(await balance()).toBe(199_300)
     })
 
+    it('going down and up again, any number of times, adds nothing', async () => {
+      await start(PRO)
+      await count(2_000_000)
+      for (let i = 0; i < 3; i++) {
+        await move(PRO, STARTER, '2027-09-21')
+        await move(STARTER, PRO, '2027-09-21')
+      }
+      expect(await row()).toMatchObject({ allowance: PRO, waived: 0, waived_by_move: 0 })
+      // What went over on the small plan is let go, as with any move up. Nothing else is.
+      await move(PRO, STARTER, '2027-09-21')
+      await count(2_000_700)
+      await move(STARTER, PRO, '2027-09-21')
+      expect(await row()).toMatchObject({ allowance: PRO, waived: 700, waived_by_move: 0 })
+    })
+
     it('a start day that turns out a few days off moves the year along; another year is left alone', async () => {
       const note = (anchor: string, year = billingYear(anchor, '2027-06-01')) => sql(`SELECT note_view_year('ann', '${anchor}', '${year.start}', '${year.end}')`)
       await start(STARTER)
@@ -336,7 +351,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       ])()
     })
     const look = (acct: any, m: any) => ({
-      balance: acct?.topup_balance, anchor: acct?.year_anchor, free: acct?.free_from, plan: m?.plan_views, allowance: m?.allowance, used: m?.topup_used, waived: m?.waived, out: Boolean(m?.ran_out_at),
+      balance: acct?.topup_balance, anchor: acct?.year_anchor, free: acct?.free_from, plan: m?.plan_views, allowance: m?.allowance, used: m?.topup_used, waived: m?.waived, byMove: m?.waived_by_move, out: Boolean(m?.ran_out_at),
     })
     for (const [name, args] of steps) {
       pretend[name](args)

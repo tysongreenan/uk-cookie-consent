@@ -20,7 +20,7 @@ export function planFunctions(getTables, now = () => new Date()) {
   const stamp = () => now().toISOString()
   const account = (id) => rowFor('view_accounts', { account_id: id }, { topup_balance: 0, limits_apply_from: null, starter_from: null, year_anchor: null, free_from: null })
   const period = (id, kind, starts_on, ends_on, plan) =>
-    rowFor('view_periods', { account_id: id, kind, starts_on }, { ends_on, views: 0, plan_views: plan, allowance: plan, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null, updated_at: stamp() })
+    rowFor('view_periods', { account_id: id, kind, starts_on }, { ends_on, views: 0, plan_views: plan, allowance: plan, topup_used: 0, waived: 0, waived_by_move: 0, ran_out_at: null, stops_at: null, updated_at: stamp() })
   const noStops = (id) => (getTables().view_periods ??= []).filter((m) => m.account_id === id).forEach((m) => (m.stops_at = null))
   const waive = (m) => { if (m.ran_out_at) Object.assign(m, { waived: Math.max(m.views - m.allowance - m.topup_used, m.waived), ran_out_at: null, stops_at: null }) }
 
@@ -52,8 +52,15 @@ export function planFunctions(getTables, now = () => new Date()) {
       const exact = ((a.p_to_views - m.plan_views) * Math.min(Math.max(days(a.p_day, m.ends_on), 0), total)) / total
       const added = Math.sign(exact) * Math.round(Math.abs(exact))
       const allowance = Math.max(m.allowance + added, 0)
-      if (added > 0) waive(m)
-      if (added < 0) m.waived = Math.max(Math.min(m.views, m.allowance + m.waived) - allowance, m.waived)
+      if (added > 0) {
+        waive(m)
+        const back = Math.min(m.waived_by_move || 0, added, m.waived)
+        Object.assign(m, { waived: m.waived - back, waived_by_move: (m.waived_by_move || 0) - back })
+      }
+      if (added < 0) {
+        const waived = Math.max(Math.min(m.views, m.allowance + m.waived) - allowance, m.waived)
+        Object.assign(m, { waived, waived_by_move: (m.waived_by_move || 0) + waived - m.waived })
+      }
       Object.assign(m, { plan_views: a.p_to_views, allowance })
       return added
     },

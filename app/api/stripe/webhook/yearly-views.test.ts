@@ -290,6 +290,10 @@ describe('customers from before the new pricing', () => {
     views('2027-03-20', 3_100_000)
     at('2027-03-25')
     expect(await usage()).toMatchObject({ plan: 'pro_annual', limit: null, limitFrom: null })
+    // Back on Starter in the same year: the count goes on from the first day, not from zero.
+    await change('starter', '2026-06-01', '2027-03-26')
+    expect(await usage()).toMatchObject({ used: 3_100_000 })
+    await change('pro_annual', '2026-06-01', '2027-03-27')
     world.tables.view_accounts[0].limits_apply_from = '2027-06-01'
     await change('starter', '2026-06-01', '2027-04-15')
     await change('pro_annual', '2026-06-01', '2027-04-16')
