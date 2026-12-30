@@ -9,12 +9,14 @@ const yearly = (id: string, usd: number, plan: string) => ({ id, active: true, c
 let prices: Record<string, any>
 let subscription: any
 let coupon: any
+let invoices: any[]
 let opened: { checkout: any[]; portal: any[] }
 const stripe: any = {
   prices: {
     list: async ({ lookup_keys: [key] }: any) => ({ data: prices[key] ? [prices[key]] : [] }),
     retrieve: async (id: string) => prices[id],
   },
+  invoices: { list: async () => ({ data: invoices }) },
   coupons: { retrieve: async () => coupon },
   subscriptions: { retrieve: async () => subscription },
   checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
@@ -34,6 +36,7 @@ beforeEach(() => {
   coupon = { valid: true, amount_off: (PLAN_SETTINGS.pro_annual.yearlyUsd - LOYALTY_YEARLY_USD) * 100, percent_off: null, currency: 'usd', duration: 'forever' }
   subscription = { status: 'active', cancel_at_period_end: false, cancel_at: null, items: { data: [{ id: 'si_1' }] } }
   opened = { checkout: [], portal: [] }
+  invoices = []
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -83,6 +86,22 @@ describe('a plan', () => {
     expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
     expect(opened.checkout).toEqual([])
     expect(opened.portal[0]).toMatchObject({ customer: 'cus_1', flow_data: { subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_1', price: 'price_business' }] } } })
+  })
+
+  it('a plan they picked before and have not paid for opens that bill, not a second one', async () => {
+    const bill = (price: string, status: string) => ({ status, billing_reason: 'subscription_update', hosted_invoice_url: 'https://bill', attempted: true, lines: { data: [{ amount: 100, pricing: { price_details: { price } } }] } })
+    subscription.status = 'past_due'
+    const year = { ...bill('price_starter', 'paid'), billing_reason: 'subscription_create' }
+    invoices = [bill('price_business', 'open'), year]
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://bill' })
+    expect(await buy({ plan: 'pro_annual' }, subscribed('starter'))).toHaveProperty('error')
+    subscription.status = 'active'
+    // Went back to Starter without paying: the old bill comes first.
+    invoices = [bill('price_starter', 'paid'), bill('price_business', 'open'), year]
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toHaveProperty('error')
+    expect(opened.portal).toEqual([])
+    invoices = [bill('price_business', 'paid'), year]
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
   })
 
   it('never opens a second subscription', async () => {

@@ -106,7 +106,7 @@ async function followPlan(
   const plan = chosen === 'starter' && (current.metadata?.cancelTo === 'pro_lifetime' || user.stripePaymentIntentId) ? 'pro_annual' : chosen
   if (current.status !== 'active' || !plan || plan === user.planTier || !YEARLY_PLANS.includes(user.planTier)) return user.planTier
   const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(user.planTier)
-  const from = up ? await paidSince(getStripe(), current.id, price.id, user.planTier) : day
+  const from = up ? await paidSince(getStripe(), current.id, price.id) : day
   if (!from) {
     console.log('[WEBHOOK] Bigger plan not paid yet, nothing changes:', { userId: user.id, plan })
     return user.planTier

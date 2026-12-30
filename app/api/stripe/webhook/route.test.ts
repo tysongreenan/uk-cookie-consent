@@ -4,7 +4,7 @@ import { PLAN_SETTINGS, TOPUP_USD } from '@/lib/plan-settings'
 import { fakeSupabase } from '@/lib/test-support/fake-supabase'
 import { planFunctions } from '../../../../scripts/pricing-demo-functions.mjs'
 
-const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any, invoice: null as any }))
+const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any, invoice: null as any, bills: [] as any[] }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
 vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
 const told = vi.hoisted(() => [] as string[])
@@ -18,6 +18,7 @@ vi.mock('@/lib/stripe-client', () => ({
     webhooks: real.webhooks,
     subscriptions: { retrieve: async () => world.subscription },
     paymentIntents: { retrieve: async () => { if (!world.payment) throw new Error('Stripe is down'); return world.payment } },
+    invoices: { list: async () => ({ data: world.bills }) },
     invoicePayments: { list: async () => ({ data: world.invoice ? [{ invoice: world.invoice }] : [] }) },
   }),
 }))
@@ -52,6 +53,7 @@ beforeEach(() => {
   calls = []
   world.payment = { metadata: {} }
   world.invoice = null
+  world.bills = []
   world.subscription = subscription('pro_annual')
   told.length = 0
   const sums = planFunctions(() => world.tables)
@@ -97,6 +99,8 @@ it('takes tax on top of the biggest plan, and refuses an amount far above the pr
 it('follows a change of plan, using what Stripe says now', async () => {
   setUser({ planTier: 'starter', stripeSubscriptionId: 'sub_1' })
   world.subscription = subscription('business')
+  const bill = (plan: string, billing_reason: string) => ({ status: 'paid', billing_reason, lines: { data: [{ amount: 100, period: { start: Date.UTC(2027, 2, 1) / 1000 }, pricing: { price_details: { price: `price_${plan}` } } }] } })
+  world.bills = [bill('business', 'subscription_update'), bill('starter', 'subscription_create')]
   await send('customer.subscription.updated', subscription('pro_annual'))
   expect(user().planTier).toBe('business')
 })
@@ -128,6 +132,7 @@ it.each([
 
 it('a renewal moves the end date, paying the difference for a bigger plan does not', async () => {
   setUser({ planTier: 'business', stripeSubscriptionId: 'sub_1', subscriptionEndsAt: 'old' })
+  world.subscription = subscription('business')
   const invoice = { id: 'in_1', amount_paid: 5000, currency: 'usd', customer: 'cus_1', parent: { subscription_details: { subscription: 'sub_1' } } }
   await send('invoice.paid', { ...invoice, billing_reason: 'subscription_update' })
   expect(user().subscriptionEndsAt).toBe('old')

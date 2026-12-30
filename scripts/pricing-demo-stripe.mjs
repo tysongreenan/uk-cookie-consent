@@ -35,10 +35,24 @@ function parseForm(text) {
 const style = '<style>body{font:16px/1.5 system-ui;max-width:28rem;margin:4rem auto;padding:0 1.25rem}form{margin:.75rem 0}button{font:inherit;width:100%;padding:.8rem;border:0;border-radius:.5rem;background:#0e768c;color:#fff;cursor:pointer}a{color:#0e768c}</style>'
 const page = (session) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo payment page</title>${style}
 <p>Demo payment page. No card, no money. The real one is Stripe's.</p><h1>${session.name}</h1><p>${session.line}</p>
-<form method="post"><button>Pay ${dollars(session.amount_total)} (pretend)</button></form><p><a href="${session.cancel_url}">Go back without paying</a></p></html>`
+<form method="post"><button>Pay ${dollars(session.amount_total)} (pretend)</button></form>${session.change ? `
+<form method="post" action="?how=slow"><button>Pay, and the bank takes 20 seconds</button></form><form method="post" action="?how=fail"><button>Pay with a card that fails</button></form>` : ''}<p><a href="${session.cancel_url}">Go back without paying</a></p></html>`
 
-export function fakeStripe({ app, secret, tables }) {
+export function fakeStripe({ app, port, secret, tables }) {
   const sessions = new Map()
+  /** Oldest first. */
+  const invoices = []
+  const invoice = (subscription, billing_reason, lines, status = 'paid') => {
+    const id = newId('in')
+    const made = {
+      id, object: 'invoice', subscription: subscription.id, customer: subscription.customer, status, billing_reason, attempted: status === 'paid', currency: 'usd',
+      amount_paid: status === 'paid' ? lines.reduce((sum, [, cents]) => sum + cents, 0) : 0, amount_due: lines.reduce((sum, [, cents]) => sum + cents, 0),
+      hosted_invoice_url: `http://localhost:${port}/bill/${id}`, parent: { subscription_details: { subscription: subscription.id } },
+      lines: { object: 'list', data: lines.map(([priceId, amount]) => ({ amount, period: { start: Math.floor(Date.now() / 1000) }, pricing: { price_details: { price: priceId } } })) },
+    }
+    invoices.push(made)
+    return made
+  }
   const subscriptions = new Map()
   const subscribe = (priceId, metadata, id = newId('sub'), ends = yearAfter(Date.now()), starts = Date.now()) => {
     const subscription = {
@@ -46,6 +60,7 @@ export function fakeStripe({ app, secret, tables }) {
       items: { data: [{ id: newId('si'), price: priceById(priceId), current_period_end: Math.floor(ends / 1000) }] },
     }
     subscriptions.set(id, subscription)
+    invoice(subscription, 'subscription_create', [[priceId, priceById(priceId).unit_amount]])
     return subscription
   }
   // Accounts that already pay have a subscription here too.
@@ -97,14 +112,38 @@ export function fakeStripe({ app, secret, tables }) {
   /** Stripe's events take a moment too. */
   const sendSoon = (type, object) => setTimeout(() => send(type, object).catch(console.error), 1500)
 
+  /** The money for a bill arrived. Stripe tells about the payment and about the plan, in no fixed order. */
+  function settle(bill, wait = 0) {
+    const subscription = subscriptions.get(bill.subscription)
+    setTimeout(() => {
+      Object.assign(bill, { status: 'paid', attempted: true, amount_paid: bill.amount_due })
+      subscription.status = 'active'
+      sendSoon('invoice.paid', bill)
+      sendSoon('customer.subscription.updated', subscription)
+    }, wait)
+  }
+
+  /** The plan at Stripe changes at once; the bill for it is paid now, in a while, or not. */
+  function change(session, how) {
+    const subscription = subscriptions.get(session.change.subscription)
+    const item = subscription.items.data[0]
+    const back = Math.round(item.price.unit_amount * session.change.left)
+    const bill = invoice(subscription, 'subscription_update', [[item.price.id, -back], [session.change.price.id, session.amount_total + back]], 'open')
+    item.price = session.change.price
+    if (how === 'fail') {
+      Object.assign(bill, { attempted: true })
+      subscription.status = 'past_due'
+    }
+    sendSoon('customer.subscription.updated', subscription)
+    if (how !== 'fail') settle(bill, how === 'slow' ? 20_000 : 0)
+  }
+
   /** Marks a session as paid and says where the buyer goes next. */
-  function pay(session) {
+  function pay(session, how) {
     if (session.payment_status === 'paid') return session.success_url
     session.payment_status = 'paid'
     if (session.change) {
-      const subscription = subscriptions.get(session.change.subscription)
-      subscription.items.data[0].price = session.change.price
-      sendSoon('customer.subscription.updated', subscription)
+      change(session, how)
       return session.success_url
     }
     if (session.mode === 'subscription') session.subscription = subscribe(session.priceId, session.metadata).id
@@ -112,6 +151,9 @@ export function fakeStripe({ app, secret, tables }) {
     sendSoon('checkout.session.completed', session)
     return session.success_url.replace('{CHECKOUT_SESSION_ID}', session.id)
   }
+
+  const billPage = (bill) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo bill</title>${style}
+<p>Demo bill. The real one is Stripe's.</p><h1>${bill.status === 'paid' ? 'Paid' : `${dollars(bill.amount_due)} to pay`}</h1>${bill.status === 'paid' ? '<p>You can close this tab.</p>' : '<form method="post"><button>Pay with another card (pretend)</button></form>'}</html>`
 
   function startCheckout(form) {
     const item = Object.values(form.line_items)[0]
@@ -131,7 +173,7 @@ export function fakeStripe({ app, secret, tables }) {
     const { price: now, current_period_end: ends } = subscriptions.get(subscription).items.data[0]
     const left = Math.min(1, Math.max(0, (ends * 1000 - Date.now()) / (365 * 86_400_000)))
     return {
-      id: newId('bps'), change: { subscription, price: next }, name: names[next.id], amount_total: Math.round((next.unit_amount - now.unit_amount) * left),
+      id: newId('bps'), change: { subscription, price: next, left }, name: names[next.id], amount_total: Math.round((next.unit_amount - now.unit_amount) * left),
       line: `You have ${names[now.id]}. This is the difference for the rest of your year, ${Math.round(left * 100)}% of it.`,
       success_url: form.flow_data.after_completion.redirect.return_url, cancel_url: form.return_url,
     }
@@ -158,8 +200,18 @@ export function fakeStripe({ app, secret, tables }) {
       const session = sessions.get(url.pathname.slice(5))
       if (!session) return html('This demo payment is gone. Start again.', 404)
       if (request.method !== 'POST') return html(page(session))
-      response.writeHead(303, { Location: pay(session) })
+      response.writeHead(303, { Location: pay(session, url.searchParams.get('how')) })
       return response.end()
+    }
+
+    if (url.pathname.startsWith('/bill/')) {
+      const bill = invoices.find((i) => i.id === url.pathname.slice(6))
+      if (!bill) return html('This demo bill is gone.', 404)
+      if (request.method === 'POST' && bill.status !== 'paid') {
+        settle(bill)
+        return html(billPage({ ...bill, status: 'paid' }))
+      }
+      return html(billPage(bill))
     }
 
     const [, , kind, one, two] = url.pathname.split('/')
@@ -167,7 +219,7 @@ export function fakeStripe({ app, secret, tables }) {
     if (kind === 'prices') return one ? found(priceById(one)) : json({ object: 'list', data: prices.filter((p) => p.lookup_key === url.searchParams.get('lookup_keys[0]')) })
     if (kind === 'coupons') return json({ id: one, valid: true, amount_off: LOYALTY_OFF, percent_off: null, currency: 'usd', duration: 'forever' })
     if (kind === 'subscriptions') return found(subscriptions.get(one))
-    if (kind === 'invoices') return json({ object: 'list', data: [] })
+    if (kind === 'invoices') return json({ object: 'list', has_more: false, data: invoices.filter((i) => i.subscription === url.searchParams.get('subscription')).reverse() })
     if (kind === 'checkout') return creating ? open(startCheckout(parseForm(body))) : found(sessions.get(two))
     if (kind === 'billing_portal') {
       const form = parseForm(body)

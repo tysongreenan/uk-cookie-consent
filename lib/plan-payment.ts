@@ -4,49 +4,51 @@
  * never goes by a message: it reads the subscription's invoices as they are now.
  */
 import type Stripe from 'stripe'
-import type { MeteredPlan } from '@/lib/plan-settings'
-import { priceIdOf } from '@/lib/stripe-plans'
 import { isoDay } from '@/lib/usage-math'
 
-type Asks = Pick<Stripe, 'invoices' | 'prices'>
+type Asks = Pick<Stripe, 'invoices'>
 
 /** The line that charges for a price. What is given back for the old plan is a line below zero. */
-const chargeFor = (invoice: Stripe.Invoice, priceId: string | null) =>
-  invoice.lines.data.find((line) => priceId !== null && line.amount > 0 && line.pricing?.price_details?.price === priceId)
+const chargeFor = (invoice: Stripe.Invoice, priceId: string) =>
+  invoice.lines.data.find((line) => line.amount > 0 && line.pricing?.price_details?.price === priceId)
 
-/** The invoices for the plan itself, newest first. A voided one was replaced or called off. */
-async function planInvoices(stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice[]> {
-  const { data } = await stripe.invoices.list({ subscription: subscriptionId, limit: 20 })
-  return data.filter((invoice) => invoice.status !== 'void' && invoice.billing_reason?.startsWith('subscription'))
+/** What was billed for the plan since the last year that is paid, that one included, newest first. Null when that isn't clear. */
+async function sincePaidYear(stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice[] | null> {
+  const { data } = await stripe.invoices.list({ subscription: subscriptionId, limit: 100 })
+  // A voided one was replaced or called off.
+  const invoices = data.filter((invoice) => invoice.status !== 'void' && invoice.billing_reason?.startsWith('subscription'))
+  const year = invoices.findIndex((invoice) => invoice.status === 'paid' && invoice.billing_reason !== 'subscription_update')
+  return year < 0 ? null : invoices.slice(0, year + 1)
 }
 
 /**
- * The UTC day from which `priceId` is paid for, or null while it isn't. `from` is the plan
- * the account has now: everything charged since that one has to be paid, so going up in two
- * steps and paying only the second gives nothing.
+ * The UTC day from which `priceId` is paid for, or null while it isn't. Every bill since
+ * the last paid year has to be paid, not just the newest: going up, not paying and going
+ * back can leave credit at Stripe, and that must not pay for the next move.
  */
-export async function paidSince(stripe: Asks, subscriptionId: string, priceId: string, from: MeteredPlan): Promise<string | null> {
-  const [invoices, fromPrice] = await Promise.all([planInvoices(stripe, subscriptionId), priceIdOf(stripe, from)])
-  let since: string | null = null
-  let renewed = false
+export async function paidSince(stripe: Asks, subscriptionId: string, priceId: string): Promise<string | null> {
+  const invoices = await sincePaidYear(stripe, subscriptionId)
+  if (!invoices?.every((invoice) => invoice.status === 'paid')) return null
   for (const invoice of invoices) {
     const line = chargeFor(invoice, priceId)
-    if (!line && chargeFor(invoice, fromPrice)) break
-    if (invoice.status !== 'paid') {
-      // A year that is paid stands on its own, whatever is still owed for the one before.
-      if (renewed) break
-      return null
-    }
-    if (line) since = isoDay(new Date(line.period.start * 1000))
-    if (invoice.billing_reason === 'subscription_cycle') renewed = true
-    else if (invoice.billing_reason !== 'subscription_update') break
+    if (line) return isoDay(new Date(line.period.start * 1000))
   }
-  return since
+  return null
 }
 
-/** The bill for moving to `priceId` that is still open, if the last change was that one. */
-export async function openBill(stripe: Asks, subscriptionId: string, priceId: string): Promise<{ url: string; /** The card was tried and it failed. */ failed: boolean } | null> {
-  const last = (await planInvoices(stripe, subscriptionId))[0]
-  if (last?.status !== 'open' || last.billing_reason !== 'subscription_update' || !last.hosted_invoice_url || !chargeFor(last, priceId)) return null
-  return { url: last.hosted_invoice_url, failed: last.attempted }
+export interface OpenBill {
+  /** Stripe's page to pay it on. */
+  url: string
+  /** The card was tried and it failed. */
+  failed: boolean
+  /** It is for the plan that was asked about, and not for an earlier change. */
+  same: boolean
+}
+
+/** The newest bill for changing plan that still has to be paid, or null. */
+export async function openBill(stripe: Asks, subscriptionId: string, priceId: string): Promise<OpenBill | null> {
+  const invoices = (await sincePaidYear(stripe, subscriptionId)) ?? []
+  const owed = invoices.find((invoice) => invoice.billing_reason === 'subscription_update' && (invoice.status === 'open' || invoice.status === 'uncollectible'))
+  if (!owed?.hosted_invoice_url) return null
+  return { url: owed.hosted_invoice_url, failed: owed.attempted, same: owed === invoices[0] && Boolean(chargeFor(owed, priceId)) }
 }

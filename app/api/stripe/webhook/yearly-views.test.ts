@@ -8,7 +8,7 @@ import { planFunctions } from '../../../../scripts/pricing-demo-functions.mjs'
 
 // What a customer's total of views does from the day they buy to the day they leave. Real
 // webhook code, real sums; only the lists of rows and Stripe's answers are made up.
-const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any }))
+const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, invoices: [] as any[] }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
 vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
 vi.mock('@/lib/admin-email', () => ({ notifyAdmins: async () => true }))
@@ -20,6 +20,8 @@ vi.mock('@/lib/stripe-client', () => ({
     webhooks: real.webhooks,
     subscriptions: { retrieve: async () => world.subscription },
     paymentIntents: { retrieve: async () => ({ metadata: {} }) },
+    // Newest first, as Stripe gives them.
+    invoices: { list: async () => ({ data: [...world.invoices].reverse() }) },
     invoicePayments: { list: async () => ({ data: [] }) },
   }),
 }))
@@ -54,14 +56,26 @@ const usage = () => loadUsage(db(), 'u1')
 const has = async () => (await usage()).limit?.included ?? null
 const user = () => world.tables.User[0]
 
+/** What Stripe charges on `day` for `to`, with what is given back for `from`. */
+function invoice(to: string, day: string, status = 'paid', from?: string, billing_reason = from ? 'subscription_update' : 'subscription_cycle') {
+  const line = (plan: string, amount: number) => ({ amount, period: { start: seconds(day) }, pricing: { price_details: { price: `price_${plan}` } } })
+  const made = {
+    id: `in_${world.invoices.length + 2}`, status, billing_reason, amount_paid: 1000, currency: 'usd', customer: 'cus_1',
+    lines: { data: [...(from ? [line(from, -500)] : []), line(to, 1500)] }, parent: { subscription_details: { subscription: 'sub_1' } },
+  }
+  world.invoices.push(made)
+  return made
+}
 async function buy(plan: MeteredPlan, day: string) {
   at(day)
   world.subscription = subscription(plan, day)
+  invoice(plan, day, 'paid', undefined, 'subscription_create')
   expect(await send('checkout.session.completed', checkout(plan))).toBe(200)
 }
 async function change(to: string, anchor: string, day: string, arrives = day) {
   at(arrives)
   world.subscription = subscription(to, anchor)
+  invoice(to, day, 'paid', user().planTier)
   expect(await send('customer.subscription.updated', world.subscription, day)).toBe(200)
 }
 
@@ -71,6 +85,7 @@ beforeEach(() => {
   vi.stubEnv('NEW_PRICING_FROM', '2027-02-10')
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  world.invoices = []
   world.tables = {
     User: [{ id: 'u1', email: 'u1@example.com', planTier: 'free', currentTeamId: null, stripeCustomerId: null, stripeSubscriptionId: null, createdAt: '2027-02-20', upgradedAt: null, stripePaymentIntentId: null }],
     SimpleBanners: [{ id: 'b1', userId: 'u1' }], Team: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [],
@@ -138,6 +153,7 @@ describe('moving to another plan', () => {
     at('2027-09-01')
     const { views: promised } = moveUp('starter', 'business', (await usage()).period, '2027-09-01')
     world.subscription = subscription('business', '2027-03-10')
+    invoice('business', '2027-09-01', 'paid', 'starter')
     // Two changes in one minute: the older message arrives last.
     await send('customer.subscription.updated', subscription('business', '2027-03-10'))
     await send('customer.subscription.updated', subscription('pro_annual', '2027-03-10'))
@@ -150,6 +166,7 @@ describe('moving to another plan', () => {
     await buy('starter', '2027-03-10')
     at('2027-09-01')
     world.subscription = subscription('pro_annual', '2027-03-10')
+    invoice('pro_annual', '2027-09-01', 'paid', 'starter')
     const { User } = world.tables
     // The plan itself could not be saved.
     const locked = { ...User[0] }
@@ -184,6 +201,133 @@ describe('moving to another plan', () => {
     await change('starter', '2027-03-10', '2028-03-10')
     expect(await usage()).toMatchObject({ plan: 'starter', limit: { included: STARTER }, partYear: false })
     expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBe(PRO)
+  })
+})
+
+describe('a bigger plan and its payment', () => {
+  const DAY = '2027-09-01'
+  const promised = () => STARTER + moveUp('starter', 'business', billingYear('2027-03-10', DAY), DAY).views
+  /** Stripe has changed the plan; the bill is as given. */
+  async function pick(status: string, sub = {}) {
+    await buy('starter', '2027-03-10')
+    at(DAY)
+    world.subscription = subscription('business', '2027-03-10', sub)
+    return invoice('business', DAY, status, 'starter')
+  }
+  const changed = () => send('customer.subscription.updated', world.subscription)
+  const has2 = async () => [user().planTier, await has()]
+
+  it('gives nothing while the bill is open, and all of it once it is paid', async () => {
+    const bill = await pick('open')
+    expect(await changed()).toBe(200)
+    expect(await has2()).toEqual(['starter', STARTER])
+    bill.status = 'paid'
+    expect(await send('invoice.paid', bill)).toBe(200)
+    expect(await has2()).toEqual(['business', promised()])
+  })
+
+  it('the same when the payment is heard of first, and when every message comes twice', async () => {
+    const bill = await pick('paid')
+    await send('invoice.paid', bill)
+    expect(await has2()).toEqual(['business', promised()])
+    for (let i = 0; i < 2; i++) {
+      await changed()
+      await send('invoice.paid', bill)
+    }
+    expect(await has2()).toEqual(['business', promised()])
+  })
+
+  it.each(['open', 'uncollectible', 'draft', 'void'])('a payment that never works gives nothing: %s', async (status) => {
+    await pick(status, { status: 'past_due' })
+    await changed()
+    world.subscription.status = 'active'
+    await changed()
+    expect(await has2()).toEqual(['starter', STARTER])
+  })
+
+  it('a payment that works a week later counts from the day they moved, which is what they paid for', async () => {
+    const bill = await pick('open', { status: 'past_due' })
+    await changed()
+    expect((await usage()).paymentDue).toBe(true)
+    at('2027-09-08')
+    bill.status = 'paid'
+    // The payment is heard of while Stripe still has the plan as past due.
+    await send('invoice.paid', bill)
+    expect(await has2()).toEqual(['starter', STARTER])
+    world.subscription.status = 'active'
+    await changed()
+    expect(await has2()).toEqual(['business', promised()])
+    expect((await usage()).paymentDue).toBe(false)
+  })
+
+  it('where Stripe keeps the old plan until the money is in, the last message brings the new one', async () => {
+    const bill = await pick('paid')
+    world.subscription = subscription('starter', '2027-03-10')
+    await send('invoice.paid', bill)
+    expect(await has2()).toEqual(['starter', STARTER])
+    world.subscription = subscription('business', '2027-03-10')
+    await changed()
+    expect(await has2()).toEqual(['business', promised()])
+  })
+
+  it('without a bill for it there is nothing to go by, so nothing is given', async () => {
+    await pick('open')
+    world.invoices.pop()
+    await changed()
+    expect(await has2()).toEqual(['starter', STARTER])
+  })
+
+  it('up in two steps with only the second paid gives nothing', async () => {
+    await buy('starter', '2027-03-10')
+    at(DAY)
+    invoice('pro_annual', DAY, 'open', 'starter')
+    const second = invoice('business', DAY, 'paid', 'pro_annual')
+    world.subscription = subscription('business', '2027-03-10')
+    await changed()
+    await send('invoice.paid', second)
+    expect(await has2()).toEqual(['starter', STARTER])
+  })
+
+  it('going up unpaid, back, and up again on the credit that left gives nothing until the first bill is paid', async () => {
+    const first = await pick('open')
+    await changed()
+    invoice('starter', '2027-09-02', 'paid', 'business')
+    await change('business', '2027-03-10', '2027-09-03')
+    expect(await has2()).toEqual(['starter', STARTER])
+    first.status = 'paid'
+    await send('invoice.paid', first)
+    expect(user().planTier).toBe('business')
+    expect(await has()).toBe(STARTER + moveUp('starter', 'business', billingYear('2027-03-10', DAY), '2027-09-03').views)
+  })
+
+  it('up, down and up again, all paid, counts the last move from its own day', async () => {
+    await buy('starter', '2027-03-10')
+    await change('business', '2027-03-10', '2027-04-01')
+    await change('starter', '2027-03-10', '2027-06-01')
+    const before = await has()
+    await change('business', '2027-03-10', '2027-09-01')
+    expect(await has()).toBe(before! + moveUp('starter', 'business', billingYear('2027-03-10', DAY), DAY).views)
+  })
+
+  it('a renewal paid at the bigger price gives the new year, not the old one', async () => {
+    await pick('open')
+    await changed()
+    at('2028-03-10')
+    await settleAccount(db(), 'u1')
+    const next = invoice('business', '2028-03-10')
+    await send('invoice.paid', next)
+    expect(user().planTier).toBe('business')
+    expect(await usage()).toMatchObject({ limit: { included: includedViews('business') }, partYear: false })
+    expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBe(STARTER)
+  })
+
+  it('down still counts at once, with no payment to wait for', async () => {
+    await buy('business', '2027-03-10')
+    at(DAY)
+    world.subscription = subscription('starter', '2027-03-10')
+    world.invoices = []
+    await changed()
+    expect(user().planTier).toBe('starter')
   })
 })
 
@@ -254,7 +398,10 @@ describe('leaving', () => {
 
 describe('customers from before the new pricing', () => {
   const old = { planTier: 'pro_annual', stripeSubscriptionId: 'sub_1', stripeCustomerId: 'cus_1', createdAt: '2025-01-01', upgradedAt: '2026-06-01T10:00:00' }
-  beforeEach(() => void Object.assign(user(), old))
+  beforeEach(() => {
+    Object.assign(user(), old)
+    invoice('pro_annual', '2026-06-01', 'paid', undefined, 'subscription_create')
+  })
 
   it('no limit until the day in their notice, then a whole year from it', async () => {
     views('2027-05-20', 9_000_000)

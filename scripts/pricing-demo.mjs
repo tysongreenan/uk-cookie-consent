@@ -107,12 +107,12 @@ const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta
 <h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
 
-const stripe = fakeStripe({ app: APP, secret: WEBHOOK_SECRET, tables })
+const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables })
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
   if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url, await readBody(request))
-  if (/^\/(v1|pay|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
+  if (/^\/(v1|pay|bill|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
   if (url.pathname.startsWith('/as/')) {
     const user = tables.User.find((row) => row.id === url.pathname.slice(4))
     const passwordMark = createHash('sha256').update('').digest('hex')
