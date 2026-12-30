@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { canUseLayout } from '@/lib/plan-restrictions'
 import { PlanTier } from '@/types'
 import { logActivity, AuditAction } from '@/lib/audit-log'
-import { getAccessibleUserIds } from '@/lib/banner-access'
+import { getAccessibleUserIds, getBannerForChange } from '@/lib/banner-access'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { parseAccessibilityForSave } from '@/lib/accessibility'
 
@@ -78,31 +78,26 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 
     // Get Supabase client
     const supabase = getSupabaseClient()
-    const accessibleUserIds = await getAccessibleUserIds(supabase, session.user.id, session.user.currentTeamId)
+    // Own banner, or a teammate's when the role allows it
+    const access = await getBannerForChange(
+      supabase,
+      params.id,
+      session.user.id,
+      session.user.currentTeamId,
+      'edit'
+    )
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status })
+    }
 
     const bannerData = await request.json()
 
     // Check if this is just a toggle request (only isActive field)
     if ('isActive' in bannerData && Object.keys(bannerData).length === 1) {
-      // Verify the banner belongs to an accessible user
-      const { data: existingBanner } = await supabase
-        .from('SimpleBanners')
-        .select('id, isActive, userId')
-        .eq('id', params.id)
-        .in('userId', accessibleUserIds)
-        .single()
-
-      if (!existingBanner) {
-        return NextResponse.json({
-          error: 'Banner not found',
-          code: 'NOT_FOUND'
-        }, { status: 404 })
-      }
-
       // Toggle using the banner owner's userId (RPC requires the owner)
       const { data: rpcResult, error: rpcError } = await supabase.rpc('toggle_banner_active', {
         banner_id: params.id,
-        user_id: existingBanner.userId,
+        user_id: access.banner.userId,
         is_active: bannerData.isActive
       })
 
@@ -175,25 +170,13 @@ function rejectCookies() {
 }
 </script>`
 
-    // Verify banner is accessible (own or team member's)
-    const { data: bannerToUpdate } = await supabase
-      .from('SimpleBanners')
-      .select('userId')
-      .eq('id', params.id)
-      .in('userId', accessibleUserIds)
-      .single()
-
-    if (!bannerToUpdate) {
-      return NextResponse.json({ error: 'Banner not found' }, { status: 404 })
-    }
-
     // Update banner using the banner owner's userId (RPC requires the owner)
     const { data, error } = await supabase.rpc('update_banner_simple', {
       banner_id: params.id,
       banner_name: bannerName,
       banner_config: bannerConfig,
       banner_code: code,
-      user_id: bannerToUpdate.userId
+      user_id: access.banner.userId
     })
 
     if (error) {
@@ -244,24 +227,22 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
 
     // Get Supabase client
     const supabase = getSupabaseClient()
-    const accessibleUserIds = await getAccessibleUserIds(supabase, session.user.id, session.user.currentTeamId)
-
-    // Verify banner is accessible (own or team member's)
-    const { data: bannerToDelete } = await supabase
-      .from('SimpleBanners')
-      .select('userId')
-      .eq('id', params.id)
-      .in('userId', accessibleUserIds)
-      .single()
-
-    if (!bannerToDelete) {
-      return NextResponse.json({ error: 'Banner not found' }, { status: 404 })
+    // Own banner, or a teammate's when the role allows it
+    const access = await getBannerForChange(
+      supabase,
+      params.id,
+      session.user.id,
+      session.user.currentTeamId,
+      'delete'
+    )
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status })
     }
 
     // Delete banner using the banner owner's userId (RPC requires the owner)
     const { data, error } = await supabase.rpc('delete_banner_simple', {
       banner_id: params.id,
-      user_id: bannerToDelete.userId
+      user_id: access.banner.userId
     })
 
     if (error) {

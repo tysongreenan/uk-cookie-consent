@@ -21,3 +21,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [password-reset.md](password-reset.md): Forgot password, the reset page, and keeping reset links away from trackers.
 - [data-requests.md](data-requests.md): reports for visitors who ask what is stored about them, and the evidence for chargebacks.
 - [scheduled-jobs.md](scheduled-jobs.md): the jobs Vercel runs on a schedule, such as the daily clean-up of the rate limit counters.
+- [team-roles.md](team-roles.md): what owners, admins, editors and viewers can do with a workspace's banners and policies.
