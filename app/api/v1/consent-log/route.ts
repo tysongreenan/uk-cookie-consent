@@ -14,7 +14,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
-import { cleanPagePath, isUuid, loadBannerAccess, readJsonObject } from '@/lib/visitor-endpoint'
+import { cleanPagePath, isUuid, readJsonObject, type Plan } from '@/lib/visitor-endpoint'
+import { getBannerAccess } from '@/lib/visitor-lookups'
 import type { PlanTier } from '@/types'
 
 const CORS_HEADERS = {
@@ -64,6 +65,9 @@ function readCategories(value: unknown): Record<string, boolean> | null {
   return categories
 }
 
+const hasConsentLogs = ({ plans }: { plans: Plan[] }) => plans.some((plan) =>
+  canAccessFeatureWithFreeze(plan.tier as PlanTier, 'hasConsentLogs', plan.featureFreezeDate))
+
 async function isRateLimited(request: NextRequest): Promise<boolean> {
   try {
     return !(await consentLogRateLimit.check(request)).allowed
@@ -105,12 +109,10 @@ export async function POST(request: NextRequest) {
       .find((c): c is string => typeof c === 'string' && /^[A-Z]{2}$/.test(c)) ?? 'unknown'
 
     const supabase = getSupabase()
-    const access = await loadBannerAccess(supabase, userId, bannerId)
+    const access = await getBannerAccess(supabase, userId, bannerId, hasConsentLogs)
 
     if (access.status === 'ok') {
-      const hasConsentLogs = access.plans.some((plan) =>
-        canAccessFeatureWithFreeze(plan.tier as PlanTier, 'hasConsentLogs', plan.featureFreezeDate))
-      if (!hasConsentLogs) return refuse('plan_required')
+      if (!hasConsentLogs(access)) return refuse('plan_required')
     } else if (access.status === 'lookup_failed') {
       console.error('[CONSENT-LOG] Lookup failed, keeping the record unchecked:', { userId, bannerId, error: access.error })
     } else {

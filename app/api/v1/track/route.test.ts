@@ -12,6 +12,11 @@ let tableCalls: string[] = []
 let statRows: { impressions: number }[] = []
 let freeCount: { views: number } | null = null
 
+const cache = vi.hoisted(() => new Map<string, any>())
+vi.mock('@vercel/functions', () => ({
+  waitUntil: () => {},
+  getCache: () => ({ get: async (key: string) => cache.get(key) ?? null, set: async (key: string, value: any) => { cache.set(key, value) } }),
+}))
 vi.mock('@/lib/memory-rate-limit', () => ({ MemoryRateLimit: class { check = async () => ({ allowed: true }) } }))
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -52,6 +57,7 @@ const visitorCountry = () => rpcs.find((r) => r.fn === 'record_banner_visitor')?
 
 describe('/api/v1/track', () => {
   beforeEach(() => {
+    cache.clear()
     users = { [U]: { planTier: 'pro', currentTeamId: null } }
     teams = {}
     banners = { [PB]: { userId: U, isActive: true } }
@@ -111,6 +117,7 @@ describe('/api/v1/track', () => {
 
   it('stores no statistics for a banner that is unknown, switched off or someone else\'s', async () => {
     expect(await post({}, {}, '33333333-3333-4333-8333-333333333333')).toEqual({ success: false, reason: 'unknown_banner' })
+    cache.clear()
     banners[PB].userId = OWNER
     expect(await post({})).toEqual({ success: false, reason: 'unknown_banner' })
     banners[PB] = { userId: U, isActive: false, updatedAt: '2026-01-01T00:00:00Z' }
@@ -177,6 +184,13 @@ describe('/api/v1/track', () => {
     await post({ weight: 5000 }, {}, PB)
     await post({}, {}, PB)
     expect(tableCalls).not.toContain('banner_stats')
+  })
+
+  it('asks the database once, then only writes, for a busy banner', async () => {
+    statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D }]
+    for (let i = 0; i < 5; i++) await post({ weight: 20 })
+    expect(tableCalls.sort()).toEqual(['SimpleBanners', 'User', 'banner_stats'])
+    expect(rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)).toEqual([20, 20, 20, 20, 20])
   })
 
   it('counts an ordinary event once, keeps the exact page, and ignores a made-up weight', async () => {
