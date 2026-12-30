@@ -21,6 +21,7 @@ import { newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { PageHeader } from '@/components/dashboard/page-header'
+import { DownloadRecords, type DownloadAccess } from '@/components/consent-logs/download-records'
 import { Skeleton } from '@/components/ui/skeleton'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import type { PlanTier } from '@/types'
@@ -68,6 +69,7 @@ export default function ConsentLogsPage() {
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [banners, setBanners] = useState<Banner[]>([])
+  const [download, setDownload] = useState<DownloadAccess | null>(null)
 
   // Filters
   const [bannerId, setBannerId] = useState('')
@@ -137,6 +139,7 @@ export default function ConsentLogsPage() {
         const json = await res.json()
         setLogs(json.data || [])
         setTotal(typeof json.total === 'number' ? json.total : null)
+        if (json.download) setDownload(json.download)
         setFetchError(false)
       } else if (res.status === 403) {
         // Plan access denied by server
@@ -328,6 +331,8 @@ export default function ConsentLogsPage() {
             </div>
           </CardContent>
         </Card>
+
+        {download ? <DownloadRecords access={download} from={dateFrom} to={dateTo} banner={banners.find((b) => b.id === bannerId)} /> : null}
 
         {/* Data table */}
         <Card className="shadow-sm">

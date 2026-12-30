@@ -53,7 +53,15 @@ const readBody = (request) => new Promise((done) => {
   request.on('data', (part) => (text += part)).on('end', () => done(text))
 })
 
-const functions = planFunctions(() => tables)
+/** What get_consent_logs and count_consent_logs answer: your own records and your workspace's, newest first. */
+const consentLogs = (a) => tables.consent_records.filter((r) =>
+  (r.user_id === a.p_user_id || (a.p_team_id && r.team_id === a.p_team_id)) && (!a.p_banner_id || r.banner_id === a.p_banner_id) && (!a.p_consent_id || r.consent_id === a.p_consent_id)
+  && (!a.p_date_from || r.recorded_at >= a.p_date_from) && (!a.p_date_to || r.recorded_at <= a.p_date_to) && (!a.p_decision || r.decision === a.p_decision))
+const functions = {
+  ...planFunctions(() => tables),
+  get_consent_logs: (a) => consentLogs(a).sort((x, y) => (x.recorded_at < y.recorded_at ? 1 : -1)).slice(a.p_offset, a.p_offset + a.p_limit),
+  count_consent_logs: (a) => consentLogs(a).length,
+}
 
 async function rest(request, response, url, text) {
   const send = (status, body) => {
@@ -83,7 +91,8 @@ async function rest(request, response, url, text) {
   const [column, direction] = (url.searchParams.get('order') || '').split(',')[0].split('.')
   if (column) rows = [...rows].sort((a, b) => (String(a[column]) < String(b[column]) ? -1 : 1) * (direction === 'desc' ? -1 : 1))
   const from = Number(url.searchParams.get('offset') || 0)
-  if (url.searchParams.has('limit')) rows = rows.slice(from, from + Number(url.searchParams.get('limit')))
+  // Like the real one, never more than 1,000 rows at a time.
+  if (request.method === 'GET') rows = rows.slice(from, from + Math.min(1000, Number(url.searchParams.get('limit') ?? 1000)))
   if (request.headers.accept?.includes('vnd.pgrst.object')) {
     return rows.length === 1 ? send(200, rows[0]) : send(406, { code: 'PGRST116', message: 'no rows' })
   }
@@ -95,7 +104,7 @@ const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
 <h1>Pricing demo</h1><p>Everything here is made up. Paying is pretend: no card, no money. Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
-<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
+<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
 
 const stripe = fakeStripe({ app: APP, secret: WEBHOOK_SECRET, tables })

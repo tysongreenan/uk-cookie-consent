@@ -4,7 +4,9 @@
 All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/plan-settings.ts`). While it is off, every page and script must be the same as before.
 - Prices, monthly views, top-up sizes and what happens over the limit: `lib/plan-settings.ts`, nowhere else.
 - `/pricing`: plan cards, a traffic check that looks a domain up in our own list (`data/busy-sites.bin`), a comparison table.
-- The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price, views a month, button, a thin line, then three features at most (`PLAN_POINTS` in `lib/plan-copy.ts`). The year's total, the $5 pack and what running out means are behind the info icon, in the table and in the questions. `BUTTON_AT` moves the button to the bottom.
+- The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price, views a month, button, a thin line, then four features at most, each with its own icon (`PLAN_POINTS` in `lib/plan-copy.ts`). The year's total, the $5 pack and what running out means are behind the info icon, in the table and in the questions. `BUTTON_AT` moves the button to the bottom.
+- Accept and decline totals per month, on `/dashboard/analytics`: all Starter gets there, and the last card on Pro's statistics. `/api/account/choices` adds up `banner_stats`, for the owner and admins only. The full statistics and their API stay Pro (`hasInternalAnalytics`).
+- Consent records as a CSV file on `/dashboard/consent-logs`, for Business (`hasConsentExport`), owner and admins only. `lib/consent-export.ts` reads 1,000 records at a time and each page starts where the last one ended, so the 200th is as cheap as the first. A file stops at 250,000 records or 4 minutes; its last line and the page both say so. It has what the page shows, never the visitor code.
 - `/upgrade`, `/upgrade/success`, `/dashboard/usage`, the billing card in Settings, and a notice on the dashboard when views run low.
 - `/api/upgrade/checkout` opens Stripe for a plan or for top-ups. It refuses to sell when Stripe's price and the settings differ. `/api/stripe/webhook` hands out what was bought.
 - Free counts by the calendar month. Paid plans have one total for their own billing year, 12 times the monthly number (`includedViews`), and no monthly limit. `periodFor` in `lib/usage-math.ts` says which month or year a day is in, from one date (`view_accounts.year_anchor`), so a renewal needs no message from Stripe.
@@ -30,7 +32,9 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 3. Cancelling: as "Pro, four banners", open Settings, Billing, then the billing page, and cancel. The usage page, Settings and the upgrade page name the day the plan ends. "End it today" ends it at once: the account is on Free and counts from that day. Someone who owns Pro for life has no limit on any yearly plan and is never offered top-ups.
 4. A stopped account: request its `banner.js`. It holds no banner. Add views, request it again: the banner is back.
 5. The switch off: run a normal build without `NEW_PRICING_FROM`. `/dashboard/usage` and `/api/account/usage` answer 404, and `banner.js` is byte for byte what it was.
-6. Tests: `npx vitest run lib/plan lib/usage- lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
+6. Totals: as "Starter, a very good year" and "Starter, brand new", open Analytics. Free sees the offer, Pro sees the card under its statistics.
+7. Download: as "Business, 1 million views" open Consent Logs and press Download CSV (about half a minute, stops at 250,000 and says so). Then with two days picked, as "brand new" (no records, no file), as the workspace admin (works), the editor (no button) and as Pro (a link to Business).
+8. Tests: `npx vitest run lib/plan lib/usage- lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
 - A paid customer's plan has to be changed in Stripe. Changing `planTier` by hand in the database leaves this year's total as it was.

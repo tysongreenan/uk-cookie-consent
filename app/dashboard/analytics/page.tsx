@@ -51,6 +51,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { UpgradePrompt } from '@/components/dashboard/upgrade-prompt'
+import { ChoiceTotals } from '@/components/usage/choice-totals'
+import { canAccessFeature } from '@/lib/plan-restrictions'
+import { newPricingOn } from '@/lib/plan-settings'
+import type { PlanTier } from '@/types'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import Link from 'next/link'
 import { formatStatDate, countryLabel } from '@/lib/analytics'
@@ -209,6 +213,7 @@ export default function AnalyticsPage() {
   const chartColors = useChartColors()
 
   const bannersWithoutGa4 = useMemo(() => banners.filter(b => !b.hasGa4), [banners])
+  const showTotals = newPricingOn() && canAccessFeature((session?.user?.planTier || 'free') as PlanTier, 'hasChoiceTotals')
   const showGa4Notice = analyticsEnabled && selectedBanner === 'all' && bannersWithoutGa4.length > 0 && !ga4NoticeDismissed
 
   useEffect(() => {
@@ -498,7 +503,12 @@ export default function AnalyticsPage() {
           }
         />
 
-        {!analyticsEnabled ? (
+        {!analyticsEnabled && showTotals ? (
+          <>
+            <ChoiceTotals />
+            <UpgradePrompt feature="The full statistics page" description="Every day, by country, device and page, for each banner." variant="banner" />
+          </>
+        ) : !analyticsEnabled ? (
           <UpgradePrompt
             feature="Analytics Dashboard"
             description="Upgrade to Pro to track impressions, acceptance rates, decision time, and traffic estimation with detailed analytics."
@@ -1317,6 +1327,7 @@ export default function AnalyticsPage() {
                 </div>
               </CardContent>
             </Card>
+            {showTotals && selectedBanner === 'all' ? <ChoiceTotals /> : null}
           </>
         )}
       </div>

@@ -12,6 +12,8 @@ import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import { resolveEffectivePlan } from '@/lib/team-permissions'
+import { exportAccess } from '@/lib/consent-export'
+import { newPricingOn } from '@/lib/plan-settings'
 import type { PlanTier } from '@/types'
 
 const VALID_DECISIONS = ['accept', 'reject', 'custom']
@@ -132,6 +134,11 @@ export async function GET(request: NextRequest) {
       // past page 1).
     }
 
+    // Can they also have it as a file? Asked once: the page keeps the answer. The download checks again.
+    const download = newPricingOn() && page === 1
+      ? await exportAccess(supabase, session.user.id).then(({ access }) => access, () => undefined)
+      : undefined
+
     const total: number | null = countResult.error ? null : (countResult.data ?? 0)
 
     return NextResponse.json({
@@ -139,6 +146,7 @@ export async function GET(request: NextRequest) {
       total,
       page,
       limit,
+      ...(download ? { download } : {}),
     })
   } catch (error) {
     console.error('[CONSENT-LOGS] Unexpected error:', error)

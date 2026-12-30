@@ -598,6 +598,10 @@ export interface PlanFeatures {
   hasGpcAnalytics: boolean
   hasDataAccessRequests: boolean
   hasConsentLogs: boolean
+  /** How many visitors accepted and declined, per month. The full statistics page is hasInternalAnalytics. */
+  hasChoiceTotals: boolean
+  /** Download the consent records as a CSV file. Business and up. */
+  hasConsentExport: boolean
   hasPrivacyPolicyGenerator: boolean
   hasPrivacyPolicyVersioning: boolean
   hasTcfSupport: boolean

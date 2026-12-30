@@ -17,6 +17,8 @@ const PRO_FEATURES_BASE: Omit<PlanFeatures, 'tier' | 'includesNewFeatures' | 'su
   hasGpcAnalytics: true,
   hasDataAccessRequests: true,
   hasConsentLogs: true,
+  hasChoiceTotals: true,
+  hasConsentExport: false,
   hasPrivacyPolicyGenerator: true,
   hasPrivacyPolicyVersioning: false,
   hasTcfSupport: true,
@@ -43,6 +45,8 @@ const FREE_FEATURES: PlanFeatures = {
   hasGpcAnalytics: false,
   hasDataAccessRequests: false,
   hasConsentLogs: false,
+  hasChoiceTotals: false,
+  hasConsentExport: false,
   hasPrivacyPolicyGenerator: false,
   hasPrivacyPolicyVersioning: false,
   hasTcfSupport: false,
@@ -57,11 +61,12 @@ const FREE_FEATURES: PlanFeatures = {
 
 export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
   free: FREE_FEATURES,
-  // One banner without "Powered by". Change what Starter includes here.
+  // One banner without "Powered by", with monthly accept and decline totals. Change what Starter includes here.
   starter: {
     ...FREE_FEATURES,
     tier: 'starter',
     hasBrandingRemoval: true,
+    hasChoiceTotals: true,
     supportLevel: 'email'
   },
   // Legacy: maps to pro_lifetime for backward compat
@@ -84,10 +89,11 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
     includesNewFeatures: true,
     supportLevel: 'priority_plus'
   },
-  // The same tools as Pro, for busier sites. Two sizes; only the larger has support from a person.
+  // Pro for busier sites, plus the consent records as a file. Two sizes; only the larger has support from a person.
   business: {
     tier: 'business',
     ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'priority_plus'
@@ -95,6 +101,7 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
   business_max: {
     tier: 'business_max',
     ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'dedicated'
@@ -102,6 +109,7 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
   enterprise: {
     tier: 'enterprise',
     ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'dedicated'
@@ -160,6 +168,10 @@ export function canAccessFeature(userTier: PlanTier, feature: keyof PlanFeatures
       return features.hasDataAccessRequests
     case 'hasConsentLogs':
       return features.hasConsentLogs
+    case 'hasChoiceTotals':
+      return features.hasChoiceTotals
+    case 'hasConsentExport':
+      return features.hasConsentExport
     case 'hasPrivacyPolicyGenerator':
       return features.hasPrivacyPolicyGenerator
     case 'hasPrivacyPolicyVersioning':

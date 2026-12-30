@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { Check } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { PointIcon } from '@/components/pricing/point-icon'
 import { pointsFor } from '@/lib/plan-copy'
 import { PLAN_SETTINGS, formatUsd, type MeteredPlan } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
@@ -31,8 +31,8 @@ export function NewUpgradePrompt({ feature, description, variant, plan, classNam
         {description ? <p className="mt-1 text-pretty text-sm text-muted-foreground">{description}</p> : null}
         <p className="mt-4 text-sm text-muted-foreground">{heading}</p>
         <ul className="mt-2 space-y-2 text-sm">
-          {points.map((point) => (
-            <li key={point} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{point}</li>
+          {points.map(({ text, icon }) => (
+            <li key={text} className="flex items-start gap-2.5"><PointIcon name={icon} />{text}</li>
           ))}
         </ul>
         <Button asChild className="mt-5 w-full"><Link href={href}>See {name}, {price}</Link></Button>

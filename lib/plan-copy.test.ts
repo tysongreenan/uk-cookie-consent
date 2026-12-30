@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { PLAN_POINTS, RUN_OUT_LINE, pointsFor, viewsInfo } from './plan-copy'
+import { PLAN_POINTS, RUN_OUT_LINE, pointsFor, viewsInfo, type PlanPoints } from './plan-copy'
 import { PLAN_FEATURES } from './plan-restrictions'
-import { PLAN_ORDER } from './plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS } from './plan-settings'
 import { translations } from './translations'
+
+const words = ({ points }: PlanPoints) => points.map(({ text }) => text)
 
 describe('plan cards', () => {
   it('stay short', () => {
     for (const plan of PLAN_ORDER) for (const noLimit of [false, true]) {
       const { points } = pointsFor(plan, noLimit)
-      expect(points.length).toBeLessThanOrEqual(3)
-      for (const point of points) expect(point.split(' ').length, point).toBeLessThanOrEqual(4)
+      expect(points.length).toBeGreaterThan(0)
+      expect(points.length).toBeLessThanOrEqual(4)
+      for (const { text } of points) expect(text.split(' ').length, text).toBeLessThanOrEqual(4)
     }
   })
 
   it('name the right number of languages', () => {
-    expect(PLAN_POINTS.free.points).toContain(`${Object.keys(translations).length} languages`)
+    expect(words(PLAN_POINTS.free)).toContain(`${Object.keys(translations).length} languages`)
   })
 
   it('explain a plan in three lines behind the icon', () => {
@@ -28,6 +31,8 @@ describe('plan cards', () => {
     expect([free.maxBanners, free.hasBrandingRemoval, free.hasAccessibilityMenu]).toEqual([1, false, true])
     expect([starter.maxBanners, starter.hasBrandingRemoval, starter.supportLevel]).toEqual([1, true, 'email'])
     expect(pro.maxBanners).toBe('unlimited')
+    expect([free.hasChoiceTotals, starter.hasChoiceTotals]).toEqual([false, true])
+    expect([pro, PLAN_FEATURES.business, PLAN_FEATURES.business_max].map((plan) => plan.hasConsentExport)).toEqual([false, true, true])
     for (const key of ['hasGeoTargeting', 'hasConsentLogs', 'hasInternalAnalytics', 'hasPrivacyPolicyGenerator'] as const) {
       expect([key, starter[key], pro[key]]).toEqual([key, false, true])
     }
@@ -40,9 +45,11 @@ describe('plan cards', () => {
     })
   })
 
-  it('counts Business against Pro from the settings', () => {
-    expect(pointsFor('business').points).toEqual(["4 times Pro's views"])
-    expect(pointsFor('business_max').points).toEqual(["24 times Pro's views", 'Support from a person'])
-    expect(pointsFor('business_max', true).points).toEqual(['Support from a person'])
+  it('Business says what it adds, and support only on the size that has it', () => {
+    expect(PLAN_SETTINGS.business.topupViews).toBeGreaterThan(PLAN_SETTINGS.pro_annual.topupViews)
+    expect(words(pointsFor('business'))).toEqual(['Download consent records', 'Cheaper extra views'])
+    expect(words(pointsFor('business_max'))).toEqual(['Download consent records', 'Cheaper extra views', 'Support from a person'])
+    expect(words(pointsFor('business', true))).toEqual(['Download consent records'])
+    expect(words(pointsFor('business_max', true))).toEqual(['Download consent records', 'Support from a person'])
   })
 })

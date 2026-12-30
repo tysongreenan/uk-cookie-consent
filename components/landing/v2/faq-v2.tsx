@@ -30,7 +30,7 @@ const FAQ_DATA = [
   {
     question: byPricing("What's the difference between Pro One-Time and Pro Annual?", "What's the difference between the paid plans?"),
     answer:
-      byPricing('One-time Pro keeps the Pro features shipping today, plus security patches. It does not include later features. Annual includes consent logs, privacy-policy version history, and features we ship after you subscribe. Neither plan is a Google-certified CMP.', `Starter is ${NOW.starter}: 1 banner, no “Powered by” link and ${NOW.starterViews}. Pro is ${NOW.pro}: unlimited banners, location rules, consent logs and ${NOW.proViews}. Business has the same tools as Pro, for busier sites. ${NOW.yearTotal} No plan is a Google-certified CMP.`),
+      byPricing('One-time Pro keeps the Pro features shipping today, plus security patches. It does not include later features. Annual includes consent logs, privacy-policy version history, and features we ship after you subscribe. Neither plan is a Google-certified CMP.', `Starter is ${NOW.starter}: 1 banner, no “Powered by” link, accept and decline totals and ${NOW.starterViews}. Pro is ${NOW.pro}: unlimited banners, location rules, consent logs and ${NOW.proViews}. Business is Pro for busier sites, and lets you download your consent records. ${NOW.yearTotal} No plan is a Google-certified CMP.`),
   },
   {
     question: 'Does it support Quebec Law 25 (bilingual)?',

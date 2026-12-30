@@ -1,12 +1,12 @@
 'use client'
 
 import { useId, type ReactNode } from 'react'
-import { Check } from 'lucide-react'
 import { Pill } from '@/components/integrations/pill'
 import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
 import { CARD_PLANS, PLAN_FOR, VIEW_IN_SHORT, cardFor, pointsFor, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
+import { PointIcon } from './point-icon'
 
 export type BusinessSize = (typeof BUSINESS_SIZES)[number]
 
@@ -85,10 +85,10 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
       <p id={`plan-${card}-has`} className="text-muted-foreground">{heading}</p>
       {points.length ? (
         <ul aria-labelledby={`plan-${card}-has`} className="mt-2.5 flex flex-col gap-2">
-          {points.map((point) => (
-            <li key={point} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0 text-pretty">{point}</span>
+          {points.map(({ text, icon }) => (
+            <li key={text} className="flex items-start gap-2.5">
+              <PointIcon name={icon} />
+              <span className="min-w-0 text-pretty">{text}</span>
             </li>
           ))}
         </ul>

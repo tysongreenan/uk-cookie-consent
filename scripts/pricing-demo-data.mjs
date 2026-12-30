@@ -2,7 +2,7 @@
 export const accounts = []
 /** Accounts that joined longer ago than this are from before the new pricing. */
 export const SWITCHED_ON_DAYS_AGO = 320
-export const tables = { User: [], Team: [], TeamMember: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [], Payment: [] }
+export const tables = { User: [], Team: [], TeamMember: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [], Payment: [], consent_records: [] }
 
 const DAY = 86_400_000
 const now = new Date()
@@ -109,3 +109,30 @@ const boss = add(16, 'Workspace owner on Pro', 'pro_annual', { used: 141_000, na
 const admin = add(17, 'Workspace admin (not the owner)', 'free', { banners: [] })
 const editor = add(18, 'Workspace editor (not the owner)', 'free', { banners: [] })
 team(900, boss, 'Demo workspace', [[admin, 'admin'], [editor, 'editor']])
+
+// Consent records: a busy account, one with a handful of awkward ones, and a workspace. Business number 28 has none.
+const PAGES = ['/', '/shop', '/shop/boots', '/blog/spring-sale', '/contact']
+const COUNTRIES = ['CA', 'CA', 'US', 'GB', 'FR', 'unknown']
+function records(userId, bannerIds, count, days, teamId = null) {
+  for (let i = 0; i < count; i++) {
+    const decision = ['accept', 'accept', 'reject', 'accept', 'custom'][i % 5]
+    const allowed = decision === 'accept' || (decision === 'custom' && i % 2 === 0)
+    tables.consent_records.push({
+      id: uuid(9e9 + tables.consent_records.length), banner_id: bannerIds[i % bannerIds.length], user_id: userId, team_id: teamId,
+      consent_id: uuid(8e9 + tables.consent_records.length), hashed_cookie_id: 'a'.repeat(64), decision,
+      recorded_at: new Date(now.getTime() - (i * days * DAY) / count).toISOString(),
+      categories: { analytics: decision !== 'reject', marketing: allowed, functionality: allowed }, country: COUNTRIES[i % 6], page_path: PAGES[i % 5],
+    })
+  }
+}
+add(28, 'Business, brand new, no consent records yet', 'business', { banners: [['Store', 1]] })
+add(29, 'Starter, brand new, nobody has chosen yet', 'starter', { banners: [['Main website', 1]] })
+add(30, 'Starter, a very good year', 'starter', { daily: 380, joinedAgo: 210 })
+const agency = add(31, 'Workspace owner on Business', 'business', { used: 210_000, name: 'Sam Demo', banners: [['=SUM(A1:A9), a name that looks like a formula', 1]] })
+const agencyAdmin = add(32, 'Workspace admin, owner on Business', 'free', { banners: [] })
+const agencyEditor = add(33, 'Workspace editor, owner on Business', 'free', { banners: [] })
+team(901, agency, 'Agency workspace', [[agencyAdmin, 'admin'], [agencyEditor, 'editor']])
+records(uuid(12), [uuid(1201), uuid(1202)], 260_000, 90)
+records(uuid(13), [uuid(1301)], 1, 1)
+records(uuid(10), [uuid(1001), uuid(1002)], 140, 40)
+records(agency, [uuid(3101)], 2_300, 30, uuid(901))

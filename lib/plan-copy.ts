@@ -21,31 +21,53 @@ export const PLAN_FOR: Record<CardPlan, string> = {
   business: 'Large stores and news sites',
 }
 
-/** Under the thin line on a card: three features at most, 2 to 4 words each. The rest is in the comparison table. */
-export interface PlanPoints { heading: string; points: string[] }
+export type PointIconName =
+  | 'banner' | 'languages' | 'google' | 'accessibility' | 'totals' | 'noLink' | 'staysOn' | 'email'
+  | 'unlimited' | 'location' | 'records' | 'statistics' | 'download' | 'cheaper' | 'person'
+export interface PlanPoint { text: string; icon: PointIconName }
+/** Under the thin line on a card: four features at most, 2 to 4 words each. The rest is in the comparison table. */
+export interface PlanPoints { heading: string; points: PlanPoint[] }
 
-/** Only what works today and is on this plan in lib/plan-restrictions.ts. */
+const point = (icon: PointIconName, text: string): PlanPoint => ({ icon, text })
+const DOWNLOAD = point('download', 'Download consent records')
+const PERSON = point('person', 'Support from a person')
+
+/** Only what works today and is on this plan in lib/plan-restrictions.ts, best first. */
 export const PLAN_POINTS: Record<Exclude<CardPlan, 'business'>, PlanPoints> = {
-  free: { heading: 'Free includes:', points: ['1 banner', '16 languages', 'Accessibility menu'] },
-  starter: { heading: 'Everything in Free, plus:', points: ['No "Powered by" link', 'Help by email'] },
-  pro_annual: { heading: 'Everything in Starter, plus:', points: ['Unlimited banners', 'Rules by location', 'Consent records'] },
+  free: {
+    heading: 'Free includes:',
+    points: [point('banner', '1 banner'), point('google', 'Google Consent Mode'), point('languages', '16 languages'), point('accessibility', 'Accessibility menu')],
+  },
+  starter: {
+    heading: 'Everything in Free, plus:',
+    points: [
+      point('noLink', 'No "Powered by" link'), point('totals', 'Accept and decline totals'),
+      ...(PLAN_SETTINGS.starter.whenOver === 'stop' ? [] : [point('staysOn', 'Stays on past limit')]),
+      point('email', 'Help by email'),
+    ],
+  },
+  pro_annual: {
+    heading: 'Everything in Starter, plus:',
+    points: [point('unlimited', 'Unlimited banners'), point('location', 'Rules by location'), point('records', 'Consent records'), point('statistics', 'Full statistics')],
+  },
 }
 
-/** Business for someone who owns Pro for life: they have no view limit to raise, so little is left. */
+/** Business for someone who owns Pro for life: they have no view limit, so views don't count for them. */
 const LIFETIME_BUSINESS_POINTS: Record<BusinessPlan, PlanPoints> = {
-  business: { heading: 'Nothing more than yearly Pro', points: [] },
-  business_max: { heading: 'Everything in yearly Pro, plus:', points: ['Support from a person'] },
+  business: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD] },
+  business_max: { heading: 'Everything in yearly Pro, plus:', points: [DOWNLOAD, PERSON] },
 }
 
 export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
   if (plan !== 'business' && plan !== 'business_max') return PLAN_POINTS[plan]
   if (noLimit) return LIFETIME_BUSINESS_POINTS[plan]
-  const times = `${formatViews(PLAN_SETTINGS[plan].monthlyViews / PLAN_SETTINGS.pro_annual.monthlyViews)} times Pro's views`
-  return { heading: 'Everything in Pro, plus:', points: plan === 'business_max' ? [times, 'Support from a person'] : [times] }
+  // One top-up costs the same everywhere and adds more here.
+  const cheaper = PLAN_SETTINGS[plan].topupViews > PLAN_SETTINGS.pro_annual.topupViews ? [point('cheaper', 'Cheaper extra views')] : []
+  return { heading: 'Everything in Pro, plus:', points: [DOWNLOAD, ...cheaper, ...(plan === 'business_max' ? [PERSON] : [])] }
 }
 
 export const LIFETIME_BUSINESS_LINE =
-  `Business adds one thing for you: support from a person, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size.`
+  `Business adds your consent records as a file and, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size, support from a person.`
 
 /** The one line under the cards. */
 export const RUN_OUT_LINE = `Run out? Add more views for ${formatUsd(TOPUP_USD)}. ${
@@ -103,10 +125,13 @@ export const COMPARE_ROWS: CompareRow[] = [
   { label: 'Banner stays on when views run out', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
   { label: 'Banners', cells: perPlan((p) => (PLAN_FEATURES[p].maxBanners === 'unlimited' ? 'Unlimited' : String(PLAN_FEATURES[p].maxBanners))) },
   feature('No "Powered by" link', 'hasBrandingRemoval'),
-  feature('Statistics', 'hasInternalAnalytics'),
+  { label: 'Google Consent Mode', cells: perPlan(() => true) },
+  feature('Accept and decline totals', 'hasChoiceTotals'),
+  feature('Full statistics', 'hasInternalAnalytics'),
   feature('Google Analytics 4', 'hasGA4Integration'),
   feature('Location rules, Quebec included', 'hasGeoTargeting'),
-  feature('Consent logs', 'hasConsentLogs'),
+  feature('Consent records', 'hasConsentLogs'),
+  feature('Download consent records', 'hasConsentExport'),
   feature('Hosted privacy policies', 'hasPrivacyPolicyGenerator'),
   feature('Your logo on the banner', 'hasImageUpload'),
   feature('Pop-up and slide-in layouts', 'hasCustomLayouts'),

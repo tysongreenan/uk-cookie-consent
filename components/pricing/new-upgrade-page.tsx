@@ -246,7 +246,7 @@ function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
           <h2 id="business-offer" className="font-medium">Looking for Business?</h2>
           <p className="mt-1 text-pretty text-sm text-muted-foreground">You already have no view limit. {LIFETIME_BUSINESS_LINE} The rest is the same as yearly Pro.</p>
           <Button variant="outline" className="mt-4 h-auto min-h-10 whitespace-normal" onClick={() => buy(max)} aria-disabled={busy(max)}>
-            {busy(max) ? 'Opening payment page' : `Get Business with support, ${perYear('business_max')}`}
+            {busy(max) ? 'Opening payment page' : `Get Business with both, ${perYear('business_max')}`}
           </Button>
         </section>
       ) : null}
