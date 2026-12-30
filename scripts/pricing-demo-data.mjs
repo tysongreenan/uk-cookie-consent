@@ -18,6 +18,18 @@ const paying = (n, planTier) => ({
   stripePaymentIntentId: planTier === 'pro_lifetime' ? `pi_demo${n}` : null,
 })
 
+/** The least a banner needs, so banner.js answers like it does for a real one. */
+const bannerConfig = {
+  position: 'bottom', theme: 'light', compliance: {},
+  colors: { background: '#ffffff', text: '#111111', button: '#0E768C', buttonText: '#ffffff', link: '#0E768C' },
+  text: { title: 'We use cookies', message: 'This website uses cookies.', acceptButton: 'Accept', rejectButton: 'Decline', preferencesButton: 'Preferences' },
+  behavior: { autoShow: true, showPreferences: true, cookieExpiry: 365 },
+  branding: { logo: { enabled: false, url: '' }, privacyPolicy: { url: '', text: '' }, footerLink: { enabled: true, text: 'Cookie Settings', position: 'floating', floatingPosition: 'bottom-left', style: 'floating' } },
+  layout: { width: 'full', borderRadius: 8, padding: 20, margin: 20, shadow: 'medium', animation: 'fade' },
+  scripts: { strictlyNecessary: [], functionality: [], trackingPerformance: [], targetingAdvertising: [] },
+  advanced: { googleConsentMode: true, customCSS: '', customJS: '' },
+}
+
 /**
  * `used` is this month's total; earlier months follow from it. `banners` are [name, share of the views].
  */
@@ -28,7 +40,7 @@ function add(n, label, planTier, { used = 0, banners = [['Main website', 1]], fr
   tables.User.push({ id, name: `Demo ${n}`, email: `demo${n}@example.com`, password: null, planTier, currentTeamId: null, hasConsentBanner: true, createdAt: joined, upgradedAt: planTier === 'free' ? null : joined, ...paying(n, planTier), ...user })
   banners.forEach(([name, share], i) => {
     const bannerId = uuid(n * 100 + i + 1)
-    tables.SimpleBanners.push({ id: bannerId, userId: id, name, isActive: true, config: {}, createdAt: joined, updatedAt: joined })
+    tables.SimpleBanners.push({ id: bannerId, userId: id, name, isActive: true, config: bannerConfig, createdAt: joined, updatedAt: joined })
     if (!used) return
     const weights = Array.from({ length: dayOfMonth }, (_, d) => wobble[d % 7])
     const perWeight = (used * share) / weights.reduce((a, b) => a + b, 0)
