@@ -74,6 +74,19 @@ describe('what it says', () => {
     expect(text()).toContain('And 2 more banners, on your statistics page.')
   })
 
+  it('leaves the list out when a new member brought views the total never had', async () => {
+    account('a', 'business', { currentTeamId: 't' })
+    world.tables.Team.push({ id: 't', owner_id: 'a' })
+    banner('a', 'Shop', 100, '2027-01-05', '2027-04-01')
+    // Written down before the member joined.
+    for (let day = '2027-01-05'; day < '2027-03-31'; day = addDays(day, 1)) world.tables.view_days.push({ account_id: 'a', day, views: 100 })
+    account('m', 'free', { currentTeamId: 't' })
+    banner('m', 'Blog', 500, '2027-01-05', '2027-04-01')
+    await run()
+    expect(text()).not.toContain('Blog:')
+    expect(text()).not.toContain('Shop:')
+  })
+
   it('says "about" for a busy banner, and leaves a bot flood out of views and share alike', async () => {
     account('a', 'business_max')
     banner('a', 'Shop', 10_000, '2027-01-05', '2027-04-01')

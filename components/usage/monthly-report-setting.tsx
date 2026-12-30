@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { CalendarDays } from 'lucide-react'
 
@@ -43,7 +43,7 @@ export function MonthlyReportSetting() {
 
   const someoneElses = setting !== null && !setting.included
   return (
-    <Card id="monthly-report" className="scroll-mt-6 shadow-sm">
+    <Card id="monthly-report" className="scroll-mt-24 shadow-sm">
       <CardHeader>
         <CardTitle className="flex items-center text-lg">
           <CalendarDays className="mr-2 h-5 w-5" aria-hidden="true" />
@@ -51,15 +51,17 @@ export function MonthlyReportSetting() {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex items-center justify-between gap-4">
-        <Label htmlFor="monthly-report-switch" className="text-pretty font-normal leading-relaxed text-muted-foreground">
+        <p id="monthly-report-about" role={failed ? 'alert' : undefined} className="flex min-h-12 items-center text-pretty text-sm leading-relaxed text-muted-foreground sm:min-h-0">
           {failed
             ? "We couldn't load this setting. Refresh the page to try again."
             : someoneElses
               ? "This workspace's report goes to its owner."
-              : 'An email at the start of each month: your views and how many people accepted.'}
-        </Label>
-        {someoneElses || failed ? null : (
-          <Switch id="monthly-report-switch" checked={setting?.on ?? true} disabled={!setting} aria-busy={saving} onCheckedChange={change} />
+              : 'Your views and accepts, by email each month.'}
+        </p>
+        {someoneElses || failed ? null : setting ? (
+          <Switch aria-label="Monthly report" aria-describedby="monthly-report-about" checked={setting.on} aria-busy={saving} onCheckedChange={change} />
+        ) : (
+          <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
         )}
       </CardContent>
     </Card>

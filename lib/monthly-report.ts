@@ -33,7 +33,7 @@ export interface MonthReport {
   /** Accepts per 100 views, as on the statistics page. */
   share: number | null
   shareBefore: number | null
-  /** A busy banner reports 1 view in 20, so its numbers are close, not exact. */
+  /** A busy banner reports 1 view in 20, so its numbers are close, not exact. That goes by its last 30 days, so a busy month before counts too. */
   about: boolean
   /** Busiest first, and only when more than one had views. */
   banners: { name: string; views: number; share: number }[]
@@ -89,7 +89,8 @@ export async function loadMonthReport(supabase: Db, account: { id: string; curre
     .filter((b) => b.views > 0)
     .sort((a, b) => b.views - a.views)
     .map((b) => ({ name: b.name, views: b.views, share: percent(b.accepts, b.views) }))
-  const several = banners.length > 1
+  // Someone who joined the workspace brings a banner whose older views aren't in the account's total. A list that adds up to more only confuses.
+  const several = banners.length > 1 && banners.reduce((sum, b) => sum + b.views, 0) <= viewsIn(month) * 1.01
   return {
     month,
     views: viewsIn(month),
@@ -132,7 +133,7 @@ export async function reportsDue(supabase: Db, now: Date): Promise<ReportAccount
   const thisMonth = viewMonth(now)
   const accounts = (await allRows<ReportAccount>((a, b) =>
     supabase.from('User').select('id, email, name, planTier, currentTeamId, upgradedAt').in('planTier', [...BUSINESS_SIZES]).order('id').range(a, b)))
-    // Bought this month: their first report is about this month.
+    // Bought this month: their first report is about this month. Someone who moved up from Pro has numbers for last month, and gets them.
     .filter((account) => account.email && !((parseTime(account.upgradedAt)?.getTime() ?? 0) >= Date.parse(thisMonth)))
   if (!accounts.length) return []
   const [off, done] = await Promise.all([

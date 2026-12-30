@@ -45,8 +45,8 @@ export default async function MonthlyReportPage({ searchParams }: { searchParams
         ) : (
           <>
             <Title>The monthly report is off</Title>
-            <Text>You can turn it back on in Settings.</Text>
-            <Button variant="outline" asChild><Link href={SETTINGS}>Open Settings</Link></Button>
+            <Text>{setting.included ? 'You can turn it back on in Settings.' : "You won't get it again."}</Text>
+            {setting.included ? <Button variant="outline" asChild><Link href={SETTINGS}>Open Settings</Link></Button> : null}
           </>
         )}
       </main>
