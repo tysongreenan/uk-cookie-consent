@@ -63,8 +63,9 @@ describe('what the new plans include', () => {
     expect(hasProFeatures('starter')).toBe(false)
   })
 
-  it.each(['business', 'business_max'] as const)('%s: everything Pro has', (tier) => {
-    const { tier: _t, supportLevel: _s, ...pro } = PLAN_FEATURES.pro_annual
+  it.each(['business', 'business_max'] as const)('%s: everything Pro has, plus the records as a file', (tier) => {
+    expect([PLAN_FEATURES.pro_annual.hasConsentExport, PLAN_FEATURES[tier].hasConsentExport]).toEqual([false, true])
+    const { tier: _t, supportLevel: _s, hasConsentExport: _e, ...pro } = PLAN_FEATURES.pro_annual
     expect(PLAN_FEATURES[tier]).toMatchObject(pro)
     expect(canAccessFeatureWithFreeze(tier, 'hasAccessibilityCustomization', '2020-01-01')).toBe(true)
     expect(canUseLayout(tier, 'modal-center')).toBe(true)
