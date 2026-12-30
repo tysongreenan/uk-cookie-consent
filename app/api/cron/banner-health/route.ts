@@ -8,7 +8,7 @@
 // ('health.banner_recovered') and sends an all-clear.
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { sendEmail } from '@/lib/email'
+import { notifyAdmins as notify } from '@/lib/admin-email'
 
 export const dynamic = 'force-dynamic'
 
@@ -79,14 +79,6 @@ async function record(supabase: SupabaseClient | null, action: string, token: st
   } catch {
     return 'failed'
   }
-}
-
-/** Emails every admin; true if at least one got it. */
-async function notify(subject: string, text: string): Promise<boolean> {
-  const to = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim()).filter(Boolean)
-  const html = text.split('\n\n').map((p) => `<p>${p.replace(/</g, '&lt;')}</p>`).join('')
-  const sent = await Promise.all(to.map((addr) => withTimeout(sendEmail({ to: addr, subject, text, html }).catch(() => false), false)))
-  return sent.some(Boolean)
 }
 
 export async function GET(request: NextRequest) {
