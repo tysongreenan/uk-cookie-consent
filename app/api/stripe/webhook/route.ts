@@ -7,6 +7,7 @@ import { notifyAdmins } from '@/lib/admin-email'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { generateDisputeEvidence } from '@/lib/dispute-evidence'
 import { getStripe } from '@/lib/stripe-client'
+import { paidSince } from '@/lib/plan-payment'
 import { maxPlanCents, planOfPrice, tierAfterCancel } from '@/lib/stripe-plans'
 import { YEARLY_PLANS, newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
 import { endPaidYear, movePaidYear, noteBillingYear, startPaidYear } from '@/lib/plan-moves'
@@ -86,6 +87,39 @@ async function planAfterRefund(
     }
   }
   return free
+}
+
+/**
+ * Gives an account the plan its subscription has now. A smaller plan counts at once, from
+ * `day`. A bigger one counts once the difference is paid: until then nothing changes here,
+ * and the message about the payment comes by this way again. Returns the plan they have.
+ */
+async function followPlan(
+  supabase: SupabaseClient,
+  user: { id: string; planTier: MeteredPlan; stripePaymentIntentId: string | null },
+  current: Stripe.Subscription,
+  day: string,
+): Promise<MeteredPlan> {
+  const price = current.items.data[0]?.price
+  const chosen = planOfPrice(price)
+  // Someone who owns Pro for life never drops below it, whatever they pick at Stripe.
+  const plan = chosen === 'starter' && (current.metadata?.cancelTo === 'pro_lifetime' || user.stripePaymentIntentId) ? 'pro_annual' : chosen
+  if (current.status !== 'active' || !plan || plan === user.planTier || !YEARLY_PLANS.includes(user.planTier)) return user.planTier
+  const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(user.planTier)
+  const from = up ? await paidSince(getStripe(), current.id, price.id, user.planTier) : day
+  if (!from) {
+    console.log('[WEBHOOK] Bigger plan not paid yet, nothing changes:', { userId: user.id, plan })
+    return user.planTier
+  }
+  await movePaidYear(supabase, user.id, user.planTier, plan, current, from)
+  const { error } = await supabase.from('User').update({ planTier: plan }).eq('id', user.id)
+  if (error) throw new Error(error.message)
+  logActivity(user.id, up ? AuditAction.PLAN_UPGRADE : AuditAction.PLAN_DOWNGRADE, null, {
+    reason: 'plan_changed', previousPlan: user.planTier, planTier: plan,
+  })
+  await refreshBanners(supabase, user.id)
+  console.log('[WEBHOOK] Plan changed:', { userId: user.id, plan })
+  return plan
 }
 
 const newId = () => 'pay_' + randomUUID().replace(/-/g, '').slice(0, 24)
@@ -363,7 +397,7 @@ export async function POST(request: NextRequest) {
 
         const { data: renewalUser } = await supabase
           .from('User')
-          .select('id, email, "planTier", "subscriptionStatus"')
+          .select('id, email, "planTier", "subscriptionStatus", "stripePaymentIntentId"')
           .eq('stripeSubscriptionId', subscriptionId)
           .maybeSingle()
 
@@ -374,8 +408,11 @@ export async function POST(request: NextRequest) {
 
         const planChange = invoice.billing_reason === 'subscription_update'
         // A late payment doesn't move the year: Stripe says when it ends, not the day it was paid.
-        const renewed = newPricingOn() && !planChange ? await getStripe().subscriptions.retrieve(subscriptionId) : null
+        const paidFor = newPricingOn() ? await getStripe().subscriptions.retrieve(subscriptionId) : null
+        const renewed = planChange ? null : paidFor
         if (renewed) await noteBillingYear(supabase, renewalUser.id, renewed)
+        // The payment a move to a bigger plan was waiting for, on its own or with the renewal.
+        if (paidFor) renewalUser.planTier = await followPlan(supabase, renewalUser, paidFor, dayOf(event))
         const renewedUntil = renewed && periodEnd(renewed)
         await supabase
           .from('User')
@@ -461,21 +498,7 @@ export async function POST(request: NextRequest) {
         const known = planOfPrice(subscription.items?.data[0]?.price)
         if (newStatus === 'active' && known && known !== subUser.planTier && YEARLY_PLANS.includes(subUser.planTier)) {
           // Events can arrive out of order, so ask Stripe what the plan is now.
-          const current = await getStripe().subscriptions.retrieve(subscription.id)
-          const chosen = planOfPrice(current.items.data[0]?.price)
-          // Someone who owns Pro for life never drops below it, whatever they pick at Stripe.
-          const plan = chosen === 'starter' && (current.metadata?.cancelTo === 'pro_lifetime' || subUser.stripePaymentIntentId) ? 'pro_annual' : chosen
-          if (current.status === 'active' && plan && plan !== subUser.planTier) {
-            await movePaidYear(supabase, subUser.id, subUser.planTier, plan, current, dayOf(event))
-            const { error } = await supabase.from('User').update({ planTier: plan }).eq('id', subUser.id)
-            if (error) throw new Error(error.message)
-            const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(subUser.planTier)
-            logActivity(subUser.id, up ? AuditAction.PLAN_UPGRADE : AuditAction.PLAN_DOWNGRADE, null, {
-              reason: 'plan_changed', previousPlan: subUser.planTier, planTier: plan,
-            })
-            await refreshBanners(supabase, subUser.id)
-            console.log('[WEBHOOK] Plan changed:', { userId: subUser.id, plan })
-          }
+          await followPlan(supabase, subUser, await getStripe().subscriptions.retrieve(subscription.id), dayOf(event))
         }
         break
       }

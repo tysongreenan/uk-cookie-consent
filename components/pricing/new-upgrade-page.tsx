@@ -16,7 +16,7 @@ import {
   LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
 import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE } from '@/lib/plan-copy'
-import { endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, moveUpViews, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
+import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, moveUpViews, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
@@ -141,6 +141,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
   // The notice already names the day and the limit.
   const noLimit = notice ? null : noLimitLine(usage)
   const ending = endLine(usage)
+  const due = dueLine(usage)
 
   // Back from making an account with a plan already picked: open the payment page once.
   const opened = useRef(false)
@@ -161,6 +162,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
       {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
       {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}{usage.ownsLifetime && !isBusiness(current) ? ` ${LIFETIME_BUSINESS_LINE}` : ''}</p> : null}
       {ending ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{ending} To change plan, turn yours back on first.</p> : null}
+      {due ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{due}</p> : null}
       <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
       <PlanCards
         size={size}

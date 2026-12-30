@@ -21,6 +21,13 @@ async function byKey(stripe: Prices, key: string): Promise<Stripe.Price> {
   return data[0]
 }
 
+/** The price a plan is sold at now, or null when there is none. For recognising it, not for selling. */
+export async function priceIdOf(stripe: Prices, plan: MeteredPlan): Promise<string | null> {
+  const key = PRICE_KEYS[plan]
+  if (!key) return (plan === 'pro_annual' && proPriceId()) || null
+  return (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 })).data[0]?.id ?? null
+}
+
 function mustCost(price: Stripe.Price, usd: number, name: string): Stripe.Price {
   if (!price.active || price.currency !== 'usd' || price.unit_amount !== usd * 100) {
     throw new Error(`The Stripe price for ${name} is ${price.unit_amount} ${price.currency}, the site says ${usd * 100} usd. Not selling.`)

@@ -4,6 +4,7 @@ import type Stripe from 'stripe'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { usageViewer } from '@/lib/plan-usage'
 import { MAX_TOPUPS, limitFor } from '@/lib/usage-math'
+import { openBill } from '@/lib/plan-payment'
 import { fallbackFor, planPrice, topupPrice } from '@/lib/stripe-plans'
 import { TOPUP_KIND } from '@/lib/topups'
 
@@ -114,7 +115,7 @@ async function loyaltyCoupon(stripe: Stripe): Promise<string> {
 
 /**
  * Moving up while subscribed. Stripe's own page shows the difference for the rest of the
- * year and takes the payment; the webhook then changes the plan.
+ * year and takes the payment; the webhook changes the plan once that is paid.
  */
 async function changePlan({ stripe, current, plan, subscriptionId, customer, baseUrl }: {
   stripe: Stripe; current: MeteredPlan; plan: MeteredPlan; subscriptionId: string; customer: string; baseUrl: string
@@ -122,9 +123,12 @@ async function changePlan({ stripe, current, plan, subscriptionId, customer, bas
   if (plan === current) return refuse(`You are already on ${planLabelFor(plan)}.`)
   if (YEARLY_PLANS.indexOf(plan) < YEARLY_PLANS.indexOf(current)) return refuse('To move to a smaller plan, go to Settings, then Billing.')
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+  const price = await planPrice(stripe, plan)
+  // They picked this one before and it isn't paid yet: that bill, not a second one.
+  const bill = await openBill(stripe, subscriptionId, price.id)
+  if (bill) return { url: bill.url }
   if (subscription.cancel_at_period_end || subscription.cancel_at) return refuse('Your plan is set to end. Turn it back on in Settings, then Billing, and try again.')
   if (subscription.status !== 'active') return refuse('Your last payment did not go through. Update your card in Settings, then Billing, and try again.')
-  const price = await planPrice(stripe, plan)
   const done = `${baseUrl}/upgrade/success?plan=${plan}`
   const session = await stripe.billingPortal.sessions.create({
     customer,

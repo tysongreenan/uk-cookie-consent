@@ -115,6 +115,10 @@ export function endLine(usage: UsageSummary): string | null {
     : 'Then you keep Pro, with no view limit.'}`
 }
 
+/** A payment that failed. Null when nothing is owed. */
+export const dueLine = (usage: UsageSummary): string | null =>
+  usage.paymentDue ? "Your last payment didn't go through. You can pay it, or change your card, in Settings under Billing." : null
+
 /** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
 export function noLimitLine(usage: UsageSummary): string | null {
   if (usage.limit || !usage.plan) return null

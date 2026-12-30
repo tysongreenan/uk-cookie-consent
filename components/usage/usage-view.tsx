@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
-import { dayAndYear, endLine, formatCount, formatPace, limitWords, longDay, monthName, noticeFor, percentUsed, resetDay, yearExplained, yearGone } from '@/lib/usage-copy'
+import { dayAndYear, dueLine, endLine, formatCount, formatPace, limitWords, longDay, monthName, noticeFor, percentUsed, resetDay, yearExplained, yearGone } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { cn } from '@/lib/utils'
 import { NoticeBox, StepButton } from './usage-notice'
@@ -169,7 +169,7 @@ function Balance({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
 function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
   const { plan, limit } = usage
   const lifetime = usage.planTier === 'pro_lifetime' || usage.planTier === 'pro'
-  const ending = endLine(usage)
+  const ending = dueLine(usage) ?? endLine(usage)
   return (
     <section className={card} aria-labelledby="your-plan">
       <h2 id="your-plan" className="font-medium">Your plan</h2>

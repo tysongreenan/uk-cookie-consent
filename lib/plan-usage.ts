@@ -160,6 +160,8 @@ export interface UsageSummary {
   fix: Fix | null
   /** Cancelled, and running until this day. */
   ends: PlanEnd | null
+  /** A payment for the yearly plan failed: the renewal, or the difference for a bigger one. */
+  paymentDue: boolean
   /** Views a month at the pace of the last two weeks (90 days for a yearly total); null when it's too early to say. */
   monthlyPace: number | null
   banners: { id: string; name: string; views: number }[]
@@ -207,6 +209,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
     planTier, plan, ownsLifetime: ownsLifetimePro({ ...account, planTier }), used, about: views.sampled || (period.kind === 'year' && busyMonthIn(perMonth, period, planTier)),
     period, resetsOn, usedThisMonth, limit: null,
     limitFrom: 'from' in limit ? limit.from : null, partYear: false, fix: null, ends: planEnd({ ...account, planTier }, now),
+    paymentDue: account.subscriptionStatus === 'past_due' && plan !== null && plan !== 'free',
     monthlyPace: perDay === null ? null : Math.round(perDay * DAYS_A_MONTH),
     banners: banners.map((b) => ({ id: b.id, name: b.name || 'Unnamed banner', views: views.perBanner.get(b.id) || 0 })).sort((a, b) => b.views - a.views),
     deletedBannerViews: 0,
