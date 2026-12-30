@@ -22,6 +22,25 @@ describe('findSpike', () => {
     expect(findSpike([...normal(-20, -1), day(0, 450_000, 19_000)], NOON)).toMatchObject({ isToday: true, since: TODAY })
   })
 
+  it('catches a flood within hours, whatever time it starts', () => {
+    // The job runs at :23. From `start` o'clock views arrive 8x as fast; accepts and rejects don't change.
+    const hoursToFlag = (start: number) => {
+      for (let hour = start; hour < start + 48; hour++) {
+        const runs = (hour % 24) + 23 / 60
+        const offset = Math.floor(hour / 24)
+        const soFar = (from: number, to: number) => (100_000 / 24) * (Math.min(to, start) - Math.min(from, start) + 8 * (Math.max(to, start) - Math.max(from, start)))
+        const days = normal(-20, -1)
+        if (offset === 1) days.push(day(0, soFar(0, 24), 40_000))
+        days.push(day(offset, soFar(offset * 24, offset * 24 + runs), (40_000 * runs) / 24))
+        const now = new Date(Date.parse(`${addDays(TODAY, offset)}T00:00:00Z`) + runs * 3_600_000)
+        if (findSpike(days, now)) return hour + 23 / 60 - start
+      }
+      return Infinity
+    }
+    for (let start = 0; start < 24; start++) expect(hoursToFlag(start), `starting at ${start}:00`).toBeLessThan(9)
+    expect(hoursToFlag(0)).toBeLessThan(3)
+  })
+
   it('flags yesterday when the flood only showed once the day had ended', () => {
     const days = [...normal(-20, -2), day(-1, 400_000, 40_000), day(0, 50_000, 20_000)]
     expect(findSpike(days, NOON)).toMatchObject({ date: addDays(TODAY, -1), isToday: false })

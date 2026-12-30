@@ -24,7 +24,7 @@ const LOOKBACK_DAYS = HISTORY_DAYS * 2
 const deadline = () => AbortSignal.timeout(QUERY_TIMEOUT_MS)
 const count = (n: number) => Math.round(n).toLocaleString('en-US')
 
-type Banner = { userId: string; bannerId: string }
+type Banner = { userId: string; bannerId: string; name: string; privacyUrl?: string }
 
 async function loadDays(supabase: SupabaseClient, banner: Banner, today: string): Promise<Day[]> {
   const { data, error } = await supabase
@@ -50,14 +50,12 @@ async function topValues(supabase: SupabaseClient, banner: Banner, dimension: st
   return rows.slice(0, 3).map((r) => `${r.value} ${Math.round((Number(r.impressions) / total) * 100)}%`).join(', ')
 }
 
-async function describe(supabase: SupabaseClient, banner: Banner, spike: Spike, now: Date): Promise<{ name: string; subject: string; text: string }> {
-  const { data: row } = await supabase.from('SimpleBanners').select('name, config').eq('id', banner.bannerId).abortSignal(deadline()).maybeSingle()
+async function describe(supabase: SupabaseClient, banner: Banner, spike: Spike, now: Date): Promise<{ subject: string; text: string }> {
   const { data: owner } = await supabase.from('User').select('email').eq('id', banner.userId).abortSignal(deadline()).maybeSingle()
-  const name = String(row?.name || 'Unnamed banner').replace(/\s+/g, ' ').slice(0, 80)
   // Banners don't store their website; the privacy policy link usually points at it.
   let site = 'unknown'
   try {
-    site = new URL(row?.config?.branding?.privacyPolicy?.url).hostname || site
+    site = new URL(banner.privacyUrl || '').hostname || site
   } catch {}
 
   const daysBack = spike.isToday ? 0 : 1
@@ -70,11 +68,10 @@ async function describe(supabase: SupabaseClient, banner: Banner, spike: Spike, 
 
   const when = spike.isToday ? `so far today (${spike.date}, up to ${now.toISOString().slice(11, 16)} UTC)` : `yesterday (${spike.date} UTC)`
   return {
-    name,
-    subject: `cookie-banner.ca: "${name}" views look like a bot`,
+    subject: `cookie-banner.ca: "${banner.name}" views look like a bot`,
     text: [
       `A banner is getting far more views than usual, without more people accepting or rejecting. That looks like a bot, though it can't be certain.`,
-      `Banner: ${name} (${banner.bannerId})\nSite: ${site}\nAccount: ${owner?.email || 'unknown'}`,
+      `Banner: ${banner.name} (${banner.bannerId})\nSite: ${site}\nAccount: ${owner?.email || 'unknown'}`,
       `Views ${when}: ${count(spike.views)}. Normal for that long: about ${count(spike.normalViews)} (${(spike.views / spike.normalViews).toFixed(1)}x).\nAccepts and rejects: ${count(spike.choices)}. Normal: about ${count(spike.normalChoices)}.`,
       breakdown.filter(Boolean).join('\n') || 'No country or device details recorded.',
       `It began on ${spike.since} (UTC). You'll get one more email when the views come back down.`,
@@ -115,26 +112,39 @@ export async function GET(request: NextRequest) {
   const latest = new Map<string, { action: string; metadata: { name?: string }; created_at: string }>()
   for (const row of log || []) if (!latest.has(row.metadata.banner_id)) latest.set(row.metadata.banner_id, row)
 
-  const banners = new Map<string, Banner>()
-  for (const r of busy || []) if (r.banner_id) banners.set(r.banner_id, { userId: r.user_id, bannerId: r.banner_id })
+  // Only the account that owns a banner counts for it, so look the owners up.
+  const ids = Array.from(new Set((busy || []).map((r) => r.banner_id).filter(Boolean)))
+  const { data: owned, error: ownedError } = ids.length
+    ? await supabase.from('SimpleBanners').select('id, userId, name, config').in('id', ids).abortSignal(deadline())
+    : { data: [], error: null }
+  if (ownedError) {
+    console.error('[TRAFFIC] check could not run:', ownedError.message)
+    return NextResponse.json({ ok: false }, { status: 500 })
+  }
+  const banners: Banner[] = (owned || []).map((b) => ({
+    userId: b.userId,
+    bannerId: b.id,
+    name: String(b.name || 'Unnamed banner').replace(/\s+/g, ' ').slice(0, 80),
+    privacyUrl: b.config?.branding?.privacyPolicy?.url,
+  }))
 
   const flagged = new Set<string>()
   let alerted = 0
   let failed = 0
 
-  for (const banner of Array.from(banners.values())) {
+  for (const banner of banners) {
     try {
       const spike = findSpike(await loadDays(supabase, banner, today), now)
       if (!spike) continue
       flagged.add(banner.bannerId)
       if (latest.get(banner.bannerId)?.action === ALERT) continue
 
-      const { name, subject, text } = await describe(supabase, banner, spike, now)
+      const { subject, text } = await describe(supabase, banner, spike, now)
       // Claim the incident before sending; if it can't be saved, try again next hour.
       const token = crypto.randomUUID()
       const { error } = await supabase
         .from('audit_log')
-        .insert({ user_id: null, action: ALERT, metadata: { token, banner_id: banner.bannerId, name, since: spike.since } })
+        .insert({ user_id: null, action: ALERT, metadata: { token, banner_id: banner.bannerId, name: banner.name, since: spike.since } })
       if (error) throw new Error(error.message)
       if (await notifyAdmins(subject, text)) alerted++
       else {
@@ -158,5 +168,5 @@ export async function GET(request: NextRequest) {
     else await notifyAdmins('cookie-banner.ca: banner views are back to normal', `Banner "${row.metadata.name}" (${bannerId}) is no longer far above its normal number of views, as of ${now.toISOString()}.`)
   }
 
-  return NextResponse.json({ ok: failed === 0, checked: banners.size, alerted }, { status: failed ? 500 : 200 })
+  return NextResponse.json({ ok: failed === 0, checked: banners.length, alerted }, { status: failed ? 500 : 200 })
 }

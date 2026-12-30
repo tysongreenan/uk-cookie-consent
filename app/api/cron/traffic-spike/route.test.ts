@@ -55,7 +55,7 @@ describe('traffic spike cron', () => {
     tables = {
       banner_stats: [...history(), stat(0, 500_000, 20_000)],
       audit_log: [],
-      SimpleBanners: [{ id: 'b1', name: 'Example <Shop>', config: { branding: { privacyPolicy: { url: 'https://shop.example.com/privacy' } } } }],
+      SimpleBanners: [{ id: 'b1', userId: 'u1', name: 'Example <Shop>', config: { branding: { privacyPolicy: { url: 'https://shop.example.com/privacy' } } } }],
       User: [{ id: 'u1', email: 'owner@example.com' }],
     }
     Object.assign(process.env, { CRON_SECRET: 's', ADMIN_EMAILS: 'admin@example.com', NEXT_PUBLIC_SUPABASE_URL: 'https://s', SUPABASE_SERVICE_ROLE_KEY: 'k' })
@@ -98,6 +98,14 @@ describe('traffic spike cron', () => {
     expect(sent).toHaveLength(1)
   })
 
+  it('counts only the rows of the account that owns the banner', async () => {
+    tables.banner_stats.push({ ...stat(0, 60_000, 0), user_id: 'u2' })
+    await run()
+    expect(sent).toHaveLength(1)
+    expect(sent[0].text).toContain('500,000')
+    expect(sent[0].text).toContain('owner@example.com')
+  })
+
   it('tries again next hour when the email did not go out', async () => {
     emailWorks = false
     expect((await run()).status).toBe(500)
@@ -106,7 +114,7 @@ describe('traffic spike cron', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it.each(['banner_stats', 'audit_log'])('sends nothing when %s cannot be read', async (table) => {
+  it.each(['banner_stats', 'audit_log', 'SimpleBanners'])('sends nothing when %s cannot be read', async (table) => {
     broken = table
     expect((await run()).status).toBe(500)
     expect(sent).toEqual([])
