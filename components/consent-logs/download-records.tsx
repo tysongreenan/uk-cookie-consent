@@ -4,14 +4,12 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { MAX_RECORDS, nextStart } from '@/lib/consent-cut'
 import { formatViews } from '@/lib/plan-settings'
 import { dayAndYear } from '@/lib/usage-copy'
 
 /** 'plan': it comes with Business. 'role': only the workspace's owner and admins may. */
 export type DownloadAccess = 'yes' | 'plan' | 'role'
-/** Same as in lib/consent-export.ts, which runs on the server only. */
-const MAX_RECORDS = 250_000
-const CUT_MARK = 'NOT ALL RECORDS'
 
 /** The records as a CSV file, for the banner and the days picked in the filters above it. */
 export function DownloadRecords({ access, from, to, banner }: { access: DownloadAccess; from: string; to: string; banner?: { id: string; name: string } }) {
@@ -55,7 +53,7 @@ export function DownloadRecords({ access, from, to, banner }: { access: Download
       }
       const file = new Blob(parts, { type: 'text/csv' })
       const end = await file.slice(-300).text()
-      const cut = end.match(new RegExp(`${CUT_MARK}: the next file starts at ([\\dT:.-]+Z)`))?.[1]
+      const cut = nextStart(end) ?? undefined
       const count = Math.max(0, lines - (cut ? 2 : 1))
       if (!count) return setResult({ failed: false, text: 'There are no records in these days, so there is no file.' })
 

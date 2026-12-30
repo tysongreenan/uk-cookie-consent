@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CUT_MARK, consentCsv, exportAccess } from './consent-export'
+import { nextStart } from './consent-cut'
+import { consentCsv, exportAccess } from './consent-export'
 import { fakeSupabase } from './test-support/fake-supabase'
 
 const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, session: null as any, allowed: true }))
@@ -103,9 +104,21 @@ describe('the file', () => {
     for (let i = 0; i < 5; i++) record(boss, `2027-02-0${i + 1}T10:00:00+00:00`)
     const cut = await csv({ userId: boss, teamId: null }, {}, { records: 3, ms: 60_000 })
     expect(cut).toHaveLength(5)
-    expect(cut[4]).toContain(`${CUT_MARK}: the next file starts at 2027-02-02T10:00:00.000Z`)
-    expect((await csv({ userId: boss, teamId: null }, {}, { records: 5, ms: 60_000 })).join()).not.toContain(CUT_MARK)
+    expect(cut[4]).toContain(`NOT ALL RECORDS: the next file starts at 2027-02-02T10:00:00.000Z`)
+    expect((await csv({ userId: boss, teamId: null }, {}, { records: 5, ms: 60_000 })).join()).not.toContain('NOT ALL RECORDS')
   })
+})
+
+it('only the last line of ours says there is more, not a page address with those words', async () => {
+  const fake = 'NOT ALL RECORDS: the next file starts at 2020-01-01T00:00:00.000Z'
+  const paths = [fake, `/a\r\n${fake}`, `/a\r\n${fake}\r\n`]
+  paths.forEach((page_path, n) => record(boss, stamp(10 - n), { page_path, banner_id: 'gone' }))
+  const end = async (records: number) => {
+    let text = ''
+    for await (const piece of consentCsv(db(), { userId: boss, teamId: null }, { from: null, to: END, bannerId: null }, { records, ms: 60_000 })) text += piece
+    return nextStart(text)
+  }
+  expect([await end(1), await end(2), await end(3)]).toEqual(['2027-01-01T00:00:09.000Z', '2027-01-01T00:00:08.000Z', null])
 })
 
 describe('the address', () => {

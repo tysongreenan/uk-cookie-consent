@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getAccessibleUserIds } from '@/lib/banner-access'
+import { MAX_RECORDS, cutLine } from '@/lib/consent-cut'
 import { csvRow } from '@/lib/csv'
 import { canAccessFeature } from '@/lib/plan-restrictions'
 import { allRows, usageViewer } from '@/lib/plan-usage'
@@ -14,12 +15,8 @@ type Db = Pick<SupabaseClient, 'from'>
 
 /** Also the most the database hands out at a time. */
 const PAGE = 1000
-/** One file stops here. A day on the biggest plan has fewer. */
-export const MAX_RECORDS = 250_000
-/** Or here: the server gets 300 seconds. */
+/** A file also stops after this long: the server gets 300 seconds. */
 const MAX_MS = 240_000
-/** How the last line of a file starts when it isn't everything. The page looks for it, and for the moment after it. */
-export const CUT_MARK = 'NOT ALL RECORDS'
 
 export interface ExportScope { userId: string; teamId: string | null }
 
@@ -136,7 +133,7 @@ export async function* consentCsv(supabase: SupabaseClient, scope: ExportScope, 
     const moment = Date.parse(record.recorded_at)
     // Never between two records of one moment: the next file starts at this one, so no record is in both or in neither.
     if ((count >= limits.records || Date.now() - began > limits.ms) && moment !== last) {
-      yield piece + csvRow([`${CUT_MARK}: the next file starts at ${new Date(moment).toISOString()}`])
+      yield piece + csvRow([cutLine(new Date(moment))])
       return
     }
     last = moment
