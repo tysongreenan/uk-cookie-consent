@@ -122,9 +122,8 @@ describe('what today\'s banner script sends', () => {
       user_id: USER, banner_id: BANNER, decision, country: 'CA', page_path: '/fr/produits/cr%C3%A8me-%27a%27',
       categories: { analytics: on, marketing: on, functionality: on },
     })
-    expect(rpcs.map((r) => [r.fn, r.args.p_event_type])).toEqual([
-      ['record_banner_stat', 'impression'], ['record_banner_visitor', 'impression'],
-      ['record_banner_stat', decision], ['record_banner_visitor', decision],
+    expect(rpcs.map((r) => [r.fn, r.args.p_events.map((e: any) => e.type)])).toEqual([
+      ['record_banner_events', ['impression', decision]],
     ])
   })
 
@@ -139,7 +138,7 @@ describe('what today\'s banner script sends', () => {
     await visit('https://shop.example/products/a/b', click('#cookie-accept-btn'))
     expect(saved).toHaveLength(1)
     expect(saved[0].page_path).toBe('/products/a/b')
-    expect(rpcs.map((r) => r.args.p_weight)).toEqual([20, 20, 20, 20])
+    expect(rpcs.flatMap((r) => r.args.p_events.map((e: any) => e.weight))).toEqual([20, 20])
   })
 
   it('a choice made in Preferences is saved', async () => {
@@ -177,7 +176,8 @@ describe('what older copies of the script send', () => {
     const event = { type: 'impression', source: 'google', device: 'mobile', country: 'CA', pagePath: '/a', gpc: false }
     const body = { userId: USER, bannerId: BANNER, events: Array(5).fill(event) }
     expect((await deliver(url + 'track', JSON.stringify(body))).body).toEqual({ success: true })
-    expect(rpcs).toHaveLength(10)
+    expect(rpcs).toHaveLength(1)
+    expect(rpcs[0].args.p_events).toHaveLength(5)
   })
 
   it('ten Accessibility Menu events in one request', async () => {
