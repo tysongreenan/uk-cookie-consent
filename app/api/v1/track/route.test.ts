@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FULL_COUNT_UNTIL, PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D } from '@/lib/free-views'
 
 const U = '11111111-1111-4111-8111-111111111111'
@@ -269,5 +269,45 @@ describe('/api/v1/track', () => {
     rpcErrors.record_banner_events = { code, message: 'x' }
     expect(await post(choice)).toEqual({ success: true })
     expect(rpcs.map((r) => r.fn)).toEqual(['record_banner_events'])
+  })
+
+  describe('Free and Starter with the new pricing', () => {
+    const count = async (events: object[], userAgent = 'Mozilla/5.0') => {
+      const { POST } = await import('./route')
+      const { NextRequest } = await import('next/server')
+      await POST(new NextRequest('https://x/api/v1/track', {
+        method: 'POST', headers: { 'user-agent': userAgent }, body: JSON.stringify({ userId: U, bannerId: PB, events }),
+      }))
+      return rpcs.map((r) => [r.fn, r.args.p_event_type, r.args.p_weight])
+    }
+    beforeEach(() => {
+      vi.stubEnv('NEW_PRICING_FROM', '2026-01-01')
+      users = { [U]: { planTier: 'free', currentTeamId: null } }
+    })
+    afterEach(() => vi.unstubAllEnvs())
+
+    it.each(['free', 'starter'])('counts a %s view and choice in the daily totals', async (planTier) => {
+      users[U].planTier = planTier
+      expect(await count([{ type: 'view' }])).toEqual([['record_banner_stat', 'impression', 1]])
+      rpcs = []
+      expect(await count([{ type: 'reject' }])).toEqual([['record_banner_stat', 'reject', 1]])
+    })
+
+    it('counts one view and one choice per request, whatever it claims', async () => {
+      const flood = [...Array(5)].flatMap(() => [{ type: 'view', weight: 20 }, { type: 'accept' }])
+      expect(await count(flood)).toEqual([['record_banner_stat', 'impression', 1], ['record_banner_stat', 'accept', 1]])
+    })
+
+    it('does not count browsers that say they are automated', async () => {
+      expect(await count([{ type: 'view' }], 'Mozilla/5.0 (compatible; Googlebot/2.1)')).toEqual([])
+      expect(await count([{ type: 'view' }], 'HeadlessChrome/120')).toEqual([])
+    })
+
+    it('counts as before when the switch is off', async () => {
+      vi.stubEnv('NEW_PRICING_FROM', '')
+      expect(await count([{ type: 'view' }], 'Googlebot')).toEqual([['increment_free_view', undefined, 1]])
+      rpcs = []
+      expect(await count([{ type: 'accept' }])).toEqual([])
+    })
   })
 })

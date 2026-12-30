@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 const JSDOM = (globalThis as any).jsdom.constructor
@@ -270,5 +270,59 @@ describe('banner.js stats events', () => {
     w.document.getElementById('cookie-performance-toggle-modal').click()
     w.document.getElementById('cookie-confirm-choices-btn').click()
     expect(sent.map((e) => e.type)).toEqual(['impression', 'custom'])
+  })
+})
+
+describe('banner.js for a free banner whose views are used up', () => {
+  let stopsAt: string | null
+  // The month row is asked for with a chain the other tests don't need.
+  const withStop = (client: any) => ({
+    from: (table: string) => {
+      if (table !== 'view_usage_months') return client.from(table)
+      const q: any = { select: () => q, eq: () => q, abortSignal: () => q, maybeSingle: async () => ({ data: { stops_at: stopsAt }, error: null }) }
+      return q
+    },
+  })
+  beforeEach(async () => {
+    vi.stubEnv('NEW_PRICING_FROM', '2026-01-01')
+    stopsAt = '2026-01-02T00:00:00Z'
+    const supabaseJs = await import('@supabase/supabase-js')
+    const original = supabaseJs.createClient('', '')
+    vi.spyOn(supabaseJs, 'createClient').mockImplementation((() => withStop(original)) as any)
+    setDb(freeOwner)
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it('sends a short script that is easy to clear, not the banner', async () => {
+    const res = await get()
+    const script = await res.text()
+    expect(script).toContain('Visitors are not being asked for consent')
+    expect(script).not.toContain('cookie-consent-banner')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=600')
+    expect(seconds(res.headers.get('Vercel-CDN-Cache-Control'), 's-maxage')).toBeLessThanOrEqual(300)
+    expect(res.headers.get('Vercel-Cache-Tag')).toBe(`banner-${BANNER_ID}`)
+  })
+
+  it.each([
+    ['the owner pays', () => setDb(paidOwner)],
+    ['the owner is on Starter', () => setDb({ data: { currentTeamId: null, planTier: 'starter' } })],
+    ['the plan lookup fails', () => setDb({ error: boom })],
+    ['the 7 days are not over', () => { stopsAt = '2999-01-01T00:00:00Z' }],
+    ['the switch is off', () => vi.stubEnv('NEW_PRICING_FROM', '')],
+  ])('sends the banner when %s', async (_, arrange) => {
+    arrange()
+    expect(await (await get()).text()).toContain('cookie-consent-banner')
+  })
+
+  it('Starter: no "Powered by" and no statistics or geo rules, but its views are counted', async () => {
+    setDb({ data: { currentTeamId: null, planTier: 'starter' } })
+    const script = await (await get()).text()
+    expect(script).not.toMatch(/Powered by/i)
+    expect(script).toContain('_cbAnalyticsUserId = ""')
+    expect(script).toContain('_cbCountFreeView(choice)')
+    expect(script).not.toContain('_cbSendConsentLog(decision')
   })
 })
