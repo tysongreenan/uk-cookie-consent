@@ -309,16 +309,31 @@ describe('a bigger plan and its payment', () => {
     expect(await has()).toBe(before! + moveUp('starter', 'business', billingYear('2027-03-10', DAY), DAY).views)
   })
 
-  it('a renewal paid at the bigger price gives the new year, not the old one', async () => {
-    await pick('open')
+  it('a renewal at the bigger price gives the new year, not the old one, and only without an unpaid change before it', async () => {
+    const bill = await pick('open')
     await changed()
     at('2028-03-10')
     await settleAccount(db(), 'u1')
     const next = invoice('business', '2028-03-10')
     await send('invoice.paid', next)
+    expect(user().planTier).toBe('starter')
+    bill.status = 'void'
+    await send('invoice.paid', next)
     expect(user().planTier).toBe('business')
     expect(await usage()).toMatchObject({ limit: { included: includedViews('business') }, partYear: false })
     expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBe(STARTER)
+  })
+
+  it('having paid for the bigger plan once does not count after going down, when the new bill was called off', async () => {
+    await buy('starter', '2027-03-10')
+    await change('business', '2027-03-10', '2027-04-01')
+    await change('starter', '2027-03-10', '2027-06-01')
+    const before = await has()
+    invoice('business', DAY, 'void', 'starter')
+    at(DAY)
+    world.subscription = subscription('business', '2027-03-10')
+    await changed()
+    expect(await has2()).toEqual(['starter', before])
   })
 
   it('down still counts at once, with no payment to wait for', async () => {

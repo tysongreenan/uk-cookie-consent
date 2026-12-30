@@ -42,7 +42,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - Paid plans are looked at once a UTC day, also without any views, Free every hour. A paid account that goes over hears about it the next day at the latest.
 - A true flag in `lib/plan-restrictions.ts` only says a plan allows a feature, not that it works. Data requests can't find anyone by name or email, and policy version history is saved but has no page. Check a feature before putting it on a card.
 - The switch is read at build time for browser code. Changing it needs a new deployment.
-- Moving up gives the bigger plan and its views once the difference is paid, counted from the day they moved. Until then nothing changes, whatever order Stripe's messages come in. Every bill since the last paid year has to be paid (`lib/plan-payment.ts`).
+- Moving up gives the bigger plan and its views once the difference is paid, counted from the day they moved. Until then nothing changes, whatever order Stripe's messages come in. The newest charge has to be for that plan, and no earlier plan change may be unpaid (`lib/plan-payment.ts`).
 - To see it in the demo: move up from `/upgrade` and pick a card that fails, or a bank that takes 20 seconds, on the pretend payment page. The page after it says what is going on, and "Pay the difference" opens the bill.
 - The Stripe portal has to charge the difference right away and move people down at the end of the period.
 - The last count of a year or month that is over never takes from the balance.

@@ -12,28 +12,31 @@ type Asks = Pick<Stripe, 'invoices'>
 const chargeFor = (invoice: Stripe.Invoice, priceId: string) =>
   invoice.lines.data.find((line) => line.amount > 0 && line.pricing?.price_details?.price === priceId)
 
-/** What was billed for the plan since the last year that is paid, that one included, newest first. Null when that isn't clear. */
-async function sincePaidYear(stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice[] | null> {
-  const { data } = await stripe.invoices.list({ subscription: subscriptionId, limit: 100 })
-  // A voided one was replaced or called off.
-  const invoices = data.filter((invoice) => invoice.status !== 'void' && invoice.billing_reason?.startsWith('subscription'))
-  const year = invoices.findIndex((invoice) => invoice.status === 'paid' && invoice.billing_reason !== 'subscription_update')
-  return year < 0 ? null : invoices.slice(0, year + 1)
+/** What was billed for the plan, newest first. A voided bill was replaced or called off. */
+async function planInvoices(stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice[]> {
+  const invoices: Stripe.Invoice[] = []
+  for (let after: string | undefined; ; after = invoices[invoices.length - 1].id) {
+    const { data, has_more } = await stripe.invoices.list({ subscription: subscriptionId, limit: 100, ...(after && { starting_after: after }) })
+    invoices.push(...data)
+    if (!has_more || !data.length) break
+  }
+  return invoices.filter((invoice) => invoice.status !== 'void' && invoice.billing_reason?.startsWith('subscription'))
 }
 
+const unpaidChange = (invoice: Stripe.Invoice) => invoice.billing_reason === 'subscription_update' && invoice.status !== 'paid'
+
 /**
- * The UTC day from which `priceId` is paid for, or null while it isn't. Every bill since
- * the last paid year has to be paid, not just the newest: going up, not paying and going
- * back can leave credit at Stripe, and that must not pay for the next move.
+ * The UTC day from which `priceId` is paid for, or null while it isn't. The newest charge
+ * has to be for this price and paid, and no earlier change may still be unpaid: going up,
+ * not paying and going back can leave credit at Stripe, which must not pay for the next
+ * move or a renewal in between.
  */
 export async function paidSince(stripe: Asks, subscriptionId: string, priceId: string): Promise<string | null> {
-  const invoices = await sincePaidYear(stripe, subscriptionId)
-  if (!invoices?.every((invoice) => invoice.status === 'paid')) return null
-  for (const invoice of invoices) {
-    const line = chargeFor(invoice, priceId)
-    if (line) return isoDay(new Date(line.period.start * 1000))
-  }
-  return null
+  const invoices = await planInvoices(stripe, subscriptionId)
+  if (invoices.some(unpaidChange)) return null
+  const newest = invoices.find((invoice) => invoice.lines.data.some((line) => line.amount > 0))
+  const line = newest?.status === 'paid' ? chargeFor(newest, priceId) : undefined
+  return line ? isoDay(new Date(line.period.start * 1000)) : null
 }
 
 export interface OpenBill {
@@ -47,8 +50,8 @@ export interface OpenBill {
 
 /** The newest bill for changing plan that still has to be paid, or null. */
 export async function openBill(stripe: Asks, subscriptionId: string, priceId: string): Promise<OpenBill | null> {
-  const invoices = (await sincePaidYear(stripe, subscriptionId)) ?? []
-  const owed = invoices.find((invoice) => invoice.billing_reason === 'subscription_update' && (invoice.status === 'open' || invoice.status === 'uncollectible'))
+  const invoices = await planInvoices(stripe, subscriptionId)
+  const owed = invoices.find((invoice) => unpaidChange(invoice) && invoice.status !== 'draft')
   if (!owed?.hosted_invoice_url) return null
   return { url: owed.hosted_invoice_url, failed: owed.attempted, same: owed === invoices[0] && Boolean(chargeFor(owed, priceId)) }
 }
