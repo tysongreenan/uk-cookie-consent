@@ -5,11 +5,13 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import { validatePaymentAmount } from '@/lib/security-validation'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { generateDisputeEvidence } from '@/lib/dispute-evidence'
-import Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe-client'
+import { maxPlanCents, planOfPrice, tierAfterCancel } from '@/lib/stripe-plans'
+import { YEARLY_PLANS, newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
+import { refreshBanners } from '@/lib/plan-usage'
+import { TOPUP_KIND, creditTopup, takeBackTopup } from '@/lib/topups'
+import type Stripe from 'stripe'
 import { randomUUID } from 'crypto'
-
-const getStripe = () =>
-  new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-09-30.clover' })
 
 const getSupabase = (): SupabaseClient =>
   createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
@@ -31,6 +33,15 @@ const yearFromNowIso = () => {
   const d = new Date()
   d.setFullYear(d.getFullYear() + 1)
   return d.toISOString()
+}
+
+/** A refund ends the plan. Someone who owned Pro for life before a yearly plan of the new pricing keeps that. */
+async function planAfterRefund(user: { planTier: string; stripeSubscriptionId: string | null }) {
+  if (user.stripeSubscriptionId && YEARLY_PLANS.includes(user.planTier as MeteredPlan)) {
+    const { metadata } = await getStripe().subscriptions.retrieve(user.stripeSubscriptionId)
+    if (metadata.cancelTo === 'pro_lifetime') return { planTier: 'pro_lifetime', billingCycle: 'one_time', subscriptionStatus: null }
+  }
+  return { planTier: 'free', billingCycle: null, subscriptionStatus: null }
 }
 
 const newId = () => 'pay_' + randomUUID().replace(/-/g, '').slice(0, 24)
@@ -65,6 +76,12 @@ export async function POST(request: NextRequest) {
         if (session.payment_status !== 'paid') {
           console.error('[WEBHOOK] Payment not completed:', { sessionId: session.id, paymentStatus: session.payment_status })
           return ok()
+        }
+
+        if (session.metadata?.kind === TOPUP_KIND) {
+          const added = await creditTopup(supabase, session)
+          console.log('[WEBHOOK] Top-up:', { sessionId: session.id, added })
+          break
         }
 
         const userId = session.metadata?.userId
@@ -111,8 +128,10 @@ export async function POST(request: NextRequest) {
             return ok({ received: true, message: 'Already processed' })
           }
 
+          const named = session.metadata?.planTier as MeteredPlan
+          const plan = YEARLY_PLANS.includes(named) ? named : 'pro_annual'
           const annualAmount = session.amount_total || 0
-          const annualAmountValidation = validatePaymentAmount(annualAmount)
+          const annualAmountValidation = validatePaymentAmount(annualAmount, plan === 'pro_annual' ? undefined : maxPlanCents(plan))
           if (!annualAmountValidation.valid) {
             console.error('[WEBHOOK] Invalid annual payment amount:', {
               sessionId: session.id,
@@ -125,7 +144,7 @@ export async function POST(request: NextRequest) {
           const { error: updateErr } = await supabase
             .from('User')
             .update({
-              planTier: 'pro_annual',
+              planTier: plan,
               billingCycle: 'annual',
               subscriptionStatus: 'active',
               stripeSubscriptionId: subscriptionId,
@@ -150,7 +169,7 @@ export async function POST(request: NextRequest) {
               amount: session.amount_total || 0,
               currency: session.currency || 'usd',
               status: 'succeeded',
-              planTier: 'pro_annual',
+              planTier: plan,
               paymentType: 'subscription',
               stripeSessionId: session.id,
               stripePaymentIntentId: (session.payment_intent as string) || null,
@@ -163,13 +182,14 @@ export async function POST(request: NextRequest) {
           }
 
           logActivity(userId, AuditAction.PLAN_UPGRADE, null, {
-            planTier: 'pro_annual',
+            planTier: plan,
             billingCycle: 'annual',
             amount: (session.amount_total || 0) / 100,
             stripeSessionId: session.id,
           })
 
-          console.log('[WEBHOOK] User upgraded to pro_annual:', { userId, email: user.email })
+          if (newPricingOn()) await refreshBanners(supabase, userId)
+          console.log('[WEBHOOK] User upgraded to a yearly plan:', { userId, plan, email: user.email })
 
         } else {
           // ── One-time payment ──
@@ -276,7 +296,7 @@ export async function POST(request: NextRequest) {
 
         const { data: renewalUser } = await supabase
           .from('User')
-          .select('id, email')
+          .select('id, email, "planTier"')
           .eq('stripeSubscriptionId', subscriptionId)
           .maybeSingle()
 
@@ -285,11 +305,13 @@ export async function POST(request: NextRequest) {
           break
         }
 
+        const planChange = invoice.billing_reason === 'subscription_update'
         await supabase
           .from('User')
           .update({
             subscriptionStatus: 'active',
-            subscriptionEndsAt: yearFromNowIso(),
+            // Paying the difference for a bigger plan doesn't move the renewal date.
+            ...(planChange ? {} : { subscriptionEndsAt: yearFromNowIso() }),
           })
           .eq('id', renewalUser.id)
 
@@ -301,8 +323,8 @@ export async function POST(request: NextRequest) {
             amount: invoice.amount_paid || 0,
             currency: invoice.currency || 'usd',
             status: 'succeeded',
-            planTier: 'pro_annual',
-            paymentType: 'subscription_renewal',
+            planTier: YEARLY_PLANS.includes(renewalUser.planTier) ? renewalUser.planTier : 'pro_annual',
+            paymentType: planChange ? 'subscription_update' : 'subscription_renewal',
             stripeSessionId: invoice.id,
             // `invoice.payment_intent` no longer reliably exists on basil+ payloads (see comment above).
             // Best-effort read; this only populates a nullable column, so null is acceptable.
@@ -313,7 +335,7 @@ export async function POST(request: NextRequest) {
           })
 
         logActivity(renewalUser.id, AuditAction.PLAN_UPGRADE, null, {
-          reason: 'subscription_renewal',
+          reason: planChange ? 'subscription_update' : 'subscription_renewal',
           amount: (invoice.amount_paid || 0) / 100,
         })
 
@@ -327,7 +349,7 @@ export async function POST(request: NextRequest) {
 
         const { data: subUser } = await supabase
           .from('User')
-          .select('id, email')
+          .select('id, email, "planTier"')
           .eq('stripeSubscriptionId', subscription.id)
           .maybeSingle()
 
@@ -348,6 +370,24 @@ export async function POST(request: NextRequest) {
             .eq('id', subUser.id)
           console.log('[WEBHOOK] Subscription status updated:', { userId: subUser.id, status: newStatus })
         }
+
+        // Moved to another plan. A refunded account is no longer on a yearly plan and stays put.
+        const known = planOfPrice(subscription.items?.data[0]?.price)
+        if (newStatus === 'active' && known && known !== subUser.planTier && YEARLY_PLANS.includes(subUser.planTier)) {
+          // Events can arrive out of order, so ask Stripe what the plan is now.
+          const current = await getStripe().subscriptions.retrieve(subscription.id)
+          const plan = planOfPrice(current.items.data[0]?.price)
+          if (current.status === 'active' && plan && plan !== subUser.planTier) {
+            const { error } = await supabase.from('User').update({ planTier: plan }).eq('id', subUser.id)
+            if (error) throw new Error(error.message)
+            const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(subUser.planTier)
+            logActivity(subUser.id, up ? AuditAction.PLAN_UPGRADE : AuditAction.PLAN_DOWNGRADE, null, {
+              reason: 'plan_changed', previousPlan: subUser.planTier, planTier: plan,
+            })
+            await refreshBanners(supabase, subUser.id)
+            console.log('[WEBHOOK] Plan changed:', { userId: subUser.id, plan })
+          }
+        }
         break
       }
 
@@ -366,24 +406,29 @@ export async function POST(request: NextRequest) {
           break
         }
 
-        await supabase
+        const newPlan = tierAfterCancel(deletedSub.metadata, deletedSubUser.planTier)
+        const { error: cancelErr } = await supabase
           .from('User')
-          .update({
-            planTier: 'pro_lifetime',
-            billingCycle: 'one_time',
-            subscriptionStatus: 'canceled',
-            featureFreezeDate: new Date().toISOString(),
-            loyaltyUpgradeEligible: true,
-          })
+          .update(newPlan === 'pro_lifetime'
+            ? {
+                planTier: 'pro_lifetime',
+                billingCycle: 'one_time',
+                subscriptionStatus: 'canceled',
+                featureFreezeDate: new Date().toISOString(),
+                loyaltyUpgradeEligible: true,
+              }
+            : { planTier: 'free', billingCycle: null, subscriptionStatus: 'canceled', subscriptionEndsAt: null })
           .eq('id', deletedSubUser.id)
+        if (cancelErr) throw new Error(cancelErr.message)
 
         logActivity(deletedSubUser.id, AuditAction.PLAN_DOWNGRADE, null, {
           reason: 'subscription_canceled',
           previousPlan: deletedSubUser.planTier,
-          newPlan: 'pro_lifetime',
+          newPlan,
         })
 
-        console.log('[WEBHOOK] Subscription canceled, downgraded to pro_lifetime:', {
+        console.log('[WEBHOOK] Subscription canceled:', {
+          newPlan,
           userId: deletedSubUser.id,
           email: deletedSubUser.email,
         })
@@ -406,6 +451,13 @@ export async function POST(request: NextRequest) {
         const charge = event.data.object as Stripe.Charge
         const refundCustomerId = charge.customer as string | null
 
+        // A payment's metadata is copied to its charge. Views come back off the balance; the plan stays.
+        if (charge.metadata?.kind === TOPUP_KIND) {
+          await takeBackTopup(supabase, charge.payment_intent as string, charge.amount_refunded, charge.amount)
+          console.log('[WEBHOOK] Top-up refunded:', { chargeId: charge.id })
+          break
+        }
+
         if (!refundCustomerId) {
           console.error('[WEBHOOK] No customer ID on refunded charge:', charge.id)
           break
@@ -424,7 +476,7 @@ export async function POST(request: NextRequest) {
 
         const { data: refundUser } = await supabase
           .from('User')
-          .select('id, email, "planTier"')
+          .select('id, email, "planTier", "stripeSubscriptionId"')
           .eq('stripeCustomerId', refundCustomerId)
           .maybeSingle()
 
@@ -435,7 +487,7 @@ export async function POST(request: NextRequest) {
 
         await supabase
           .from('User')
-          .update({ planTier: 'free', billingCycle: null, subscriptionStatus: null })
+          .update(await planAfterRefund(refundUser))
           .eq('id', refundUser.id)
 
         await supabase
@@ -457,6 +509,13 @@ export async function POST(request: NextRequest) {
 
       case 'charge.dispute.created': {
         const dispute = event.data.object as Stripe.Dispute
+        // A dispute doesn't carry the payment's metadata, so look it up.
+        const disputedPayment = dispute.payment_intent as string | null
+        if (disputedPayment && (await getStripe().paymentIntents.retrieve(disputedPayment)).metadata?.kind === TOPUP_KIND) {
+          await takeBackTopup(supabase, disputedPayment, 1, 1)
+          console.log('[WEBHOOK] Top-up disputed:', { disputeId: dispute.id })
+          break
+        }
         const disputeCustomerId = (dispute as unknown as { customer: string | null }).customer
 
         if (!disputeCustomerId) {

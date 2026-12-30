@@ -1,0 +1,195 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import Stripe from 'stripe'
+import { PLAN_SETTINGS, TOPUP_USD } from '@/lib/plan-settings'
+import { fakeSupabase } from '@/lib/test-support/fake-supabase'
+
+const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any }))
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
+vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
+vi.mock('@/lib/dispute-evidence', () => ({ generateDisputeEvidence: vi.fn() }))
+const purged = vi.hoisted(() => [] as string[])
+vi.mock('@/lib/banner-cache', () => ({ invalidateBannerCache: async (id: string) => void purged.push(id) }))
+const real = new Stripe('sk_test_x')
+vi.mock('@/lib/stripe-client', () => ({
+  getStripe: () => ({
+    webhooks: real.webhooks,
+    subscriptions: { retrieve: async () => world.subscription },
+    paymentIntents: { retrieve: async () => world.payment },
+  }),
+}))
+import { POST } from './route'
+
+const SECRET = 'whsec_test'
+const price = (plan: string) => ({ id: `price_${plan}`, lookup_key: null, metadata: { plan } })
+const subscription = (plan: string, extra = {}) => ({ id: 'sub_1', status: 'active', metadata: { cancelTo: 'free' }, items: { data: [{ price: price(plan) }] }, ...extra })
+
+async function send(type: string, object: object) {
+  const payload = JSON.stringify({ id: 'evt_1', object: 'event', type, data: { object } })
+  const signature = real.webhooks.generateTestHeaderString({ payload, secret: SECRET })
+  return (await POST(new Request('http://x', { method: 'POST', body: payload, headers: { 'stripe-signature': signature } }) as any)).status
+}
+const user = () => world.tables.User[0]
+function setUser(fields: object) {
+  world.tables = {
+    User: [{ id: 'u1', email: 'u1@example.com', planTier: 'free', currentTeamId: null, stripeCustomerId: null, stripeSubscriptionId: null, createdAt: '2027-02-20', upgradedAt: null, ...fields }],
+    SimpleBanners: [{ id: 'b1', userId: 'u1' }],
+  }
+}
+let credited: Set<string>
+let calls: string[]
+beforeEach(() => {
+  vi.stubEnv('STRIPE_WEBHOOK_SECRET', SECRET)
+  vi.stubEnv('NEW_PRICING_FROM', '2026-01-01')
+  vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_old_pro')
+  vi.spyOn(console, 'log').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  purged.length = 0
+  credited = new Set()
+  calls = []
+  world.payment = { metadata: {} }
+  world.rpcs = {
+    settle_view_usage: () => (calls.push('settle'), {}),
+    credit_view_topup: (a: any) => {
+      if (credited.has(a.p_session_id)) return false
+      credited.add(a.p_session_id)
+      calls.push(`credit ${a.p_views}`)
+      return true
+    },
+    take_back_view_topup: (a: any) => (calls.push(`back ${a.p_refunded_cents}/${a.p_charged_cents}`), a.p_payment_intent_id === 'pi_topup' ? 'u1' : null),
+  }
+  setUser({})
+})
+afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
+
+const bought = (plan: string, cents = PLAN_SETTINGS[plan as 'starter'].yearlyUsd * 100) => ({
+  id: 'cs_1', mode: 'subscription', payment_status: 'paid', subscription: 'sub_1', customer: 'cus_1', amount_total: cents, currency: 'usd',
+  metadata: { userId: 'u1', planTier: plan, billingCycle: 'annual' },
+})
+const topup = { id: 'cs_t', mode: 'payment', payment_status: 'paid', customer: 'cus_1', payment_intent: 'pi_topup', amount_total: TOPUP_USD * 100, currency: 'usd', metadata: { kind: 'topup', userId: 'u1', views: '10000' } }
+
+// ── Buying a plan ───────────────────────────────────────────────────
+
+it.each(['starter', 'pro_annual', 'business', 'business_max'])('gives the plan that was paid for: %s', async (plan) => {
+  expect(await send('checkout.session.completed', bought(plan))).toBe(200)
+  expect(user()).toMatchObject({ planTier: plan, stripeSubscriptionId: 'sub_1', subscriptionStatus: 'active' })
+  expect(world.tables.Payment).toMatchObject([{ planTier: plan }])
+  expect(purged).toEqual(['b1'])
+})
+
+it('takes tax on top of the biggest plan, and refuses an amount far above the price', async () => {
+  expect(await send('checkout.session.completed', bought('business_max', PLAN_SETTINGS.business_max.yearlyUsd * 115))).toBe(200)
+  setUser({})
+  expect(await send('checkout.session.completed', bought('starter', PLAN_SETTINGS.pro_annual.yearlyUsd * 100))).toBe(400)
+  expect(user().planTier).toBe('free')
+})
+
+// ── Changing and ending a plan ──────────────────────────────────────
+
+it('follows a change of plan, using what Stripe says now', async () => {
+  setUser({ planTier: 'starter', stripeSubscriptionId: 'sub_1' })
+  world.subscription = subscription('business')
+  await send('customer.subscription.updated', subscription('pro_annual'))
+  expect(user().planTier).toBe('business')
+})
+
+it('leaves the plan alone when the payment is late, the price is unknown or the account was refunded', async () => {
+  world.subscription = subscription('business')
+  setUser({ planTier: 'starter', stripeSubscriptionId: 'sub_1' })
+  await send('customer.subscription.updated', subscription('business', { status: 'past_due' }))
+  expect(user()).toMatchObject({ planTier: 'starter', subscriptionStatus: 'past_due' })
+  await send('customer.subscription.updated', subscription('nothing we sell'))
+  expect(user().planTier).toBe('starter')
+  setUser({ planTier: 'free', stripeSubscriptionId: 'sub_1' })
+  await send('customer.subscription.updated', subscription('business'))
+  expect(user().planTier).toBe('free')
+})
+
+it.each([
+  ['starter', { cancelTo: 'free' }, 'free'],
+  ['pro_annual', { cancelTo: 'free' }, 'free'],
+  ['pro_annual', { cancelTo: 'pro_lifetime' }, 'pro_lifetime'],
+  // Bought before the new pricing: no note, and they were promised they keep Pro.
+  ['pro_annual', {}, 'pro_lifetime'],
+  ['starter', {}, 'free'],
+])('a cancelled %s with %o becomes %s', async (plan, metadata, after) => {
+  setUser({ planTier: plan, stripeSubscriptionId: 'sub_1' })
+  await send('customer.subscription.deleted', subscription(plan, { metadata }))
+  expect(user()).toMatchObject({ planTier: after, subscriptionStatus: 'canceled' })
+})
+
+it('a renewal moves the end date, paying the difference for a bigger plan does not', async () => {
+  setUser({ planTier: 'business', stripeSubscriptionId: 'sub_1', subscriptionEndsAt: 'old' })
+  const invoice = { id: 'in_1', amount_paid: 5000, currency: 'usd', customer: 'cus_1', parent: { subscription_details: { subscription: 'sub_1' } } }
+  await send('invoice.paid', { ...invoice, billing_reason: 'subscription_update' })
+  expect(user().subscriptionEndsAt).toBe('old')
+  await send('invoice.paid', { ...invoice, billing_reason: 'subscription_cycle' })
+  expect(user().subscriptionEndsAt).not.toBe('old')
+  expect(world.tables.Payment.map((p) => [p.planTier, p.paymentType])).toEqual([['business', 'subscription_update'], ['business', 'subscription_renewal']])
+})
+
+// ── Top-ups ─────────────────────────────────────────────────────────
+
+it('adds a top-up once, however often Stripe sends it, and keeps the plan', async () => {
+  expect(await send('checkout.session.completed', topup)).toBe(200)
+  expect(await send('checkout.session.completed', topup)).toBe(200)
+  // What was used before the payment is noted first.
+  expect(calls).toEqual(['settle', 'credit 10000', 'settle'])
+  expect(user()).toMatchObject({ planTier: 'free', stripeCustomerId: 'cus_1' })
+  expect(purged).toContain('b1')
+})
+
+it('asks Stripe to try again when the views could not be added', async () => {
+  world.rpcs.credit_view_topup = () => { throw new Error('database down') }
+  expect(await send('checkout.session.completed', topup)).toBe(500)
+})
+
+it('adds nothing for a top-up that is not paid', async () => {
+  await send('checkout.session.completed', { ...topup, payment_status: 'unpaid' })
+  expect(calls).toEqual([])
+})
+
+it('a refunded top-up takes views back, never the plan', async () => {
+  setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1' })
+  const charge = { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_topup', amount: 500, amount_refunded: 200, refunded: false, metadata: { kind: 'topup' } }
+  expect(await send('charge.refunded', charge)).toBe(200)
+  expect(await send('charge.refunded', { ...charge, amount_refunded: 500, refunded: true })).toBe(200)
+  expect(calls).toEqual(['back 200/500', 'back 500/500'])
+  expect(user().planTier).toBe('pro_annual')
+  // The refund came before the purchase was written down: Stripe has to send it again.
+  expect(await send('charge.refunded', { ...charge, payment_intent: 'pi_other' })).toBe(500)
+})
+
+it('a disputed top-up takes views back, never the plan', async () => {
+  setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1' })
+  world.payment = { metadata: { kind: 'topup' } }
+  expect(await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_topup', amount: 500 })).toBe(200)
+  expect(calls).toEqual(['back 1/1'])
+  expect(user().planTier).toBe('pro_annual')
+})
+
+// ── Refunded plans, as before ───────────────────────────────────────
+
+it('a refunded plan goes to Free, or back to the Pro someone already owned', async () => {
+  const charge = { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900, amount_refunded: 9900, refunded: true, metadata: {} }
+  setUser({ planTier: 'pro_lifetime', stripeCustomerId: 'cus_1' })
+  await send('charge.refunded', charge)
+  expect(user().planTier).toBe('free')
+  for (const [cancelTo, after] of [['free', 'free'], ['pro_lifetime', 'pro_lifetime']]) {
+    setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
+    world.subscription = subscription('pro_annual', { metadata: { cancelTo } })
+    await send('charge.refunded', charge)
+    expect(user().planTier).toBe(after)
+  }
+})
+
+it('still handles the one-time purchase and the old yearly price', async () => {
+  vi.stubEnv('NEW_PRICING_FROM', '')
+  await send('checkout.session.completed', { ...bought('pro_annual'), metadata: { userId: 'u1', billingCycle: 'annual' } })
+  expect(user().planTier).toBe('pro_annual')
+  await send('customer.subscription.updated', subscription('x', { items: { data: [{ price: { id: 'price_old_pro', lookup_key: null, metadata: {} } }] } }))
+  expect(user().planTier).toBe('pro_annual')
+  setUser({})
+  await send('checkout.session.completed', { id: 'cs_2', mode: 'payment', payment_status: 'paid', customer: 'cus_1', payment_intent: 'pi_1', amount_total: 9900, currency: 'usd', metadata: { userId: 'u1', billingCycle: 'one_time' } })
+  expect(user().planTier).toBe('pro_lifetime')
+  expect(purged).toEqual([])
+})

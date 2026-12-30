@@ -1,5 +1,6 @@
 /** Loads one account's banner views, limit and top-ups. The account is whoever holds the plan. */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { invalidateBannerCache } from '@/lib/banner-cache'
 import { SAMPLE_PAID_ABOVE_VIEWS_30D, FULL_COUNT_UNTIL, viewMonth } from '@/lib/free-views'
 import { hasProFeatures } from '@/lib/plan-restrictions'
 import { PLAN_SETTINGS, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
@@ -12,6 +13,7 @@ import {
 import { hasTeamPermission, type TeamRole } from '@/types'
 
 type Db = Pick<SupabaseClient, 'from'>
+type DbWithRpc = Pick<SupabaseClient, 'from' | 'rpc'>
 /** The database hands out at most 1,000 rows at a time. */
 const PAGE = 1000
 const HISTORY_MONTHS = 6
@@ -215,5 +217,61 @@ export async function usageViewer(supabase: Db, userId: string): Promise<UsageVi
     access: hasTeamPermission(member.role as TeamRole, 'admin') ? 'view' : 'none',
     accountId: team.owner_id,
     ownerName: owner?.name || owner?.email || null,
+  }
+}
+
+// ── Writing it down ─────────────────────────────────────────────────
+
+/** One month of one account as the database keeps it. */
+export interface SettledMonth {
+  account_id: string
+  month: string
+  views: number
+  allowance: number
+  topup_used: number
+  waived: number
+  ran_out_at: string | null
+  stops_at: string | null
+}
+
+/**
+ * Counts a month's views again and lets the database work out what they used up. Gives
+ * the same answer however often it runs. Null for plans without views (lifetime).
+ */
+export async function settleAccount(supabase: DbWithRpc, accountId: string, now: Date = new Date(), month: string = viewMonth(now)): Promise<SettledMonth | null> {
+  const [{ data: account, error }, { data: extra, error: extraError }] = await Promise.all([
+    supabase.from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt').eq('id', accountId).single(),
+    supabase.from('view_accounts').select('limits_apply_from').eq('account_id', accountId).maybeSingle(),
+  ])
+  if (error || !account) throw new Error(error?.message || 'account not found')
+  if (extraError) throw new Error(extraError.message)
+  const planTier: string = account.planTier || 'free'
+  if (!isMeteredPlan(planTier)) return null
+  const views = await loadViews(supabase, await bannerMakers(supabase, account), planTier, month, now)
+  const { data, error: settleError } = await supabase.rpc('settle_view_usage', {
+    p_account_id: accountId,
+    p_month: month,
+    p_views: views.months.get(month) || 0,
+    p_allowance: PLAN_SETTINGS[planTier].monthlyViews,
+    p_enforce: limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, now).applies,
+  })
+  if (settleError) throw new Error(settleError.message)
+  return (Array.isArray(data) ? data[0] : data) as SettledMonth
+}
+
+/**
+ * Makes the CDN fetch an account's banners again, after a purchase or when they stop.
+ * Never throws: without it the change just takes as long as the cache lasts.
+ */
+export async function refreshBanners(supabase: Db, accountId: string): Promise<void> {
+  try {
+    const { data: account, error } = await supabase.from('User').select('id, currentTeamId').eq('id', accountId).single()
+    if (error || !account) throw new Error(error?.message || 'account not found')
+    const makers = await bannerMakers(supabase, account)
+    if (!makers.length) return
+    const banners = await allRows<{ id: string }>((a, b) => supabase.from('SimpleBanners').select('id').in('userId', makers).order('id').range(a, b))
+    for (let i = 0; i < banners.length; i += 20) await Promise.all(banners.slice(i, i + 20).map((b) => invalidateBannerCache(b.id)))
+  } catch (error) {
+    console.error('[USAGE] could not refresh banners:', error instanceof Error ? error.message : error)
   }
 }
