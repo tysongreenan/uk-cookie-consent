@@ -418,7 +418,7 @@ export default function FreeCookieBannerPage() {
                   <CardContent>
                     <p className="text-gray-600">
                       For one banner, close. The free plan has opt-in consent by category and cookie categories. 
-                      Paid tools add things like consent logs and audits, {byPricing('which are on our Pro Annual plan.', 'which are on our Pro plan.')} 
+                      Paid tools add things like consent logs and audits, {byPricing('which are on our Pro Annual plan.', 'which are on our Pro plan.')}{' '}
                       We don't charge for the basic banner.
                     </p>
                   </CardContent>
@@ -430,7 +430,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      {byPricing("There's no catch. We offer a free banner so you can try the product.", `Free covers one banner and ${NOW.freeViews}. Go over, and the banner stops after ${NOW.graceDays} days until next month, unless you add views or move to a paid plan.`)} 
+                      {byPricing("There's no catch. We offer a free banner so you can try the product.", `Free covers one banner and ${NOW.freeViews}. Go over, and the banner stops after ${NOW.graceDays} days until next month, unless you add views or move to a paid plan.`)}{' '}
                       Analytics, team collaboration and extra layouts are on Pro,
                       and the basic banner is free.
                     </p>
