@@ -4,7 +4,7 @@ import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: `Best Termly Alternatives 2026: ${byPricing('Cookie Consent for $99', `Cookie Consent From ${NOW.starterUsd} a Year`)}`,
-  description: `Compare Termly alternatives for cookie consent. Termly charges $10-35/mo and bundles legal docs you may not need. Cookie-Banner.ca offers focused cookie consent with GDPR, CCPA, and PIPEDA compliance for ${byPricing('free or $99 one-time.', `free, or from ${NOW.starter}.`)}`,
+  description: byPricing(`Compare Termly alternatives for cookie consent. Termly charges $10-35/mo and bundles legal docs you may not need. Cookie-Banner.ca offers focused cookie consent with GDPR, CCPA, and PIPEDA compliance for ${byPricing('free or $99 one-time.', `free, or from ${NOW.starter}.`)}`, `Compare Termly alternatives for cookie consent. Termly charges $10-35/mo and bundles legal docs you may not need. Cookie-Banner.ca offers focused cookie consent with GDPR, CCPA, and PIPEDA modes for ${byPricing('free or $99 one-time.', `free, or from ${NOW.starter}.`)}`),
   keywords: 'termly alternative, termly alternatives, termly pricing, termly cookie consent, termly vs, termly competitor, termly free alternative, best termly alternative, termly cost, termly review 2026, termly vs cookie banner',
   openGraph: {
     images: DEFAULT_OG_IMAGES,

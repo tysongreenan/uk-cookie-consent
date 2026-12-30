@@ -72,6 +72,7 @@ import {
   persistWithSharedCreateLock,
   resetDefaultBannerMintLock,
 } from '@/lib/ensure-default-banner'
+import { byPricing } from '@/lib/pricing-words'
 
 // Helper function to generate inline footer link HTML
 function generateInlineFooterLinkHTML(footerLink: any): string {
@@ -1778,7 +1779,7 @@ function BannerBuilderContent() {
                     <Alert>
                       <Info className="h-4 w-4" />
                       <AlertDescription>
-                        GDPR requires an easy way to reject cookies. Consider using "Standard" layout for full compliance.
+                        {byPricing('GDPR requires an easy way to reject cookies. Consider using "Standard" layout for full compliance.', 'GDPR requires an easy way to reject cookies. The "Standard" layout has a reject button.')}
                       </AlertDescription>
                     </Alert>
                   )}
@@ -4207,7 +4208,7 @@ function BannerBuilderContent() {
               {/* Geo-Targeting Tab */}
               <TabsContent value="geo-targeting" className="space-y-10" id="geo-targeting-panel" role="tabpanel" aria-labelledby="geo-targeting-tab">
                 {!canAccessFeature(userPlan, 'hasGeoTargeting') ? (
-                  <UpgradePrompt feature="Geo-Targeting" description="Show different consent behavior based on visitor location. Perfect for Quebec Law 25 compliance." />
+                  <UpgradePrompt feature="Geo-Targeting" description={byPricing("Show different consent behavior based on visitor location. Perfect for Quebec Law 25 compliance.", "Show different consent behavior based on visitor location. For example, ask visitors from Quebec to opt in.")} />
                 ) : (
                   <>
                     <Card className="relative">

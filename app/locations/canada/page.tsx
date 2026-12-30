@@ -11,6 +11,7 @@ import { CanadaMapCompliance } from '@/components/landing/visuals/location/Canad
 import { BilingualBannerToggle } from '@/components/landing/visuals/compliance/BilingualBannerToggle'
 import { ThreeStepAnimation } from '@/components/landing/visuals/core/ThreeStepAnimation'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Canada Cookie Consent | PIPEDA Compliance Guide 2027',
@@ -112,7 +113,7 @@ export default function CanadaCompliancePage() {
                 How It Works in 3 Steps
               </h2>
               <p className="text-xl text-gray-600">
-                Get Canadian compliance in minutes, not months
+                {byPricing('Get Canadian compliance in minutes, not months', 'A banner for Canadian visitors in minutes')}
               </p>
             </div>
             
@@ -711,7 +712,7 @@ export default function CanadaCompliancePage() {
                     </div>
                     <div className="pt-2 border-t">
                       <p className="text-sm text-gray-600">
-                        Implemented French-first cookie consent with Law 25 compliance. Zero privacy complaints since implementation.
+                        {byPricing('Implemented French-first cookie consent with Law 25 compliance. Zero privacy complaints since implementation.', 'Implemented French-first cookie consent for Quebec visitors. Zero privacy complaints since implementation.')}
                       </p>
                     </div>
                   </div>

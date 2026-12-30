@@ -1,8 +1,9 @@
 /** What the dashboard says about views, limits and what to do next. Numbers come from the settings. */
-import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { addDays } from '@/lib/traffic-spike'
-import { isoDay, parseTime, type NextStep } from '@/lib/usage-math'
+import { overLine, topupLine } from '@/lib/plan-copy'
+import { isoDay, parseTime, type Fix, type NextStep } from '@/lib/usage-math'
 
 /** "January 28". Limits run on UTC days, so dates are shown in UTC too. */
 export const longDay = (date: string): string =>
@@ -27,6 +28,7 @@ export interface Notice { tone: 'warn' | 'urgent'; title: string; body: string }
 /** The notice for an account that is close to its limit or past it, or null when all is well. */
 export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice | null {
   const { limit, plan, resetsOn } = usage
+  if (plan && usage.fix && (!limit || limit.status === 'fine')) return smallerLimitNotice(usage, plan, usage.fix)
   if (!limit || !plan || limit.status === 'fine') return null
   const reset = longDay(resetsOn)
   const canStop = PLAN_SETTINGS[plan].whenOver === 'stop'
@@ -64,10 +66,35 @@ export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice |
   }
 }
 
+/** A limit is coming that this pace goes past: after a cancelled plan, or for an account from before the new pricing. */
+function smallerLimitNotice(usage: UsageSummary, plan: MeteredPlan, { step, topupUsd }: Fix): Notice {
+  const pace = usage.monthlyPace === null ? `You've had ${formatCount(usage.used, usage.about)} views this month` : `You're at ${formatPace(usage.monthlyPace)} a month`
+  const topups = `about ${formatUsd(topupUsd)} a year`
+  const cheapest = step.kind === 'topup'
+    ? `${topupLine(plan)}, ${topups} at this pace`
+    : `${planLabelFor(step.plan)}, ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year${topupUsd ? ` plus ${topups} in added views` : ''}`
+  return {
+    tone: 'warn',
+    title: `From ${longDay(usage.limitFrom ?? usage.resetsOn)}, you have ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month`,
+    body: `${pace}, so they would run out. When they do, ${overLine(plan).replace(/^We/, 'we')} The cheapest fix: ${cheapest}.`,
+  }
+}
+
+/** What a cancelled plan still gives, and what comes after it. Null while the plan renews. */
+export function endLine(usage: UsageSummary): string | null {
+  const { ends } = usage
+  if (!ends) return null
+  const free = PLAN_SETTINGS.free.monthlyViews
+  const runsOut = (usage.monthlyPace ?? usage.used) > free
+  return `Your plan ends on ${longDay(ends.on)}, ${ends.on.slice(0, 4)}, and won't renew. ${ends.then === 'free'
+    ? `Then you're on Free, with ${formatViews(free)} views a month.${runsOut ? ' At your pace they would run out and the banner would stop.' : ''}`
+    : 'Then you keep Pro, with no view limit.'}`
+}
+
 /** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
 export function noLimitLine(usage: UsageSummary): string | null {
   if (usage.limit || !usage.plan) return null
-  if (usage.ownsLifetime) return 'You have no view limit, because you own Pro for life. If you cancel the yearly plan, you go back to that.'
+  if (usage.ownsLifetime) return `You have no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel the yearly plan, you go back to that.'}`
   if (usage.limitFrom) {
     return `From ${longDay(usage.limitFrom)}, your plan includes ${formatViews(PLAN_SETTINGS[usage.plan].monthlyViews)} views a month. Nothing changes before then.`
   }
@@ -79,6 +106,10 @@ export function remaining(usage: UsageSummary): number {
   if (!usage.limit) return 0
   return Math.max(0, usage.limit.included - usage.used) + usage.limit.topupLeft
 }
+
+/** The one thing to suggest. Views can only be added once a limit applies; a plan can be bought before. */
+export const stepFor = (usage: UsageSummary): NextStep | null =>
+  usage.limit?.next ?? (usage.fix?.step.kind === 'plan' ? usage.fix.step : null)
 
 /** The one thing to do next, in words. */
 export function stepCopy(step: NextStep, usage: UsageSummary): { label: string; why: string } | null {

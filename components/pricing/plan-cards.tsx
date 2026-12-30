@@ -4,7 +4,7 @@ import { useId, type ReactNode } from 'react'
 import { Check, Pause } from 'lucide-react'
 import { Pill } from '@/components/integrations/pill'
 import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
-import { CARD_PLANS, PLAN_FOR, PLAN_POINTS, cardFor, extraUsageInfo, viewsInfo, type CardPlan } from '@/lib/plan-copy'
+import { CARD_PLANS, LIFETIME_BUSINESS_POINTS, PLAN_FOR, PLAN_POINTS, cardFor, extraUsageInfo, runOutPoint, topupLine, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
 
@@ -17,7 +17,7 @@ interface PlanCardsProps {
   /** The card to point at, and why. */
   highlight?: { plan: MeteredPlan; label: string } | null
   current?: MeteredPlan | null
-  /** Lifetime Pro owners pay less for yearly Pro. */
+  /** Lifetime Pro owners pay less for yearly Pro, and have no view limit on it or on Business. */
   ownsLifetime?: boolean
   /** The button. Gets the exact plan, size included. */
   action: (plan: MeteredPlan) => ReactNode
@@ -39,6 +39,7 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
             yearlyUsd={yearlyPriceFor(plan, ownsLifetime)}
             label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
             highlighted={highlighted}
+            noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
             sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
             action={action(plan)}
           />
@@ -48,16 +49,18 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
   )
 }
 
-function PlanCard({ card, plan, yearlyUsd, label, highlighted, sizes, action }: {
+function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, action }: {
   card: CardPlan
   plan: MeteredPlan
   yearlyUsd: number
   label: string | null
   highlighted: boolean
+  noLimit: boolean
   sizes: ReactNode
   action: ReactNode
 }) {
   const settings = PLAN_SETTINGS[plan]
+  const points = noLimit && card === 'business' ? LIFETIME_BUSINESS_POINTS[plan as BusinessSize] : PLAN_POINTS[card]
   return (
     <article
       id={`plan-${card}`}
@@ -85,16 +88,20 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, sizes, action }: 
       <div className="mt-5 text-sm">
         {sizes}
         <ul className="flex flex-col gap-2.5">
-          <Point>
-            <span className="font-medium">{formatViewsShort(settings.monthlyViews)} views a month</span>{' '}
-            <InfoTip label={`About views on ${settings.name}`}>{viewsInfo(plan)}</InfoTip>
-          </Point>
-          <Point>
-            Extra usage available{' '}
-            <InfoTip label={`About extra usage on ${settings.name}`}>{extraUsageInfo(plan)}</InfoTip>
-          </Point>
-          {settings.whenOver === 'stop' ? <Point icon={Pause}>Banner pauses if you run out</Point> : null}
-          {PLAN_POINTS[card].map((point) => <Point key={point}>{point}</Point>)}
+          {noLimit ? <Point><span className="font-medium">No view limit for you</span></Point> : (
+            <>
+              <Point>
+                <span className="font-medium">{formatViewsShort(settings.monthlyViews)} views a month</span>{' '}
+                <InfoTip label={`About views on ${settings.name}`}>{viewsInfo(plan)}</InfoTip>
+              </Point>
+              <Point>
+                {topupLine(plan)}{' '}
+                <InfoTip label={`About extra views on ${settings.name}`}>{extraUsageInfo(plan)}</InfoTip>
+              </Point>
+              <Point icon={settings.whenOver === 'stop' ? Pause : Check}>{runOutPoint(plan)}</Point>
+            </>
+          )}
+          {points.map((point) => <Point key={point}>{point}</Point>)}
         </ul>
       </div>
     </article>

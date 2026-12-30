@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { noticeFor, stepCopy } from '@/lib/usage-copy'
+import { noticeFor, stepCopy, stepFor } from '@/lib/usage-copy'
 import type { Notice } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { newPricingOn } from '@/lib/plan-settings'
@@ -35,7 +35,7 @@ export function NoticeBox({ notice, children }: { notice: Notice; children?: Rea
 /** The suggested next step as a button, with the reason under it. Only for the person who holds the plan. */
 export function StepButton({ usage, showWhy = false }: { usage: UsageSummary; showWhy?: boolean }) {
   const { buy, busy, error } = useCheckout()
-  const step = usage.limit?.next
+  const step = stepFor(usage)
   const copy = step ? stepCopy(step, usage) : null
   if (!step || !copy || step.kind === 'none') return null
   const purchase: Purchase = step.kind === 'plan' ? { plan: step.plan } : { topups: step.count }

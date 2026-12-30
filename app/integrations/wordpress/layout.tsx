@@ -1,10 +1,11 @@
 import { Metadata } from 'next'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
   description:
-    'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.',
+    byPricing('Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.', 'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA modes. No monthly fees.'),
   keywords: [
     'wordpress cookie banner',
     'cookie banner wordpress',
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
     description:
-      'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant.',
+      byPricing('Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant.', 'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA modes.'),
     type: 'article',
     url: 'https://www.cookie-banner.ca/integrations/wordpress',
   },

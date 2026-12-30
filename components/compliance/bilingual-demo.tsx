@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Globe } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function BilingualDemo() {
   const [language, setLanguage] = useState<'en' | 'fr'>('en')
@@ -52,7 +53,7 @@ export function BilingualDemo() {
           Bilingual Support
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Full French language support for Quebec Law 25 compliance
+          {byPricing('Full French language support for Quebec Law 25 compliance', 'Full French language support for Quebec visitors')}
         </p>
       </CardHeader>
       <CardContent className="space-y-4">

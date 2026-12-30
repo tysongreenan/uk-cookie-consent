@@ -31,26 +31,58 @@ function parseForm(text) {
   return root
 }
 
-const page = (session) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo payment page</title>
-<style>body{font:16px/1.5 system-ui;max-width:28rem;margin:4rem auto;padding:0 1.25rem}button{font:inherit;width:100%;padding:.8rem;border:0;border-radius:.5rem;background:#0e768c;color:#fff;cursor:pointer}a{color:#0e768c}</style>
+const style = '<style>body{font:16px/1.5 system-ui;max-width:28rem;margin:4rem auto;padding:0 1.25rem}form{margin:.75rem 0}button{font:inherit;width:100%;padding:.8rem;border:0;border-radius:.5rem;background:#0e768c;color:#fff;cursor:pointer}a{color:#0e768c}</style>'
+const page = (session) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo payment page</title>${style}
 <p>Demo payment page. No card, no money. The real one is Stripe's.</p><h1>${session.name}</h1><p>${session.line}</p>
 <form method="post"><button>Pay ${dollars(session.amount_total)} (pretend)</button></form><p><a href="${session.cancel_url}">Go back without paying</a></p></html>`
 
 export function fakeStripe({ app, secret, tables }) {
   const sessions = new Map()
   const subscriptions = new Map()
-  const subscribe = (priceId, metadata, id = newId('sub')) => {
+  const subscribe = (priceId, metadata, id = newId('sub'), ends = Date.now() + 365 * 86_400_000) => {
     const subscription = {
       id, object: 'subscription', status: 'active', cancel_at_period_end: false, cancel_at: null, metadata,
-      items: { data: [{ id: newId('si'), price: priceById(priceId) }] },
+      items: { data: [{ id: newId('si'), price: priceById(priceId), current_period_end: Math.floor(ends / 1000) }] },
     }
     subscriptions.set(id, subscription)
     return subscription
   }
   // Accounts that already pay have a subscription here too.
   for (const user of tables.User) {
-    if (user.stripeSubscriptionId) subscribe(`price_${user.planTier}`, { cancelTo: 'free' }, user.stripeSubscriptionId)
+    if (!user.stripeSubscriptionId) continue
+    const cancelTo = user.stripePaymentIntentId ? 'pro_lifetime' : 'free'
+    const ends = Date.parse(user.subscriptionEndsAt ?? user.upgradedAt) + (user.subscriptionEndsAt ? 0 : 365 * 86_400_000)
+    const subscription = subscribe(`price_${user.planTier}`, { cancelTo }, user.stripeSubscriptionId, ends)
+    if (user.subscriptionStatus === 'ending') cancel(subscription, true)
   }
+
+  function cancel(subscription, yes) {
+    subscription.cancel_at_period_end = yes
+    subscription.cancel_at = yes ? subscription.items.data[0].current_period_end : null
+  }
+
+  /** Stripe's billing page, cut down to cancelling. "End it today" stands in for the year running out. */
+  async function portal(request, url, html) {
+    const user = tables.User.find((u) => u.stripeCustomerId === url.searchParams.get('customer'))
+    const subscription = subscriptions.get(user?.stripeSubscriptionId)
+    if (!subscription || subscription.status === 'canceled') return html(portalPage('No yearly plan here.', ''))
+    if (request.method === 'POST') {
+      const what = url.searchParams.get('do')
+      if (what === 'end') {
+        subscription.status = 'canceled'
+        await send('customer.subscription.deleted', subscription)
+        return html(portalPage('The plan has ended.', ''))
+      }
+      cancel(subscription, what === 'cancel')
+      await send('customer.subscription.updated', subscription)
+    }
+    const ends = new Date(subscription.items.data[0].current_period_end * 1000).toDateString()
+    const button = (what, label) => `<form method="post" action="?customer=${user.stripeCustomerId}&do=${what}"><button>${label}</button></form>`
+    const cancelled = subscription.cancel_at !== null
+    return html(portalPage(cancelled ? `Cancelled. Runs until ${ends}.` : `Renews on ${ends}.`, `${cancelled ? button('resume', 'Turn it back on') : button('cancel', 'Cancel the plan')}${button('end', 'End it today (as if the year ran out)')}`))
+  }
+  const portalPage = (line, buttons) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo billing page</title>${style}
+<p>Demo billing page. The real one is Stripe's, with receipts and the card too.</p><h1>Your plan</h1><p>${line}</p>${buttons}<p><a href="http://localhost:${app}/dashboard/usage">Back to usage</a></p></html>`
 
   async function send(type, object) {
     const payload = JSON.stringify({ id: newId('evt'), object: 'event', type, data: { object } })
@@ -117,7 +149,7 @@ export function fakeStripe({ app, secret, tables }) {
       json({ ...session, url: `${base}/pay/${session.id}` })
     }
 
-    if (url.pathname === '/portal') return html('<p style="font:16px system-ui;margin:3rem">Demo: here Stripe shows receipts, the card on file, cancelling and moving to a smaller plan.</p>')
+    if (url.pathname === '/portal') return portal(request, url, html)
     if (url.pathname.startsWith('/pay/')) {
       const session = sessions.get(url.pathname.slice(5))
       if (!session) return html('This demo payment is gone. Start again.', 404)
@@ -135,7 +167,7 @@ export function fakeStripe({ app, secret, tables }) {
     if (kind === 'checkout') return creating ? open(startCheckout(parseForm(body))) : found(sessions.get(two))
     if (kind === 'billing_portal') {
       const form = parseForm(body)
-      return form.flow_data ? open(startChange(form)) : json({ id: newId('bps'), url: `${base}/portal` })
+      return form.flow_data ? open(startChange(form)) : json({ id: newId('bps'), url: `${base}/portal?customer=${form.customer}` })
     }
     return found(null)
   }

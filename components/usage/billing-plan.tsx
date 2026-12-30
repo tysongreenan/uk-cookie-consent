@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, formatUsd, formatViews, isMeteredPlan, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
-import { formatCount } from '@/lib/usage-copy'
+import { endLine, formatCount } from '@/lib/usage-copy'
 import { useUsage } from './use-usage'
 
 /**
@@ -18,6 +18,7 @@ export function BillingPlan({ ownTier }: { ownTier: string }) {
   const tier = usage?.planTier ?? ownTier
   const plan = isMeteredPlan(tier) ? tier : null
   const lifetime = tier === 'pro_lifetime' || tier === 'pro'
+  const ending = usage ? endLine(usage) : null
   const elsewhere = state.status === 'ready' && state.answer.access !== 'owner'
   return (
     <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -32,6 +33,7 @@ export function BillingPlan({ ownTier }: { ownTier: string }) {
                 ? `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage?.ownsLifetime))} USD a year.` : 'Costs nothing.'}${usage?.limit ? ` ${usage.about ? 'About ' : ''}${formatCount(usage.used, usage.about)} of ${formatViews(usage.limit.included)} views used this month.` : ''}`
                 : 'Your plan was set up by hand. Email support@cookie-banner.ca to change it.'}
         </p>
+        {ending ? <p className="mt-1 max-w-[60ch] text-pretty text-sm font-medium">{ending}</p> : null}
       </div>
       {elsewhere ? null : (
         <div className="flex shrink-0 flex-wrap gap-2">

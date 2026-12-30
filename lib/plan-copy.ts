@@ -19,13 +19,25 @@ export const PLAN_FOR: Record<CardPlan, string> = {
   business: 'Large stores and news sites',
 }
 
-/** What sets each plan apart, after the views and extra usage every card starts with. Short on purpose. */
+/** What sets each plan apart, after the views, extra views and running out every card starts with. Short on purpose. */
 export const PLAN_POINTS: Record<CardPlan, string[]> = {
   free: ['1 banner with a "Powered by" link', 'GDPR, PIPEDA and CCPA modes'],
-  starter: ['No "Powered by" link', '1 banner', 'Help by email'],
-  pro_annual: ['Unlimited banners and teammates', 'Statistics and consent logs', 'Location rules, like Quebec'],
+  starter: ['1 banner, no "Powered by" link', 'Help by email'],
+  pro_annual: ['Starter, plus unlimited banners', 'Statistics and consent logs', 'Location rules, like Quebec'],
   business: ['Everything in Pro', `Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}`],
 }
+
+/** Business for someone who owns Pro for life: they have no view limit to raise, so little is left. */
+export const LIFETIME_BUSINESS_POINTS: Record<(typeof BUSINESS_SIZES)[number], string[]> = {
+  business: ['Nothing more than yearly Pro'],
+  business_max: ['Everything in yearly Pro', 'Support from a person'],
+}
+export const LIFETIME_BUSINESS_LINE =
+  `Business adds one thing for you: support from a person, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size.`
+
+/** On the cards: the one line that says what running out means. */
+export const runOutPoint = (plan: MeteredPlan): string =>
+  PLAN_SETTINGS[plan].whenOver === 'stop' ? `Run out: banner pauses in ${GRACE_DAYS} days` : 'Run out: banner stays on'
 
 export const VIEW_EXPLAINED =
   "A view is counted each time your banner is shown to someone who hasn't chosen yet. People who already accepted or declined don't count."
@@ -46,7 +58,7 @@ const aDay = (monthly: number): string => formatViews(Number((monthly / 30.4).to
 /** Behind the info icons on the plan cards. */
 export const viewsInfo = (plan: MeteredPlan): string => `About ${aDay(PLAN_SETTINGS[plan].monthlyViews)} a day. ${VIEW_EXPLAINED}`
 export const extraUsageInfo = (plan: MeteredPlan): string =>
-  `${topupLine(plan)}. One payment, and they don't expire. If your views run out: ${overLine(plan).replace(/^We/, 'we')}`
+  `One payment, and they don't expire. If your views run out: ${overLine(plan).replace(/^We/, 'we')}`
 
 /** "Up to 10,000" and so on: one per plan, for people who know their number. */
 export const VIEW_RANGES: { plan: MeteredPlan; label: string }[] = PLAN_ORDER.map((plan, i) => ({

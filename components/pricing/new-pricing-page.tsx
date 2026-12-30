@@ -58,7 +58,7 @@ export function NewPricingPage() {
             <PlanChooser withTrafficBox heading={(
               <div className="text-center">
                 <h1 className="text-4xl font-medium sm:text-5xl">Pricing</h1>
-                <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">Start free. Paid plans are billed once a year, from {formatUsd(PLAN_SETTINGS.starter.yearlyUsd)}.</p>
+                <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">Start free, cancel any time. Paid plans are billed once a year, from {formatUsd(PLAN_SETTINGS.starter.yearlyUsd)}.</p>
               </div>
             )} />
           </div>

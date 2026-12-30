@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
-import { formatCount, formatPace, longDay, monthName, noticeFor, percentUsed, remaining } from '@/lib/usage-copy'
+import { endLine, formatCount, formatPace, longDay, monthName, noticeFor, percentUsed, remaining } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { cn } from '@/lib/utils'
 import { NoticeBox, StepButton } from './usage-notice'
@@ -59,7 +59,7 @@ export function UsageView({ answer }: { answer: UsageAnswer }) {
 }
 
 function ThisMonth({ usage }: { usage: UsageSummary }) {
-  const { used, limit, plan, about } = usage
+  const { used, limit, plan, about, biggerThisMonth } = usage
   const pace = usage.monthlyPace
   return (
     <section className={card} aria-labelledby="this-month">
@@ -68,7 +68,7 @@ function ThisMonth({ usage }: { usage: UsageSummary }) {
         <span className="text-3xl font-medium">{about ? 'About ' : ''}{formatCount(used, about)}</span>
         {limit ? ` of ${formatViews(limit.included)} views` : used === 1 ? ' view' : ' views'}
       </p>
-      {limit ? <Meter used={used} included={limit.included} about={about} urgent={limit.status === 'stopped' || limit.status === 'over'} /> : null}
+      {limit ? <Meter used={used} included={limit.included} about={about} urgent={noticeFor(usage)?.tone === 'urgent'} /> : null}
       <dl className="mt-5 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
         {limit ? (
           <>
@@ -76,7 +76,7 @@ function ThisMonth({ usage }: { usage: UsageSummary }) {
               {formatViews(limit.topupLeft)}
               <Small>{limit.topupLeft ? 'Used after your monthly views. They don’t expire.' : `None. ${formatUsd(TOPUP_USD)} adds ${formatViews(PLAN_SETTINGS[plan!].topupViews)}.`}</Small>
             </Fact>
-            <Fact term="Starts again">{longDay(usage.resetsOn)}<Small>Your {formatViews(PLAN_SETTINGS[plan!].monthlyViews)} views come back then.</Small></Fact>
+            <Fact term="Starts again">{longDay(usage.resetsOn)}<Small>{biggerThisMonth ? `From then you have ${formatViews(PLAN_SETTINGS[plan!].monthlyViews)} views a month.` : `Your ${formatViews(PLAN_SETTINGS[plan!].monthlyViews)} views come back then.`}</Small></Fact>
           </>
         ) : null}
         <Fact term="At your pace">
@@ -87,7 +87,7 @@ function ThisMonth({ usage }: { usage: UsageSummary }) {
               : limit
                 ? limit.runsOutOn
                   ? `Your views run out around ${longDay(limit.runsOutOn)}.`
-                  : remaining(usage) > 0 ? 'Enough until your views start again.' : 'From the last two weeks.'
+                  : remaining(usage) > 0 ? (biggerThisMonth && usage.fix ? `Enough for this month, too many for ${formatViews(PLAN_SETTINGS[plan!].monthlyViews)}.` : 'Enough until your views start again.') : 'From the last two weeks.'
                 : 'From the last two weeks.'}
           </Small>
         </Fact>
@@ -131,6 +131,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
   const { plan, limit } = usage
   const lifetime = usage.planTier === 'pro_lifetime' || usage.planTier === 'pro'
   const one = { topups: 1 }
+  const ending = endLine(usage)
   return (
     <section className={card} aria-labelledby="your-plan">
       <h2 id="your-plan" className="font-medium">Your plan</h2>
@@ -140,8 +141,10 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
           ? `You keep everything you bought, and there is no view limit. Features we add later are ${formatUsd(LOYALTY_YEARLY_USD)} a year for you.`
           : !plan
             ? 'There is no view limit on your plan.'
-            : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage.ownsLifetime))} USD a year` : 'Costs nothing'}${limit ? `, ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month` : ''}.${usage.ownsLifetime ? ' There is no view limit, because you own Pro for life. If you cancel, you go back to that.' : ''}`}
+            : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage.ownsLifetime))} USD a year` : 'Costs nothing'}${limit ? `, ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month` : ''}.${usage.ownsLifetime ? ` There is no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel, you go back to that.'}` : ''}`}
       </p>
+      {ending ? <p className="mt-3 text-pretty text-sm font-medium">{ending}</p> : null}
+      {usage.biggerThisMonth && limit ? <p className="mt-3 text-pretty text-sm">This month keeps the {formatViews(limit.included)} views of the plan you had.</p> : null}
       {usage.limitFrom && plan ? (
         <p className="mt-3 text-pretty text-sm">From {longDay(usage.limitFrom)}, your plan includes {formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month. Nothing changes before then.</p>
       ) : null}
@@ -156,7 +159,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
             <Button variant="outline" asChild><Link href="/upgrade">{lifetime ? 'See the yearly offer' : 'Compare or change plan'}</Link></Button>
           ) : null}
           <Link href="/dashboard/settings#billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
-            {plan === 'free' ? 'Receipts' : 'Receipts, card and cancelling'}
+            {plan === 'free' ? 'Receipts' : usage.ends ? 'Receipts, or turn your plan back on' : 'Receipts, card and cancelling'}
           </Link>
           <p role="alert" className="text-sm font-medium text-destructive empty:hidden">{error}</p>
         </div>

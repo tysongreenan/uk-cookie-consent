@@ -14,7 +14,7 @@ import { viewMonth } from '@/lib/free-views'
 import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, type PlanEmail } from '@/lib/plan-emails'
 import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, formatViews, isMeteredPlan, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { allRows, loadUsage, refreshBanners, settleAccount, type SettledMonth } from '@/lib/plan-usage'
-import { isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
+import { ENDING, isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
 
 type Db = Pick<SupabaseClient, 'from' | 'rpc'>
 
@@ -166,6 +166,10 @@ async function tellUs(row: AccountRow, plan: MeteredPlan, used: number): Promise
 
 async function tellLimitStarts(supabase: Db, row: AccountRow, from: string): Promise<number> {
   const id = row.account_id
+  // Cancelled: the plan ends instead of renewing, so there is no limit to announce.
+  const { data: account, error: accountError } = await supabase.from('User').select('subscriptionStatus').eq('id', id).maybeSingle()
+  if (accountError) throw new Error(accountError.message)
+  if (row.plan_tier === 'pro_annual' && account?.subscriptionStatus === ENDING) return 0
   const sent = await once(supabase, id, 'limits-start', from, () => mail(row, limitsStartEmail((row.plan_tier || 'free') as MeteredPlan, from, row.views, row.name)))
   if (sent || (await sentAt(supabase, id, 'limits-start', from))) {
     const { error } = await supabase.from('view_accounts').upsert({ account_id: id, limits_apply_from: from }, { onConflict: 'account_id' })

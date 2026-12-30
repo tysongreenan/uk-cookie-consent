@@ -132,6 +132,31 @@ it('a renewal moves the end date, paying the difference for a bigger plan does n
   expect(world.tables.Payment.map((p) => [p.planTier, p.paymentType])).toEqual([['business', 'subscription_update'], ['business', 'subscription_renewal']])
 })
 
+it('writes down when a cancelled plan ends, and forgets it when it is turned back on', async () => {
+  const march = Date.UTC(2028, 2, 1) / 1000
+  const items = { data: [{ price: price('starter'), current_period_end: march }] }
+  setUser({ planTier: 'starter', stripeSubscriptionId: 'sub_1', subscriptionStatus: 'active' })
+  world.subscription = subscription('starter', { items, cancel_at_period_end: true, cancel_at: null })
+  await send('customer.subscription.updated', world.subscription)
+  expect(user()).toMatchObject({ planTier: 'starter', subscriptionStatus: 'ending', subscriptionEndsAt: '2028-03-01T00:00:00.000Z' })
+  // Paying for a bigger plan doesn't undo it.
+  await send('invoice.paid', { id: 'in_1', amount_paid: 5000, currency: 'usd', customer: 'cus_1', billing_reason: 'subscription_update', parent: { subscription_details: { subscription: 'sub_1' } } })
+  expect(user().subscriptionStatus).toBe('ending')
+  // Turned back on, and then the old event arrives late: what Stripe says now counts.
+  const old = world.subscription
+  world.subscription = subscription('starter', { items, cancel_at_period_end: false, cancel_at: null })
+  await send('customer.subscription.updated', world.subscription)
+  await send('customer.subscription.updated', old)
+  expect(user()).toMatchObject({ subscriptionStatus: 'active', subscriptionEndsAt: '2028-03-01T00:00:00.000Z' })
+})
+
+it('uses the day Stripe names when a plan is set to end on another day', async () => {
+  setUser({ planTier: 'pro_annual', stripeSubscriptionId: 'sub_1' })
+  world.subscription = subscription('pro_annual', { cancel_at_period_end: false, cancel_at: Date.UTC(2027, 5, 1) / 1000 })
+  await send('customer.subscription.updated', world.subscription)
+  expect(user()).toMatchObject({ subscriptionStatus: 'ending', subscriptionEndsAt: '2027-06-01T00:00:00.000Z' })
+})
+
 // ── Top-ups ─────────────────────────────────────────────────────────
 
 it('adds a top-up once, however often Stripe sends it, and keeps the plan', async () => {

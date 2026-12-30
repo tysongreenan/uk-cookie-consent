@@ -35,6 +35,17 @@ const OUTDATED = [
   /\bno (monthly )?subscriptions?\b/i,
 ]
 
+/** A banner is one part of it: no page says the product makes a site compliant. */
+const PROMISES = [
+  /\b(stay|get|keeps? you|makes? you|is now|fully|100%) (GDPR |CCPA |PIPEDA )?compliant\b/i,
+  /\b(GDPR|CCPA|PIPEDA|Law 25)[- ]compliant (cookie|banner|privacy)|\bcompliant (cookie )?banner(?!s$)/i,
+  /\b(full|complete|automatic|instant|enterprise-grade|pre-configured) (GDPR |CCPA |PIPEDA )?(cookie )?compliance\b(?! required)/i,
+  /\b(GDPR|CCPA|PIPEDA)( (and|&|or) (GDPR|CCPA|PIPEDA))? compliant\.?$/i,
+  /\b(banner|solution) meets\b/i,
+]
+/** Same words, no promise. All lowercase is a list of search terms. */
+const NO_PROMISE = /^[a-z0-9 ,]+$|compliance checklist|not make|does not|cannot guarantee|not automatic|Will |Is this|need a GDPR-compliant|Non-compliant|not GDPR-compliant|provides tools and services/
+
 /** Files with old words that are right to keep, and why. */
 const KEEP: Record<string, string> = {
   'app/changelog/page.tsx': 'history',
@@ -84,6 +95,15 @@ describe('public copy with the new pricing on', () => {
     const left = files.flatMap((file) =>
       shownWithNewPlans(file)
         .filter(({ text }) => !COMPETITORS.test(text) && OUTDATED.some((words) => words.test(text)))
+        .map(({ text, line }) => `${file}:${line} ${text.slice(0, 160)}`))
+    expect(left).toEqual([])
+  }, 30_000)
+
+  it('never promises compliance', () => {
+    const files = listed().filter((file) => !/\.test\.|^app\/api\/|^app\/admin\/|^lib\/banner-|^lib\/privacy-policy\//.test(file) && !(file in KEEP))
+    const left = files.flatMap((file) =>
+      shownWithNewPlans(file)
+        .filter(({ text }) => !NO_PROMISE.test(text) && PROMISES.some((words) => words.test(text)))
         .map(({ text, line }) => `${file}:${line} ${text.slice(0, 160)}`))
     expect(left).toEqual([])
   }, 30_000)

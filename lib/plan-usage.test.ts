@@ -64,3 +64,37 @@ it('shows usage to the owner and admins only', async () => {
   expect(await who('editor')).toMatchObject({ access: 'none' })
   expect(await who('removed')).toMatchObject({ access: 'owner', accountId: 'removed' })
 })
+
+it('someone who owns Pro for life has no limit on Business either, so nothing to top up', async () => {
+  const tables = world()
+  Object.assign(tables.User[0], { planTier: 'business', stripePaymentIntentId: 'pi_1' })
+  tables.banner_stats.push(day('owner', 'b1', '2027-03-17', 2_000_000))
+  expect(await loadUsage(db(tables), 'owner', now)).toMatchObject({ plan: 'business', ownsLifetime: true, limit: null, fix: null })
+})
+
+it('just after a cancelled plan, warns about the limit that comes next month', async () => {
+  const tables = world()
+  Object.assign(tables.User[0], { planTier: 'free', upgradedAt: null, subscriptionStatus: 'canceled' })
+  tables.view_accounts = []
+  tables.banner_stats.push(day('owner', 'b1', '2027-03-17', 5_560))
+  tables.view_usage_months.push({ account_id: 'owner', month: '2027-03-01', allowance: 250_000, topup_used: 0, waived: 0, stops_at: null })
+  const usage = await loadUsage(db(tables), 'owner', now)
+  expect(usage).toMatchObject({ biggerThisMonth: true, limit: { included: 250_000, status: 'fine' } })
+  expect(usage.fix).not.toBeNull()
+  expect(usage.limit!.next).toEqual(usage.fix!.step)
+})
+
+it('an old Free account with notice gets the cheapest way on, and none when its views fit', async () => {
+  const tables = world()
+  Object.assign(tables.User[0], { planTier: 'free', createdAt: '2026-01-01', upgradedAt: null })
+  tables.view_accounts = [{ account_id: 'owner', topup_balance: 0, limits_apply_from: '2027-05-01' }]
+  expect(await loadUsage(db(tables), 'owner', now)).toMatchObject({ limitFrom: '2027-05-01', limit: null, fix: { step: { kind: 'topup' } } })
+  tables.banner_stats = [day('owner', 'b1', '2027-03-10', 40)]
+  expect(await loadUsage(db(tables), 'owner', now)).toMatchObject({ limitFrom: '2027-05-01', fix: null })
+})
+
+it('a cancelled plan carries the day it ends', async () => {
+  const tables = world()
+  Object.assign(tables.User[0], { subscriptionStatus: 'ending', subscriptionEndsAt: '2028-03-01T00:00:00' })
+  expect((await loadUsage(db(tables), 'owner', now)).ends).toEqual({ on: '2028-03-01', then: 'free' })
+})

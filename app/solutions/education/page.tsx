@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { GraduationCap, Shield, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, BookOpen, Laptop, UserCheck } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   alternates: {
@@ -35,7 +36,7 @@ export default function EducationSolutionPage() {
               <span className="block text-indigo-200">Student Privacy First</span>
             </h1>
             <p className="text-xl md:text-2xl text-indigo-100 mb-8">
-              Complete education cookie consent solution for schools, universities, and EdTech platforms. FERPA compliance, COPPA for children under 13, student data protection, and LMS integration.
+              {byPricing('Complete education cookie consent solution for schools, universities, and EdTech platforms. FERPA compliance, COPPA for children under 13, student data protection, and LMS integration.', 'A cookie banner for schools, universities, and EdTech platforms, with GDPR, PIPEDA and CCPA modes. FERPA and COPPA duties are separate and sit with you.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-indigo-600 hover:bg-indigo-50">

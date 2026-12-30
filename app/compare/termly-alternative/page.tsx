@@ -399,7 +399,7 @@ export default function TermlyAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", termly: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), termly: true, ours: true },
                     { feature: "CCPA / CPRA Support", termly: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", termly: false, ours: true },
                     { feature: "Quebec Law 25 Support", termly: false, ours: true },
@@ -613,7 +613,7 @@ export default function TermlyAlternativePage() {
                   },
                   {
                     icon: Shield,
-                    title: 'Complete Compliance',
+                    title: byPricing('Complete Compliance', 'Consent Modes'),
                     desc: 'Modes for GDPR, CCPA, PIPEDA, and a Pro geo rule for Quebec Law 25. Google Consent Mode v2 can start denied. An IAB TCF v2.2 toggle exists on Pro, not on the free plan. Not a Google-certified CMP.',
                   },
                   {

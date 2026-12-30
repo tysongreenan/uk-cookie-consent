@@ -158,7 +158,7 @@ export default function PrivacyLawsPage() {
 
         <h3>PIPEDA (Personal Information Protection and Electronic Documents Act)</h3>
         <p>
-          PIPEDA is Canada's federal privacy law that applies to private-sector organizations. Our banner meets PIPEDA requirements by:
+          {byPricing("PIPEDA is Canada's federal privacy law that applies to private-sector organizations. Our banner meets PIPEDA requirements by:", "PIPEDA is Canada's federal privacy law that applies to private-sector organizations. For PIPEDA, our banner helps by:")}
         </p>
         <ul>
           <li>Obtaining meaningful consent before collecting personal information through cookies</li>

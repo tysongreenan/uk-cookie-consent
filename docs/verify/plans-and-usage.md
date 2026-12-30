@@ -18,13 +18,15 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 ## How to drive it
 1. `node scripts/pricing-demo.mjs`, then open http://localhost:4048. It lists made-up accounts, one per state, with the new pricing on. Database, Stripe and email are pretend, and it refuses to start next to an env file.
 2. Pick an account and open `/dashboard/usage` and `/upgrade`. Press a buy button, pay on the pretend page, and check that the success page, the usage page and the plan in Settings all show it. A restart undoes purchases.
-3. A stopped account: request its `banner.js`. It holds no banner. Add views, request it again: the banner is back.
-4. The switch off: run a normal build without `NEW_PRICING_FROM`. `/dashboard/usage` and `/api/account/usage` answer 404, and `banner.js` is byte for byte what it was.
-5. Tests: `npx vitest run lib/plan lib/usage lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
+3. Cancelling: as "Pro, four banners", open Settings, Billing, then the billing page, and cancel. The usage page, Settings and the upgrade page name the day the plan ends. "End it today" ends it at once: the usage page then warns about the smaller limit next month. Someone who owns Pro for life has no limit on any yearly plan and is never offered top-ups.
+4. A stopped account: request its `banner.js`. It holds no banner. Add views, request it again: the banner is back.
+5. The switch off: run a normal build without `NEW_PRICING_FROM`. `/dashboard/usage` and `/api/account/usage` answer 404, and `banner.js` is byte for byte what it was.
+6. Tests: `npx vitest run lib/plan lib/usage lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
 - The switch is read at build time for browser code. Changing it needs a new deployment.
 - The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.
 - The CDN keeps a stopped script for up to 5 minutes and browsers for up to 10. A top-up clears the CDN copy only.
+- `subscriptionStatus` is `ending` from the moment a plan is cancelled until it ends. It is written when Stripe sends an event, so a plan cancelled before this shipped shows it only after its next event.
 - Existing accounts get notice before a limit applies to them, so an old account over its limit is not stopped on day one.

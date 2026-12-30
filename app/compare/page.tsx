@@ -30,7 +30,7 @@ const competitors = [
     name: 'OneTrust',
     slug: 'onetrust-alternative',
     price: '$10,000+/yr',
-    tagline: 'Enterprise-grade compliance for 1% of the price -- no sales demos required',
+    tagline: byPricing('Enterprise-grade compliance for 1% of the price -- no sales demos required', 'Cookie consent for 1% of the price -- no sales demos required'),
     badge: 'Enterprise',
   },
   {

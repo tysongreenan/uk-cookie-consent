@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Generate a Free Cookie Banner — No Credit Card (2027)',
     description:
-      'Create your free compliant cookie banner step by step. Free plan: 1 banner. Pro: unlimited.',
+      byPricing('Create your free compliant cookie banner step by step. Free plan: 1 banner. Pro: unlimited.', 'Create your free cookie banner step by step. Free plan: 1 banner. Pro: unlimited.'),
     type: 'website',
   },
   alternates: {
@@ -89,7 +89,7 @@ export default function FreeCookieBannerGeneratorPage() {
             text: "Free plan, no credit card",
           }}
           title="Generate Your Free Cookie Banner"
-          title2="No Credit Card. Full Compliance. One Free Banner."
+          title2={byPricing("No Credit Card. Full Compliance. One Free Banner.", "No Credit Card. One Free Banner.")}
           description={`Step-by-step free generator for GDPR, CCPA, PIPEDA & Law 25. The free plan includes one banner. ${byPricing('Pro is $99 one-time or $99 a year.', `Paid plans start at ${NOW.starter}.`)} Comparing paid tools? See our free Cookiebot alternative.`}
           emailCapture={true}
           useGeometricBackground={true}

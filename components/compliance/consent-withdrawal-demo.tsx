@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Settings, ArrowRight } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function ConsentWithdrawalDemo() {
   const [showPreferences, setShowPreferences] = useState(false)
@@ -135,7 +136,7 @@ export function ConsentWithdrawalDemo() {
 
         <div className="pt-3 border-t">
           <div className="text-xs text-muted-foreground">
-            <strong>PIPEDA Compliant:</strong> Easy consent withdrawal mechanism always available
+            <strong>{byPricing('PIPEDA Compliant:', 'PIPEDA:')}</strong> Easy consent withdrawal mechanism always available
           </div>
         </div>
       </CardContent>

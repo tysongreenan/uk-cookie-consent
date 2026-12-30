@@ -84,7 +84,7 @@ const faqData = [
 
 const articleData = {
   title: "Wix Cookie Banner: Add GDPR Consent to Wix Without App Market",
-  description: "Step-by-step guide to adding a lightweight, GDPR-compliant cookie consent banner to any Wix site using custom code or HTML embed.",
+  description: byPricing("Step-by-step guide to adding a lightweight, GDPR-compliant cookie consent banner to any Wix site using custom code or HTML embed.", "Step-by-step guide to adding a lightweight cookie consent banner with a GDPR mode to any Wix site using custom code or HTML embed."),
   datePublished: "2025-06-01",
   dateModified: "2026-03-16"
 }

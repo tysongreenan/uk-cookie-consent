@@ -21,11 +21,11 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
-import { FULL_PRO } from '@/lib/pricing-words'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
-  title: 'CCPA Cookie Banner — Free California Privacy Compliance',
-  description: 'Free CCPA-compliant cookie banner with "Do Not Sell My Info" built in. Meets CPRA requirements. Auto-detects California visitors. Works on any website. Set up in 5 minutes.',
+  title: byPricing('CCPA Cookie Banner — Free California Privacy Compliance', 'CCPA Cookie Banner — Free, With a California Mode'),
+  description: byPricing('Free CCPA-compliant cookie banner with "Do Not Sell My Info" built in. Meets CPRA requirements. Auto-detects California visitors. Works on any website. Set up in 5 minutes.', 'Free cookie banner with a CCPA mode and "Do Not Sell My Info" built in. Works on any website. Set up in 5 minutes.'),
   keywords: [
     'ccpa cookie banner',
     'ccpa compliant cookie banner',
@@ -40,8 +40,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     images: DEFAULT_OG_IMAGES,
-    title: 'CCPA Cookie Banner — Free California Privacy Compliance',
-    description: 'Free CCPA-compliant cookie banner with "Do Not Sell My Info" built in. Auto-detects California visitors. Set up in 5 minutes.',
+    title: byPricing('CCPA Cookie Banner — Free California Privacy Compliance', 'CCPA Cookie Banner — Free, With a California Mode'),
+    description: byPricing('Free CCPA-compliant cookie banner with "Do Not Sell My Info" built in. Auto-detects California visitors. Set up in 5 minutes.', 'Free cookie banner with a CCPA mode and "Do Not Sell My Info" built in. Set up in 5 minutes.'),
     type: 'website',
   },
   alternates: {
@@ -72,7 +72,7 @@ const faqItems = [
   },
   {
     question: "Is this CCPA cookie banner really free?",
-    answer: 'Yes, our free plan includes full CCPA compliance features including the "Do Not Sell" opt-out, cookie categorization, consent logging, and geolocation detection. No credit card required to get started.'
+    answer: byPricing('Yes, our free plan includes full CCPA compliance features including the "Do Not Sell" opt-out, cookie categorization, consent logging, and geolocation detection. No credit card required to get started.', 'Yes, the free plan has a CCPA mode with the "Do Not Sell" opt-out and cookie categories. Consent logs and location rules are on Pro and Business. No credit card required to get started.')
   },
 ]
 
@@ -97,7 +97,7 @@ export default function CCPACookieBannerPage() {
             text: "Free plan, no credit card",
           }}
           title="CCPA Cookie Banner"
-          title2="California Privacy Compliance Made Easy"
+          title2={byPricing("California Privacy Compliance Made Easy", "For Your California Visitors")}
           description={`"Do Not Sell My Info" built in. Auto-detects California visitors. Free plan available. Set up in 5 minutes.`}
           emailCapture={true}
           useGeometricBackground={true}
@@ -390,7 +390,7 @@ export default function CCPACookieBannerPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-3">
                       <span className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">2</span>
-                      CCPA Compliance is Auto-Configured
+                      {byPricing('CCPA Compliance is Auto-Configured', 'CCPA mode sets the defaults')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -525,7 +525,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">&quot;Do Not Sell or Share&quot; Opt-Out</h3>
-                        <p className="text-muted-foreground text-sm">Prominent opt-out link that meets CCPA requirements. Stops third-party cookies immediately on opt-out.</p>
+                        <p className="text-muted-foreground text-sm">{byPricing('Prominent opt-out link that meets CCPA requirements. Stops third-party cookies immediately on opt-out.', 'A clear opt-out link. Stops third-party cookies immediately on opt-out.')}</p>
                       </div>
                     </div>
                   </CardContent>

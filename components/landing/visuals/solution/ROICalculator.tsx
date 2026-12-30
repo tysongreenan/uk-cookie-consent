@@ -114,7 +114,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
           ROI Calculator — See Your Savings
         </h3>
         <p className="text-gray-600">
-          Calculate how much you could save by avoiding compliance fines and legal costs
+          {byPricing('Calculate how much you could save by avoiding compliance fines and legal costs', 'A rough estimate of what fines and legal help can cost')}
         </p>
       </div>
 
@@ -265,7 +265,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
             <ul className="mt-1 space-y-1">
               <li>• Saves {data.setupTime} hours of setup time</li>
               <li>• Eliminates ${data.legalCost.toLocaleString()} legal consultation</li>
-              <li>• Automatic compliance updates</li>
+              <li>{byPricing('• Automatic compliance updates', '• The script updates itself')}</li>
             </ul>
           </div>
         </div>

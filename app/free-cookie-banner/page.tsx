@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   // Intent: free alternative to paid CMP tools (Cookiebot / OneTrust), not the primary home SERP
   title: 'Free Cookiebot & OneTrust Alternative (2027) — 1 Banner Free',
   description:
-    `Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. ${byPricing('Pro unlocks unlimited banners for $99 once.', `Paid plans from ${NOW.starter}.`)}`,
+    byPricing(`Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. ${byPricing('Pro unlocks unlimited banners for $99 once.', `Paid plans from ${NOW.starter}.`)}`, `Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with a mode for each. One free banner, no credit card. ${byPricing('Pro unlocks unlimited banners for $99 once.', `Paid plans from ${NOW.starter}.`)}`),
   keywords: [
     'free cookie banner',
     'cookiebot alternative free',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
-      'Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.',
+      byPricing('Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.', 'Free cookie banner without monthly CMP fees. One free banner; Pro for unlimited.'),
     type: 'website',
   },
   alternates: {
@@ -110,7 +110,7 @@ export default function FreeCookieBannerPage() {
                   </div>
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
-                    <span>Same Compliance</span>
+                    <span>{byPricing('Same Compliance', 'GDPR, PIPEDA and CCPA Modes')}</span>
                   </div>
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
@@ -189,7 +189,7 @@ export default function FreeCookieBannerPage() {
                       <td className="p-4 text-center text-red-600 font-semibold">$10-150/month</td>
                     </tr>
                     <tr className="border-t bg-gray-50">
-                      <td className="p-4 font-medium">GDPR Compliance</td>
+                      <td className="p-4 font-medium">{byPricing('GDPR Compliance', 'GDPR mode')}</td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>

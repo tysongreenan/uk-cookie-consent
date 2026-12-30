@@ -6,8 +6,8 @@ import { hasProFeatures } from '@/lib/plan-restrictions'
 import { PLAN_SETTINGS, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
 import { HISTORY_DAYS, addDays, type Day } from '@/lib/traffic-spike'
 import {
-  DAYS_A_MONTH, countedDays, dailyPace, limitFor, nextMonthStart, nextStep, ownsLifetimePro, runsOutOn, statusFor,
-  type NextStep, type UsageStatus,
+  DAYS_A_MONTH, cheapestFix, countedDays, dailyPace, limitFor, nextMonthStart, nextStep, ownsLifetimePro, planEnd, runsOutOn, statusFor,
+  type Fix, type NextStep, type PlanEnd, type UsageStatus,
 } from '@/lib/usage-math'
 
 import { hasTeamPermission, type TeamRole } from '@/types'
@@ -114,6 +114,12 @@ export interface UsageSummary {
   limit: { included: number; topupLeft: number; status: UsageStatus; stopsAt: string | null; runsOutOn: string | null; next: NextStep } | null
   /** Notice was given: a limit starts on this day. */
   limitFrom: string | null
+  /** This month still has the views of a bigger plan they had. The next one doesn't. */
+  biggerThisMonth: boolean
+  /** A smaller limit is coming (either of the two above) and this pace goes past it: the cheapest way on. */
+  fix: Fix | null
+  /** Cancelled, and running until this day. */
+  ends: PlanEnd | null
   /** Views a month at the pace of the last two weeks; null when it's too early to say. */
   monthlyPace: number | null
   banners: { id: string; name: string; views: number }[]
@@ -126,7 +132,7 @@ export interface UsageSummary {
 
 export async function loadUsage(supabase: Db, accountId: string, now: Date = new Date()): Promise<UsageSummary> {
   const { data: account, error } = await supabase
-    .from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', accountId).single()
+    .from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible, subscriptionStatus, subscriptionEndsAt').eq('id', accountId).single()
   if (error || !account) throw new Error(error?.message || 'account not found')
   const planTier: string = account.planTier || 'free'
   const month = viewMonth(now)
@@ -153,7 +159,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
 
   const summary: UsageSummary = {
     planTier, plan, ownsLifetime: ownsLifetimePro({ ...account, planTier }), used, about: views.sampled, resetsOn, limit: null,
-    limitFrom: 'from' in limit ? limit.from : null,
+    limitFrom: 'from' in limit ? limit.from : null, biggerThisMonth: false, fix: null, ends: planEnd({ ...account, planTier }, now),
     monthlyPace: perDay === null ? null : Math.round(perDay * DAYS_A_MONTH),
     banners: banners.map((b) => ({ id: b.id, name: b.name || 'Unnamed banner', views: views.perBanner.get(b.id) || 0 })).sort((a, b) => b.views - a.views),
     deletedBannerViews: 0,
@@ -177,8 +183,13 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
     summary.limit = {
       included, topupLeft, status, stopsAt,
       runsOutOn: runsOutOn(left, perDay, now, resetsOn),
-      next: nextStep({ plan, banners: banners.length, left, perDay, daysLeft, status }),
+      next: nextStep({ plan, banners: banners.length, left, perDay, daysLeft, status, ending: summary.ends !== null }),
     }
+    summary.biggerThisMonth = included > PLAN_SETTINGS[plan].monthlyViews
+  }
+  if (plan && !summary.ends && (summary.limitFrom || summary.biggerThisMonth)) {
+    summary.fix = cheapestFix(plan, banners.length, summary.monthlyPace ?? used)
+    if (summary.limit?.next.kind === 'none' && summary.fix) summary.limit.next = summary.fix.step
   }
   // Months before the account had a banner would only be zeros.
   while (summary.months.length > 1 && summary.months[0].views === 0) summary.months.shift()

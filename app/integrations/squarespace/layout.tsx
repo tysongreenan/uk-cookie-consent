@@ -5,7 +5,7 @@ import { byPricing, NOW } from '@/lib/pricing-words'
 export const metadata: Metadata = {
   title: 'Squarespace Cookie Banner | Code Injection Setup',
   description:
-    `Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant. ${byPricing('$99 one-time, about', `Paid plans from ${NOW.starter}, about`)} 28 KB gzipped.`,
+    byPricing(`Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant. ${byPricing('$99 one-time, about', `Paid plans from ${NOW.starter}, about`)} 28 KB gzipped.`, `Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA modes. ${byPricing('$99 one-time, about', `Paid plans from ${NOW.starter}, about`)} 28 KB gzipped.`),
   keywords: [
     'squarespace cookie banner',
     'squarespace cookie consent',
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Squarespace Cookie Banner | Code Injection Setup',
     description:
-      'Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant.',
+      byPricing('Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant.', 'Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA modes.'),
     type: 'article',
     url: '/integrations/squarespace',
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Squarespace Cookie Banner | Code Injection Setup',
     description:
-      'Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant.',
+      byPricing('Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA compliant.', 'Add cookie consent to Squarespace in under 5 minutes using Code Injection. No developer needed. GDPR, CCPA, and PIPEDA modes.'),
   },
 }
 

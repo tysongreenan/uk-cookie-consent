@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { CheckCircle, ArrowRight, Code, Copy, Eye } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 interface Step {
   id: number
@@ -93,13 +94,13 @@ export function ThreeStepAnimation() {
             </div>
             <div className="flex items-center space-x-3">
               <CheckCircle className="h-4 w-4 text-green-500" />
-              <span className="text-sm text-gray-700">GDPR compliant</span>
+              <span className="text-sm text-gray-700">{byPricing('GDPR compliant', 'GDPR mode on')}</span>
             </div>
             <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium text-green-800">
-                  🎉 Your website is now compliant!
+                  {byPricing('🎉 Your website is now compliant!', '🎉 Your website now asks for consent!')}
                 </span>
               </div>
             </div>
@@ -138,7 +139,7 @@ export function ThreeStepAnimation() {
           How We Solve It — 3 Simple Steps
         </h3>
         <p className="text-gray-600">
-          From setup to compliance in under 5 minutes
+          {byPricing('From setup to compliance in under 5 minutes', 'From setup to a live banner in under 5 minutes')}
         </p>
       </div>
 
@@ -225,7 +226,7 @@ export function ThreeStepAnimation() {
               🎉 All Done in 5 Minutes!
             </h4>
             <p className="text-green-600">
-              Your website is now GDPR compliant and ready to go
+              {byPricing('Your website is now GDPR compliant and ready to go', 'Your banner is live and asks before scripts run')}
             </p>
           </div>
         </div>

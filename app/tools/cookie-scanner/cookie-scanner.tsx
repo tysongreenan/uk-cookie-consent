@@ -929,7 +929,7 @@ export function CookieScanner() {
           <motion.div variants={fadeUp} custom={6} className="py-8">
             <div className="bg-foreground text-background rounded-2xl p-8 md:p-12 text-center">
               <h3 className="text-2xl md:text-3xl font-heading font-bold max-w-2xl mx-auto text-white">
-                Fix your compliance issues in 5 minutes
+                {byPricing('Fix your compliance issues in 5 minutes', 'Add a cookie banner in 5 minutes')}
               </h3>
               <p className="text-base text-white/70 mt-2 max-w-2xl mx-auto">
                 Our cookie banner generator sets up a consent banner based on your scan results. Free plan available — no credit card needed.

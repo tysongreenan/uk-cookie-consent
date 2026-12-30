@@ -13,7 +13,7 @@ import { postPayBuilderHref } from '@/lib/builder-draft'
 import { PLAN_SETTINGS, formatViews, isMeteredPlan, planLabelFor } from '@/lib/plan-settings'
 import { readLastSiteUrl } from '@/lib/scan-url'
 
-type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; limited?: boolean }
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; limited?: boolean; /** The address only names a plan; nothing yet shows a payment. */ unproven?: boolean }
 type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
 type State = Paid | { step: 'loading' } | { step: 'unpaid' } | { step: 'unknown' }
 
@@ -38,7 +38,7 @@ async function look(sessionId: string | null, changedTo: string | null): Promise
   const response = await fetch('/api/account/usage')
   if (!response.ok) throw new Error(String(response.status))
   const { usage } = await response.json()
-  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null, limited: Boolean(usage?.limit) } }
+  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null, limited: Boolean(usage?.limit), unproven: true } }
 }
 
 /** Where Stripe sends people after paying. Waits until the account has what they bought, then says so. */
@@ -108,6 +108,14 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   const { bought } = state as Paid
   const what = bought.kind === 'topup' ? `${formatViews(bought.views ?? 0)} views` : isMeteredPlan(bought.plan) ? planLabelFor(bought.plan) : 'your plan'
+  if (bought.unproven && state.step === 'waiting') return <Message busy title="Checking your plan" body="This takes a few seconds." />
+  if (bought.unproven && state.step === 'slow') {
+    return (
+      <Message title="Your plan hasn't changed" body={`Your account isn't on ${what} yet. If you just paid for it, give it a few minutes and don't pay again. If it isn't there in an hour, email support@cookie-banner.ca.`}>
+        <Button asChild size="lg"><Link href="/dashboard/usage">Go to usage</Link></Button>
+      </Message>
+    )
+  }
   if (state.step === 'waiting') return <Message busy title="Payment received" body={`Adding ${what} to your account.`} />
   if (state.step === 'slow') {
     return (

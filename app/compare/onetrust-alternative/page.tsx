@@ -53,7 +53,7 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best OneTrust alternative for small businesses in 2026?",
-    answer: `Cookie-Banner.ca is an excellent OneTrust alternative for small and mid-size businesses. While OneTrust targets enterprises with $10,000+/year contracts and multi-month implementations, Cookie-Banner.ca offers the same core compliance features (GDPR, CCPA, PIPEDA, Google Consent Mode v2) ${byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Setup takes 5 minutes, not 5 months.`
+    answer: byPricing(`Cookie-Banner.ca is an excellent OneTrust alternative for small and mid-size businesses. While OneTrust targets enterprises with $10,000+/year contracts and multi-month implementations, Cookie-Banner.ca offers the same core compliance features (GDPR, CCPA, PIPEDA, Google Consent Mode v2) ${byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Setup takes 5 minutes, not 5 months.`, `Cookie-Banner.ca is an excellent OneTrust alternative for small and mid-size businesses. While OneTrust targets enterprises with $10,000+/year contracts and multi-month implementations, Cookie-Banner.ca offers the same consent basics (GDPR, CCPA, PIPEDA, Google Consent Mode v2) ${byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Setup takes 5 minutes, not 5 months.`)
   },
   {
     question: "How much does OneTrust actually cost?",
@@ -253,7 +253,7 @@ export default function OneTrustAlternativePage() {
               </div>
 
               <p className="text-muted-foreground text-center">
-                Whether you run an ecommerce store, a SaaS product, or a content website, there are now <strong className="text-foreground">faster, more affordable OneTrust alternatives</strong> that deliver the same cookie consent compliance. Below, we break down pricing, features, and migration steps.
+                Whether you run an ecommerce store, a SaaS product, or a content website, there are now <strong className="text-foreground">faster, more affordable OneTrust alternatives</strong>{byPricing(' that deliver the same cookie consent compliance. Below, we break down pricing, features, and migration steps.', ' that cover cookie consent. Below, we break down pricing, features, and migration steps.')}
               </p>
             </div>
           </div>
@@ -393,7 +393,7 @@ export default function OneTrustAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", onetrust: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), onetrust: true, ours: true },
                     { feature: "CCPA / CPRA Support", onetrust: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", onetrust: true, ours: true },
                     { feature: "Quebec Law 25 Support", onetrust: "Manual config", ours: true },

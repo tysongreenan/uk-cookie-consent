@@ -22,11 +22,11 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
-import { FULL_PRO } from '@/lib/pricing-words'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
-  title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
-  description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. Avoid $25M fines — no coding required.',
+  title: byPricing('Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)', 'Quebec Law 25 Cookie Banner: Free and Bilingual (2027)'),
+  description: byPricing('Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. Avoid $25M fines — no coding required.', 'Need a Law 25 cookie banner? Set up free bilingual French/English consent in 5 minutes. Blocks cookies until opt-in. No coding required.'),
   keywords: [
     'law 25 cookie banner',
     'quebec cookie banner',
@@ -42,8 +42,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     images: DEFAULT_OG_IMAGES,
-    title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
-    description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.',
+    title: byPricing('Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)', 'Quebec Law 25 Cookie Banner: Free and Bilingual (2027)'),
+    description: byPricing('Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.', 'Need a Law 25 cookie banner? Set up free bilingual French/English consent in 5 minutes. Blocks cookies until opt-in. No coding required.'),
     type: 'website',
     url: 'https://www.cookie-banner.ca/law-25-cookie-banner',
   },
@@ -104,7 +104,7 @@ export default function Law25CookieBannerPage() {
             text: "Free plan, French and English",
           }}
           title="Law 25 Cookie Banner"
-          title2="Quebec Privacy Compliance Made Easy"
+          title2={byPricing("Quebec Privacy Compliance Made Easy", "For Your Quebec Visitors")}
           description="French and English cookie consent for Loi 25. Start on the free plan. Setup takes about 5 minutes."
           emailCapture={true}
           useGeometricBackground={true}

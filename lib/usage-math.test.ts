@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PLAN_SETTINGS } from './plan-settings'
-import { countedDays, dailyPace, limitFor, nextMonthStart, nextStep, parseTime, plansAbove, runsOutOn, statusFor } from './usage-math'
+import { ENDING, cheapestFix, countedDays, dailyPace, limitFor, nextMonthStart, nextStep, parseTime, planEnd, plansAbove, runsOutOn, statusFor } from './usage-math'
 import { addDays } from './traffic-spike'
 
 const now = new Date('2027-03-20T12:00:00Z')
@@ -112,9 +112,40 @@ it('dates', () => {
   expect(parseTime('nonsense')).toBeNull()
 })
 
-it('paying yearly on top of a lifetime purchase never brings a limit', () => {
-  const yearly = { planTier: 'pro_annual', createdAt: '2027-03-01', upgradedAt: '2027-03-01' }
+it.each(['pro_annual', 'business', 'business_max'])('paying yearly for %s on top of a lifetime purchase never brings a limit', (planTier) => {
+  const yearly = { planTier, createdAt: '2027-03-01', upgradedAt: '2027-03-01' }
   expect(limitFor(yearly, new Date('2027-03-20T00:00:00Z')).applies).toBe(true)
   expect(limitFor({ ...yearly, stripePaymentIntentId: 'pi_1' }, new Date('2027-03-20T00:00:00Z'))).toEqual({ applies: false })
   expect(limitFor({ ...yearly, loyaltyUpgradeEligible: true }, new Date('2027-03-20T00:00:00Z'))).toEqual({ applies: false })
+})
+
+describe('cheapestFix', () => {
+  it('compares a year of top-ups with a bigger plan', () => {
+    expect(cheapestFix('free', 1, 900)).toBeNull()
+    expect(cheapestFix('free', 1, 4_200)).toEqual({ step: { kind: 'topup', count: 1 }, topupUsd: 20 })
+    expect(cheapestFix('free', 1, 9_600)).toEqual({ step: { kind: 'plan', plan: 'starter' }, topupUsd: 0 })
+    expect(cheapestFix('pro_annual', 4, 410_000)).toEqual({ step: { kind: 'plan', plan: 'business' }, topupUsd: 0 })
+  })
+
+  it('never points at a plan with too few banners', () => {
+    expect(cheapestFix('free', 3, 12_000)!.step).toEqual({ kind: 'topup', count: 1 })
+    expect(cheapestFix('free', 3, 40_000)!.step).toEqual({ kind: 'plan', plan: 'pro_annual' })
+  })
+})
+
+it('a plan that is set to end gets views offered, not a plan it cannot buy', () => {
+  const over = { plan: 'starter' as const, banners: 1, daysLeft: 11, status: 'over' as const, left: 0, perDay: 1_300 }
+  expect(nextStep(over).kind).toBe('plan')
+  expect(nextStep({ ...over, ending: true })).toEqual({ kind: 'topup', count: 1 })
+})
+
+it('planEnd', () => {
+  const cancelled = { planTier: 'pro_annual', upgradedAt: '2027-03-01', subscriptionStatus: ENDING, subscriptionEndsAt: '2028-03-01T10:00:00' }
+  expect(planEnd(cancelled, now)).toEqual({ on: '2028-03-01', then: 'free' })
+  expect(planEnd({ ...cancelled, subscriptionStatus: 'active' }, now)).toBeNull()
+  expect(planEnd({ ...cancelled, planTier: 'free' }, now)).toBeNull()
+  // Sold before the new pricing, or on top of a lifetime purchase: they keep Pro.
+  expect(planEnd({ ...cancelled, upgradedAt: '2026-08-01' }, now)!.then).toBe('pro_lifetime')
+  expect(planEnd({ ...cancelled, planTier: 'business', stripePaymentIntentId: 'pi_1' }, now)!.then).toBe('pro_lifetime')
+  expect(planEnd({ ...cancelled, planTier: 'starter' }, now)!.then).toBe('free')
 })

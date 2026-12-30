@@ -2,7 +2,7 @@
  * The sums behind the usage page, the hourly job and the emails. No database here, so
  * every rule can be tested with plain numbers. All days and months are UTC.
  */
-import { PLAN_ORDER, PLAN_SETTINGS, WARN_AT, cheapestPlan, isMeteredPlan, newPricingFrom, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, cheapestPlan, isMeteredPlan, newPricingFrom, yearlyCost, type MeteredPlan } from '@/lib/plan-settings'
 import { PLAN_FEATURES } from '@/lib/plan-restrictions'
 import { MIN_EXTRA_CHOICE_SHARE, addDays, checkDay, type Day } from '@/lib/traffic-spike'
 
@@ -39,8 +39,8 @@ export const ownsLifetimePro = (account: { planTier: string; stripePaymentIntent
   account.planTier === 'pro_lifetime' || account.planTier === 'pro' || Boolean(account.planTier !== 'free' && (account.stripePaymentIntentId || account.loyaltyUpgradeEligible))
 
 /**
- * Lifetime and enterprise accounts never have a limit, and paying yearly for Pro on top
- * of a lifetime purchase doesn't bring one. Accounts from before the new
+ * Lifetime and enterprise accounts never have a limit, and paying yearly for Pro or
+ * Business on top of a lifetime purchase doesn't bring one. Accounts from before the new
  * pricing get one only after their notice (`limitsApplyFrom`). Unknown dates count as
  * "from before", so a gap in the data never puts a limit on someone.
  */
@@ -50,9 +50,9 @@ export function limitFor(
 ): Limit {
   const start = newPricingFrom(now)
   if (!start || !isMeteredPlan(account.planTier)) return { applies: false }
+  if (ownsLifetimePro(account)) return { applies: false }
   // Only sold since the new pricing.
   if (['starter', 'business', 'business_max'].includes(account.planTier)) return { applies: true }
-  if (account.planTier === 'pro_annual' && ownsLifetimePro(account)) return { applies: false }
   const joined = parseTime(account.planTier === 'free' ? account.createdAt : account.upgradedAt)
   if (joined && joined >= start) return { applies: true }
   if (!account.limitsApplyFrom) return { applies: false }
@@ -119,13 +119,49 @@ export function plansAbove(plan: MeteredPlan, banners: number): MeteredPlan[] {
  * One suggestion, and only when it's needed: views are running out this month, or a
  * bigger plan costs less than the top-ups this pace would take.
  */
-export function nextStep(opts: { plan: MeteredPlan; banners: number; left: number; perDay: number | null; daysLeft: number; status: UsageStatus }): NextStep {
+export function nextStep(opts: { plan: MeteredPlan; banners: number; left: number; perDay: number | null; daysLeft: number; status: UsageStatus; ending?: boolean }): NextStep {
   const { plan, left, perDay, daysLeft, status } = opts
   const short = (perDay ?? 0) * daysLeft - left
   if (status === 'fine' && short <= 0) return { kind: 'none' }
-  const best = cheapestPlan((perDay ?? 0) * DAYS_A_MONTH, [plan, ...plansAbove(plan, opts.banners)])
+  // A plan that is set to end can't be changed until it is turned back on.
+  const best = cheapestPlan((perDay ?? 0) * DAYS_A_MONTH, [plan, ...(opts.ending ? [] : plansAbove(plan, opts.banners))])
   if (best !== plan) return { kind: 'plan', plan: best }
   // Near the end of a month with enough left: nothing to buy.
   if (short <= 0 && left > 0) return { kind: 'none' }
   return { kind: 'topup', count: Math.max(1, Math.ceil(short / PLAN_SETTINGS[plan].topupViews)) }
+}
+
+export interface Fix { step: Exclude<NextStep, { kind: 'none' }>; /** About what the top-ups come to in a year. */ topupUsd: number }
+
+/** The cheapest way to live with a plan's own limit at this pace, or null when the views fit. */
+export function cheapestFix(plan: MeteredPlan, banners: number, perMonth: number): Fix | null {
+  if (perMonth <= PLAN_SETTINGS[plan].monthlyViews) return null
+  const best = cheapestPlan(perMonth, [plan, ...plansAbove(plan, banners)])
+  return {
+    step: best === plan ? { kind: 'topup', count: 1 } : { kind: 'plan', plan: best },
+    topupUsd: yearlyCost(best, perMonth) - PLAN_SETTINGS[best].yearlyUsd,
+  }
+}
+
+// ── A plan that was cancelled ───────────────────────────────────────
+
+/** What the webhook writes in User.subscriptionStatus while a cancelled plan runs out its year. */
+export const ENDING = 'ending'
+
+export interface PlanEnd { on: string; /** What they have afterwards. */ then: 'free' | 'pro_lifetime' }
+
+/**
+ * When a cancelled plan ends and what is left then, or null while it renews. Yearly plans
+ * from before the new pricing were sold with "you keep Pro" (tierAfterCancel in lib/stripe-plans.ts).
+ */
+export function planEnd(
+  account: { planTier: string; upgradedAt?: string | null; subscriptionStatus?: string | null; subscriptionEndsAt?: string | null; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null },
+  now: Date = new Date(),
+): PlanEnd | null {
+  const ends = parseTime(account.subscriptionEndsAt)
+  if (account.subscriptionStatus !== ENDING || !ends || !YEARLY_PLANS.includes(account.planTier as MeteredPlan)) return null
+  const start = newPricingFrom(now)
+  const bought = parseTime(account.upgradedAt)
+  const keepsPro = ownsLifetimePro(account) || (account.planTier !== 'starter' && !(start && bought && bought >= start))
+  return { on: isoDay(ends), then: keepsPro ? 'pro_lifetime' : 'free' }
 }

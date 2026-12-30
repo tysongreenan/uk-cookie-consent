@@ -36,7 +36,7 @@ const TOOLS: LlmsLink[] = [
   { title: 'Cookie scanner', path: '/tools/cookie-scanner.md', description: 'Scan any site for cookies and tracking scripts', markdown: true },
   { title: 'Privacy policy generator', path: '/tools/privacy-policy.md', description: 'Generate a hosted privacy policy', markdown: true },
   { title: 'Cookie policy generator', path: '/tools/cookie-policy.md', description: 'Generate a cookie policy from detected cookies', markdown: true },
-  { title: 'Banner text generator', path: '/cookie-banner-text-generator', description: 'Compliant banner copy by law' },
+  { title: 'Banner text generator', path: '/cookie-banner-text-generator', description: byPricing('Compliant banner copy by law', 'Banner copy by law') },
   { title: 'Cookie policy template', path: '/cookie-policy-template', description: 'Reusable cookie policy template' },
 ]
 

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { CheckCircle, XCircle } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function GranularControlsDemo() {
   const [preferences, setPreferences] = useState({
@@ -91,7 +92,7 @@ export function GranularControlsDemo() {
         
         <div className="pt-3 border-t">
           <div className="text-xs text-muted-foreground">
-            <strong>PIPEDA Compliant:</strong> Users have granular control over their data preferences
+            <strong>{byPricing('PIPEDA Compliant:', 'PIPEDA:')}</strong> Users have granular control over their data preferences
           </div>
         </div>
       </CardContent>

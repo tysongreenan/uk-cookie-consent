@@ -15,8 +15,8 @@ import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
   LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
-import { VIEW_EXPLAINED } from '@/lib/plan-copy'
-import { formatCount, formatPace, noLimitLine, noticeFor } from '@/lib/usage-copy'
+import { LIFETIME_BUSINESS_LINE, VIEW_EXPLAINED } from '@/lib/plan-copy'
+import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
@@ -122,7 +122,7 @@ function SignedIn({ answer, asked, straightToPay }: { answer: UsageAnswer; asked
   if (access !== 'owner' || !usage) {
     return <>{back}<Title lede={`This workspace runs on ${ownerName || 'its owner'}'s plan, so only they can change it. To buy a plan for yourself, switch to your own workspace first.`}>Ask the workspace owner</Title></>
   }
-  if (usage.planTier === 'pro_lifetime' || usage.planTier === 'pro') return <>{back}<Lifetime /></>
+  if (usage.planTier === 'pro_lifetime' || usage.planTier === 'pro') return <>{back}<Lifetime wantsBusiness={isBusiness(asked)} /></>
   if (!usage.plan) {
     return <>{back}<Title lede="Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.">You have a custom plan</Title></>
   }
@@ -132,13 +132,15 @@ function SignedIn({ answer, asked, straightToPay }: { answer: UsageAnswer; asked
 function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAnswer; current: MeteredPlan; asked: MeteredPlan | null; straightToPay: boolean }) {
   const usage = answer.usage!
   const { buy, busy, opening, error } = useCheckout()
-  const step = usage.limit?.next
+  const step = stepFor(usage)
   const suggested = step?.kind === 'plan' ? step.plan : null
   const above = (plan: MeteredPlan) => PLAN_ORDER.indexOf(plan) > PLAN_ORDER.indexOf(current)
   const pick = asked && above(asked) ? asked : suggested
   const [size, setSize] = useState<BusinessSize | null>(isBusiness(pick) ? (pick as BusinessSize) : isBusiness(current) ? (current as BusinessSize) : null)
   const notice = noticeFor(usage)
-  const noLimit = noLimitLine(usage)
+  // The notice already names the day and the limit.
+  const noLimit = notice ? null : noLimitLine(usage)
+  const ending = endLine(usage)
 
   // Back from making an account with a plan already picked: open the payment page once.
   const opened = useRef(false)
@@ -147,7 +149,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
     opened.current = true
     // Without this, Back from Stripe would open it again.
     window.history.replaceState(null, '', asked ? `/upgrade?plan=${asked}` : '/upgrade')
-    if (asked && above(asked)) void buy({ plan: asked })
+    if (asked && above(asked) && !usage.ends) void buy({ plan: asked })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -159,7 +161,8 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
       {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
-      {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}</p> : null}
+      {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}{usage.ownsLifetime && !isBusiness(current) ? ` ${LIFETIME_BUSINESS_LINE}` : ''}</p> : null}
+      {ending ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{ending} To change plan, turn yours back on first.</p> : null}
       <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
       <PlanCards
         size={size}
@@ -169,6 +172,10 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
           if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
+          if (usage.ends) {
+            if (plan === 'free' && usage.ends.then === 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Yours from {longDay(usage.ends.on)}</Button>
+            return <Button size="lg" variant="outline" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">Turn yours back on first</Link></Button>
+          }
           if (!above(plan)) {
             // Cancelling takes a lifetime owner back to Pro, so a smaller plan is never a step they'd want.
             if (usage.ownsLifetime && plan !== 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Less than you own</Button>
@@ -211,9 +218,10 @@ function JustViews({ plan, buying, buy }: { plan: MeteredPlan; buying: boolean; 
   )
 }
 
-function Lifetime() {
+function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
   const { buy, busy, error } = useCheckout()
   const yearly = { plan: 'pro_annual' as const }
+  const max = { plan: 'business_max' as const }
   return (
     <div className="max-w-2xl">
       <Title lede="You bought Pro once, for life. You keep everything you bought, with no view limit, whether or not you take this offer.">Your Pro is yours to keep</Title>
@@ -232,6 +240,15 @@ function Lifetime() {
         <p role="alert" className="mt-3 text-sm font-medium text-destructive empty:hidden">{error}</p>
         <p className="mt-4 text-sm text-muted-foreground">US dollars, before tax. 30-day refund. If you cancel, you go back to the Pro you bought.</p>
       </section>
+      {wantsBusiness ? (
+        <section className="mt-6 rounded-lg border border-border bg-card p-6" aria-labelledby="business-offer">
+          <h2 id="business-offer" className="font-medium">Looking for Business?</h2>
+          <p className="mt-1 text-pretty text-sm text-muted-foreground">You already have no view limit. {LIFETIME_BUSINESS_LINE} The rest is the same as yearly Pro.</p>
+          <Button variant="outline" className="mt-4 h-auto min-h-10 whitespace-normal" onClick={() => buy(max)} aria-disabled={busy(max)}>
+            {busy(max) ? 'Opening payment page' : `Get Business with support, ${perYear('business_max')}`}
+          </Button>
+        </section>
+      ) : null}
     </div>
   )
 }

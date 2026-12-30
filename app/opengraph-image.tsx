@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og'
+import { byPricing } from '@/lib/pricing-words'
 
 export const runtime = 'edge'
-export const alt = 'Cookie Banner Generator — Free & GDPR Compliant'
+export const alt = byPricing('Cookie Banner Generator — Free & GDPR Compliant', 'Cookie Banner Generator — Free, With a GDPR Mode')
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

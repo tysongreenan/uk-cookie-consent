@@ -616,7 +616,7 @@ export default function CookiebotAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", cookiebot: true, cookieyes: true, complianz: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), cookiebot: true, cookieyes: true, complianz: true, ours: true },
                     { feature: "CCPA / CPRA Support", cookiebot: true, cookieyes: true, complianz: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", cookiebot: false, cookieyes: false, complianz: false, ours: true },
                     { feature: "Google Consent Mode v2", cookiebot: true, cookieyes: true, complianz: true, ours: true },
@@ -1041,7 +1041,7 @@ export default function CookiebotAlternativePage() {
                   },
                   {
                     icon: Shield,
-                    title: 'Complete Compliance',
+                    title: byPricing('Complete Compliance', 'Consent Modes'),
                     desc: 'Modes for GDPR, CCPA, and PIPEDA. Google Consent Mode v2 can start denied. An IAB TCF v2.2 toggle exists on Pro, not on the free plan. Not a Google-certified CMP.',
                   },
                   {

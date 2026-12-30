@@ -406,7 +406,7 @@ export default function CookieYesAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", cookieyes: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), cookieyes: true, ours: true },
                     { feature: "CCPA / CPRA Support", cookieyes: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", cookieyes: false, ours: true },
                     { feature: "Quebec Law 25 Support", cookieyes: false, ours: true },
@@ -639,7 +639,7 @@ export default function CookieYesAlternativePage() {
                         byPricing('Free forever, or $99 one-time Pro', `Free plan, or from ${NOW.starter}`),
                         byPricing('Unlimited pages on every plan', 'No page limit, plans go by banner views'),
                         'About 28 KB gzipped, async loading',
-                        'Native PIPEDA + Law 25 compliance',
+                        byPricing('Native PIPEDA + Law 25 compliance', 'PIPEDA and Law 25 modes'),
                         '14 layouts with visual builder (Pro)',
                         '16 languages (Pro)',
                       ].map((item) => (
@@ -665,7 +665,7 @@ export default function CookieYesAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: CookieYes vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      CookieYes is a solid platform with good GDPR features, {byPricing('but its subscription model means you are paying indefinitely.', 'but it costs at least $120 a year.')} Cookie-Banner.ca delivers the same core compliance features with a lighter script, better Canadian compliance, and a pricing model that respects your budget -- {byPricing('free for basic needs, or $99 once for the full Pro experience.', `free for basic needs, ${NOW.starter} for a busier site, or ${NOW.pro} for everything in Pro.`)}
+                      CookieYes is a solid platform with good GDPR features, {byPricing('but its subscription model means you are paying indefinitely.', 'but it costs at least $120 a year.')}{byPricing(' Cookie-Banner.ca delivers the same core compliance features with a lighter script, better Canadian compliance, and a pricing model that respects your budget -- ', ' Cookie-Banner.ca covers the same consent basics with a lighter script, Canadian modes, and a pricing model that respects your budget -- ')}{byPricing('free for basic needs, or $99 once for the full Pro experience.', `free for basic needs, ${NOW.starter} for a busier site, or ${NOW.pro} for everything in Pro.`)}
                     </p>
                   </div>
                 </div>
@@ -707,7 +707,7 @@ export default function CookieYesAlternativePage() {
                   },
                   {
                     icon: Shield,
-                    title: 'Complete Compliance',
+                    title: byPricing('Complete Compliance', 'Consent Modes'),
                     desc: 'Modes for GDPR, CCPA, PIPEDA, and a Pro geo rule for Quebec Law 25. Google Consent Mode v2 can start denied. An IAB TCF v2.2 toggle exists on Pro, not on the free plan. Not a Google-certified CMP.',
                   },
                   {

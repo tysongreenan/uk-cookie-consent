@@ -10,6 +10,7 @@ import { getStripe } from '@/lib/stripe-client'
 import { maxPlanCents, planOfPrice, tierAfterCancel } from '@/lib/stripe-plans'
 import { YEARLY_PLANS, newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
 import { refreshBanners, settleAccount } from '@/lib/plan-usage'
+import { ENDING } from '@/lib/usage-math'
 import { TOPUP_KIND, creditTopup, takeBackTopup } from '@/lib/topups'
 import type Stripe from 'stripe'
 import { randomUUID } from 'crypto'
@@ -22,6 +23,12 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'X-XSS-Protection': '1; mode=block',
 }
+
+/** When the paid period runs out, in Unix seconds. Older API versions keep it on the subscription itself. */
+const periodEnd = (s: Stripe.Subscription): number | null =>
+  s.items?.data[0]?.current_period_end ?? (s as unknown as { current_period_end?: number }).current_period_end ?? null
+/** When a cancelled subscription ends, or null while it renews. */
+const endOf = (s: Stripe.Subscription): number | null => s.cancel_at ?? (s.cancel_at_period_end ? periodEnd(s) : null)
 
 function ok(data: Record<string, unknown> = { received: true }) {
   return NextResponse.json(data, { headers: SECURITY_HEADERS })
@@ -348,7 +355,7 @@ export async function POST(request: NextRequest) {
 
         const { data: renewalUser } = await supabase
           .from('User')
-          .select('id, email, "planTier"')
+          .select('id, email, "planTier", "subscriptionStatus"')
           .eq('stripeSubscriptionId', subscriptionId)
           .maybeSingle()
 
@@ -361,7 +368,8 @@ export async function POST(request: NextRequest) {
         await supabase
           .from('User')
           .update({
-            subscriptionStatus: 'active',
+            // Paying for a bigger plan doesn't undo a cancellation.
+            ...(planChange && renewalUser.subscriptionStatus === ENDING ? {} : { subscriptionStatus: 'active' }),
             // Paying the difference for a bigger plan doesn't move the renewal date.
             ...(planChange ? {} : { subscriptionEndsAt: yearFromNowIso() }),
           })
@@ -401,7 +409,7 @@ export async function POST(request: NextRequest) {
 
         const { data: subUser } = await supabase
           .from('User')
-          .select('id, email, "planTier", "stripePaymentIntentId"')
+          .select('id, email, "planTier", "stripePaymentIntentId", "subscriptionStatus"')
           .eq('stripeSubscriptionId', subscription.id)
           .maybeSingle()
 
@@ -416,11 +424,20 @@ export async function POST(request: NextRequest) {
           : null
 
         if (newStatus) {
-          await supabase
+          // Cancelled, or turned back on. Events can arrive out of order, so ask Stripe which it is now.
+          const cancelTouched = endOf(subscription) !== null || subUser.subscriptionStatus === ENDING
+          const latest = cancelTouched && newStatus !== 'canceled' ? await getStripe().subscriptions.retrieve(subscription.id) : null
+          const ends = latest && latest.status !== 'canceled' ? endOf(latest) : null
+          const renews = latest && !ends ? periodEnd(latest) : null
+          const { error } = await supabase
             .from('User')
-            .update({ subscriptionStatus: newStatus })
+            .update({
+              subscriptionStatus: ends ? ENDING : newStatus,
+              ...(ends || renews ? { subscriptionEndsAt: new Date((ends ?? renews)! * 1000).toISOString() } : {}),
+            })
             .eq('id', subUser.id)
-          console.log('[WEBHOOK] Subscription status updated:', { userId: subUser.id, status: newStatus })
+          if (error) throw new Error(error.message)
+          console.log('[WEBHOOK] Subscription status updated:', { userId: subUser.id, status: ends ? ENDING : newStatus })
         }
 
         // Moved to another plan. A refunded account is no longer on a yearly plan and stays put.
