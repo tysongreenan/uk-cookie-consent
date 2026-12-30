@@ -198,8 +198,8 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         </div>
       </form>
 
-      {/* The one place an answer appears. It always holds a line or two, so nothing moves. */}
-      <div id={`${id}-answer`} role="status" className="flex min-h-[7.25rem] flex-col justify-start border-t border-border pt-3 text-sm md:min-h-[4.5rem] md:justify-center md:border-l md:border-t-0 md:pl-8 md:pt-0">
+      {/* The one place an answer appears. It keeps some room, so little moves. */}
+      <div id={`${id}-answer`} role="status" className="flex min-h-[4.5rem] flex-col justify-start border-t border-border pt-3 text-sm md:min-h-[4.5rem] md:justify-center md:border-l md:border-t-0 md:pl-8 md:pt-0">
         {error ? <p className="font-medium text-destructive">{error}</p> : null}
         {!error && loading ? <p className="text-muted-foreground">Checking how busy your site is.</p> : null}
         {!error && !loading && result ? (
@@ -216,8 +216,8 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         {!error && !loading && !result ? (
           <p className="text-pretty text-muted-foreground">
             {mode === 'domain'
-              ? "We check it against the world's busiest sites. For most sites, starting on Free tells you more. We don't visit your site or keep the domain."
-              : 'Expect fewer banner views than page views: once someone accepts or declines, they stop counting.'}
+              ? "We don't visit your site or keep the domain."
+              : 'Banner views are fewer than page views.'}
           </p>
         ) : null}
       </div>

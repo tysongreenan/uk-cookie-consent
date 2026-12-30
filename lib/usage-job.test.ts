@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PLAN_SETTINGS } from './plan-settings'
+import { PLAN_SETTINGS, includedViews } from './plan-settings'
+import { planFunctions } from '../scripts/pricing-demo-functions.mjs'
 import { fakeSupabase } from './test-support/fake-supabase'
 import { MAX_LIMIT_NOTICES, limitStartFor, runUsageJob, type AccountRow } from './usage-job'
 
@@ -38,15 +39,8 @@ const failing = (db: any) => ({ ...db, from: (table: string) => {
   return query
 } })
 const run = () => runUsageJob(failing(fakeSupabase(tables, {
-  accounts_with_views: ({ p_month }) => (p_month === '2027-03-01' ? tables.list : tables.lastMonth || []),
-  // The database's own sums are tested in plan-usage.db.test.ts.
-  settle_view_usage: (a) => {
-    let m = tables.view_usage_months.find((r) => r.account_id === a.p_account_id && r.month === a.p_month)
-    if (!m) tables.view_usage_months.push((m = { account_id: a.p_account_id, month: a.p_month, allowance: 0, topup_used: 0, waived: 0, stops_at: null }))
-    Object.assign(m, { views: a.p_views, allowance: Math.max(m.allowance, a.p_allowance), ran_out_at: a.p_enforce && a.p_views > m.allowance ? m.ran_out_at ?? now.toISOString() : null })
-    if (!m.ran_out_at) m.stops_at = null
-    return m
-  },
+  accounts_with_views: ({ p_month }) => (p_month >= '2027-03-01' ? tables.list : tables.lastMonth || []),
+  ...planFunctions(() => tables, () => now),
   claim_plan_notice: (a) => {
     const key = `${a.p_account_id} ${a.p_kind} ${a.p_period}`
     if (tables.plan_notices.some((n) => `${n.account_id} ${n.kind} ${n.period}` === key)) return false
@@ -54,13 +48,13 @@ const run = () => runUsageJob(failing(fakeSupabase(tables, {
     return true
   },
 })) as any, now)
-const month = () => tables.view_usage_months[0]
+const month = () => tables.view_periods[0]
 
 beforeEach(() => {
   vi.stubEnv('NEW_PRICING_FROM', '2027-02-10')
   vi.spyOn(console, 'error').mockImplementation(() => {})
   now = new Date('2027-03-10T12:00:00Z')
-  tables = { User: [], Team: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_usage_months: [], view_topups: [], plan_notices: [], list: [] }
+  tables = { User: [], Team: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [], plan_notices: [], list: [] }
   Object.assign(mail, { sent: [], works: true, admin: [] })
   purged.length = 0
   broken = ''
@@ -129,7 +123,7 @@ describe('a free account that ran out', () => {
     now = new Date('2027-03-11T12:00:00Z')
     await run()
     expect(month().stops_at).toBeNull()
-    tables.banner_stats[0].impressions = free * 2
+    tables.banner_stats.push({ ...tables.banner_stats[0], date: '2027-03-12', impressions: free })
     now = new Date('2027-03-12T12:00:00Z')
     await run()
     expect(mail.sent.at(-1)!.subject).toBe('Your cookie banner stops on March 19')
@@ -147,26 +141,77 @@ describe('a free account that ran out', () => {
   })
 })
 
-it('on the 1st, closes last month with the plan it had, not one bought since', async () => {
-  account('a', 'pro_annual', free * 2)
-  tables.banner_stats[0].date = '2027-02-27'
+it('on the 1st, gives last month its final count, but not for a plan bought since', async () => {
+  const february = { kind: 'month', starts_on: '2027-02-01', ends_on: '2027-03-01', plan_views: free, allowance: free, topup_used: 0, waived: 0, views: 1, ran_out_at: null, stops_at: null }
+  for (const [id, plan] of [['a', 'free'], ['b', 'pro_annual']]) {
+    account(id, plan, free * 2)
+    tables.view_periods.push({ account_id: id, ...february })
+  }
+  tables.banner_stats.forEach((row) => (row.date = '2027-02-27'))
   tables.lastMonth = tables.list
   tables.list = []
-  tables.lastMonth[0].views = PLAN_SETTINGS.pro_annual.monthlyViews
-  tables.view_usage_months.push({ account_id: 'a', month: '2027-02-01', allowance: free, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null })
   now = new Date('2027-03-01T03:00:00Z')
   await run()
-  expect(tables.view_usage_months).toMatchObject([{ month: '2027-02-01', views: free * 2, allowance: free }])
+  expect(tables.view_periods.map((p) => [p.account_id, p.starts_on, p.views])).toEqual([['a', '2027-02-01', free * 2], ['b', '2027-02-01', 1]])
 })
 
-it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('never stops a %s banner; tells them and us once', async (plan) => {
-  account('a', plan, PLAN_SETTINGS[plan].monthlyViews * 2)
-  await run()
-  await run()
-  expect(mail.sent.map((m) => m.subject)).toEqual(["This month's banner views are used up"])
-  expect(mail.sent[0].text).toContain('Your banner stays on')
-  expect(mail.admin).toHaveLength(1)
-  expect(month().stops_at).toBeNull()
+describe('paid plans', () => {
+  /** What accounts_with_views says: when the account was last looked at. */
+  const looked = () => { tables.list[0].last_settled = tables.view_periods.map((p) => p.updated_at).sort().at(-1) ?? null }
+  const runAt = async (time: string) => { now = new Date(time); looked(); return run() }
+
+  it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('%s: a month far over its monthly number is nothing to write about', async (plan) => {
+    account('a', plan, PLAN_SETTINGS[plan].monthlyViews * 5)
+    expect(await run()).toMatchObject({ checked: 1, sent: 0 })
+  })
+
+  it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('%s: a used up year never stops the banner; tells them and us once', async (plan) => {
+    account('a', plan, includedViews(plan) * 2)
+    await run()
+    await runAt('2027-03-11T12:00:00Z')
+    expect(mail.sent.map((m) => m.subject)).toEqual(["This year's banner views are used up"])
+    expect(mail.sent[0].text).toContain('Your banner stays on')
+    expect(mail.sent[0].text).toContain('March 1, 2028')
+    expect(mail.admin).toHaveLength(1)
+    expect(month().stops_at).toBeNull()
+  })
+
+  it('are looked at once a day, not every hour', async () => {
+    account('a', 'pro_annual', 100)
+    expect(await run()).toMatchObject({ checked: 1 })
+    expect(await runAt('2027-03-10T23:00:00Z')).toMatchObject({ checked: 0 })
+    expect(await runAt('2027-03-11T00:00:00Z')).toMatchObject({ checked: 1 })
+  })
+
+  it('hear at 80% of the year, with the day it starts again', async () => {
+    account('a', 'pro_annual', includedViews('pro_annual') * 0.85)
+    await run()
+    expect(mail.sent.map((m) => m.subject)).toEqual(["You've used 85% of your views for the year"])
+    expect(mail.sent[0].text).toContain('March 1, 2028')
+  })
+
+  it('are reminded every 30 days while they stay over, us only the first time', async () => {
+    account('a', 'starter', includedViews('starter') * 2)
+    await run()
+    for (const day of ['2027-04-08', '2027-04-09', '2027-04-10', '2027-05-09']) await runAt(`${day}T13:00:00Z`)
+    expect(mail.sent).toHaveLength(3)
+    expect(mail.admin).toHaveLength(1)
+  })
+
+  it('start again from zero at the renewal, and the old year gets its last count', async () => {
+    account('a', 'starter', 100_000)
+    tables.view_topups.push({ account_id: 'a', created_at: '2027-03-01', amount_cents: 500, currency: 'usd', views: 25_000, views_taken_back: 0 })
+    tables.view_accounts.push({ account_id: 'a', topup_balance: 25_000, limits_apply_from: null, year_anchor: '2027-03-01', free_from: null })
+    await run()
+    // The last day of the year came in after the last look.
+    tables.banner_stats.push({ user_id: 'a', banner_id: 'b-a', date: '2028-02-29', impressions: 30_000, accepts: 15_000, rejects: 0 }, { user_id: 'a', banner_id: 'b-a', date: '2028-03-01', impressions: 40, accepts: 20, rejects: 0 })
+    await runAt('2028-03-01T00:30:00Z')
+    expect(tables.view_periods).toMatchObject([
+      { starts_on: '2027-03-01', views: 130_000, topup_used: 10_000 },
+      { starts_on: '2028-03-01', views: 40, topup_used: 0, allowance: 120_000 },
+    ])
+    expect(tables.view_accounts[0].topup_balance).toBe(15_000)
+  })
 })
 
 describe('accounts from before the new pricing', () => {
@@ -177,8 +222,8 @@ describe('accounts from before the new pricing', () => {
     await run()
     await run()
     expect(mail.sent.map((m) => m.subject)).toEqual(['Your Free plan gets a view limit on May 1'])
-    expect(tables.view_accounts).toEqual([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
-    expect(tables.view_usage_months.every((m) => !m.stops_at)).toBe(true)
+    expect(tables.view_accounts).toMatchObject([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
+    expect(tables.view_periods.every((m) => !m.stops_at)).toBe(true)
   })
 
   it('are not told when the email fails, so the limit does not start either', async () => {
@@ -188,6 +233,22 @@ describe('accounts from before the new pricing', () => {
     expect(tables.view_accounts).toEqual([])
   })
 
+  it('yearly: no limit until the renewal, and the notice compares a year with a year', async () => {
+    account('a', 'pro_annual', 2_000_000, { created_at: '2026-04-15', upgraded_at: '2026-04-15', subscription_ends_at: '2027-04-15T00:00:00', has_subscription: true })
+    await run()
+    expect(mail.sent[0].subject).toBe('Your Pro plan gets a view limit on April 15')
+    expect(mail.sent[0].text).toContain('3,000,000 banner views a year')
+    expect(mail.sent[0].text).toContain('in the last 12 months')
+    expect(mail.sent[0].text).not.toContain('go over')
+    expect(tables.view_accounts).toMatchObject([{ limits_apply_from: '2027-04-15' }])
+    // The day it starts: a full year, and nothing from before.
+    tables.list[0].limits_apply_from = '2027-04-15'
+    now = new Date('2027-04-15T05:00:00Z')
+    await run()
+    expect(tables.view_periods.at(-1)).toMatchObject({ starts_on: '2027-04-15', ends_on: '2028-04-15', views: 0, allowance: 3_000_000 })
+    expect(mail.sent).toHaveLength(1)
+  })
+
   it('hear in groups, not all at once', async () => {
     for (let i = 0; i < MAX_LIMIT_NOTICES + 5; i++) account(`a${i}`, 'free', free * 5, old)
     await run()
@@ -195,7 +256,7 @@ describe('accounts from before the new pricing', () => {
   })
 })
 
-it.each([['free', 'view_usage_months', {}], ['free', 'view_accounts', { created_at: '2026-01-01', upgraded_at: '2026-01-01' }]] as const)(
+it.each([['free', 'view_periods', {}], ['free', 'view_accounts', { created_at: '2026-01-01', upgraded_at: '2026-01-01' }]] as const)(
   'sends the email once when what follows from it (%s, %s) fails, and finishes it next hour', async (plan, table, extra) => {
   vi.useFakeTimers({ toFake: ['Date'], now })
   account('a', plan, free * 5, extra)
@@ -206,7 +267,7 @@ it.each([['free', 'view_usage_months', {}], ['free', 'view_accounts', { created_
   now = new Date('2027-03-10T14:00:00Z')
   await run()
   expect(mail.sent).toHaveLength(1)
-  if (table === 'view_accounts') expect(tables.view_accounts).toEqual([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
+  if (table === 'view_accounts') expect(tables.view_accounts).toMatchObject([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
   else expect(month().stops_at?.slice(0, 10)).toBe('2027-03-17')
 })
 
@@ -218,8 +279,8 @@ describe('limitStartFor', () => {
     account_id: 'a', views: 5_000_000, plan_tier: 'pro_annual', email: 'a@example.com', name: '', created_at: '2026-01-01', upgraded_at: '2026-05-01',
     subscription_ends_at: null, has_subscription: true, owns_lifetime: false, limits_apply_from: null, last_settled: null, ...extra,
   })
-  it('yearly customers: the month after a renewal that is 30 to 45 days ahead', () => {
-    expect(limitStartFor(row({ subscription_ends_at: '2027-04-15T00:00:00' }), now)).toBe('2027-05-01')
+  it('yearly customers: the day of a renewal that is 30 to 45 days ahead', () => {
+    expect(limitStartFor(row({ subscription_ends_at: '2027-04-15T00:00:00' }), now)).toBe('2027-04-15')
     expect(limitStartFor(row({ subscription_ends_at: '2027-04-01T00:00:00' }), now)).toBeNull()
     expect(limitStartFor(row({ subscription_ends_at: '2027-06-01T00:00:00' }), now)).toBeNull()
   })

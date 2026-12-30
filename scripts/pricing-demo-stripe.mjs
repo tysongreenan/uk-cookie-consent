@@ -17,6 +17,7 @@ const prices = [
 const LOYALTY_OFF = 5000
 const names = { price_starter: 'Starter', price_pro_annual: 'Pro', price_business: 'Business, 1 million views', price_business_max: 'Business, 6 million views', price_topup: 'More banner views' }
 const priceById = (id) => prices.find((p) => p.id === id)
+const yearAfter = (time) => new Date(time).setUTCFullYear(new Date(time).getUTCFullYear() + 1)
 const dollars = (cents) => `$${(cents / 100).toFixed(2)}`
 
 /** "a[b][0][c]=1" becomes { a: { b: { 0: { c: '1' } } } }. */
@@ -39,9 +40,9 @@ const page = (session) => `<!doctype html><html lang="en"><meta charset="utf-8">
 export function fakeStripe({ app, secret, tables }) {
   const sessions = new Map()
   const subscriptions = new Map()
-  const subscribe = (priceId, metadata, id = newId('sub'), ends = Date.now() + 365 * 86_400_000) => {
+  const subscribe = (priceId, metadata, id = newId('sub'), ends = yearAfter(Date.now()), starts = Date.now()) => {
     const subscription = {
-      id, object: 'subscription', status: 'active', cancel_at_period_end: false, cancel_at: null, metadata,
+      id, object: 'subscription', status: 'active', cancel_at_period_end: false, cancel_at: null, metadata, billing_cycle_anchor: Math.floor(starts / 1000),
       items: { data: [{ id: newId('si'), price: priceById(priceId), current_period_end: Math.floor(ends / 1000) }] },
     }
     subscriptions.set(id, subscription)
@@ -51,8 +52,10 @@ export function fakeStripe({ app, secret, tables }) {
   for (const user of tables.User) {
     if (!user.stripeSubscriptionId) continue
     const cancelTo = user.stripePaymentIntentId ? 'pro_lifetime' : 'free'
-    const ends = Date.parse(user.subscriptionEndsAt ?? user.upgradedAt) + (user.subscriptionEndsAt ? 0 : 365 * 86_400_000)
-    const subscription = subscribe(`price_${user.planTier}`, { cancelTo }, user.stripeSubscriptionId, ends)
+    const starts = Date.parse(user.upgradedAt)
+    let ends = user.subscriptionEndsAt ? Date.parse(user.subscriptionEndsAt) : yearAfter(starts)
+    while (ends < Date.now()) ends = yearAfter(ends)
+    const subscription = subscribe(`price_${user.planTier}`, { cancelTo }, user.stripeSubscriptionId, ends, starts)
     if (user.subscriptionStatus === 'ending') cancel(subscription, true)
   }
 
@@ -85,7 +88,7 @@ export function fakeStripe({ app, secret, tables }) {
 <p>Demo billing page. The real one is Stripe's, with receipts and the card too.</p><h1>Your plan</h1><p>${line}</p>${buttons}<p><a href="http://localhost:${app}/dashboard/usage">Back to usage</a></p></html>`
 
   async function send(type, object) {
-    const payload = JSON.stringify({ id: newId('evt'), object: 'event', type, data: { object } })
+    const payload = JSON.stringify({ id: newId('evt'), object: 'event', created: Math.floor(Date.now() / 1000), type, data: { object } })
     const time = Math.floor(Date.now() / 1000)
     const signature = createHmac('sha256', secret).update(`${time}.${payload}`).digest('hex')
     const answer = await fetch(`http://localhost:${app}/api/stripe/webhook`, { method: 'POST', body: payload, headers: { 'stripe-signature': `t=${time},v1=${signature}` } })
@@ -125,10 +128,11 @@ export function fakeStripe({ app, secret, tables }) {
   function startChange(form) {
     const { subscription, items } = form.flow_data.subscription_update_confirm
     const next = priceById(Object.values(items)[0].price)
-    const now = subscriptions.get(subscription).items.data[0].price
+    const { price: now, current_period_end: ends } = subscriptions.get(subscription).items.data[0]
+    const left = Math.min(1, Math.max(0, (ends * 1000 - Date.now()) / (365 * 86_400_000)))
     return {
-      id: newId('bps'), change: { subscription, price: next }, name: names[next.id], amount_total: Math.round((next.unit_amount - now.unit_amount) / 2),
-      line: `You have ${names[now.id]}. This is the difference for the rest of your year, as if half of it were left.`,
+      id: newId('bps'), change: { subscription, price: next }, name: names[next.id], amount_total: Math.round((next.unit_amount - now.unit_amount) * left),
+      line: `You have ${names[now.id]}. This is the difference for the rest of your year, ${Math.round(left * 100)}% of it.`,
       success_url: form.flow_data.after_completion.redirect.return_url, cancel_url: form.return_url,
     }
   }

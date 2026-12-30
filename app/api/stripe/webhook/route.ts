@@ -9,8 +9,9 @@ import { generateDisputeEvidence } from '@/lib/dispute-evidence'
 import { getStripe } from '@/lib/stripe-client'
 import { maxPlanCents, planOfPrice, tierAfterCancel } from '@/lib/stripe-plans'
 import { YEARLY_PLANS, newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
-import { refreshBanners, settleAccount } from '@/lib/plan-usage'
-import { ENDING } from '@/lib/usage-math'
+import { endPaidYear, movePaidYear, noteBillingYear, startPaidYear } from '@/lib/plan-moves'
+import { refreshBanners } from '@/lib/plan-usage'
+import { ENDING, isoDay } from '@/lib/usage-math'
 import { TOPUP_KIND, creditTopup, takeBackTopup } from '@/lib/topups'
 import type Stripe from 'stripe'
 import { randomUUID } from 'crypto'
@@ -43,11 +44,8 @@ const yearFromNowIso = () => {
   return d.toISOString()
 }
 
-/** Notes this month's views under the plan they still have, so a smaller plan only counts from next month. */
-async function keepThisMonthsPlan(supabase: SupabaseClient, userId: string) {
-  if (!newPricingOn()) return
-  await settleAccount(supabase, userId).catch((error) => console.error('[WEBHOOK] Could not note the month:', { userId, error: error?.message }))
-}
+/** The UTC day something happened at Stripe. A message can arrive hours or days later. */
+const dayOf = (event: Stripe.Event): string => isoDay(event.created ? new Date(event.created * 1000) : new Date())
 
 /** Was this payment the difference for moving up a plan? The plan it was added to is still paid for. */
 async function paidForMovingUp(paymentIntent: string): Promise<boolean> {
@@ -187,6 +185,16 @@ export async function POST(request: NextRequest) {
             return fail('Invalid payment amount')
           }
 
+          // Stripe knows when the paid year starts and ends. The total of views goes by it.
+          const bought = newPricingOn() ? await getStripe().subscriptions.retrieve(subscriptionId) : null
+          if (bought && ['canceled', 'incomplete_expired'].includes(bought.status)) {
+            // An old message, sent again after the plan it was about had ended.
+            console.log('[WEBHOOK] Subscription is already over, nothing to give:', { sessionId: session.id, userId })
+            return ok({ received: true, message: 'Subscription is over' })
+          }
+          if (bought) await startPaidYear(supabase, userId, plan, bought)
+          const paidUntil = bought && periodEnd(bought)
+
           const { error: updateErr } = await supabase
             .from('User')
             .update({
@@ -196,7 +204,7 @@ export async function POST(request: NextRequest) {
               stripeSubscriptionId: subscriptionId,
               stripeCustomerId: session.customer as string,
               upgradedAt: new Date().toISOString(),
-              subscriptionEndsAt: yearFromNowIso(),
+              subscriptionEndsAt: paidUntil ? new Date(paidUntil * 1000).toISOString() : yearFromNowIso(),
               featureFreezeDate: null,
               // Stays on for people who own Pro for life: it is what tells them apart from other yearly plans.
               loyaltyUpgradeEligible: session.metadata?.cancelTo === 'pro_lifetime',
@@ -365,6 +373,10 @@ export async function POST(request: NextRequest) {
         }
 
         const planChange = invoice.billing_reason === 'subscription_update'
+        // A late payment doesn't move the year: Stripe says when it ends, not the day it was paid.
+        const renewed = newPricingOn() && !planChange ? await getStripe().subscriptions.retrieve(subscriptionId) : null
+        if (renewed) await noteBillingYear(supabase, renewalUser.id, renewed)
+        const renewedUntil = renewed && periodEnd(renewed)
         await supabase
           .from('User')
           .update({
@@ -372,7 +384,7 @@ export async function POST(request: NextRequest) {
             ...(renewalUser.subscriptionStatus === ENDING ? {} : {
               subscriptionStatus: 'active',
               // Paying the difference for a bigger plan doesn't move the renewal date.
-              ...(planChange ? {} : { subscriptionEndsAt: yearFromNowIso() }),
+              ...(planChange ? {} : { subscriptionEndsAt: renewedUntil ? new Date(renewedUntil * 1000).toISOString() : yearFromNowIso() }),
             }),
           })
           .eq('id', renewalUser.id)
@@ -428,9 +440,10 @@ export async function POST(request: NextRequest) {
         if (newStatus) {
           // Cancelled, or turned back on. Events can arrive out of order, so ask Stripe which it is now.
           const cancelTouched = endOf(subscription) !== null || subUser.subscriptionStatus === ENDING
-          const latest = cancelTouched && newStatus !== 'canceled' ? await getStripe().subscriptions.retrieve(subscription.id) : null
+          const latest = (cancelTouched || newPricingOn()) && newStatus !== 'canceled' ? await getStripe().subscriptions.retrieve(subscription.id) : null
           // An old event that arrives after the plan is over changes nothing.
           if (latest?.status === 'canceled') break
+          if (latest) await noteBillingYear(supabase, subUser.id, latest)
           const ends = latest ? endOf(latest) : null
           const renews = latest && !ends ? periodEnd(latest) : null
           const { error } = await supabase
@@ -453,7 +466,7 @@ export async function POST(request: NextRequest) {
           // Someone who owns Pro for life never drops below it, whatever they pick at Stripe.
           const plan = chosen === 'starter' && (current.metadata?.cancelTo === 'pro_lifetime' || subUser.stripePaymentIntentId) ? 'pro_annual' : chosen
           if (current.status === 'active' && plan && plan !== subUser.planTier) {
-            await keepThisMonthsPlan(supabase, subUser.id)
+            await movePaidYear(supabase, subUser.id, subUser.planTier, plan, current, dayOf(event))
             const { error } = await supabase.from('User').update({ planTier: plan }).eq('id', subUser.id)
             if (error) throw new Error(error.message)
             const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(subUser.planTier)
@@ -491,8 +504,8 @@ export async function POST(request: NextRequest) {
           break
         }
 
-        await keepThisMonthsPlan(supabase, deletedSubUser.id)
         const newPlan = tierAfterCancel(deletedSub.metadata, deletedSubUser.planTier)
+        await endPaidYear(supabase, deletedSubUser.id, dayOf(event), newPlan)
         const { error: cancelErr } = await supabase
           .from('User')
           .update(newPlan === 'pro_lifetime'
@@ -576,7 +589,7 @@ export async function POST(request: NextRequest) {
           console.log('[WEBHOOK] Refund of something else, plan stays:', { userId: refundUser.id, chargeId: charge.id })
           break
         }
-        await keepThisMonthsPlan(supabase, refundUser.id)
+        if (refundUser.planTier !== 'free') await endPaidYear(supabase, refundUser.id, dayOf(event), after.planTier === 'free' ? 'free' : 'pro_lifetime')
         const { error: refundErr } = await supabase
           .from('User')
           .update(after)
@@ -636,6 +649,7 @@ export async function POST(request: NextRequest) {
 
         const afterDispute = await planAfterRefund(disputeUser, disputedPayment, 'chargeback')
         if (afterDispute) {
+          if (disputeUser.planTier !== 'free') await endPaidYear(supabase, disputeUser.id, dayOf(event), afterDispute.planTier === 'free' ? 'free' : 'pro_lifetime')
           const { error: disputeErr } = await supabase
             .from('User')
             .update(afterDispute)

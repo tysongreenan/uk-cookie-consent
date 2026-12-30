@@ -1,31 +1,37 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { PLAN_SETTINGS, newPricingOn } from '@/lib/plan-settings'
-import { viewMonth } from '@/lib/free-views'
+import { PLAN_SETTINGS, isMeteredPlan, newPricingOn } from '@/lib/plan-settings'
+import { isoDay } from '@/lib/usage-math'
 
 /** Give up on the check after this: a slow database must not hold up a banner. */
 const CHECK_TIMEOUT_MS = 1500
 
 /**
- * Has this free banner stopped because its views are used up?
+ * Has this banner stopped because its views are used up?
  *
- * Answers yes only when every part is certain: the new pricing is on, both the
- * banner's maker and the workspace owner are on Free, and the hourly job wrote a stop
- * time for this month that has passed (it does that only after the "used up" email
- * went out). A paid account, an error, a slow answer or a missing row all mean no.
+ * Answers yes only when every part is certain: the new pricing is on, both the banner's
+ * maker and the workspace owner are on a plan that can stop (`whenOver` in the settings:
+ * only Free), and the hourly job wrote a stop time that has passed for the period we are in
+ * (it does that only after the "used up" email went out). Any other plan, an error, a
+ * slow answer or a missing row all mean no.
  */
 export async function isBannerStopped(
   supabase: Pick<SupabaseClient, 'from'>,
   account: { id: string; tiers: (string | null | undefined)[] },
   now: Date = new Date(),
 ): Promise<boolean> {
-  if (!newPricingOn(now) || PLAN_SETTINGS.free.whenOver !== 'stop') return false
-  if (account.tiers.some((tier) => (tier || 'free') !== 'free')) return false
+  if (!newPricingOn(now)) return false
+  const canStop = (tier: string) => isMeteredPlan(tier) && PLAN_SETTINGS[tier].whenOver === 'stop'
+  if (!account.tiers.every((tier) => canStop(tier || 'free'))) return false
   try {
     const { data, error } = await supabase
-      .from('view_usage_months')
+      .from('view_periods')
       .select('stops_at')
       .eq('account_id', account.id)
-      .eq('month', viewMonth(now))
+      .lte('starts_on', isoDay(now))
+      .gt('ends_on', isoDay(now))
+      .not('stops_at', 'is', null)
+      .order('stops_at')
+      .limit(1)
       .abortSignal(AbortSignal.timeout(CHECK_TIMEOUT_MS))
       .maybeSingle()
     if (error || !data?.stops_at) return false
@@ -37,7 +43,7 @@ export async function isBannerStopped(
 
 /** What a page gets instead of the banner. Says so in the console; the owner has had emails. */
 export const STOPPED_MESSAGE =
-  'console.warn("[Cookie Banner] This banner has stopped because the free plan\'s views are used up. ' +
+  'console.warn("[Cookie Banner] This banner has stopped because its plan\'s views are used up. ' +
   'Visitors are not being asked for consent. Add views or change plan at https://cookie-banner.ca/dashboard/usage and it comes back.");'
 
 // Browsers may keep "stopped" for 10 minutes and the CDN for 5, so a banner is back

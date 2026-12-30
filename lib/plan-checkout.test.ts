@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD } from './plan-settings'
-import { MAX_TOPUPS, openCheckout, readPurchase, type Purchase } from './plan-checkout'
+import { MAX_TOPUPS } from './usage-math'
+import { openCheckout, readPurchase, type Purchase } from './plan-checkout'
 import { PRICE_KEYS, TOPUP_PRICE_KEY } from './stripe-plans'
 import { fakeSupabase } from './test-support/fake-supabase'
 

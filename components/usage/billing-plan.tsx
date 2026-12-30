@@ -30,7 +30,7 @@ export function BillingPlan({ ownTier }: { ownTier: string }) {
             : lifetime
               ? `You keep everything you bought, with no view limit. Features we add later are ${formatUsd(LOYALTY_YEARLY_USD)} a year for you.`
               : plan
-                ? `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage?.ownsLifetime))} USD a year.` : 'Costs nothing.'}${usage?.limit ? ` ${usage.about ? 'About ' : ''}${formatCount(usage.used, usage.about)} of ${formatViews(usage.limit.included)} views used this month.` : ''}`
+                ? `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage?.ownsLifetime))} USD a year.` : 'Costs nothing.'}${usage?.limit ? ` ${usage.about ? 'About ' : ''}${formatCount(usage.used, usage.about)} of ${formatViews(usage.limit.included)} views used this ${usage.period.kind}.` : ''}`
                 : 'Your plan was set up by hand. Email support@cookie-banner.ca to change it.'}
         </p>
         {ending ? <p className="mt-1 max-w-[60ch] text-pretty text-sm font-medium">{ending}</p> : null}

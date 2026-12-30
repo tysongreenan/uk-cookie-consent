@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Stripe from 'stripe'
 import { PLAN_SETTINGS, TOPUP_USD } from '@/lib/plan-settings'
 import { fakeSupabase } from '@/lib/test-support/fake-supabase'
+import { planFunctions } from '../../../../scripts/pricing-demo-functions.mjs'
 
 const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any, payment: null as any, invoice: null as any }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
@@ -24,10 +25,10 @@ import { POST } from './route'
 
 const SECRET = 'whsec_test'
 const price = (plan: string) => ({ id: `price_${plan}`, lookup_key: null, metadata: { plan } })
-const subscription = (plan: string, extra = {}) => ({ id: 'sub_1', status: 'active', metadata: { cancelTo: 'free' }, items: { data: [{ price: price(plan) }] }, ...extra })
+const subscription = (plan: string, extra = {}) => ({ id: 'sub_1', status: 'active', billing_cycle_anchor: Date.UTC(2027, 1, 20) / 1000, metadata: { cancelTo: 'free' }, items: { data: [{ price: price(plan) }] }, ...extra })
 
 async function send(type: string, object: object) {
-  const payload = JSON.stringify({ id: 'evt_1', object: 'event', type, data: { object } })
+  const payload = JSON.stringify({ id: 'evt_1', object: 'event', created: Math.floor(Date.now() / 1000), type, data: { object } })
   const signature = real.webhooks.generateTestHeaderString({ payload, secret: SECRET })
   return (await POST(new Request('http://x', { method: 'POST', body: payload, headers: { 'stripe-signature': signature } }) as any)).status
 }
@@ -51,9 +52,12 @@ beforeEach(() => {
   calls = []
   world.payment = { metadata: {} }
   world.invoice = null
+  world.subscription = subscription('pro_annual')
   told.length = 0
+  const sums = planFunctions(() => world.tables)
   world.rpcs = {
-    settle_view_usage: () => (calls.push('settle'), {}),
+    ...sums,
+    settle_view_usage: (a: any) => (calls.push('settle'), sums.settle_view_usage(a)),
     credit_view_topup: (a: any) => {
       if (credited.has(a.p_session_id)) return false
       credited.add(a.p_session_id)

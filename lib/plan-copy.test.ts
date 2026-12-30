@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLAN_POINTS, pointsFor } from './plan-copy'
+import { PLAN_POINTS, RUN_OUT_LINE, pointsFor, viewsInfo } from './plan-copy'
 import { PLAN_FEATURES } from './plan-restrictions'
 import { PLAN_ORDER } from './plan-settings'
 import { translations } from './translations'
@@ -7,12 +7,20 @@ import { translations } from './translations'
 describe('plan cards', () => {
   it('stay short', () => {
     for (const plan of PLAN_ORDER) for (const noLimit of [false, true]) {
-      expect(pointsFor(plan, noLimit).points.length).toBeLessThanOrEqual(5)
+      const { points } = pointsFor(plan, noLimit)
+      expect(points.length).toBeLessThanOrEqual(3)
+      for (const point of points) expect(point.split(' ').length, point).toBeLessThanOrEqual(4)
     }
   })
 
   it('name the right number of languages', () => {
-    expect(PLAN_POINTS.free.points).toContain(`Shows in ${Object.keys(translations).length} languages`)
+    expect(PLAN_POINTS.free.points).toContain(`${Object.keys(translations).length} languages`)
+  })
+
+  it('explain a plan in three lines behind the icon', () => {
+    expect(viewsInfo('pro_annual')).toEqual(['3 million for the year, in any month.', '$5 adds 100,000 views.', 'Run out? Your banner stays on.'])
+    expect(viewsInfo('free')).toEqual(['Starts again every month.', '$5 adds 10,000 views.', 'Run out? The banner stops after 7 days.'])
+    expect(RUN_OUT_LINE).toBe('Run out? Add more views for $5. Paid banners stay on; free ones stop after 7 days.')
   })
 
   it('only list what a plan has and the one before it lacks', () => {
@@ -33,8 +41,8 @@ describe('plan cards', () => {
   })
 
   it('counts Business against Pro from the settings', () => {
-    expect(pointsFor('business').points).toEqual(['4 times the views of Pro'])
-    expect(pointsFor('business_max').points).toEqual(['24 times the views of Pro', 'Support from a person'])
+    expect(pointsFor('business').points).toEqual(["4 times Pro's views"])
+    expect(pointsFor('business_max').points).toEqual(["24 times Pro's views", 'Support from a person'])
     expect(pointsFor('business_max', true).points).toEqual(['Support from a person'])
   })
 })

@@ -2,10 +2,10 @@
  * The emails about views and limits. Only words here; lib/usage-job.ts decides who gets
  * which one. Every number comes from the settings or the account's own usage.
  */
-import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, includedViews, type MeteredPlan } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
-import { OFF_MEANS, formatCount, longDay, noticeFor, stepCopy } from '@/lib/usage-copy'
+import { OFF_MEANS, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
 
 export interface PlanEmail { subject: string; text: string; html: string }
 
@@ -25,14 +25,18 @@ function email(subject: string, name: string | null | undefined, paragraphs: (st
 }
 
 const usedSoFar = (usage: UsageSummary) =>
-  `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)} of your ${formatViews(usage.limit!.included)} monthly views`
+  `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)} of your ${formatViews(usage.limit!.included)} ${usage.period.kind === 'year' ? 'views for the year' : 'monthly views'}`
 
 /** The ways on, starting with the one that costs least at this pace. */
 function options(usage: UsageSummary, plan: MeteredPlan): string {
   const topup = `${formatUsd(TOPUP_USD)} adds ${formatViews(PLAN_SETTINGS[plan].topupViews)} views. It's one payment, and they don't expire.`
   const step = usage.limit!.next
   if (step.kind !== 'plan') return topup
-  return `${stepCopy(step, usage)!.why} It's ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year. Or stay on ${PLAN_SETTINGS[plan].name}: ${topup}`
+  const copy = stepCopy(step, usage)!
+  const move = usage.period.kind === 'year'
+    ? `You can ${copy.label.charAt(0).toLowerCase()}${copy.label.slice(1)}. ${copy.why}`
+    : `${copy.why} It's ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year.`
+  return `${move} Or stay on ${PLAN_SETTINGS[plan].name}: ${topup}`
 }
 
 /** About to run out. */
@@ -54,10 +58,11 @@ export function nearEmail(usage: UsageSummary, name?: string | null): PlanEmail 
 /** Used up. `stopsAt` is set only for plans whose banner stops, and only when that is before the views start again. */
 export function usedUpEmail(usage: UsageSummary, stopsAt: string | null, name?: string | null): PlanEmail {
   const plan = usage.plan!
-  const reset = longDay(usage.resetsOn)
+  const reset = resetDay(usage)
+  const period = usage.period.kind
   const canStop = PLAN_SETTINGS[plan].whenOver === 'stop'
   return email(
-    stopsAt ? `Your cookie banner stops on ${longDay(stopsAt)}` : "This month's banner views are used up", name,
+    stopsAt ? `Your cookie banner stops on ${longDay(stopsAt)}` : `This ${period}'s banner views are used up`, name,
     [
       `Your banner has used ${usedSoFar(usage)}, and you have no added views left.`,
       stopsAt
@@ -77,25 +82,26 @@ export function stoppedEmail(usage: UsageSummary, name?: string | null): PlanEma
     [
       `Your views are used up, so your banner has stopped. Right now ${OFF_MEANS}.`,
       `Add views or move up a plan and the banner is back within about 10 minutes. ${options(usage, usage.plan!)}`,
-      `If you do nothing, it comes back on ${longDay(usage.resetsOn)}. If you'd rather stop using it, take our line of code off your site.`,
+      `If you do nothing, it comes back on ${resetDay(usage)}. If you'd rather stop using it, take our line of code off your site.`,
     ],
     { label: 'Turn your banner back on', url: usageUrl },
   )
 }
 
-/** To accounts from before the new pricing: a limit starts on this day. */
+/** To accounts from before the new pricing: a limit starts on this day. `views`: this month so far on Free, the last 12 months on a paid plan. */
 export function limitsStartEmail(plan: MeteredPlan, from: string, views: number, name?: string | null): PlanEmail {
   const { monthlyViews, yearlyUsd } = PLAN_SETTINGS[plan]
   const day = `${longDay(from)}, ${from.slice(0, 4)}`
-  const over = views > monthlyViews
+  const over = views > includedViews(plan)
+  const had = `Your banner had about ${formatCount(views, true)} views ${yearlyUsd ? 'in the last 12 months' : 'so far this month'}`
   return email(
     `Your ${PLAN_SETTINGS[plan].name} plan gets a view limit on ${longDay(from)}`, name,
     [
-      `From ${day}, the ${planLabelFor(plan)} plan includes ${formatViews(monthlyViews)} banner views a month. Nothing changes before then${yearlyUsd ? ', and your price stays the same' : ''}.`,
+      `From ${day}, the ${PLAN_SETTINGS[plan].name} plan includes ${limitWords(plan).replace('views', 'banner views')}. ${yearlyUsd ? `That's one total for your year, ${formatViewsShort(monthlyViews)} a month on average, so a busy month is fine. Views from before that day don't count. ` : ''}Nothing changes before then${yearlyUsd ? ', and your price stays the same' : ''}.`,
       VIEW_EXPLAINED,
       over
-        ? `Your banner had about ${formatCount(views, true)} views so far this month, so you would go over. You can add views (${formatUsd(TOPUP_USD)} for ${formatViews(PLAN_SETTINGS[plan].topupViews)}) or move to a bigger plan.`
-        : `Your banner had about ${formatCount(views, true)} views so far this month.`,
+        ? `${had}, so you would go over. You can add views (${formatUsd(TOPUP_USD)} for ${formatViews(PLAN_SETTINGS[plan].topupViews)}) or move to a bigger plan.`
+        : `${had}.`,
       `If your views run out, ${overLine(plan).replace(/^We/, 'we')}`,
     ],
     { label: 'See your usage', url: usageUrl },

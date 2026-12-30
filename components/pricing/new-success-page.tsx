@@ -10,10 +10,12 @@ import { Footer } from '@/components/landing/footer'
 import { Button } from '@/components/ui/button'
 import { captureEvent } from '@/lib/analytics'
 import { postPayBuilderHref } from '@/lib/builder-draft'
-import { PLAN_SETTINGS, formatViews, isMeteredPlan, planLabelFor } from '@/lib/plan-settings'
+import { formatViews, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import type { UsageSummary } from '@/lib/plan-usage'
 import { readLastSiteUrl } from '@/lib/scan-url'
+import { dayAndYear } from '@/lib/usage-copy'
 
-type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; limited?: boolean; /** The address only names a plan; nothing yet shows a payment. */ unproven?: boolean }
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; /** What their account has now. */ usage?: UsageSummary | null; /** The address only names a plan; nothing yet shows a payment. */ unproven?: boolean }
 type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
 type State = Paid | { step: 'loading' } | { step: 'unpaid' } | { step: 'unknown' }
 
@@ -31,14 +33,14 @@ async function look(sessionId: string | null, changedTo: string | null): Promise
     const bought: Purchase = { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl }
     if (!s.activated) return { step: 'waiting', bought }
     // Someone who also owns lifetime Pro has no view limit, whatever the plan says.
-    if (s.kind === 'plan') bought.limited = await fetch('/api/account/usage').then((r) => r.json()).then((d) => Boolean(d.usage?.limit)).catch(() => false)
+    if (s.kind === 'plan') bought.usage = await fetch('/api/account/usage').then((r) => r.json()).then((d) => d.usage ?? null).catch(() => null)
     return { step: 'done', bought }
   }
   if (!isMeteredPlan(changedTo)) return { step: 'unknown' }
   const response = await fetch('/api/account/usage')
   if (!response.ok) throw new Error(String(response.status))
   const { usage } = await response.json()
-  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null, limited: Boolean(usage?.limit), unproven: true } }
+  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null, usage: usage ?? null, unproven: true } }
 }
 
 /** Where Stripe sends people after paying. Waits until the account has what they bought, then says so. */
@@ -127,7 +129,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   const receipt = bought.receipt ? <a href={bought.receipt} className="mt-4 inline-block text-sm text-primary underline underline-offset-4">See your receipt</a> : null
   if (bought.kind === 'topup') {
     return (
-      <Message good title={`${what} added`} body="They're used after your monthly views, and they don't expire. If your banner had stopped, it's back within about 10 minutes.">
+      <Message good title={`${what} added`} body="They're used after the views in your plan, and they don't expire. If your banner had stopped, it's back within about 10 minutes.">
         <Button asChild size="lg"><Link href="/dashboard/usage">See your usage</Link></Button>
         <br />{receipt}
       </Message>
@@ -135,13 +137,21 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   const plan = isMeteredPlan(bought.plan) ? bought.plan : null
   return (
-    <Message good title={`You're on ${what}`} body={`${plan && bought.limited ? `Your plan includes ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. ` : ''}${bought.unproven ? 'The details are in Settings.' : 'It renews once a year, and you can cancel any time in Settings.'}`}>
+    <Message good title={`You're on ${what}`} body={`${plan && bought.usage ? yearBought(bought.usage, plan) : ''}${bought.unproven ? 'The details are in Settings.' : 'It renews once a year, and you can cancel any time in Settings.'}`}>
       {bannerId
         ? <Button asChild size="lg"><Link href="/dashboard">Go to your dashboard</Link></Button>
         : <Button asChild size="lg"><Link href={postPayBuilderHref({ siteUrl: readLastSiteUrl() })}>Make your first banner</Link></Button>}
       <br />{receipt}
     </Message>
   )
+}
+
+/** How many views they have now. Nothing for someone without a view limit. */
+function yearBought({ limit, period, partYear }: UsageSummary, plan: MeteredPlan): string {
+  if (!limit || period.kind !== 'year') return ''
+  return partYear
+    ? `This year now has ${formatViews(limit.included)} banner views in total. From ${dayAndYear(period.end)} it's ${formatViews(includedViews(plan))} a year. `
+    : `You have ${formatViews(includedViews(plan))} banner views for your year. It's one total, so a busy month is fine. `
 }
 
 function Message({ title, body, busy, good, children }: { title: string; body: string; busy?: boolean; good?: boolean; children?: ReactNode }) {

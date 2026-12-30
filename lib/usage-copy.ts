@@ -1,15 +1,37 @@
 /** What the dashboard says about views, limits and what to do next. Numbers come from the settings. */
-import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, includedViews, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { addDays } from '@/lib/traffic-spike'
 import { overLine, topupLine } from '@/lib/plan-copy'
-import { isoDay, parseTime, type Fix, type NextStep } from '@/lib/usage-math'
+import { isoDay, moveUp, parseTime, type Fix, type MoveUp, type NextStep } from '@/lib/usage-math'
 
 /** "January 28". Limits run on UTC days, so dates are shown in UTC too. */
 export const longDay = (date: string): string =>
   (parseTime(date) ?? new Date()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
 export const monthName = (month: string): string =>
   (parseTime(month) ?? new Date()).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "March 5, 2028": a billing year ends in another calendar year. */
+export const dayAndYear = (date: string): string => `${longDay(date)}, ${date.slice(0, 4)}`
+
+/** The day views start again: "April 1" on Free, with the year on a yearly total. */
+export const resetDay = (usage: UsageSummary): string => (usage.period.kind === 'year' ? dayAndYear(usage.resetsOn) : longDay(usage.resetsOn))
+
+/** "1,000 views a month", "3,000,000 views a year": what a plan's limit is. */
+export const limitWords = (plan: MeteredPlan): string => `${formatViews(includedViews(plan))} views a ${PLAN_SETTINGS[plan].yearlyUsd ? 'year' : 'month'}`
+
+/** How much of the billing year is over, in percent. */
+export const yearGone = (period: UsageSummary['period'], now: Date = new Date()): number =>
+  Math.round(Math.min(1, Math.max(0, (now.getTime() - Date.parse(period.start)) / (Date.parse(period.end) - Date.parse(period.start)))) * 100)
+
+/** Under a yearly total: what it covers, and why it can differ from the plan's own number. */
+export function yearExplained({ period, partYear }: UsageSummary): string {
+  const late = period.countFrom > period.start
+  return [
+    late ? `One total for your year. We count from ${dayAndYear(period.countFrom)}.` : `One total for your year, from ${dayAndYear(period.start)}. There is no monthly limit, so a busy month is fine.`,
+    partYear ? 'It differs from your plan\'s usual number because you bought views or changed plan partway.' : '',
+  ].filter(Boolean).join(' ')
+}
 
 /** "about 12,000 views": a pace is a guess, so two digits are enough. */
 export const formatPace = (monthly: number): string => `about ${formatViews(Number(monthly.toPrecision(2)))} views`
@@ -28,9 +50,11 @@ export interface Notice { tone: 'warn' | 'urgent'; title: string; body: string }
 /** The notice for an account that is close to its limit or past it, or null when all is well. */
 export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice | null {
   const { limit, plan, resetsOn } = usage
+  const isYear = usage.period.kind === 'year'
+  const usedUp = `This ${isYear ? 'year' : 'month'}'s views are used up`
   if (plan && usage.fix && (!limit || limit.status === 'fine')) return smallerLimitNotice(usage, plan, usage.fix)
   if (!limit || !plan || limit.status === 'fine') return null
-  const reset = longDay(resetsOn)
+  const reset = resetDay(usage)
   const canStop = PLAN_SETTINGS[plan].whenOver === 'stop'
 
   if (limit.status === 'stopped') {
@@ -42,40 +66,40 @@ export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice |
   }
   if (limit.status === 'over') {
     if (!canStop) {
-      return { tone: 'warn', title: "This month's views are used up", body: `Your banner stays on. Please add views or move up a plan. Your views start again on ${reset}.` }
+      return { tone: 'warn', title: usedUp, body: `Your banner stays on. Please add views or move up a plan. Your ${isYear ? 'year of ' : ''}views start${isYear ? 's' : ''} again on ${reset}.` }
     }
     if (limit.stopsAt && limit.stopsAt.slice(0, 10) < resetsOn) {
       return {
         tone: 'urgent',
         title: `Your banner stops on ${longDay(limit.stopsAt)}`,
-        body: `This month's views are used up. Once the banner stops, ${OFF_MEANS}. Add views or move up before then and it stays on.`,
+        body: `${usedUp}. Once the banner stops, ${OFF_MEANS}. Add views or move up before then and it stays on.`,
       }
     }
     const stopsInTime = addDays(isoDay(now), GRACE_DAYS) < resetsOn
     return limit.stopsAt || !stopsInTime
-      ? { tone: 'warn', title: "This month's views are used up", body: `Your banner stays on, because your views start again on ${reset}.` }
-      : { tone: 'warn', title: "This month's views are used up", body: `Your banner is still on. We'll email you, and you then have ${GRACE_DAYS} days to add views or move up before it stops.` }
+      ? { tone: 'warn', title: usedUp, body: `Your banner stays on, because your views start again on ${reset}.` }
+      : { tone: 'warn', title: usedUp, body: `Your banner is still on. We'll email you, and you then have ${GRACE_DAYS} days to add views or move up before it stops.` }
   }
-  const total = usage.used + remaining(usage)
+  const total = usage.used + limit.left
   return {
     tone: 'warn',
-    title: `You've used ${percentUsed(usage.used, total)}% of your views`,
+    title: `You've used ${percentUsed(usage.used, total)}% of your views${isYear ? ' for the year' : ''}`,
     body: limit.runsOutOn
-      ? `At this pace they run out around ${longDay(limit.runsOutOn)}. They start again on ${reset}.`
+      ? `At this pace they run out around ${isYear ? dayAndYear(limit.runsOutOn) : longDay(limit.runsOutOn)}. They start again on ${reset}.`
       : `At this pace they last until ${reset}, when they start again.`,
   }
 }
 
-/** A limit is coming that this pace goes past: after a cancelled plan, or for an account from before the new pricing. */
+/** A limit is coming that this pace goes past, for an account from before the new pricing. */
 function smallerLimitNotice(usage: UsageSummary, plan: MeteredPlan, { step, topupUsd }: Fix): Notice {
-  const pace = usage.monthlyPace === null ? `You've had ${formatCount(usage.used, usage.about)} views this month` : `You're at ${formatPace(usage.monthlyPace)} a month`
+  const pace = usage.monthlyPace === null ? `You've had ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `You're at ${formatPace(usage.monthlyPace)} a month`
   const topups = `about ${formatUsd(topupUsd)} a year`
   const cheapest = step.kind === 'topup'
     ? `${topupLine(plan)}, ${topups} at this pace`
     : `${planLabelFor(step.plan)}, ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year${topupUsd ? ` plus ${topups} in added views` : ''}`
   return {
     tone: 'warn',
-    title: `From ${longDay(usage.limitFrom ?? usage.resetsOn)}, you have ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month`,
+    title: `From ${longDay(usage.limitFrom ?? usage.resetsOn)}, you have ${limitWords(plan)}`,
     body: `${pace}, so they would run out. When they do, ${overLine(plan).replace(/^We/, 'we')} The cheapest fix: ${cheapest}.`,
   }
 }
@@ -85,7 +109,7 @@ export function endLine(usage: UsageSummary): string | null {
   const { ends } = usage
   if (!ends) return null
   const free = PLAN_SETTINGS.free.monthlyViews
-  const runsOut = (usage.monthlyPace ?? usage.used) > free
+  const runsOut = (usage.monthlyPace ?? usage.usedThisMonth) > free
   return `Your plan ends on ${longDay(ends.on)}, ${ends.on.slice(0, 4)}, and won't renew. ${ends.then === 'free'
     ? `Then you're on Free, with ${formatViews(free)} views a month.${runsOut ? ' At your pace they would run out and the banner would stop.' : ''}`
     : 'Then you keep Pro, with no view limit.'}`
@@ -96,29 +120,38 @@ export function noLimitLine(usage: UsageSummary): string | null {
   if (usage.limit || !usage.plan) return null
   if (usage.ownsLifetime) return `You have no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel the yearly plan, you go back to that.'}`
   if (usage.limitFrom) {
-    return `From ${longDay(usage.limitFrom)}, your plan includes ${formatViews(PLAN_SETTINGS[usage.plan].monthlyViews)} views a month. Nothing changes before then.`
+    return `From ${longDay(usage.limitFrom)}, your plan includes ${limitWords(usage.plan)}. Nothing changes before then.`
   }
   return `You have no view limit today. We'll email you at least ${NOTICE_DAYS} days before one starts.`
-}
-
-/** Views left this month, top-ups included. */
-export function remaining(usage: UsageSummary): number {
-  if (!usage.limit) return 0
-  return Math.max(0, usage.limit.included - usage.used) + usage.limit.topupLeft
 }
 
 /** The one thing to suggest. Views can only be added once a limit applies; a plan can be bought before. */
 export const stepFor = (usage: UsageSummary): NextStep | null =>
   usage.limit?.next ?? (usage.fix?.step.kind === 'plan' ? usage.fix.step : null)
 
+/** What moving up adds to this year and about what it costs today, or null for someone without a yearly total. */
+export const moveUpFor = (usage: UsageSummary, to: MeteredPlan, now: Date = new Date()): MoveUp | null =>
+  usage.plan && usage.limit && usage.period.kind === 'year' ? moveUp(usage.plan, to, usage.period, isoDay(now)) : null
+
+/** "adds 1,443,945 views", "about $25": what someone sees before they pay the difference. */
+export const moveUpViews = (move: MoveUp): string => `adds ${formatViews(move.views)} views to this year`
+export const moveUpPrice = (move: MoveUp): string => (move.usd < 1 ? 'less than $1' : `about ${formatUsd(Math.round(move.usd))}`)
+
 /** The one thing to do next, in words. */
-export function stepCopy(step: NextStep, usage: UsageSummary): { label: string; why: string } | null {
+export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Date()): { label: string; why: string } | null {
   if (!usage.plan || step.kind === 'none') return null
   if (step.kind === 'plan') {
     const { yearlyUsd } = PLAN_SETTINGS[step.plan]
+    const move = moveUpFor(usage, step.plan, now)
+    if (move) {
+      return {
+        label: `Move up to ${PLAN_SETTINGS[step.plan].name} for ${moveUpPrice(move)} now`,
+        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs less than topping up.`,
+      }
+    }
     return {
       label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${formatUsd(yearlyUsd)} a year`,
-      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.used, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs less than topping up.`,
+      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs less than topping up.`,
     }
   }
   const views = PLAN_SETTINGS[usage.plan].topupViews * step.count

@@ -2,15 +2,15 @@
  * The sums behind the usage page, the hourly job and the emails. No database here, so
  * every rule can be tested with plain numbers. All days and months are UTC.
  */
-import { PLAN_ORDER, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, cheapestPlan, isMeteredPlan, newPricingFrom, yearlyCost, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, WARN_AT, YEARLY_PLANS, cheapestPlan, includedViews, isBusiness, isMeteredPlan, newPricingFrom, yearlyCost, type MeteredPlan } from '@/lib/plan-settings'
 import { PLAN_FEATURES } from '@/lib/plan-restrictions'
 import { MIN_EXTRA_CHOICE_SHARE, addDays, checkDay, type Day } from '@/lib/traffic-spike'
 
 const DAY_MS = 86_400_000
 /** Average month, for turning a daily pace into a monthly one. */
 export const DAYS_A_MONTH = 30.4
-/** Fewer finished days than this say nothing about a pace. */
-const MIN_PACE_DAYS = 3
+/** How far back a pace looks, and how many finished days it needs. A year is too long to judge by two busy weeks. */
+const PACE_DAYS = { month: { back: 14, atLeast: 3 }, year: { back: 90, atLeast: 14 } } as const
 
 export const isoDay = (date: Date): string => date.toISOString().slice(0, 10)
 export const nextMonthStart = (month: string): string => {
@@ -25,6 +25,61 @@ export function parseTime(value: string | null | undefined): Date | null {
   return Number.isNaN(time.getTime()) ? null : time
 }
 
+const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS)
+
+// ── Which month or year a day falls in ──────────────────────────────
+
+export interface Period {
+  kind: 'month' | 'year'
+  /** YYYY-MM-DD. */
+  start: string
+  /** The first day after it: the day views start again. */
+  end: string
+  /** Views before this day don't count. Later than `start` when a limit began partway. */
+  countFrom: string
+}
+
+/** The same day `years` later. Someone who bought on February 29 renews on the 28th, and on the 29th when there is one, like in Stripe. */
+function yearsAfter(anchor: string, years: number): string {
+  const year = Number(anchor.slice(0, 4)) + years
+  const leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1
+  return `${year}${anchor.endsWith('-02-29') && !leap ? '-02-28' : anchor.slice(4)}`
+}
+
+/** The billing year `day` falls in, worked out from the day the first one started. Needs no message from Stripe at a renewal. */
+export function billingYear(anchor: string, day: string): { start: string; end: string } {
+  let n = Number(day.slice(0, 4)) - Number(anchor.slice(0, 4))
+  if (yearsAfter(anchor, n) > day) n--
+  return { start: yearsAfter(anchor, n), end: yearsAfter(anchor, n + 1) }
+}
+
+/** The first day of someone's paid plan: what Stripe said, or else when they bought. */
+export const yearAnchor = (account: { yearAnchor?: string | null; upgradedAt?: string | null }, now: Date): string => {
+  const known = account.yearAnchor ? parseTime(account.yearAnchor) : parseTime(account.upgradedAt)
+  return isoDay(known ?? newPricingFrom(now) ?? now)
+}
+
+/**
+ * The period an account is in: the calendar month on Free, its own billing year on a paid
+ * plan. `since` is the day a limit started for an account from before the new pricing.
+ */
+export function periodFor(
+  account: { planTier: string; upgradedAt?: string | null; yearAnchor?: string | null; freeFrom?: string | null },
+  now: Date,
+  since?: string,
+): Period {
+  const today = isoDay(now)
+  const later = (a: string, b: string | null | undefined) => (b && b > a ? b.slice(0, 10) : a)
+  if (YEARLY_PLANS.includes(account.planTier as MeteredPlan)) {
+    const year = billingYear(yearAnchor(account, now), today)
+    return { kind: 'year', ...year, countFrom: later(year.start, since) }
+  }
+  const month = `${today.slice(0, 7)}-01`
+  // After a paid plan ended, Free has its own full month's views from that day.
+  const start = account.planTier === 'free' && account.freeFrom && account.freeFrom <= today ? later(month, account.freeFrom) : month
+  return { kind: 'month', start, end: nextMonthStart(month), countFrom: later(start, since) }
+}
+
 // ── Does a limit apply? ─────────────────────────────────────────────
 
 export type Limit =
@@ -32,7 +87,8 @@ export type Limit =
   | { applies: false }
   /** Notice has been sent: the limit starts on this day. */
   | { applies: false; from: string }
-  | { applies: true }
+  /** `since`: the day it started, for an account from before the new pricing. Views before it were free. */
+  | { applies: true; since?: string }
 
 /** Bought Pro once for life, also while a yearly plan runs on top of it. */
 export const ownsLifetimePro = (account: { planTier: string; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null }): boolean =>
@@ -41,8 +97,9 @@ export const ownsLifetimePro = (account: { planTier: string; stripePaymentIntent
 /**
  * Lifetime and enterprise accounts never have a limit, and paying yearly for Pro or
  * Business on top of a lifetime purchase doesn't bring one. Accounts from before the new
- * pricing get one only after their notice (`limitsApplyFrom`). Unknown dates count as
- * "from before", so a gap in the data never puts a limit on someone.
+ * pricing get one only after their notice (`limitsApplyFrom`), also when they move up in
+ * the meantime. Unknown dates count as "from before", so a gap in the data never puts a
+ * limit on someone.
  */
 export function limitFor(
   account: { planTier: string; createdAt?: string | null; upgradedAt?: string | null; limitsApplyFrom?: string | null; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null },
@@ -51,12 +108,13 @@ export function limitFor(
   const start = newPricingFrom(now)
   if (!start || !isMeteredPlan(account.planTier)) return { applies: false }
   if (ownsLifetimePro(account)) return { applies: false }
-  // Only sold since the new pricing.
-  if (['starter', 'business', 'business_max'].includes(account.planTier)) return { applies: true }
   const joined = parseTime(account.planTier === 'free' ? account.createdAt : account.upgradedAt)
   if (joined && joined >= start) return { applies: true }
-  if (!account.limitsApplyFrom) return { applies: false }
-  return account.limitsApplyFrom <= isoDay(now) ? { applies: true } : { applies: false, from: account.limitsApplyFrom }
+  const { limitsApplyFrom: from } = account
+  if (from && from <= isoDay(now)) return { applies: true, since: from }
+  // Only sold since the new pricing. Bigger plans too, but moving up must not cost anyone the time without a limit they had left.
+  if (account.planTier === 'starter' || (isBusiness(account.planTier) && !joined)) return { applies: true }
+  return from ? { applies: false, from } : { applies: false }
 }
 
 // ── Views that count ────────────────────────────────────────────────
@@ -76,18 +134,18 @@ export function countedDays(days: Day[], monthlyLimit: number): { date: string; 
 
 // ── Pace ────────────────────────────────────────────────────────────
 
-/** Average views a day over the last 14 finished days with a banner live, or null when it's too early. */
-export function dailyPace(totals: { date: string; views: number }[], now: Date): number | null {
+/** Average views a day over the last finished days with a banner live (two weeks, or 90 days for a year), or null when it's too early. */
+export function dailyPace(totals: { date: string; views: number }[], now: Date, kind: Period['kind'] = 'month'): number | null {
   const today = isoDay(now)
-  const from = addDays(today, -14)
+  const from = addDays(today, -PACE_DAYS[kind].back)
   const recent = totals.filter((d) => d.date >= from && d.date < today)
   if (!recent.length) return null
   const first = recent.reduce((a, d) => (d.date < a ? d.date : a), today)
-  const span = Math.round((Date.parse(today) - Date.parse(first)) / DAY_MS)
-  return span < MIN_PACE_DAYS ? null : recent.reduce((sum, d) => sum + d.views, 0) / span
+  const span = daysBetween(first, today)
+  return span < PACE_DAYS[kind].atLeast ? null : recent.reduce((sum, d) => sum + d.views, 0) / span
 }
 
-/** The day this month's views and top-ups are used up at this pace, or null if that isn't before the 1st. */
+/** The day the views and top-ups are used up at this pace, or null if they last until they start again. */
 export function runsOutOn(left: number, perDay: number | null, now: Date, resetsOn: string): string | null {
   if (!perDay || left <= 0) return null
   const day = isoDay(new Date(now.getTime() + (left / perDay) * DAY_MS))
@@ -105,6 +163,9 @@ export function statusFor(m: { used: number; available: number; stopsAt: string 
   return m.used >= m.available * WARN_AT ? 'near' : 'fine'
 }
 
+/** One checkout can hold this many top-ups. */
+export const MAX_TOPUPS = 50
+
 export type NextStep = { kind: 'none' } | { kind: 'topup'; count: number } | { kind: 'plan'; plan: MeteredPlan }
 
 /** The plans someone could move up to: never fewer features, or a banner limit they are already past. */
@@ -115,20 +176,55 @@ export function plansAbove(plan: MeteredPlan, banners: number): MeteredPlan[] {
   })
 }
 
+export interface MoveUp { /** Added to this year's total. */ views: number; /** About what Stripe charges for the rest of the year. */ usd: number }
+
 /**
- * One suggestion, and only when it's needed: views are running out this month, or a
- * bigger plan costs less than the top-ups this pace would take.
+ * Moving up partway through a billing year: the difference between the two plans, in
+ * views and in money, for the days that are left. Today counts as a day left. The
+ * database makes the same sum when the change is paid (move_view_plan).
  */
-export function nextStep(opts: { plan: MeteredPlan; banners: number; left: number; perDay: number | null; daysLeft: number; status: UsageStatus; ending?: boolean }): NextStep {
-  const { plan, left, perDay, daysLeft, status } = opts
+export function moveUp(from: MeteredPlan, to: MeteredPlan, year: { start: string; end: string }, today: string): MoveUp {
+  const total = daysBetween(year.start, year.end)
+  const left = Math.min(Math.max(daysBetween(today, year.end), 0), total)
+  return {
+    views: Math.round(((includedViews(to) - includedViews(from)) * left) / total),
+    usd: ((PLAN_SETTINGS[to].yearlyUsd - PLAN_SETTINGS[from].yearlyUsd) * left) / total,
+  }
+}
+
+/**
+ * What it costs from today until the end of the next billing year to be on `to`. The next
+ * year is in it because a plan renews: near the end of a year a bigger plan costs cents
+ * today and the full price soon after.
+ */
+function costFromHere(plan: MeteredPlan, to: MeteredPlan, year: { start: string; end: string }, today: string, left: number, perDay: number): number {
+  const move = to === plan ? { views: 0, usd: 0 } : moveUp(plan, to, year, today)
+  const { topupViews, yearlyUsd } = PLAN_SETTINGS[to]
+  const packs = (short: number) => Math.max(0, Math.ceil(short / topupViews))
+  const short = perDay * daysBetween(today, year.end) - left - move.views
+  const now = Math.max(packs(short), to === plan && left <= 0 ? 1 : 0)
+  // Added views don't expire, so what is left of them counts next year.
+  const spare = now ? now * topupViews - Math.max(short, 0) : 0
+  return move.usd + yearlyUsd + (now + packs(perDay * 365 - includedViews(to) - spare)) * TOPUP_USD
+}
+
+/**
+ * One suggestion, and only when it's needed: views are running out before they start
+ * again, or a bigger plan costs less than the top-ups this pace would take. `year` is
+ * the billing year on a paid plan.
+ */
+export function nextStep(opts: { plan: MeteredPlan; banners: number; left: number; perDay: number | null; daysLeft: number; status: UsageStatus; ending?: boolean; year?: { start: string; end: string; today: string } }): NextStep {
+  const { plan, left, perDay, daysLeft, status, year } = opts
   const short = (perDay ?? 0) * daysLeft - left
   if (status === 'fine' && short <= 0) return { kind: 'none' }
   // A plan that is set to end can't be changed until it is turned back on.
-  const best = cheapestPlan((perDay ?? 0) * DAYS_A_MONTH, [plan, ...(opts.ending ? [] : plansAbove(plan, opts.banners))])
+  const allowed = [plan, ...(opts.ending ? [] : plansAbove(plan, opts.banners))]
+  const cost = (to: MeteredPlan) => costFromHere(plan, to, year!, year!.today, left, perDay ?? 0)
+  const best = year ? allowed.reduce((a, b) => (cost(b) <= cost(a) ? b : a)) : cheapestPlan((perDay ?? 0) * DAYS_A_MONTH, allowed)
   if (best !== plan) return { kind: 'plan', plan: best }
-  // Near the end of a month with enough left: nothing to buy.
+  // Near the end with enough left: nothing to buy.
   if (short <= 0 && left > 0) return { kind: 'none' }
-  return { kind: 'topup', count: Math.max(1, Math.ceil(short / PLAN_SETTINGS[plan].topupViews)) }
+  return { kind: 'topup', count: Math.min(MAX_TOPUPS, Math.max(1, Math.ceil(short / PLAN_SETTINGS[plan].topupViews))) }
 }
 
 export interface Fix { step: Exclude<NextStep, { kind: 'none' }>; /** About what the top-ups come to in a year. */ topupUsd: number }

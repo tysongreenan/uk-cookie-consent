@@ -21,10 +21,12 @@ export async function creditTopup(supabase: Db, session: Stripe.Checkout.Session
   const views = Number(session.metadata?.views)
   if (!accountId || !Number.isInteger(views) || views <= 0) throw new Error(`Top-up ${session.id} has no account or views`)
   // First note what was already used, so views from before the payment don't eat the new ones.
-  await settleAccount(supabase, accountId, now)
+  const period = await settleAccount(supabase, accountId, now)
   const { data: added, error } = await supabase.rpc('credit_view_topup', {
     p_account_id: accountId,
-    p_month: viewMonth(now),
+    // Without views to count (lifetime) there is no period to put right, only a balance.
+    p_kind: period?.kind ?? 'month',
+    p_starts_on: period?.starts_on ?? viewMonth(now),
     p_session_id: session.id,
     p_payment_intent_id: idOf(session.payment_intent),
     p_views: views,

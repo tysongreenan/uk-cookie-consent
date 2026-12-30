@@ -1,6 +1,8 @@
 /**
  * The hourly look at everyone's views (app/api/cron/plan-usage): writes down what a
- * month used, sends the emails, and sets the day a free banner stops.
+ * month or a billing year used, sends the emails, and sets the day a free banner stops.
+ * Free is looked at every hour, because it can stop. Paid plans have a whole year's views
+ * and don't stop, so once a day is enough, and it keeps the database quiet.
  *
  * It errs on the side of keeping banners on. A stop day is written only after the email
  * about it was sent, so a job that fails, or an email that doesn't leave, stops nothing.
@@ -12,8 +14,8 @@ import { notifyAdmins } from '@/lib/admin-email'
 import { sendEmail } from '@/lib/email'
 import { viewMonth } from '@/lib/free-views'
 import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, type PlanEmail } from '@/lib/plan-emails'
-import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, formatViews, isMeteredPlan, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
-import { allRows, loadUsage, refreshBanners, settleAccount, type SettledMonth } from '@/lib/plan-usage'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, formatViews, isBusiness, isMeteredPlan, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { allRows, loadUsage, refreshBanners, settleAccount, type SettledPeriod, type UsageSummary } from '@/lib/plan-usage'
 import { ENDING, isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
 
 type Db = Pick<SupabaseClient, 'from' | 'rpc'>
@@ -25,6 +27,8 @@ const AT_ONCE = 5
 export const MAX_LIMIT_NOTICES = 40
 /** How long before a renewal existing yearly customers hear about their limit. */
 const RENEWAL_NOTICE_DAYS = 45
+/** While a paid plan stays over, it hears about it again after this many days. */
+const REMIND_AGAIN_DAYS = 30
 
 const DAY_MS = 86_400_000
 
@@ -37,26 +41,32 @@ export interface AccountRow {
 
 /**
  * The day a limit starts for an account from before the new pricing, if its notice should
- * go out now. Free: the first of a month, at least NOTICE_DAYS away. Yearly: the first of
- * a month once the plan has renewed. Never halfway a month, whose views were free so far.
+ * go out now. Free: the first of a month, at least NOTICE_DAYS away. Yearly: the day the
+ * plan renews, so they start with a whole year's total. Views before it never count.
  */
 export function limitStartFor(row: AccountRow, now: Date): string | null {
   const tier = row.plan_tier || 'free'
   // Without an address there is no telling them, and so no limit.
   if (!row.email || row.limits_apply_from || (row.owns_lifetime && tier !== 'free')) return null
-  if (limitFor({ planTier: tier, createdAt: row.created_at, upgradedAt: row.upgraded_at }, now).applies) return null
+  if (limited(row, now)) return null
   const earliest = isoDay(new Date(now.getTime() + NOTICE_DAYS * DAY_MS))
   if (tier === 'free') {
     // Small sites never reach a limit, so there is nothing to tell them.
     if (row.views < PLAN_SETTINGS.free.monthlyViews * WARN_AT) return null
     return firstOfMonthFrom(earliest)
   }
-  if (tier !== 'pro_annual' || !row.has_subscription) return null
+  // An older yearly customer may have moved up since; Starter always has a limit.
+  if (!(tier === 'pro_annual' || isBusiness(tier)) || !row.has_subscription) return null
   const renews = parseTime(row.subscription_ends_at)
   if (!renews) return null
   const day = isoDay(renews)
-  return day >= earliest && day <= isoDay(new Date(now.getTime() + RENEWAL_NOTICE_DAYS * DAY_MS)) ? firstOfMonthFrom(day) : null
+  return day >= earliest && day <= isoDay(new Date(now.getTime() + RENEWAL_NOTICE_DAYS * DAY_MS)) ? day : null
 }
+
+const limited = (row: AccountRow, now: Date): boolean => limitFor({
+  planTier: row.plan_tier || 'free', createdAt: row.created_at, upgradedAt: row.upgraded_at, limitsApplyFrom: row.limits_apply_from,
+  loyaltyUpgradeEligible: row.owns_lifetime,
+}, now).applies
 
 const firstOfMonthFrom = (day: string): string => (day.endsWith('-01') ? day : nextMonthStart(`${day.slice(0, 7)}-01`))
 
@@ -75,21 +85,21 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
 
   // Cancelled: the plan ends instead of renewing, so there is no limit to announce.
   const ending = new Set((await allRows<{ id: string }>((a, b) =>
-    supabase.from('User').select('id').eq('planTier', 'pro_annual').eq('subscriptionStatus', ENDING).order('id').range(a, b))).map((row) => row.id))
+    supabase.from('User').select('id').in('planTier', YEARLY_PLANS).eq('subscriptionStatus', ENDING).order('id').range(a, b))).map((row) => row.id))
 
   let limitNotices = 0
   const jobs: (() => Promise<void>)[] = []
   // On the 1st, last month gets its final count: its last hour came in after the last run.
   if (now.getUTCDate() === 1) {
-    const last = viewMonth(new Date(now.getTime() - 2 * DAY_MS))
-    for (const row of await accounts(last)) if (close(row)) jobs.push(async () => void (await settleAccount(supabase, row.account_id, now, last)))
+    const last = new Date(Date.parse(month) - 1)
+    for (const row of await accounts(viewMonth(last))) if (closeOnFree(row)) jobs.push(async () => void (await settleAccount(supabase, row.account_id, now, last)))
   }
   for (const row of await accounts(month)) {
     const start = ending.has(row.account_id) ? null : limitStartFor(row, now)
     if (start && limitNotices < MAX_LIMIT_NOTICES) {
       limitNotices++
-      jobs.push(async () => { result.sent += await tellLimitStarts(supabase, row, start) })
-    } else if (close(row)) {
+      jobs.push(async () => { result.sent += await tellLimitStarts(supabase, row, start, now) })
+    } else if (closeOnFree(row) || paidAndDue(row, now)) {
       jobs.push(async () => { result.sent += await checkAccount(supabase, row, now) })
     }
   }
@@ -111,18 +121,28 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
   return result
 }
 
-/** Near its plan's views, or past them. Everyone else has nothing to work out. */
-const close = (row: AccountRow): boolean =>
-  isMeteredPlan(row.plan_tier || 'free') && row.views >= PLAN_SETTINGS[(row.plan_tier || 'free') as MeteredPlan].monthlyViews * WARN_AT
+/** On Free and near the month's views, or past them. Everyone else on Free has nothing to work out. */
+const closeOnFree = (row: AccountRow): boolean =>
+  (row.plan_tier || 'free') === 'free' && row.views >= PLAN_SETTINGS.free.monthlyViews * WARN_AT
+
+/** On a paid plan with a limit, and not looked at yet today. */
+const paidAndDue = (row: AccountRow, now: Date): boolean =>
+  YEARLY_PLANS.includes(row.plan_tier as MeteredPlan) && limited(row, now) && isoDay(parseTime(row.last_settled) ?? new Date(0)) < isoDay(now)
 
 async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<number> {
   const id = row.account_id
   const settled = await settleAccount(supabase, id, now)
   if (!settled) return 0
+  // First look since a billing year started: the one before gets its final count.
+  const lookedAt = parseTime(row.last_settled)
+  if (settled.kind === 'year' && lookedAt && isoDay(lookedAt) < settled.starts_on) {
+    await settleAccount(supabase, id, now, new Date(Date.parse(settled.starts_on) - 1))
+  }
+  if (settled.views < settled.allowance * WARN_AT) return 0
   const usage = await loadUsage(supabase, id, now)
   if (!usage.limit || !usage.plan || usage.limit.status === 'fine') return 0
   // After a top-up or a move to another plan, running low again is news again.
-  const period = `${settled.month}/${settled.allowance}/${usage.topups[0]?.date ?? 'none'}`
+  const period = `${settled.starts_on}/${settled.allowance}/${usage.topups[0]?.date ?? 'none'}`
   const { status } = usage.limit
 
   if (status === 'near') return once(supabase, id, 'near', period, () => mail(row, nearEmail(usage, row.name)))
@@ -139,7 +159,9 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   // over again on a later day is a new notice with a new week, or the stop would never return.
   const usedUp = `${period}/${settled.ran_out_at.slice(0, 10)}`
   if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
-    return once(supabase, id, 'used-up', usedUp, () => mail(row, usedUpEmail(usage, null, row.name)), () => tellUs(row, plan, usage.used))
+    const reminder = Math.floor((now.getTime() - Date.parse(settled.ran_out_at)) / (REMIND_AGAIN_DAYS * DAY_MS))
+    return once(supabase, id, 'used-up', reminder > 0 ? `${usedUp}/${reminder}` : usedUp, () => mail(row, usedUpEmail(usage, null, row.name)),
+      () => (reminder > 0 ? Promise.resolve() : tellUs(row, plan, usage)))
   }
   if (settled.stops_at) return 0
   const stopFrom = (sent: Date) => new Date(sent.getTime() + GRACE_DAYS * DAY_MS)
@@ -151,26 +173,31 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
 }
 
 /** Only while it is still used up, and never moves a day that was already set. */
-async function setStop(supabase: Db, settled: SettledMonth, stopsAt: Date): Promise<void> {
+async function setStop(supabase: Db, settled: SettledPeriod, stopsAt: Date): Promise<void> {
   const { error } = await supabase
-    .from('view_usage_months')
+    .from('view_periods')
     .update({ stops_at: stopsAt.toISOString() })
-    .eq('account_id', settled.account_id).eq('month', settled.month)
+    .eq('account_id', settled.account_id).eq('kind', settled.kind).eq('starts_on', settled.starts_on)
     .is('stops_at', null).not('ran_out_at', 'is', null)
   if (error) throw new Error(error.message)
 }
 
 /** Paid plans over their limit are Tyson's to talk to; nothing is charged or turned off. */
-async function tellUs(row: AccountRow, plan: MeteredPlan, used: number): Promise<void> {
+async function tellUs(row: AccountRow, plan: MeteredPlan, usage: UsageSummary): Promise<void> {
   await notifyAdmins(
     `cookie-banner.ca: ${row.email} used up their ${PLAN_SETTINGS[plan].name} views`,
-    `${row.email} is on ${planLabelFor(plan)} and has had ${formatViews(used)} views this month, more than the ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} included.\n\nTheir banner stays on. They got an email asking them to add views or move up.`,
+    `${row.email} is on ${planLabelFor(plan)} and has had ${formatViews(usage.used)} views this billing year, more than the ${formatViews(usage.limit!.included)} included. The year starts again on ${usage.resetsOn}.\n\nTheir banner stays on. They got an email asking them to add views or move up.`,
   )
 }
 
-async function tellLimitStarts(supabase: Db, row: AccountRow, from: string): Promise<number> {
+async function tellLimitStarts(supabase: Db, row: AccountRow, from: string, now: Date): Promise<number> {
   const id = row.account_id
-  const sent = await once(supabase, id, 'limits-start', from, () => mail(row, limitsStartEmail((row.plan_tier || 'free') as MeteredPlan, from, row.views, row.name)))
+  const plan = (row.plan_tier || 'free') as MeteredPlan
+  const sent = await once(supabase, id, 'limits-start', from, async () => {
+    // A yearly total is compared with a year, not with the month so far.
+    const views = plan === 'free' ? row.views : (await loadUsage(supabase, id, now)).months.reduce((sum, m) => sum + m.views, 0)
+    return mail(row, limitsStartEmail(plan, from, views, row.name))
+  })
   if (sent || (await sentAt(supabase, id, 'limits-start', from))) {
     const { error } = await supabase.from('view_accounts').upsert({ account_id: id, limits_apply_from: from }, { onConflict: 'account_id' })
     if (error) throw new Error(error.message)

@@ -275,11 +275,11 @@ describe('banner.js stats events', () => {
 
 describe('banner.js for a free banner whose views are used up', () => {
   let stopsAt: string | null
-  // The month row is asked for with a chain the other tests don't need.
+  // The period row is asked for with a chain the other tests don't need.
   const withStop = (client: any) => ({
     from: (table: string) => {
-      if (table !== 'view_usage_months') return client.from(table)
-      const q: any = { select: () => q, eq: () => q, abortSignal: () => q, maybeSingle: async () => ({ data: { stops_at: stopsAt }, error: null }) }
+      if (table !== 'view_periods') return client.from(table)
+      const q: any = new Proxy({}, { get: (_, name) => (name === 'maybeSingle' ? async () => ({ data: { stops_at: stopsAt }, error: null }) : () => q) })
       return q
     },
   })

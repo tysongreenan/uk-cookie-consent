@@ -4,6 +4,10 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { promisify } from 'util'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { planFunctions } from '../scripts/pricing-demo-functions.mjs'
+import { YEARLY_PLANS, includedViews } from './plan-settings'
+import { addDays } from './traffic-spike'
+import { billingYear, moveUp } from './usage-math'
 
 // The money rules live in SQL, so they are tested against a real, throwaway Postgres.
 // Skipped on machines without one (brew install postgresql).
@@ -26,13 +30,13 @@ async function sql(query: string): Promise<any[]> {
   const { stdout } = await run('psql', ['-h', dir, '-U', 'postgres', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', asJson])
   return stdout.trim() ? JSON.parse(stdout) : []
 }
-const settle = async (views: number, { allowance = 1000, enforce = true, month = MONTH } = {}) =>
-  (await sql(`SELECT * FROM settle_view_usage('ann', '${month}', ${views}, ${allowance}, ${enforce})`))[0]
+const settle = async (views: number, { plan = 1000, enforce = true, month = MONTH } = {}) =>
+  (await sql(`SELECT * FROM settle_view_usage('ann', 'month', '${month}', ('${month}'::date + interval '1 month')::date, ${views}, ${plan}, ${enforce})`))[0]
 const credit = async (session: string, views = 10_000) =>
-  (await sql(`SELECT credit_view_topup('ann', '${MONTH}', '${session}', 'pi_${session}', ${views}, 500, 'usd') AS added`))[0].added
+  (await sql(`SELECT credit_view_topup('ann', 'month', '${MONTH}', '${session}', 'pi_${session}', ${views}, 500, 'usd') AS added`))[0].added
 const refund = (session: string, cents: number) => sql(`SELECT take_back_view_topup('pi_${session}', ${cents}, 500) AS account`)
 const balance = async () => (await sql(`SELECT topup_balance FROM view_accounts WHERE account_id = 'ann'`))[0].topup_balance
-const month = async () => (await sql(`SELECT * FROM view_usage_months WHERE account_id = 'ann' AND month = '${MONTH}'`))[0]
+const month = async () => (await sql(`SELECT * FROM view_periods WHERE account_id = 'ann' AND kind = 'month' AND starts_on = '${MONTH}'`))[0]
 
 describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
   beforeAll(() => {
@@ -48,7 +52,8 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       CREATE TABLE "Team" (id TEXT PRIMARY KEY, owner_id TEXT);
       CREATE TABLE banner_stats (user_id TEXT, banner_id TEXT, date date, impressions integer);
       CREATE TABLE free_view_counts (user_id TEXT, banner_id TEXT, month date, views bigint);
-      INSERT INTO "User" (id) VALUES ('ann');`)
+      INSERT INTO "User" (id) VALUES ('ann');
+      INSERT INTO "User" (id) SELECT 'p' || n FROM generate_series(0, 999) n;`)
     const [migration, accounts] = ['20261230000003_plan_usage', '20261230000004_accounts_with_views'].map((f) => join(__dirname, `../supabase/migrations/${f}.sql`))
     // Twice: the file says it can be run again safely.
     for (const file of [join(dir, 'setup.sql'), migration, migration, accounts, accounts]) {
@@ -61,7 +66,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  beforeEach(() => sql('TRUNCATE view_accounts, view_usage_months, view_topups, plan_notices'))
+  beforeEach(() => sql('TRUNCATE view_accounts, view_periods, view_days, view_topups, plan_notices'))
 
   it('uses the included views first, then the top-up, then runs out', async () => {
     await credit('cs_1', 500)
@@ -98,7 +103,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
 
   it('a top-up brings a stopped banner back whole, however far over it was', async () => {
     await settle(25_000)
-    await sql(`UPDATE view_usage_months SET stops_at = now() RETURNING 1`)
+    await sql(`UPDATE view_periods SET stops_at = now() RETURNING 1`)
     await credit('cs_1', 10_000)
     expect(await month()).toMatchObject({ ran_out_at: null, stops_at: null, waived: 24_000 })
     expect(await settle(25_000)).toMatchObject({ topup_used: 0, ran_out_at: null })
@@ -118,16 +123,17 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     expect(await balance()).toBe(500)
   })
 
-  it('gives top-up views back when the count is corrected or the plan gets bigger', async () => {
+  it('gives top-up views back when the count is corrected', async () => {
     await credit('cs_1', 1000)
     await settle(1800)
     expect(await balance()).toBe(200)
     await settle(1300)
     expect(await balance()).toBe(700)
-    await settle(1800, { allowance: 10_000 })
-    expect(await balance()).toBe(1000)
-    // Back to the smaller plan: this month keeps the bigger allowance.
-    expect(await settle(5000)).toMatchObject({ allowance: 10_000, topup_used: 0 })
+  })
+
+  it('a count never changes what a period has, whatever plan the caller thinks it is', async () => {
+    await settle(100)
+    expect(await settle(100, { plan: 3_000_000 })).toMatchObject({ allowance: 1000, plan_views: 1000 })
   })
 
   it('uses nothing up while no limit applies', async () => {
@@ -148,14 +154,157 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     expect(await refund('cs_unknown', 500)).toEqual([{ account: null }])
   })
 
-  it('does not hand refunded views out again when the plan gets bigger', async () => {
-    await credit('cs_1', 1000)
-    await settle(2000)
-    await refund('cs_1', 500)
-    expect(await settle(2000)).toMatchObject({ topup_used: 0, ran_out_at: null })
-    await settle(2000, { allowance: 10_000 })
-    expect(await balance()).toBe(0)
+  describe('a billing year', () => {
+    const YEAR = { start: '2027-03-05', end: '2028-03-05' }
+    const start = (views: number, year = YEAR) => sql(`SELECT start_view_year('ann', '${year.start}', '${year.end}', ${views})`)
+    const move = async (from: number, to: number, day: string, year = YEAR) =>
+      Number((await sql(`SELECT move_view_plan('ann', '${year.start}', '${year.end}', '${day}', ${from}, ${to}) AS added`))[0].added)
+    const count = async (views: number, year = YEAR, enforce = true) =>
+      (await sql(`SELECT * FROM settle_view_usage('ann', 'year', '${year.start}', '${year.end}', ${views}, 1, ${enforce})`))[0]
+    const row = async (year = YEAR) => (await sql(`SELECT * FROM view_periods WHERE account_id = 'ann' AND kind = 'year' AND starts_on = '${year.start}'`))[0]
+    const STARTER = includedViews('starter')
+    const PRO = includedViews('pro_annual')
+    const BUSINESS = includedViews('business')
+
+    it('starts with the whole total, also when the message comes twice or at the same time', async () => {
+      await settle(5000)
+      await sql(`UPDATE view_periods SET stops_at = now() RETURNING 1`)
+      await Promise.all(Array.from({ length: 8 }, () => start(PRO)))
+      expect(await row()).toMatchObject({ allowance: PRO, plan_views: PRO, ends_on: YEAR.end })
+      expect((await sql(`SELECT year_anchor FROM view_accounts`))[0].year_anchor).toBe(YEAR.start)
+      // A free banner that had stopped is on again.
+      expect(await month()).toMatchObject({ stops_at: null })
+    })
+
+    it('moving up adds the difference for the days left, once', async () => {
+      await start(STARTER)
+      const half = '2027-09-05'
+      const answers = await Promise.all(Array.from({ length: 8 }, () => move(STARTER, PRO, half)))
+      const added = answers.filter((n) => n !== 0)
+      expect(added).toEqual([moveUp('starter', 'pro_annual', YEAR, half).views])
+      expect((await row()).allowance).toBe(STARTER + added[0])
+    })
+
+    it('makes the same sum as the page shows before they pay, for every plan and day', async () => {
+      const pairs = YEARLY_PLANS.flatMap((from) => YEARLY_PLANS.filter((to) => to !== from).map((to) => [from, to] as const))
+      const years = [YEAR, billingYear('2028-02-29', '2028-02-29'), billingYear('2027-02-28', '2027-02-28')]
+      const cases = years.flatMap((year) => pairs.flatMap(([from, to]) => [0, 1, 58, 181, 182, 363, 364, 365].map((n) => ({ from, to, year, day: addDays(year.start, n) }))))
+      const rows = await sql(`SELECT n, move_view_plan('p' || n, s::date, e::date, d::date, f, t) AS added FROM json_to_recordset('${JSON.stringify(
+        cases.map((c, n) => ({ n, s: c.year.start, e: c.year.end, d: c.day, f: includedViews(c.from), t: includedViews(c.to) })))}') AS c(n int, s text, e text, d text, f bigint, t bigint) ORDER BY n`)
+      expect(rows.map((r) => Number(r.added))).toEqual(cases.map((c) => moveUp(c.from, c.to, c.year, c.day).views + 0))
+    })
+
+    it('up and down again on one day leaves exactly what they had', async () => {
+      await start(STARTER)
+      for (const day of ['2027-04-01', '2027-08-09', '2028-03-04']) {
+        await move(STARTER, BUSINESS, day)
+        await move(BUSINESS, PRO, day)
+        await move(PRO, STARTER, day)
+      }
+      expect(await row()).toMatchObject({ allowance: STARTER, plan_views: STARTER })
+    })
+
+    it('going up and down for a while pays out only the days in between', async () => {
+      await start(STARTER)
+      await move(STARTER, PRO, '2027-04-01')
+      await move(PRO, STARTER, '2027-04-11')
+      expect((await row()).allowance).toBe(STARTER + Math.round(((PRO - STARTER) * 339) / 366) - Math.round(((PRO - STARTER) * 329) / 366))
+    })
+
+    it('moving down never leaves less than nothing', async () => {
+      await start(STARTER)
+      await move(PRO, STARTER, YEAR.start)
+      expect((await row()).allowance).toBe(STARTER)
+      await sql(`UPDATE view_periods SET allowance = 10, plan_views = ${PRO} RETURNING 1`)
+      await move(PRO, STARTER, YEAR.start)
+      expect((await row()).allowance).toBe(0)
+    })
+
+    it('moving up while over buys new views: what went over is let go', async () => {
+      await start(STARTER)
+      expect((await count(STARTER + 50_000)).ran_out_at).not.toBeNull()
+      const added = await move(STARTER, PRO, '2027-12-01')
+      expect(await row()).toMatchObject({ waived: 50_000, ran_out_at: null })
+      expect((await count(STARTER + 50_000 + added)).ran_out_at).toBeNull()
+      expect((await count(STARTER + 50_001 + added)).ran_out_at).not.toBeNull()
+    })
+
+    it('added views used before a move come back when the bigger total covers them', async () => {
+      await start(STARTER)
+      await sql(`SELECT credit_view_topup('ann', 'year', '${YEAR.start}', 'cs_y', 'pi_cs_y', 25000, 500, 'usd')`)
+      await count(STARTER + 20_000)
+      expect(await balance()).toBe(5_000)
+      await move(STARTER, PRO, '2027-06-01')
+      await count(STARTER + 20_000)
+      expect(await balance()).toBe(25_000)
+      // Refunded ones don't.
+      await refund('cs_y', 500)
+      await count(STARTER)
+      expect(await balance()).toBe(0)
+    })
+
+    it('does not hand refunded views out again when the plan gets bigger', async () => {
+      await start(STARTER)
+      await sql(`SELECT credit_view_topup('ann', 'year', '${YEAR.start}', 'cs_y', 'pi_cs_y', 25000, 500, 'usd')`)
+      await count(STARTER + 25_000)
+      await refund('cs_y', 500)
+      expect(await count(STARTER + 25_000)).toMatchObject({ topup_used: 0, ran_out_at: null })
+      await move(STARTER, PRO, '2027-06-01')
+      await count(STARTER + 25_000)
+      expect(await balance()).toBe(0)
+    })
+
+    it('a new year starts from its own total and keeps the added views', async () => {
+      const next = { start: '2028-03-05', end: '2029-03-05' }
+      await start(STARTER)
+      await sql(`SELECT credit_view_topup('ann', 'year', '${YEAR.start}', 'cs_y', 'pi_cs_y', 25000, 500, 'usd')`)
+      await count(STARTER + 10_000)
+      await sql(`SELECT * FROM settle_view_usage('ann', 'year', '${next.start}', '${next.end}', 7, ${STARTER}, true)`)
+      expect(await row(next)).toMatchObject({ allowance: STARTER, topup_used: 0, views: 7 })
+      expect(await balance()).toBe(15_000)
+    })
+
+    it('Free after it: the day never goes back, and no stop is left behind', async () => {
+      await settle(5000)
+      await sql(`UPDATE view_periods SET stops_at = now() RETURNING 1`)
+      for (const day of ['2027-06-10', '2027-06-10', '2027-06-01']) await sql(`SELECT start_view_free('ann', '${day}')`)
+      expect((await sql(`SELECT free_from FROM view_accounts`))[0].free_from).toBe('2027-06-10')
+      expect((await month()).stops_at).toBeNull()
+    })
   })
+
+  it('the stand-in for the demo and the webhook tests gives the same answers', async () => {
+    const tables: Record<string, any[]> = {}
+    const pretend = planFunctions(() => tables)
+    // Always the same made-up order of things.
+    let seed = 7
+    const pick = <T,>(list: T[]): T => list[(seed = (seed * 48271) % 2147483647) % list.length]
+    const YEAR = ['2027-03-05', '2028-03-05']
+    const plans = YEARLY_PLANS.map(includedViews)
+    const quote = (v: unknown) => (typeof v === 'string' ? `'${v}'` : String(v))
+    const steps: [string, Record<string, unknown>][] = Array.from({ length: 120 }, (_, i) => {
+      const who = { p_account_id: 'ann' }
+      const year = { p_starts_on: YEAR[0], p_ends_on: YEAR[1] }
+      const day = addDays(YEAR[0], pick([0, 3, 100, 200, 300, 364]))
+      return pick<() => [string, Record<string, unknown>]>([
+        () => ['settle_view_usage', { ...who, p_kind: 'year', ...year, p_views: pick([0, 90_000, 121_000, 200_000, 3_100_000, 13_000_000]), p_plan_views: plans[0], p_enforce: pick([true, true, true, false]) }],
+        () => ['move_view_plan', { ...who, ...year, p_day: day, p_from_views: plans[0], p_to_views: pick(plans) }],
+        () => ['credit_view_topup', { ...who, p_kind: 'year', p_starts_on: YEAR[0], p_session_id: `cs_${pick([i, 1])}`, p_payment_intent_id: `pi_${i}`, p_views: pick([25_000, 750_000]), p_amount_cents: 500, p_currency: 'usd' }],
+        () => ['start_view_free', { ...who, p_day: day }],
+        ...(i % 10 ? [] : [() => ['start_view_year', { ...who, ...year, p_plan_views: pick(plans) }] as [string, Record<string, unknown>]]),
+      ])()
+    })
+    const look = (acct: any, m: any) => ({
+      balance: acct?.topup_balance, anchor: acct?.year_anchor, free: acct?.free_from, plan: m?.plan_views, allowance: m?.allowance, used: m?.topup_used, waived: m?.waived, out: Boolean(m?.ran_out_at),
+    })
+    for (const [name, args] of steps) {
+      pretend[name](args)
+      await sql(`SELECT ${name}(${Object.entries(args).map(([k, v]) => `${k} => ${quote(v)}`).join(', ')})::text`)
+      const [acct] = await sql('SELECT * FROM view_accounts')
+      const [m] = await sql("SELECT * FROM view_periods WHERE kind = 'year'")
+      expect(look(tables.view_accounts[0], tables.view_periods?.[0]), name).toEqual(look(acct, m))
+    }
+  }, 60_000)
 
   it('lets one sender claim an email, and a dead claim be retried', async () => {
     const claim = async () => (await sql(`SELECT claim_plan_notice('ann', 'used_100', '${MONTH}') AS mine`))[0].mine
@@ -178,7 +327,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
 
   it('is closed to everyone but the service role', async () => {
     const rows = await sql(`SELECT has_table_privilege('anon', 'view_accounts', 'SELECT') AS t,
-      has_function_privilege('anon', 'credit_view_topup(text, date, text, text, bigint, integer, text)', 'EXECUTE') AS f`)
+      has_function_privilege('anon', 'credit_view_topup(text, text, date, text, text, bigint, integer, text)', 'EXECUTE') AS f`)
     expect(rows).toEqual([{ t: false, f: false }])
   })
 })

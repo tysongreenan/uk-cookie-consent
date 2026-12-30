@@ -1,4 +1,4 @@
-import { PLAN_ORDER, PLAN_SETTINGS, formatViews, planLabelFor } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, formatViews, includedViews, planLabelFor } from '@/lib/plan-settings'
 import { byPricing, NOW } from '@/lib/pricing-words'
 
 const newOffers = PLAN_ORDER.map((plan) => ({
@@ -7,7 +7,7 @@ const newOffers = PLAN_ORDER.map((plan) => ({
   "price": String(PLAN_SETTINGS[plan].yearlyUsd),
   "priceCurrency": "USD",
   "availability": "https://schema.org/InStock",
-  "description": `Per year. ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month.`
+  "description": `Per year. ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month${PLAN_SETTINGS[plan].yearlyUsd ? `, given as one total of ${formatViews(includedViews(plan))} for the year` : ''}.`
 }))
 
 interface AEOStructuredDataProps {

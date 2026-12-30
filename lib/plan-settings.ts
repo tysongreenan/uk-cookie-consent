@@ -12,15 +12,18 @@ export interface PlanSettings {
   name: string
   /** US dollars a year. */
   yearlyUsd: number
-  /** Banner views included each calendar month (UTC). */
+  /**
+   * Banner views a month, as the site says it. Free gets this many each calendar month
+   * (UTC). Paid plans get twelve times this as one total for their billing year.
+   */
   monthlyViews: number
   /** Views one top-up buys on this plan. */
   topupViews: number
   /**
-   * What happens to an account that stays over its limit after the emails.
-   * 'stop': the banner stops after GRACE_DAYS. Only ever honoured on Free.
-   * 'remind': emails and dashboard notices, nothing else. This is the place to add
-   * a next step for paid plans, once that is decided.
+   * What happens to an account that stays over its limit after the emails. This is the
+   * one place to change it: the hourly job, banner.js and all the wording follow.
+   * 'stop': the banner stops after GRACE_DAYS, until the views start again.
+   * 'remind': an email each month and a dashboard notice, nothing else.
    */
   whenOver: 'stop' | 'remind'
 }
@@ -39,6 +42,10 @@ export const PLAN_ORDER: MeteredPlan[] = ['free', 'starter', 'pro_annual', 'busi
 /** The plans billed once a year in Stripe. */
 export const YEARLY_PLANS = PLAN_ORDER.filter((plan) => PLAN_SETTINGS[plan].yearlyUsd > 0)
 
+/** What a plan gives for one period: a month on Free, the whole billing year on a paid plan. */
+export const includedViews = (plan: MeteredPlan): number =>
+  PLAN_SETTINGS[plan].monthlyViews * (PLAN_SETTINGS[plan].yearlyUsd > 0 ? 12 : 1)
+
 /** One top-up costs the same on every plan. */
 export const TOPUP_USD = 5
 
@@ -49,7 +56,7 @@ export const LOYALTY_YEARLY_USD = 49
 export const yearlyPriceFor = (plan: MeteredPlan, ownsLifetime = false): number =>
   ownsLifetime && plan === 'pro_annual' ? LOYALTY_YEARLY_USD : PLAN_SETTINGS[plan].yearlyUsd
 
-/** Emails and dashboard notices go out at these shares of the month's views. */
+/** Emails and dashboard notices go out at these shares of the views for the month (Free) or the year (paid). */
 export const WARN_AT = 0.8
 
 /** Days between the "you've used them all" email and a free banner stopping. */
@@ -96,7 +103,7 @@ export function newPricingOn(now: Date = new Date()): boolean {
 export function yearlyCost(plan: MeteredPlan, viewsPerMonth: number): number {
   const { yearlyUsd, monthlyViews, topupViews } = PLAN_SETTINGS[plan]
   const over = Math.round(Math.max(0, viewsPerMonth - monthlyViews) * 12)
-  // Top-ups don't expire, so they are counted over the year, not month by month.
+  // Paid plans have one total for the year. On Free, added views don't expire, so they carry over too.
   return yearlyUsd + Math.ceil(over / topupViews) * TOPUP_USD
 }
 

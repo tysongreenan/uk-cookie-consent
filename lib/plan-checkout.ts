@@ -3,15 +3,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { usageViewer } from '@/lib/plan-usage'
-import { limitFor } from '@/lib/usage-math'
+import { MAX_TOPUPS, limitFor } from '@/lib/usage-math'
 import { fallbackFor, planPrice, topupPrice } from '@/lib/stripe-plans'
 import { TOPUP_KIND } from '@/lib/topups'
 
 export type Purchase = { plan: MeteredPlan } | { topups: number }
 type Answer = { url: string } | { error: string; status: number }
-
-/** One checkout can hold this many top-ups. Far more than anyone is ever offered. */
-export const MAX_TOPUPS = 50
 
 const BY_HAND = 'Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.'
 const refuse = (error: string, status = 400): Answer => ({ error, status })

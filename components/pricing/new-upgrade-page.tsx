@@ -13,10 +13,10 @@ import { NoticeBox, StepButton } from '@/components/usage/usage-notice'
 import { useCheckout } from '@/components/usage/use-checkout'
 import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
-  LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, isMeteredPlan, planLabelFor, type MeteredPlan,
+  LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
-import { LIFETIME_BUSINESS_LINE, VIEW_EXPLAINED, buttonNote } from '@/lib/plan-copy'
-import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
+import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE } from '@/lib/plan-copy'
+import { endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, moveUpViews, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
@@ -86,7 +86,7 @@ function MakeAccount({ plan }: { plan: MeteredPlan }) {
       <p className="mt-3 text-pretty text-muted-foreground">Your plan goes with an account, so make one first. After that you go straight to the payment page.</p>
       <Button size="lg" asChild className="mt-8 w-full max-w-sm"><Link href={authUrl('signup', plan)}>Make an account and pay</Link></Button>
       <p className="mt-4 text-sm">Already have one? <Link href={authUrl('signin', plan)} className="text-primary underline underline-offset-4">Sign in and pay</Link></p>
-      <p className="mt-6 text-sm text-muted-foreground">{formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. US dollars, before tax. 30-day refund, cancel any time.</p>
+      <p className="mt-6 text-sm text-muted-foreground">{formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month, as one total of {formatViews(includedViews(plan))} for the year. US dollars, before tax. 30-day refund, cancel any time.</p>
       <p className="mt-2 text-sm"><Link href="/pricing" className="text-primary underline underline-offset-4">Back to all plans</Link></p>
     </div>
   )
@@ -154,9 +154,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
   }, [])
 
   const views = `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)}`
-  const lede = usage.monthlyPace
-    ? `Your banners used ${views} views so far this month, a pace of ${formatPace(usage.monthlyPace)} a month.`
-    : `Your banners used ${views} views so far this month.`
+  const lede = `Your banners used ${views}${usage.period.kind === 'year' && usage.limit ? ` of ${formatViews(usage.limit.included)}` : ''} views so far this ${usage.period.kind}${usage.monthlyPace ? `, a pace of ${formatPace(usage.monthlyPace)} a month` : ''}.`
   return (
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
@@ -169,7 +167,11 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         onSize={setSize}
         current={current}
         ownsLifetime={usage.ownsLifetime}
-        note={(plan) => (above(plan) && !usage.ends ? buttonNote(plan) : null)}
+        note={(plan) => {
+          if (!above(plan) || usage.ends) return null
+          const move = moveUpFor(usage, plan)
+          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${moveUpViews(move)}` : null
+        }}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
           if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
@@ -191,9 +193,8 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         }}
       />
       <div className="mt-6 max-w-3xl space-y-2 text-pretty text-sm text-muted-foreground">
-        {current !== 'free' ? <p>When you move up, you pay only the difference for the rest of your year. Your renewal date stays the same.</p> : null}
-        <p>{VIEW_EXPLAINED}</p>
-        <p>Prices are in US dollars, before tax. 30-day refund. You can cancel any time and keep the plan until the year you paid for ends.</p>
+        {usage.ownsLifetime ? null : <p>{RUN_OUT_LINE}</p>}
+        <p>{current !== 'free' ? 'Moving up costs only the difference for the rest of your year. ' : ''}Prices are before tax. 30-day refund, cancel any time.</p>
       </div>
       {usage.limit ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
       <section className="mt-14" aria-labelledby="compare">
@@ -204,12 +205,12 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
   )
 }
 
-/** One busy month doesn't need a bigger plan. */
+/** Running out once doesn't need a bigger plan. */
 function JustViews({ plan, buying, buy }: { plan: MeteredPlan; buying: boolean; buy: () => void }) {
   return (
     <section className="mt-10 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="just-views">
       <div>
-        <h2 id="just-views" className="font-medium">Just one busy month?</h2>
+        <h2 id="just-views" className="font-medium">{plan === 'free' ? 'Just one busy month?' : 'Just need some more views?'}</h2>
         <p className="mt-1 max-w-[60ch] text-pretty text-sm text-muted-foreground">
           Stay on {PLAN_SETTINGS[plan].name} and add {formatViews(PLAN_SETTINGS[plan].topupViews)} views. It&apos;s one payment, they don&apos;t expire, and you keep them if you change plan.
         </p>

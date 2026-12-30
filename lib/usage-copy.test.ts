@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { UsageSummary } from './plan-usage'
-import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, percentUsed, remaining, stepCopy, stepFor } from './usage-copy'
+import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, percentUsed, stepCopy, stepFor } from './usage-copy'
+
+const MONTH = { kind: 'month', start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' } as const
+/** Half of this billing year is left on the day the tests look. */
+const YEAR = { kind: 'year', start: '2026-09-30', end: '2027-09-30', countFrom: '2026-09-30' } as const
+const NOW = new Date('2027-03-15T12:00:00Z')
 
 const usage = (limit: Partial<NonNullable<UsageSummary['limit']>> | null, rest: Partial<UsageSummary> = {}): UsageSummary => ({
-  planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, biggerThisMonth: false, fix: null, ends: null, monthlyPace: 1_500,
+  planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, period: MONTH, usedThisMonth: rest.used ?? 1_000, partYear: false, fix: null, ends: null, monthlyPace: 1_500,
   banners: [], deletedBannerViews: 0, months: [], topups: [],
-  limit: limit && { included: 1_000, topupLeft: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
+  limit: limit && { included: 1_000, left: 0, topupLeft: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
   ...rest,
 })
 
@@ -39,8 +44,26 @@ it('noLimitLine never leaves someone without a limit thinking they are over one'
   const plan = { plan: 'pro_annual', planTier: 'pro_annual' } as const
   expect(noLimitLine(usage({}))).toBeNull()
   expect(noLimitLine(usage(null, plan))).toContain('no view limit today')
-  expect(noLimitLine(usage(null, { ...plan, limitFrom: '2027-06-01' }))).toContain('From June 1, your plan includes 250,000 views')
+  expect(noLimitLine(usage(null, { ...plan, limitFrom: '2027-06-01' }))).toContain('From June 1, your plan includes 3,000,000 views a year')
   expect(noLimitLine(usage(null, { ...plan, ownsLifetime: true }))).toContain('own Pro for life')
+})
+
+it('on a yearly total, speaks of the year and never of the month', () => {
+  const paid = { plan: 'pro_annual', planTier: 'pro_annual', period: YEAR, resetsOn: '2027-09-30' } as const
+  const over = noticeFor(usage({ status: 'over', included: 3_000_000 }, { ...paid, used: 3_100_000 }), NOW)!
+  expect(over.title).toBe("This year's views are used up")
+  expect(over.body).toContain('starts again on September 30, 2027')
+  const near = noticeFor(usage({ status: 'near', included: 3_000_000, left: 300_000 }, { ...paid, used: 2_700_000 }), NOW)!
+  expect(near.title).toBe("You've used 90% of your views for the year")
+  for (const { title, body } of [over, near]) expect(`${title} ${body}`).not.toMatch(/month/)
+})
+
+it('says what moving up partway adds before anyone pays', () => {
+  const starter = usage({}, { plan: 'starter', planTier: 'starter', period: YEAR, resetsOn: '2027-09-30' })
+  const copy = stepCopy({ kind: 'plan', plan: 'pro_annual' }, starter, NOW)!
+  // 199 of 365 days are left, today included: that share of the 2,880,000 views between the plans.
+  expect(copy.why).toContain('adds 1,570,192 views to this year')
+  expect(copy.label).toMatch(/^Move up to Pro for about \$\d+ now$/)
 })
 
 it('stepCopy asks for the right money', () => {
@@ -57,7 +80,6 @@ it('numbers', () => {
   expect(formatCount(410_006, true)).toBe('410,000')
   expect(formatCount(410_006, false)).toBe('410,006')
   expect(longDay('2027-04-01')).toBe('April 1')
-  expect(remaining(usage({ topupLeft: 500 }, { used: 400 }))).toBe(1_100)
 })
 
 describe('a smaller limit on its way', () => {
@@ -69,12 +91,6 @@ describe('a smaller limit on its way', () => {
     expect(notice.body).toContain('about 4,200 views a month')
     expect(notice.body).toContain('the banner stops')
     expect(notice.body).toContain('$5 adds 10,000 views, about $20 a year')
-  })
-
-  it('warns after a cancelled plan while this month still has plenty left', () => {
-    const notice = noticeFor(usage({ included: 250_000 }, { used: 6_100, monthlyPace: null, biggerThisMonth: true, fix: topup }))!
-    expect(notice.title).toBe('From April 1, you have 1,000 views a month')
-    expect(notice.body).toContain('6,100 views this month')
   })
 
   it('names a plan when that is cheaper, never says a paid banner stops, and keeps quiet when the views fit', () => {

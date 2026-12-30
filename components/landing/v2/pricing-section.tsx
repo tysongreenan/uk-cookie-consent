@@ -98,7 +98,7 @@ function NewPricingSection() {
         />
         <PlanChooser />
         <p className="mt-4 text-center text-sm">
-          <Link href="/pricing" className="font-medium text-primary underline underline-offset-4">Not sure which one? Check your traffic and compare plans</Link>
+          <Link href="/pricing" className="font-medium text-primary underline underline-offset-4">Not sure? Check your traffic</Link>
         </p>
       </div>
     </section>

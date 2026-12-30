@@ -28,11 +28,10 @@ RETURNS TABLE (
     u."createdAt"::timestamp, u."upgradedAt"::timestamp, u."subscriptionEndsAt"::timestamp,
     u."stripeSubscriptionId" IS NOT NULL,
     u."stripePaymentIntentId" IS NOT NULL OR COALESCE(u."loyaltyUpgradeEligible", false),
-    a.limits_apply_from, m.updated_at
+    a.limits_apply_from, (SELECT max(m.updated_at) FROM view_periods m WHERE m.account_id = u.id)
   FROM per_account p
   JOIN "User" u ON u.id = p.id
   LEFT JOIN view_accounts a ON a.account_id = u.id
-  LEFT JOIN view_usage_months m ON m.account_id = u.id AND m.month = p_month
   WHERE p.n > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public;
 

@@ -1,0 +1,281 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import Stripe from 'stripe'
+import { includedViews, type MeteredPlan } from '@/lib/plan-settings'
+import { loadUsage, settleAccount } from '@/lib/plan-usage'
+import { fakeSupabase } from '@/lib/test-support/fake-supabase'
+import { billingYear, moveUp } from '@/lib/usage-math'
+import { planFunctions } from '../../../../scripts/pricing-demo-functions.mjs'
+
+// What a customer's total of views does from the day they buy to the day they leave. Real
+// webhook code, real sums; only the lists of rows and Stripe's answers are made up.
+const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} as Record<string, any>, subscription: null as any }))
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
+vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
+vi.mock('@/lib/admin-email', () => ({ notifyAdmins: async () => true }))
+vi.mock('@/lib/dispute-evidence', () => ({ generateDisputeEvidence: vi.fn() }))
+vi.mock('@/lib/banner-cache', () => ({ invalidateBannerCache: async () => {} }))
+const real = new Stripe('sk_test_x')
+vi.mock('@/lib/stripe-client', () => ({
+  getStripe: () => ({
+    webhooks: real.webhooks,
+    subscriptions: { retrieve: async () => world.subscription },
+    paymentIntents: { retrieve: async () => ({ metadata: {} }) },
+    invoicePayments: { list: async () => ({ data: [] }) },
+  }),
+}))
+import { POST } from './route'
+
+const SECRET = 'whsec_test'
+const seconds = (day: string) => Date.parse(`${day}T15:00:00Z`) / 1000
+const STARTER = includedViews('starter')
+const PRO = includedViews('pro_annual')
+
+const at = (day: string) => vi.setSystemTime(new Date(`${day}T16:00:00Z`))
+/** `on`: when it happened at Stripe, for a message that arrives late. */
+async function send(type: string, object: object, on?: string) {
+  const payload = JSON.stringify({ id: 'evt', object: 'event', created: on ? seconds(on) : Math.floor(Date.now() / 1000), type, data: { object } })
+  const signature = real.webhooks.generateTestHeaderString({ payload, secret: SECRET })
+  return (await POST(new Request('http://x', { method: 'POST', body: payload, headers: { 'stripe-signature': signature } }) as any)).status
+}
+const subscription = (plan: string, anchor: string, extra = {}) => ({
+  id: 'sub_1', status: 'active', metadata: { cancelTo: 'free' }, billing_cycle_anchor: seconds(anchor),
+  items: { data: [{ price: { id: `price_${plan}`, lookup_key: null, metadata: { plan } }, current_period_end: seconds(billingYear(anchor, new Date().toISOString().slice(0, 10)).end) }] }, ...extra,
+})
+const checkout = (plan: MeteredPlan) => ({
+  id: 'cs_1', mode: 'subscription', payment_status: 'paid', subscription: 'sub_1', customer: 'cus_1', amount_total: 4900, currency: 'usd', payment_intent: 'pi_1',
+  metadata: { userId: 'u1', planTier: plan, billingCycle: 'annual', cancelTo: 'free' },
+})
+const charge = { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 4900, amount_refunded: 4900, refunded: true, metadata: {} }
+const renewal = { id: 'in_1', amount_paid: 4900, currency: 'usd', customer: 'cus_1', billing_reason: 'subscription_cycle', parent: { subscription_details: { subscription: 'sub_1' } } }
+
+const views = (date: string, impressions: number) => void world.tables.banner_stats.push({ user_id: 'u1', banner_id: 'b1', date, impressions, accepts: impressions / 2, rejects: 0 })
+const db = () => fakeSupabase(world.tables, world.rpcs) as any
+const usage = () => loadUsage(db(), 'u1')
+const has = async () => (await usage()).limit?.included ?? null
+const user = () => world.tables.User[0]
+
+async function buy(plan: MeteredPlan, day: string) {
+  at(day)
+  world.subscription = subscription(plan, day)
+  expect(await send('checkout.session.completed', checkout(plan))).toBe(200)
+}
+async function change(to: string, anchor: string, day: string, arrives = day) {
+  at(arrives)
+  world.subscription = subscription(to, anchor)
+  expect(await send('customer.subscription.updated', world.subscription, day)).toBe(200)
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.stubEnv('STRIPE_WEBHOOK_SECRET', SECRET)
+  vi.stubEnv('NEW_PRICING_FROM', '2027-02-10')
+  vi.spyOn(console, 'log').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  world.tables = {
+    User: [{ id: 'u1', email: 'u1@example.com', planTier: 'free', currentTeamId: null, stripeCustomerId: null, stripeSubscriptionId: null, createdAt: '2027-02-20', upgradedAt: null, stripePaymentIntentId: null }],
+    SimpleBanners: [{ id: 'b1', userId: 'u1' }], Team: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [],
+  }
+  world.rpcs = planFunctions(() => world.tables)
+})
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
+
+describe('buying', () => {
+  it('Free to paid partway through a month: a whole year from that day, nothing from before it', async () => {
+    at('2027-03-10')
+    views('2027-03-09', 4_000)
+    await settleAccount(db(), 'u1')
+    world.tables.view_periods[0].stops_at = '2027-03-09T00:00:00Z'
+    await buy('starter', '2027-03-10')
+    views('2027-03-10', 30)
+    expect(await usage()).toMatchObject({ used: 30, resetsOn: '2028-03-10', limit: { included: STARTER, status: 'fine' }, partYear: false })
+    expect(world.tables.view_periods.every((p) => !p.stops_at)).toBe(true)
+    expect(user().subscriptionEndsAt.slice(0, 10)).toBe('2028-03-10')
+  })
+
+  it('goes by the day Stripe has, also when the message is two days late, or sent again after a move', async () => {
+    at('2027-03-12')
+    views('2027-03-11', 500)
+    world.subscription = subscription('starter', '2027-03-10')
+    await send('checkout.session.completed', checkout('starter'), '2027-03-10')
+    expect(await usage()).toMatchObject({ used: 500, period: { start: '2027-03-10', end: '2028-03-10' } })
+    await change('pro_annual', '2027-03-10', '2027-09-10')
+    const after = await has()
+    await send('checkout.session.completed', checkout('starter'), '2027-03-10')
+    expect(await has()).toBe(after)
+  })
+
+  it('an old purchase message about a plan that is over gives nothing', async () => {
+    at('2027-05-01')
+    world.subscription = subscription('pro_annual', '2027-03-10', { status: 'canceled' })
+    expect(await send('checkout.session.completed', checkout('pro_annual'), '2027-03-10')).toBe(200)
+    expect(user().planTier).toBe('free')
+    expect(world.tables.view_periods).toEqual([])
+  })
+})
+
+describe('moving to another plan', () => {
+  it('up on the last day of the year adds one day of the difference, not a year', async () => {
+    await buy('starter', '2027-03-10')
+    await change('pro_annual', '2027-03-10', '2028-03-09')
+    expect(await has()).toBe(STARTER + Math.round((PRO - STARTER) / 366))
+  })
+
+  it('adds what the page said, once, however often and in whatever order the messages come', async () => {
+    await buy('starter', '2027-03-10')
+    at('2027-09-01')
+    const { views: promised } = moveUp('starter', 'business', (await usage()).period, '2027-09-01')
+    world.subscription = subscription('business', '2027-03-10')
+    // Two changes in one minute: the older message arrives last.
+    await send('customer.subscription.updated', subscription('business', '2027-03-10'))
+    await send('customer.subscription.updated', subscription('pro_annual', '2027-03-10'))
+    await send('customer.subscription.updated', subscription('business', '2027-03-10'))
+    expect(user().planTier).toBe('business')
+    expect(await has()).toBe(STARTER + promised)
+  })
+
+  it('a message that failed halfway and comes again adds nothing twice', async () => {
+    await buy('starter', '2027-03-10')
+    at('2027-09-01')
+    world.subscription = subscription('pro_annual', '2027-03-10')
+    const { User } = world.tables
+    // The plan itself could not be saved.
+    const locked = { ...User[0] }
+    await send('customer.subscription.updated', world.subscription)
+    const once = await has()
+    Object.assign(User[0], locked)
+    await send('customer.subscription.updated', world.subscription, '2027-09-01')
+    expect(user().planTier).toBe('pro_annual')
+    expect(await has()).toBe(once)
+  })
+
+  it('a late message counts from the day it happened', async () => {
+    await buy('starter', '2027-03-10')
+    await change('pro_annual', '2027-03-10', '2027-09-01', '2027-09-04')
+    expect(await has()).toBe(STARTER + moveUp('starter', 'pro_annual', billingYear('2027-03-10', '2027-09-01'), '2027-09-01').views)
+  })
+
+  it('a message that arrives after the renewal gives the new year its whole total', async () => {
+    await buy('starter', '2027-03-10')
+    at('2028-03-10')
+    await settleAccount(db(), 'u1')
+    await change('pro_annual', '2027-03-10', '2028-03-08', '2028-03-11')
+    expect(await usage()).toMatchObject({ limit: { included: PRO }, partYear: false })
+    expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBeLessThan(STARTER + 20_000)
+  })
+
+  it('down at the renewal: the new year has the smaller total, the old one is left alone', async () => {
+    await buy('pro_annual', '2027-03-10')
+    at('2028-03-10')
+    // The daily look can come before the message.
+    await settleAccount(db(), 'u1')
+    await change('starter', '2027-03-10', '2028-03-10')
+    expect(await usage()).toMatchObject({ plan: 'starter', limit: { included: STARTER }, partYear: false })
+    expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBe(PRO)
+  })
+})
+
+describe('renewing', () => {
+  it('starts again on the day, with no message at all', async () => {
+    await buy('starter', '2027-03-10')
+    views('2028-03-09', STARTER * 2)
+    views('2028-03-10', 5)
+    at('2028-03-09')
+    expect((await usage()).limit!.status).toBe('over')
+    at('2028-03-10')
+    expect(await usage()).toMatchObject({ used: 5, resetsOn: '2029-03-10', limit: { included: STARTER, status: 'fine' } })
+  })
+
+  it('a payment that fails and comes three weeks late moves nothing', async () => {
+    await buy('starter', '2027-03-10')
+    at('2028-03-10')
+    world.subscription = subscription('starter', '2027-03-10', { status: 'past_due' })
+    await send('customer.subscription.updated', world.subscription)
+    expect(await usage()).toMatchObject({ plan: 'starter', period: { start: '2028-03-10' } })
+    at('2028-03-31')
+    world.subscription = subscription('starter', '2027-03-10')
+    await send('invoice.paid', renewal)
+    await send('invoice.paid', renewal)
+    expect(await usage()).toMatchObject({ period: { start: '2028-03-10', end: '2029-03-10' }, limit: { included: STARTER } })
+    expect(user()).toMatchObject({ subscriptionStatus: 'active' })
+    expect(user().subscriptionEndsAt.slice(0, 10)).toBe('2029-03-10')
+  })
+})
+
+describe('leaving', () => {
+  const free = async (day: string) => {
+    expect(user().planTier).toBe('free')
+    expect(await usage()).toMatchObject({ period: { kind: 'month', countFrom: day }, limit: { included: includedViews('free'), status: 'fine' } })
+  }
+
+  it('cancelled: the total stays until the last day, then Free counts from there', async () => {
+    await buy('pro_annual', '2027-03-10')
+    views('2028-03-05', 90_000)
+    at('2028-03-05')
+    world.subscription = subscription('pro_annual', '2027-03-10', { cancel_at_period_end: true })
+    await send('customer.subscription.updated', world.subscription)
+    expect(await usage()).toMatchObject({ limit: { included: PRO }, ends: { on: '2028-03-10', then: 'free' } })
+    at('2028-03-10')
+    await send('customer.subscription.deleted', subscription('pro_annual', '2027-03-10', { status: 'canceled' }))
+    await free('2028-03-10')
+    // The year is closed with its last count and no next one was started.
+    expect(world.tables.view_periods.filter((p) => p.kind === 'year')).toMatchObject([{ starts_on: '2027-03-10', views: 90_000 }])
+    at('2028-04-02')
+    expect((await usage()).period).toMatchObject({ start: '2028-04-01', countFrom: '2028-04-01' })
+  })
+
+  it.each([
+    ['refund', 'charge.refunded', charge],
+    ['chargeback', 'charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 4900 }],
+  ])('%s: back on Free from that day, and the messages after it change nothing', async (_, type, object) => {
+    await buy('pro_annual', '2027-03-10')
+    views('2027-03-14', 200_000)
+    at('2027-03-15')
+    await send(type, object)
+    await send(type, object)
+    await free('2027-03-15')
+    at('2027-03-16')
+    await send('customer.subscription.deleted', subscription('pro_annual', '2027-03-10', { status: 'canceled' }))
+    await free('2027-03-15')
+  })
+})
+
+describe('customers from before the new pricing', () => {
+  const old = { planTier: 'pro_annual', stripeSubscriptionId: 'sub_1', stripeCustomerId: 'cus_1', createdAt: '2025-01-01', upgradedAt: '2026-06-01T10:00:00' }
+  beforeEach(() => void Object.assign(user(), old))
+
+  it('no limit until the day in their notice, then a whole year from it', async () => {
+    views('2027-05-20', 9_000_000)
+    world.tables.view_accounts.push({ account_id: 'u1', topup_balance: 0, limits_apply_from: '2027-06-01' })
+    at('2027-05-31')
+    expect(await usage()).toMatchObject({ limit: null, limitFrom: '2027-06-01' })
+    at('2027-06-01')
+    world.subscription = subscription('pro_annual', '2026-06-01')
+    await send('invoice.paid', renewal)
+    views('2027-06-01', 12)
+    expect(await usage()).toMatchObject({ used: 12, limit: { included: PRO }, resetsOn: '2028-06-01' })
+  })
+
+  it('moving up before the notice keeps the time without a limit', async () => {
+    views('2027-03-02', 9_000_000)
+    await change('business', '2026-06-01', '2027-03-15')
+    expect(await usage()).toMatchObject({ plan: 'business', limit: null })
+  })
+
+  it('picking Starter brings a limit, but only for views from that day', async () => {
+    views('2027-03-02', 9_000_000)
+    await change('starter', '2026-06-01', '2027-03-15')
+    views('2027-03-16', 40)
+    at('2027-03-17')
+    const now = await usage()
+    expect(now).toMatchObject({ plan: 'starter', used: 40, period: { countFrom: '2027-03-15' }, limit: { status: 'fine' } })
+    expect(now.limit!.included).toBeGreaterThanOrEqual(STARTER)
+  })
+
+  it('someone who owns Pro for life has no limit and nothing noted as used', async () => {
+    Object.assign(user(), { stripePaymentIntentId: 'pi_life' })
+    views('2027-03-02', 9_000_000)
+    await change('business', '2026-06-01', '2027-03-15')
+    expect(await usage()).toMatchObject({ limit: null, ownsLifetime: true })
+    expect(world.tables.view_periods.every((p) => p.topup_used === 0 && !p.ran_out_at)).toBe(true)
+  })
+})

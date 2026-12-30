@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { PLAN_SETTINGS, formatUsd, isBusiness, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
-import { VIEW_EXPLAINED, cardFor, topupLine } from '@/lib/plan-copy'
+import { RUN_OUT_LINE, cardFor, topupLine } from '@/lib/plan-copy'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { TrafficBox } from './traffic-box'
 
@@ -51,7 +51,7 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
         />
         <p className="sr-only" aria-live="polite">{spoken}</p>
         <p className="mx-auto mt-6 max-w-3xl text-pretty text-center text-sm text-muted-foreground">
-          {VIEW_EXPLAINED} Views start again on the 1st of each month. Prices are in US dollars, before tax.
+          {RUN_OUT_LINE}
         </p>
       </div>
     </>

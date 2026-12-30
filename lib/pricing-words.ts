@@ -21,6 +21,8 @@ export const NOW = {
   freeViews: views('free'),
   starterViews: views('starter'),
   proViews: views('pro_annual'),
+  /** Wherever paid plans are explained in full sentences. */
+  yearTotal: 'Paid plans get their views as one total for the year, so a busy month is fine.',
   graceDays: GRACE_DAYS,
   starterFor: (years: number) => formatUsd(starter.yearlyUsd * years),
   proFor: (years: number) => formatUsd(pro.yearlyUsd * years),

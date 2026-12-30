@@ -64,7 +64,7 @@ const faqItems = [
   },
   {
     question: "What's included in the Pro plan?",
-    answer: `${byPricing('Pro costs $99 one-time or $99 a year. It removes', `Pro costs ${NOW.pro}, with ${NOW.proViews}. It removes`)} the one-banner limit and adds the analytics dashboard, team collaboration, branding removal and priority support. ${byPricing("One-time Pro keeps today's Pro features and security patches. Annual also includes consent logs and later features.", 'It also includes consent logs and later features.')}`
+    answer: `${byPricing('Pro costs $99 one-time or $99 a year. It removes', `Pro costs ${NOW.pro}, with ${NOW.proViews}, given as one total for the year. It removes`)} the one-banner limit and adds the analytics dashboard, team collaboration, branding removal and priority support. ${byPricing("One-time Pro keeps today's Pro features and security patches. Annual also includes consent logs and later features.", 'It also includes consent logs and later features.')}`
   },
 ]
 

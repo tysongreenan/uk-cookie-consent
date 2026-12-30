@@ -2,10 +2,10 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
-import { CARD_PLANS } from '@/lib/plan-copy'
+import { CARD_PLANS, VIEW_EXPLAINED } from '@/lib/plan-copy'
 import {
   BUSINESS_SIZES, GRACE_DAYS, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, WARN_AT,
-  formatUsd, formatViews, isBusiness, planLabelFor,
+  formatUsd, formatViews, includedViews, isBusiness, planLabelFor,
 } from '@/lib/plan-settings'
 import { CompareTable } from './compare-table'
 import { PlanChooser } from './plan-chooser'
@@ -14,23 +14,33 @@ const topup = formatUsd(TOPUP_USD)
 const link = 'text-primary underline underline-offset-4'
 
 const QUESTIONS: [string, ReactNode][] = [
+  ['What is a view?', VIEW_EXPLAINED],
   ['What happens when I go over?', (
     <>
       We email you at {Math.round(WARN_AT * 100)}% and again when your views are used up. On Free, you then have {GRACE_DAYS} days to add
       views or move up. After that the banner stops until the 1st of the next month. While it is stopped, visitors aren&apos;t asked
-      for consent, so your site may track them without it. On a paid plan your banner stays on.
+      for consent, so your site may track them without it. On a paid plan your banner stays on, and we
+      ask you to add views or move up.
     </>
   )],
+  ['Do I get my views per month or per year?', (
+    <>
+      On a paid plan, as one total for the year. {PLAN_SETTINGS.pro_annual.name} is {formatViews(PLAN_SETTINGS.pro_annual.monthlyViews)} a month, so {formatViews(includedViews('pro_annual'))} for
+      the year, and you can use them in any month. A busy December is fine if the rest of the year is quieter. The total starts again when your plan
+      renews. Free is by the month.
+    </>
+  )],
+  ['What if I move up partway through the year?', 'You pay the difference between the two plans for the rest of your year, and get the difference in views for the same time. We show both before you pay.'],
   [`What does ${topup} get me?`, (
     <>
       It depends on your plan:{' '}
       {PLAN_ORDER.filter((plan) => !isBusiness(plan)).map((plan) => `${formatViews(PLAN_SETTINGS[plan].topupViews)} views on ${PLAN_SETTINGS[plan].name}, `)}
       and on Business {BUSINESS_SIZES.map((plan) => formatViews(PLAN_SETTINGS[plan].topupViews)).join(' or ')}, depending on the size.
-      It&apos;s one payment, not a subscription. The views are only used after your month&apos;s included views, they don&apos;t expire, and you keep them if you change plan.
+      It&apos;s one payment, not a subscription. The views are only used after the views in your plan, they don&apos;t expire, and you keep them if you change plan.
     </>
   )],
   ["I don't know my views. What should I pick?", "Free. Once the banner is on your site we count the real views, and your account shows which plan fits."],
-  ['Is that price per year?', `Yes. Paid plans are billed once a year in US dollars. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
+  ['Is that price per year?', `Yes. Paid plans are billed once a year in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
   ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the year you paid for ends, then you go back to Free. There is a 30-day refund, and Free never needs a card.</>],
   ['I bought Pro once, for life. What changes?', `Nothing. You keep everything you bought, with no view limit. If you want the features we add later, your yearly price is ${formatUsd(LOYALTY_YEARLY_USD)} instead of ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)}.`],
   ['Does a paid plan make my site compliant?', <>No tool can promise that. A banner is one part of it. <Link href="/features/will-this-keep-me-compliant" className={link}>What a banner does and doesn&apos;t cover</Link>.</>],
@@ -45,7 +55,9 @@ export function NewPricingPage() {
     image: 'https://www.cookie-banner.ca/opengraph-image',
     brand: { '@type': 'Brand', name: 'Cookie-Banner.ca' },
     offers: [...CARD_PLANS.filter((plan) => plan !== 'business'), ...BUSINESS_SIZES].map((plan) => ({
-      '@type': 'Offer', name: planLabelFor(plan), price: String(PLAN_SETTINGS[plan].yearlyUsd), priceCurrency: 'USD', availability: 'https://schema.org/InStock',
+      '@type': 'Offer', name: planLabelFor(plan),
+      description: `${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month${PLAN_SETTINGS[plan].yearlyUsd ? `, given as one total of ${formatViews(includedViews(plan))} for the year` : ''}.`,
+      price: String(PLAN_SETTINGS[plan].yearlyUsd), priceCurrency: 'USD', availability: 'https://schema.org/InStock',
     })),
   }
   return (

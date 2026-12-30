@@ -102,7 +102,7 @@ export default function GTMIntegrationPage() {
     },
     {
       question: "How much does GTM cookie consent setup cost?",
-      answer: `${byPricing('Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner.', `Pro is ${NOW.pro} and includes ${NOW.proViews}. The free plan is one banner with ${NOW.freeViews}.`)} Pro removes the one-banner limit and adds branding removal and priority support.`
+      answer: `${byPricing('Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner.', `Pro is ${NOW.pro} and includes ${NOW.proViews}, given as one total for the year. The free plan is one banner with ${NOW.freeViews}.`)} Pro removes the one-banner limit and adds branding removal and priority support.`
     },
   ]
 

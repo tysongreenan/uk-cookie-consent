@@ -12,7 +12,8 @@ import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
-import { accounts, tables } from './pricing-demo-data.mjs'
+import { SWITCHED_ON_DAYS_AGO, accounts, tables } from './pricing-demo-data.mjs'
+import { planFunctions } from './pricing-demo-functions.mjs'
 import { fakeStripe } from './pricing-demo-stripe.mjs'
 
 const APP = Number(process.env.PORT || 4047)
@@ -52,38 +53,7 @@ const readBody = (request) => new Promise((done) => {
   request.on('data', (part) => (text += part)).on('end', () => done(text))
 })
 
-/** What the functions in supabase/migrations/20261230000003_plan_usage.sql do, for one person clicking. */
-const rowFor = (table, key, fresh) => {
-  const rows = (tables[table] ??= [])
-  let row = rows.find((r) => Object.entries(key).every(([k, v]) => r[k] === v))
-  if (!row) rows.push((row = { ...key, ...fresh }))
-  return row
-}
-const account = (id) => rowFor('view_accounts', { account_id: id }, { topup_balance: 0, limits_apply_from: null })
-const monthRow = (id, month) => rowFor('view_usage_months', { account_id: id, month }, { views: 0, allowance: 0, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null })
-const functions = {
-  settle_view_usage(a) {
-    const acct = account(a.p_account_id)
-    const m = monthRow(a.p_account_id, a.p_month)
-    m.views = a.p_views
-    m.allowance = Math.max(m.allowance, a.p_allowance)
-    const over = a.p_enforce ? Math.max(m.views - m.allowance - m.waived, 0) : 0
-    const used = Math.min(over, m.topup_used + acct.topup_balance)
-    acct.topup_balance += m.topup_used - used
-    m.topup_used = used
-    m.ran_out_at = over > used ? m.ran_out_at ?? new Date().toISOString() : null
-    if (!m.ran_out_at) m.stops_at = null
-    return m
-  },
-  credit_view_topup(a) {
-    if (tables.view_topups.some((t) => t.stripe_session_id === a.p_session_id)) return false
-    tables.view_topups.push({ id: crypto.randomUUID(), account_id: a.p_account_id, stripe_session_id: a.p_session_id, stripe_payment_intent_id: a.p_payment_intent_id, views: a.p_views, amount_cents: a.p_amount_cents, currency: a.p_currency, views_taken_back: 0, created_at: new Date().toISOString() })
-    account(a.p_account_id).topup_balance += a.p_views
-    const m = monthRow(a.p_account_id, a.p_month)
-    if (m.ran_out_at) Object.assign(m, { waived: Math.max(m.views - m.allowance - m.topup_used, m.waived), ran_out_at: null, stops_at: null })
-    return true
-  },
-}
+const functions = planFunctions(() => tables)
 
 async function rest(request, response, url, text) {
   const send = (status, body) => {
@@ -96,8 +66,15 @@ async function rest(request, response, url, text) {
   const table = (tables[name] ??= [])
   let rows
   if (request.method === 'POST') {
+    // An upsert names the columns that make a row the same one; "ignore" leaves that row alone.
+    const same = url.searchParams.get('on_conflict')?.split(',')
+    const ignore = request.headers.prefer?.includes('ignore-duplicates')
     rows = [body].flat().map((row) => ({ id: crypto.randomUUID(), ...row }))
-    table.push(...rows)
+    for (const row of rows) {
+      const old = same && table.find((r) => same.every((column) => r[column] === row[column]))
+      if (!old) table.push(row)
+      else if (!ignore) Object.assign(old, row, { id: old.id })
+    }
   } else {
     rows = table.filter((row) => matches(row, url.searchParams))
     if (request.method === 'PATCH') rows.forEach((row) => Object.assign(row, body))
@@ -149,7 +126,7 @@ const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], 
   stdio: 'inherit',
   env: {
     PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
-    NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10),
+    NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - SWITCHED_ON_DAYS_AGO * 86400_000).toISOString().slice(0, 10),
     NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
     NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
     STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
