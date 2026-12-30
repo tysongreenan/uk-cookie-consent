@@ -120,3 +120,11 @@
 Canonical list: [`AGENTS.md`](../AGENTS.md). Do not duplicate it here.
 
 - **PIPEDA / Law 25 positioning** — [docs/PIPEDA-COMPLIANCE-PLAN.md](../docs/PIPEDA-COMPLIANCE-PLAN.md). Next: mailbox `privacy@cookie-banner.ca`, Privacy Officer, lawyer review, Terms link, commit the uncommitted `/privacy-policy` PR. Montreal migration is paused (dump/restore only). Never claim "processed in Canada."
+
+## Rules and what enforces them
+
+When Tyson corrects something, fix it and add a row here. A rule with nothing enforcing it that gets broken again needs a check, not a longer sentence.
+
+| Rule | Enforced by |
+|---|---|
+| The typecheck and unit tests pass before anything is pushed | `.githooks/pre-push` runs `npm run check`. An install turns it on |
