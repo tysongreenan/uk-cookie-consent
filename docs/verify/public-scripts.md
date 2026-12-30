@@ -6,9 +6,9 @@
 - `/api/v1/a11y.js?id=<banner id>`: the Accessibility Menu loader. Browsers and the CDN both keep it for 5 minutes.
 - Both read the database only when the CDN has no fresh copy. Those reads must never go into the Next fetch cache (`fetchCache = 'force-no-store'` in each route).
 - These two, `/api/v1/track` and `/api/v1/consent-log` count requests per visitor in the server's memory (`lib/memory-rate-limit.ts`), not in the database.
-- `/api/v1/track` and `/api/v1/consent-log` only take requests for a banner that exists, belongs to the account and is on (or was switched off less than a day ago: browsers still have the script). Both share `lib/visitor-endpoint.ts`.
+- `/api/v1/track` and `/api/v1/consent-log` only take requests for a banner that exists, belongs to the account and is on (or was switched off less than two days ago: browsers still have the script). Both share `lib/visitor-endpoint.ts`.
 - Limits per address and server: 120 consent records and 30 statistics requests a minute. A consent record may be 4 KB and holds the three categories only. A statistics request makes at most 10 database writes.
-- A consent record is legal proof, and the browser never hears about a refusal. If the database doesn't answer a check, the record is saved unchecked. `lib/visitor-payloads.test.ts` runs the real script and posts what it sends; keep it passing.
+- A consent record is legal proof, and the browser never hears about a refusal. If the database doesn't answer a check, the record is saved unchecked; look for `keeping the record unchecked` in the logs. `lib/visitor-payloads.test.ts` runs the real script and posts what it sends; keep it passing.
 - Tests: `npx vitest run app/api/v1 lib/visitor-payloads.test.ts lib/banner-route.test.ts lib/banner-cache.test.ts lib/memory-rate-limit.test.ts`
 
 ## How a user gets there

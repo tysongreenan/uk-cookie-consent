@@ -42,10 +42,13 @@ export type BannerAccess =
   | { status: 'ok'; teamId: string | null; plans: Plan[] }
   | { status: 'unknown_user' | 'unknown_banner' | 'inactive_banner' }
   /** The database didn't answer. That says nothing about whether the request is real. */
-  | { status: 'lookup_failed'; error: string }
+  | { status: 'lookup_failed'; teamId: string | null; error: string }
 
-/** Browsers keep the script after a banner is switched off, and pages stay open. */
-export const SWITCHED_OFF_GRACE_MS = 24 * 60 * 60 * 1000
+/**
+ * Browsers keep the script after a banner is switched off, and pages stay open.
+ * Longer than the 25.5 hours a copy can last if clearing the CDN fails.
+ */
+export const SWITCHED_OFF_GRACE_MS = 48 * 60 * 60 * 1000
 
 /** A missing row (PGRST116) is a real answer. Any other error means we don't know. */
 const noAnswer = (error: { code?: string } | null) => Boolean(error && error.code !== 'PGRST116')
@@ -60,8 +63,9 @@ export async function loadBannerAccess(
   userId: string,
   bannerId: string
 ): Promise<BannerAccess> {
+  let teamId: string | null = null
   const failed = (error: { message?: string } | null): BannerAccess =>
-    ({ status: 'lookup_failed', error: error?.message || 'unknown' })
+    ({ status: 'lookup_failed', teamId, error: error?.message || 'unknown' })
 
   try {
     const planOf = (id: string) => supabase
@@ -70,15 +74,17 @@ export async function loadBannerAccess(
       planOf(userId),
       supabase.from('SimpleBanners').select('userId, isActive, updatedAt').eq('id', bannerId).single(),
     ])
-    if (noAnswer(userError)) return failed(userError)
-    if (noAnswer(bannerError)) return failed(bannerError)
-    if (!user) return { status: 'unknown_user' }
-    if (!banner || banner.userId !== userId) return { status: 'unknown_banner' }
-    if (banner.isActive === false && !(Date.now() - Date.parse(banner.updatedAt) < SWITCHED_OFF_GRACE_MS)) {
+    // A clear no from one lookup counts, even when the other one failed.
+    if (!user && !noAnswer(userError)) return { status: 'unknown_user' }
+    if (!noAnswer(bannerError) && banner?.userId !== userId) return { status: 'unknown_banner' }
+    if (banner?.isActive === false && !(Date.now() - Date.parse(banner.updatedAt) < SWITCHED_OFF_GRACE_MS)) {
       return { status: 'inactive_banner' }
     }
 
-    const teamId: string | null = user.currentTeamId || null
+    teamId = user?.currentTeamId || null
+    if (!user) return failed(userError)
+    if (!banner) return failed(bannerError)
+
     const plans: Plan[] = [{ tier: user.planTier || 'free', featureFreezeDate: user.featureFreezeDate || null }]
     if (teamId) {
       const { data: team, error: teamError } = await supabase

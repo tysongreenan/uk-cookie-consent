@@ -106,13 +106,11 @@ export async function POST(request: NextRequest) {
 
     const supabase = getSupabase()
     const access = await loadBannerAccess(supabase, userId, bannerId)
-    let teamId: string | null = null
 
     if (access.status === 'ok') {
       const hasConsentLogs = access.plans.some((plan) =>
         canAccessFeatureWithFreeze(plan.tier as PlanTier, 'hasConsentLogs', plan.featureFreezeDate))
       if (!hasConsentLogs) return refuse('plan_required')
-      teamId = access.teamId
     } else if (access.status === 'lookup_failed') {
       console.error('[CONSENT-LOG] Lookup failed, keeping the record unchecked:', { userId, bannerId, error: access.error })
     } else {
@@ -124,7 +122,7 @@ export async function POST(request: NextRequest) {
       id: randomUUID(),
       banner_id: bannerId,
       user_id: userId,
-      team_id: teamId,
+      team_id: access.teamId,
       consent_id: consentId,
       hashed_cookie_id: hashedCookieId,
       recorded_at: new Date().toISOString(),

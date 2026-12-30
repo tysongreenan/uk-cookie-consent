@@ -19,7 +19,7 @@ vi.mock('@supabase/supabase-js', () => ({
       let id = ''
       const q: any = {
         select: () => q,
-        eq: (_column: string, value: string) => { id = value; return q },
+        eq: (column: string, value: string) => { expect(column).toBe('id'); id = value; return q },
         single: async () => {
           const row = rows[table]?.[id]
           if (row?.fail) return { data: null, error: { code: '08006', message: 'connection failure' } }
@@ -104,7 +104,19 @@ describe('/api/v1/consent-log', () => {
       rows.Team = { t1: { owner_id: OWNER } }
       rows.User[OWNER] = { fail: true }
       expect(await answer()).toEqual({ success: true })
-      expect(saved).toHaveLength(2)
+      expect(saved.map((r) => r.team_id)).toEqual(['t1', 't1'])
+    })
+
+    it('but a clear no from one lookup still counts when the other fails', async () => {
+      rows.User[USER] = { fail: true }
+      rows.SimpleBanners[BANNER].userId = OWNER
+      expect(await answer()).toEqual({ success: false, reason: 'unknown_banner' })
+      rows.SimpleBanners[BANNER] = { userId: USER, isActive: false, updatedAt: '2026-01-01T00:00:00Z' }
+      expect(await answer()).toEqual({ success: false, reason: 'inactive_banner' })
+      rows.SimpleBanners[BANNER] = { fail: true }
+      delete rows.User[USER]
+      expect(await answer()).toEqual({ success: false, reason: 'unknown_user' })
+      expect(saved).toEqual([])
     })
 
     it('the rate limit check', async () => {
@@ -133,7 +145,7 @@ describe('/api/v1/consent-log', () => {
       expect(saved).toEqual([])
     })
 
-    it('must be on, but not in the first day after it was switched off: browsers still have the script', async () => {
+    it('must be on, or switched off less than two days ago: browsers still have the script', async () => {
       rows.SimpleBanners[BANNER] = { userId: USER, isActive: false, updatedAt: new Date(Date.now() - SWITCHED_OFF_GRACE_MS + 60_000).toISOString() }
       expect(await answer()).toEqual({ success: true })
       rows.SimpleBanners[BANNER].updatedAt = new Date(Date.now() - SWITCHED_OFF_GRACE_MS - 60_000).toISOString()
