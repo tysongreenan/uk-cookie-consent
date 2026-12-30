@@ -5,10 +5,14 @@ cd "$(git rev-parse --show-toplevel)" || exit 0
 
 # git sends one line per branch being pushed. A deleted branch has an all-zero id: nothing to check.
 pushing=0
+head=$(git rev-parse HEAD)
 while read -r _ sha _ _; do
-  case "$sha" in *[!0]*) pushing=1 ;; esac
+  case "$sha" in *[!0]*) pushing=1; [ "$sha" = "$head" ] || other=1 ;; esac
 done
 [ "$pushing" = 1 ] || exit 0
+if [ -n "${other:-}" ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "Note: the checks run on the files in this folder, which are not exactly the commit being pushed." >&2
+fi
 
 if [ ! -d node_modules ]; then
   echo "Push blocked: install the packages first, the checks need them." >&2

@@ -5,8 +5,9 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const root = path.resolve(import.meta.dirname, "..")
+const root = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "")
 const git = (...args) => execFileSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "ignore"], encoding: "utf8" }).trim()
 
 try {
