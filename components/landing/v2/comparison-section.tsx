@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { SectionHead } from './section-head'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 type Cell =
   | { kind: 'check'; text: string }
@@ -20,7 +21,7 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
     label: 'No name on banner',
     cells: [
-      { kind: 'check', text: '$99 once' },
+      { kind: 'check', text: byPricing('$99 once', NOW.starter) },
       { kind: 'text', text: 'Paid' },
       { kind: 'text', text: 'Enterprise' },
       { kind: 'text', text: 'Paid' },
@@ -38,7 +39,7 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
     label: 'Price',
     cells: [
-      { kind: 'price', text: '$99 once' },
+      { kind: 'price', text: byPricing('$99 once', `From ${NOW.starter}`) },
       { kind: 'price', text: '$11/mo per site' },
       { kind: 'price', text: '$30+/mo' },
       { kind: 'price', text: '$10/mo per site' },
@@ -47,7 +48,7 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
     label: '5 years, 1 site',
     cells: [
-      { kind: 'price', text: '$99' },
+      { kind: 'price', text: byPricing('$99', `From ${NOW.starterFor(5)}`) },
       { kind: 'price', text: '$660' },
       { kind: 'price', text: '$1,800+' },
       { kind: 'price', text: '$600' },
@@ -81,8 +82,8 @@ const DIFFERENT_LEFT = [
 
 const DIFFERENT_RIGHT = [
   ['About 28 KB gzipped.', 'One async script tag.'],
-  ['Email support.', 'Free and Pro.'],
-  ['Consent logs.', 'Pro Annual.'],
+  ['Email support.', byPricing('Free and Pro.', 'On paid plans.')],
+  ['Consent logs.', byPricing('Pro Annual.', 'Pro and Business.')],
 ] as const
 
 export function ComparisonSection() {
@@ -90,8 +91,8 @@ export function ComparisonSection() {
     <section id="compare" className="bg-background py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
-          title={<>$99 once.<br />They bill every month.</>}
-          lede="They charge every month, per website. We charge $99 once."
+          title={byPricing(<>$99 once.<br />They bill every month.</>, <>From {NOW.starter}.<br />They bill every month.</>)}
+          lede={byPricing('They charge every month, per website. We charge $99 once.', 'They charge every month, per website. We charge once a year, by how often your banner is shown.')}
         />
 
         <div className="overflow-x-auto rounded-2xl border border-border bg-background">

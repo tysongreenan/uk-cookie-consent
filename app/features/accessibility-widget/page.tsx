@@ -14,6 +14,7 @@ import { a11yWidgetUrl, resolveA11yRuntimeConfig } from '@/lib/accessibility/con
 import { A11Y_DEMO_BANNER } from '@/lib/accessibility/demo-config'
 import { A11Y_OWNER_DISCLAIMER } from '@/lib/accessibility/copy'
 import { A11Y_TRANSLATIONS, type A11yProfileId, type A11yStrings } from '@/lib/accessibility/translations'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 const PAGE_URL = 'https://www.cookie-banner.ca/features/accessibility-widget'
 const TITLE = 'Free Accessibility Widget for Websites | Cookie Banner'
@@ -79,13 +80,13 @@ const POINTS = [
   { title: 'Light on your pages', body: 'It loads after the banner, so it never holds up consent. Extra styles and the dyslexia font only download when a visitor turns something on.' },
   { title: 'English and French', body: 'The menu follows your banner’s language, including French for Quebec visitors when you use a geo rule.' },
   { title: 'Stops motion properly', body: 'Stop Animations ends fade-ins on their final frame and pauses loops, so content stays visible instead of freezing half-drawn.' },
-  { title: 'Your colours on Pro Annual', body: 'Free gets the full menu with the default look. Pro Annual and Enterprise pick colours, position and which tools show, and remove “Powered by”.' },
+  { title: byPricing('Your colours on Pro Annual', 'Your colours on Pro'), body: `Free gets the full menu with the default look. ${FULL_PRO} pick colours, position and which tools show, and remove “Powered by”.` },
 ]
 
 const FAQ = [
   {
     q: 'Is the accessibility widget free?',
-    a: 'Yes. Every plan, including free, gets every tool in the menu. Pro Annual and Enterprise can also change its colours, position and tools, add a keyboard shortcut, and remove the “Powered by” link.',
+    a: `Yes. Every plan, including free, gets every tool in the menu. ${FULL_PRO} can also change its colours, position and tools, add a keyboard shortcut, and remove the “Powered by” link.`,
   },
   {
     q: 'Will it make my website ADA, AODA or WCAG compliant?',

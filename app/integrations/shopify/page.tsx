@@ -29,6 +29,7 @@ import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -58,7 +59,7 @@ const cardVariants = {
 
 const sellingPoints = [
   { text: 'No Shopify App Required' },
-  { text: '$99 One-Time vs $300+/Year App Subscriptions' },
+  { text: byPricing('$99 One-Time vs $300+/Year App Subscriptions', `From ${NOW.starter} vs $300+/Year App Subscriptions`) },
   { text: 'About 28 KB gzipped -- Loaded async' },
 ]
 
@@ -121,7 +122,7 @@ const steps = [
 ]
 
 const comparisonData = [
-  { feature: 'Monthly cost', us: '$0 (one-time $99)', them: '$5-30/month' },
+  { feature: byPricing('Monthly cost', 'Cost'), us: byPricing('$0 (one-time $99)', `Free, or from ${NOW.starter}`), them: '$5-30/month' },
   { feature: 'Script size', us: 'About 28 KB gzipped', them: '200-500KB' },
   { feature: 'Requires Shopify app install', us: 'No', them: 'Yes' },
   { feature: 'GDPR + CCPA + PIPEDA', us: 'Yes', them: 'Varies' },
@@ -188,7 +189,7 @@ export default function ShopifyIntegrationPage() {
     {
       question: 'How does this compare to Shopify cookie consent apps like Pandectes or Consentmo?',
       answer:
-        'This is not a Shopify app. Paste one async script into theme.liquid. A standard banner is about 28 KB gzipped. Pro is $99 once or $99 per year. The banner can set consent choices for GDPR, CCPA, and PIPEDA. It does not make a store compliant.',
+        `This is not a Shopify app. Paste one async script into theme.liquid. A standard banner is about 28 KB gzipped. ${byPricing('Pro is $99 once or $99 per year.', `Paid plans start at ${NOW.starter}.`)} The banner can set consent choices for GDPR, CCPA, and PIPEDA. It does not make a store compliant.`,
     },
     {
       question: 'Does this work with Shopify Plus and Hydrogen?',

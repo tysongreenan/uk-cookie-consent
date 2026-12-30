@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Link2, SlidersHorizontal, Code } from 'lucide-react'
 import { Comparison2 } from '@/components/ui/comparison-2'
 import { HowItWorks1 } from '@/components/ui/how-it-works-1'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export function UsCompare() {
   return (
@@ -18,8 +19,8 @@ export function UsCompare() {
           'Honors Global Privacy Control / universal opt-out',
           'Geo-detects California and other state visitors',
           'Free plan, no signup wall before you preview',
-          'Pro is $99 once — not $10–30/mo per domain',
-          'Consent logs you own and can export',
+          byPricing('Pro is $99 once — not $10–30/mo per domain', `Pro is ${NOW.pro} — not $10–30/mo per domain`),
+          byPricing('Consent logs you own and can export', 'Consent logs you own and can export (Pro)'),
         ],
         ctaLabel: 'Build my US banner — free',
         ctaHref: '/builder',

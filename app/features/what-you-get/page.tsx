@@ -4,15 +4,16 @@ import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, FeaturesListSkeleton } from '@/components/landing/modern-features-section'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
-  description: 'Free plan is one banner. Pro is $99 once or $99 per year. Consent modes for PIPEDA, Law 25, GDPR, and CCPA. A banner does not make a site compliant.',
+  description: `${byPricing('Free plan is one banner. Pro is $99 once or $99 per year.', `Free plan is one banner. Paid plans start at ${NOW.starter}.`)} Consent modes for PIPEDA, Law 25, GDPR, and CCPA. A banner does not make a site compliant.`,
   keywords: 'cookie banner features, cookie consent tool features, what\'s included in cookie banner, cookie banner customization options, cookie consent solution features',
   openGraph: {
     images: DEFAULT_OG_IMAGES,
     title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
-    description: 'Free plan is one banner. Pro is $99 once or $99 per year. A banner does not make a site compliant.',
+    description: `${byPricing('Free plan is one banner. Pro is $99 once or $99 per year.', `Free plan is one banner. Paid plans start at ${NOW.starter}.`)} A banner does not make a site compliant.`,
     type: 'article',
   },
   alternates: {
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 const faqData = [
   {
     question: "What features are included with this cookie banner?",
-    answer: "The free plan is one banner, seven layouts, and a powered-by badge. Pro adds unlimited banners, analytics, geo rules you configure, branding removal, and team roles. Consent logs are on Pro Annual and Enterprise. One-time Pro does not include features shipped later. There is no CASL mode."
+    answer: `${byPricing('The free plan is one banner, seven layouts, and a powered-by badge.', `The free plan is one banner, seven layouts, ${NOW.freeViews}, and a powered-by badge.`)} Pro adds unlimited banners, analytics, geo rules you configure, branding removal, and team roles. Consent logs are on ${FULL_PRO}. ${byPricing('One-time Pro does not include features shipped later.', 'Those plans also get the features we ship later.')} There is no CASL mode.`
   },
   {
     question: "What customization options are available?",
@@ -39,7 +40,7 @@ const faqData = [
   },
   {
     question: "How often are features and compliance updates released?",
-    answer: "The script is hosted, so a design change can publish without pasting a new tag. A statute change does not rewrite the banner. One-time Pro does not include features shipped later. Annual does. We do not promise a monthly release or an email for every law change."
+    answer: `The script is hosted, so a design change can publish without pasting a new tag. A statute change does not rewrite the banner. ${byPricing('One-time Pro does not include features shipped later. Annual does.', 'Pro and Business include features we ship later.')} We do not promise a monthly release or an email for every law change.`
   },
   {
     question: "Can I use this on multiple websites?",
@@ -51,7 +52,7 @@ const faqData = [
   },
   {
     question: "Do I need to update the banner code when features are added?",
-    answer: "No. The banner script is hosted, so changes you make in the dashboard reach your site without pasting new code. Features we ship later depend on your plan: one-time Pro does not include them, Annual does."
+    answer: `No. The banner script is hosted, so changes you make in the dashboard reach your site without pasting new code. Features we ship later depend on your plan: ${byPricing('one-time Pro does not include them, Annual does.', 'Pro and Business include them.')}`
   }
 ]
 
@@ -70,7 +71,7 @@ export default function WhatYouGetPage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "What Else Do I Get With This Cookie Banner?",
-    "description": "The free plan is one banner. Pro is $99 once or $99 a year. The script is about 28 KB gzipped and loads async. A banner does not make a site compliant.",
+    "description": `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year.', `Paid plans start at ${NOW.starter}.`)} The script is about 28 KB gzipped and loads async. A banner does not make a site compliant.`,
     "author": {
       "@type": "Organization",
       "name": "Cookie Banner Team"
@@ -91,7 +92,7 @@ export default function WhatYouGetPage() {
     }
   }
 
-  const directAnswer = "The free plan is one banner. Pro is $99 once or $99 a year, with unlimited banners, analytics, geo rules you set, and branding removal. Consent logs are on Pro Annual and Enterprise. The script is about 28 KB gzipped and loads async, which is not a Core Web Vitals promise. A banner does not make a site compliant."
+  const directAnswer = `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year, with', `Pro is ${NOW.pro}, with`)} unlimited banners, analytics, geo rules you set, and branding removal. Consent logs are on ${FULL_PRO}. The script is about 28 KB gzipped and loads async, which is not a Core Web Vitals promise. A banner does not make a site compliant.`
 
   const featuresList = [
     {
@@ -202,7 +203,7 @@ export default function WhatYouGetPage() {
         <h3>Continuous Monitoring and Updates</h3>
         <ul>
           <li><strong>Law changes:</strong> A statute change does not rewrite the banner. Review the mode and the words yourself.</li>
-          <li><strong>Later features:</strong> One-time Pro does not include features shipped later. Annual does, including consent logs.</li>
+          <li><strong>Later features:</strong> {byPricing('One-time Pro does not include features shipped later. Annual does, including consent logs.', 'Pro and Business include them.')}</li>
           <li><strong>No law-change email:</strong> We do not promise an email every time a statute changes.</li>
         </ul>
         <p>
@@ -229,7 +230,7 @@ export default function WhatYouGetPage() {
           Here is what each plan includes.
         </p>
         <ul>
-          <li>Free plan: one banner and a powered-by badge</li>
+          <li>{byPricing('Free plan: one banner and a powered-by badge', `Free plan: one banner, ${NOW.freeViews} and a powered-by badge`)}</li>
           <li>Pro: unlimited banners, analytics, geo rules you set, branding removal</li>
           <li>About 28 KB gzipped, loaded async. That is not a Core Web Vitals promise</li>
           <li>A banner does not make a site compliant</li>
@@ -239,8 +240,8 @@ export default function WhatYouGetPage() {
 
         <p><strong>Key Takeaways:</strong></p>
         <ul>
-          <li><strong>Free is one banner.</strong> Pro is $99 once or $99 a year, with unlimited banners.</li>
-          <li><strong>Consent logs</strong> are on Pro Annual and Enterprise. One-time Pro does not include features shipped later.</li>
+          <li><strong>Free is one banner.</strong> {byPricing('Pro is $99 once or $99 a year, with', `Pro is ${NOW.pro}, with`)} unlimited banners.</li>
+          <li><strong>Consent logs</strong> are on {FULL_PRO}. {byPricing('One-time Pro does not include features shipped later.', 'Those plans also get the features we ship later.')}</li>
           <li><strong>The script</strong> is about 28 KB gzipped and loads async. That is not a Core Web Vitals promise.</li>
           <li><strong>A banner does not make a site compliant,</strong> and nothing here updates the law for you.</li>
         </ul>

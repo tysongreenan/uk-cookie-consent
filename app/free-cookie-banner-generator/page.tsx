@@ -12,12 +12,13 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   // Intent: tool / “how do I generate” long-tail (distinct from home + alternative page)
   title: 'Generate a Free Cookie Banner — No Signup Card Required (2027)',
   description:
-    'Step-by-step free cookie banner generator for GDPR, CCPA, PIPEDA & Law 25. No credit card. Free plan: 1 banner. Pro: unlimited for $99 one-time. WordPress, Shopify & any site.',
+    `Step-by-step free cookie banner generator for GDPR, CCPA, PIPEDA & Law 25. No credit card. Free plan: 1 banner. ${byPricing('Pro: unlimited for $99 one-time.', `Paid plans from ${NOW.starter}.`)} WordPress, Shopify & any site.`,
   keywords: [
     'free cookie banner generator',
     'cookie banner generator free',
@@ -43,11 +44,11 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "Is the free cookie banner generator really free?",
-    answer: "Yes. The free plan has no trial and no expiry date, and it doesn't ask for a credit card. If you need more later, Pro is $99 one-time or $99 a year."
+    answer: `Yes. The free plan has no trial and no expiry date, and it doesn't ask for a credit card. If you need more later, ${byPricing('Pro is $99 one-time or $99 a year.', `paid plans start at ${NOW.starter}.`)}`
   },
   {
     question: "What's the catch?",
-    answer: "There isn't one. Free accounts get the banner builder, regional consent modes, French and English text, and holding back scripts you add in the builder until the visitor opts in. The limit is one banner per free account. Pro removes that limit and adds analytics and team features."
+    answer: `${byPricing("There isn't one. Free accounts", 'There are two limits. Free accounts')} get the banner builder, regional consent modes, French and English text, and holding back scripts you add in the builder until the visitor opts in. ${byPricing('The limit is one banner per free account. Pro removes that limit and adds analytics and team features.', `A free account has one banner and ${NOW.freeViews}. Go over, and the banner stops after ${NOW.graceDays} days until next month, unless you add views or move to a paid plan.`)}`
   },
   {
     question: "Do I need a credit card to sign up?",
@@ -63,7 +64,7 @@ const faqItems = [
   },
   {
     question: "What's included in the Pro plan?",
-    answer: "Pro costs $99 one-time or $99 a year. It removes the one-banner limit and adds the analytics dashboard, team collaboration, branding removal and priority support. One-time Pro keeps today's Pro features and security patches. Annual also includes consent logs and later features."
+    answer: `${byPricing('Pro costs $99 one-time or $99 a year. It removes', `Pro costs ${NOW.pro}, with ${NOW.proViews}. It removes`)} the one-banner limit and adds the analytics dashboard, team collaboration, branding removal and priority support. ${byPricing("One-time Pro keeps today's Pro features and security patches. Annual also includes consent logs and later features.", 'It also includes consent logs and later features.')}`
   },
 ]
 
@@ -89,7 +90,7 @@ export default function FreeCookieBannerGeneratorPage() {
           }}
           title="Generate Your Free Cookie Banner"
           title2="No Credit Card. Full Compliance. One Free Banner."
-          description="Step-by-step free generator for GDPR, CCPA, PIPEDA & Law 25. The free plan includes one banner. Pro is $99 one-time or $99 a year. Comparing paid tools? See our free Cookiebot alternative."
+          description={`Step-by-step free generator for GDPR, CCPA, PIPEDA & Law 25. The free plan includes one banner. ${byPricing('Pro is $99 one-time or $99 a year.', `Paid plans start at ${NOW.starter}.`)} Comparing paid tools? See our free Cookiebot alternative.`}
           emailCapture={true}
           useGeometricBackground={true}
         />
@@ -245,6 +246,7 @@ export default function FreeCookieBannerGeneratorPage() {
                     <ul className="space-y-3">
                       {[
                         '1 banner (1 website)',
+                        ...byPricing([], [NOW.freeViews]),
                         'GDPR, CCPA & PIPEDA modes',
                         'Brand customization',
                         'Holds back scripts you add',
@@ -270,8 +272,8 @@ export default function FreeCookieBannerGeneratorPage() {
                 <Card className="border-2 border-primary/50">
                   <CardHeader className="text-center">
                     <CardTitle className="text-2xl">Pro Plan</CardTitle>
-                    <p className="text-4xl font-bold text-foreground mt-2">$99</p>
-                    <p className="text-muted-foreground">One-time payment</p>
+                    <p className="text-4xl font-bold text-foreground mt-2">{byPricing('$99', NOW.proUsd)}</p>
+                    <p className="text-muted-foreground">{byPricing('One-time payment', 'a year')}</p>
                   </CardHeader>
                   <CardContent>
                     <ul className="space-y-3">
@@ -315,10 +317,10 @@ export default function FreeCookieBannerGeneratorPage() {
                   We want you to try it before paying. The free plan includes the regional consent modes, brand customization, and holding back the scripts you add until the visitor opts in.
                 </p>
                 <p className="text-lg text-muted-foreground mb-4">
-                  The free plan stays free. When you need analytics, team collaboration or more than one banner, Pro is $99 one-time or $99 a year.
+                  {byPricing('The free plan stays free. When you need analytics, team collaboration or more than one banner, Pro is $99 one-time or $99 a year.', `Free covers ${NOW.freeViews}. When your site gets busier, Starter is ${NOW.starter}. When you need analytics, team collaboration or more than one banner, Pro is ${NOW.pro}.`)}
                 </p>
                 <p className="text-lg font-medium text-foreground">
-                  Many competitors charge $9-15 a month. Here you can pay nothing, or $99 once.
+                  {byPricing('Many competitors charge $9-15 a month. Here you can pay nothing, or $99 once.', `Many competitors charge $9-15 a month. Here you can pay nothing, or from ${NOW.starter}.`)}
                 </p>
               </div>
             </div>

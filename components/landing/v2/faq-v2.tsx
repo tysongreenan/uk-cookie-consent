@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 const FAQ_DATA = [
   {
@@ -27,9 +28,9 @@ const FAQ_DATA = [
       "Copy the script tag from the builder and paste it into your site's <head>. It works on WordPress, Shopify, Squarespace, custom HTML and most other platforms.",
   },
   {
-    question: "What's the difference between Pro One-Time and Pro Annual?",
+    question: byPricing("What's the difference between Pro One-Time and Pro Annual?", "What's the difference between the paid plans?"),
     answer:
-      'One-time Pro keeps the Pro features shipping today, plus security patches. It does not include later features. Annual includes consent logs, privacy-policy version history, and features we ship after you subscribe. Neither plan is a Google-certified CMP.',
+      byPricing('One-time Pro keeps the Pro features shipping today, plus security patches. It does not include later features. Annual includes consent logs, privacy-policy version history, and features we ship after you subscribe. Neither plan is a Google-certified CMP.', `Starter is ${NOW.starter}: 1 banner, no “Powered by” link and ${NOW.starterViews}. Pro is ${NOW.pro}: unlimited banners, location rules, consent logs and ${NOW.proViews}. Business has the same tools as Pro, for busier sites. No plan is a Google-certified CMP.`),
   },
   {
     question: 'Does it support Quebec Law 25 (bilingual)?',
@@ -59,7 +60,7 @@ const FAQ_DATA = [
   {
     question: 'Does the tool provide audit / records of consent?',
     answer:
-      'Consent logs and data-access exports are on Pro Annual and Enterprise. The free plan and the one-time Pro plan do not include that archive.',
+      `Consent logs and data-access exports are on ${FULL_PRO}. ${byPricing('The free plan and the one-time Pro plan do not include that archive.', 'Free and Starter do not include that archive.')}`,
   },
   {
     question: 'Does it integrate with Google Tag Manager?',
@@ -69,12 +70,12 @@ const FAQ_DATA = [
   {
     question: 'Can I use it on multiple websites?',
     answer:
-      'The free plan includes one banner, and you can paste that snippet on the sites you run. Pro removes the one-banner limit and does not charge per domain.',
+      `The free plan includes one banner, and you can paste that snippet on the sites you run. ${byPricing('Pro removes the one-banner limit and does not charge per domain.', 'Pro removes the one-banner limit. No plan charges per domain; views from all your sites count together.')}`,
   },
   {
     question: 'Do you offer support?',
     answer:
-      'Yes. We offer support on all plans, including free. Email support@cookie-banner.ca.',
+      byPricing('Yes. We offer support on all plans, including free. Email support@cookie-banner.ca.', 'Yes. Email support comes with every paid plan, and everyone can use the help pages. The address is support@cookie-banner.ca.'),
   },
   {
     question: 'How long does it take to set up?',

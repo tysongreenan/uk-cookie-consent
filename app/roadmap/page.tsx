@@ -52,6 +52,8 @@ import {
   ArrowUpRight,
   ArrowRight,
 } from 'lucide-react'
+import { newPricingOn } from '@/lib/plan-settings'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 // --- Annual-exclusive features ---
 const ANNUAL_EXCLUSIVE_FEATURES = ['Consent Logs', 'consent logs']
@@ -1294,11 +1296,11 @@ export default function RoadmapPage() {
                   New Features, Continuously Delivered
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                  Annual subscribers unlock every feature as it ships. One-time purchasers keep everything available at their purchase date.
+                  {byPricing('Annual subscribers unlock every feature as it ships. One-time purchasers keep everything available at their purchase date.', 'Pro and Business get every feature as it ships. If you bought Pro once, you keep everything that was available when you bought it.')}
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className={byPricing('grid md:grid-cols-2 gap-5', 'mx-auto max-w-md')}>
                 {/* Annual Card */}
                 <Card className="relative overflow-hidden border-2 border-accent-warm/40 shadow-lg shadow-accent-warm/5">
                   <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-accent-warm via-accent-warm to-amber-400" />
@@ -1311,11 +1313,11 @@ export default function RoadmapPage() {
                         Recommended
                       </Badge>
                     </div>
-                    <CardTitle className="text-xl">Pro Annual</CardTitle>
+                    <CardTitle className="text-xl">{byPricing('Pro Annual', 'Pro')}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold text-foreground font-heading">$99</span>
+                      <span className="text-3xl font-bold text-foreground font-heading">{byPricing('$99', NOW.proUsd)}</span>
                       <span className="text-muted-foreground text-sm">/year</span>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1340,13 +1342,14 @@ export default function RoadmapPage() {
                       className="w-full rounded-xl h-11 font-semibold shadow-lg mt-2"
                       onClick={() => router.push('/upgrade')}
                     >
-                      Upgrade to Annual
+                      {byPricing('Upgrade to Annual', 'See the plans')}
                       <ArrowUpRight className="w-4 h-4 ml-1.5" />
                     </Button>
                   </CardContent>
                 </Card>
 
                 {/* One-time Card */}
+                {!newPricingOn() && (
                 <Card className="relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-1 bg-border" />
                   <CardHeader className="pb-3">
@@ -1397,6 +1400,7 @@ export default function RoadmapPage() {
                     </Button>
                   </CardContent>
                 </Card>
+                )}
               </div>
             </div>
           </div>

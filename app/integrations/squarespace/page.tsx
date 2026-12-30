@@ -30,6 +30,7 @@ import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -59,7 +60,7 @@ const cardVariants = {
 
 const sellingPoints = [
   { text: 'Works via Code Injection -- No Plugins' },
-  { text: '$99 One-Time, Not Another Monthly Bill' },
+  { text: byPricing('$99 One-Time, Not Another Monthly Bill', `Free, or From ${NOW.starter}`) },
   { text: 'About 28 KB gzipped -- Loaded async' },
 ]
 

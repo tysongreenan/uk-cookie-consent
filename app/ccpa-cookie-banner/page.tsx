@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'CCPA Cookie Banner — Free California Privacy Compliance',
@@ -394,7 +395,7 @@ export default function CCPACookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Pick CCPA mode and the builder adds the &quot;Do Not Sell or Share My Personal Information&quot; opt-out link and sorts your cookies into essential, analytics and marketing. Consent logs are on Pro Annual and Enterprise.
+                      Pick CCPA mode and the builder adds the &quot;Do Not Sell or Share My Personal Information&quot; opt-out link and sorts your cookies into essential, analytics and marketing. Consent logs are on {FULL_PRO}.
                     </p>
                   </CardContent>
                 </Card>
@@ -560,7 +561,7 @@ export default function CCPACookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Consent Transaction Logging</h3>
-                        <p className="text-muted-foreground text-sm">Each opt-out is logged with a timestamp and consent details. Available on Pro Annual and Enterprise.</p>
+                        <p className="text-muted-foreground text-sm">Each opt-out is logged with a timestamp and consent details. Available on {FULL_PRO}.</p>
                       </div>
                     </div>
                   </CardContent>

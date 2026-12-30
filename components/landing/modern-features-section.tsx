@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { Shield, CheckCircle, FileText, Globe, Zap, Repeat, Palette } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
+import { byPricing } from '@/lib/pricing-words'
 
 interface Feature {
   title: string
@@ -129,7 +130,7 @@ export const ComplianceSkeleton = () => {
 
 export const FeaturesListSkeleton = () => {
   const features = [
-    { icon: Repeat, title: "Unlimited Banners", desc: "Use on unlimited websites" },
+    { icon: Repeat, title: "Unlimited Banners", desc: byPricing('Use on unlimited websites', 'On Pro, for all your sites') },
     { icon: Palette, title: "Brand Customization", desc: "Match your brand perfectly" },
     { icon: Globe, title: "Multi-Platform", desc: "Works everywhere" },
     { icon: Zap, title: "Zero Performance Impact", desc: "Lightning fast" },

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DollarSign, Shield, Lock, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, CreditCard, TrendingUp } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   alternates: {
@@ -474,7 +475,7 @@ export default function FinanceSolutionPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Consent logs on Pro Annual and Enterprise</span>
+                      <span>Consent logs on {FULL_PRO}</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -607,7 +608,7 @@ export default function FinanceSolutionPage() {
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
                     <li>Enable end-to-end encryption for consent data</li>
                     <li>Configure role-based access controls</li>
-                    <li>Turn on consent logs (Pro Annual and Enterprise)</li>
+                    <li>Turn on consent logs ({FULL_PRO})</li>
                     <li>Implement fraud detection cookie categories</li>
                     <li>Configure data retention and deletion policies</li>
                   </ul>

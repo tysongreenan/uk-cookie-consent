@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Calculator, DollarSign, TrendingUp, AlertTriangle, CheckCircle } from 'lucide-react'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 interface ROICalculatorProps {
   industry?: 'ecommerce' | 'healthcare' | 'saas' | 'finance' | 'education'
@@ -238,7 +239,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
                 Net Annual Savings vs. Risk
               </p>
               <p className="text-sm text-blue-500 mt-2">
-                Our solution costs $99 USD one-time vs. ${results.totalRisk.toLocaleString()}/year in risk
+                {byPricing('Our solution costs $99 USD one-time vs. $', `Our solution costs from ${NOW.starterUsd} USD a year vs. $`)}{results.totalRisk.toLocaleString()}/year in risk
               </p>
             </div>
           </div>

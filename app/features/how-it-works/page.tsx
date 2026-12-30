@@ -6,10 +6,11 @@ import { ModernFeaturesSection, VerificationSkeleton } from '@/components/landin
 import { HowItWorksDemo } from '@/components/features/how-it-works-demo'
 import { CheckCircle } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'How to Verify Your Cookie Banner Is Working (2027 Guide)',
-  description: 'Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on Pro Annual and Enterprise. There is no compliance grade.',
+  description: `Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on ${FULL_PRO}. There is no compliance grade.`,
   keywords: 'how to verify cookie banner is working, cookie consent verification, check if cookie banner is blocking cookies, cookie banner testing, cookie consent logs, verify cookie compliance',
   openGraph: {
     images: DEFAULT_OG_IMAGES,
@@ -33,7 +34,7 @@ const faqData = [
   },
   {
     question: "Where can I see consent logs?",
-    answer: "Consent logs are on Pro Annual and Enterprise. They show the stored choice. The free plan and one-time Pro do not include them. There is no compliance grade."
+    answer: `Consent logs are on ${FULL_PRO}. They show the stored choice. ${byPricing('The free plan and one-time Pro do not include them.', 'Free and Starter do not include them.')} There is no compliance grade.`
   },
   {
     question: "What monitoring tools are available?",
@@ -71,7 +72,7 @@ export default function HowItWorksPage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "How Do I Know My Cookie Banner Is Working?",
-    "description": "Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on Pro Annual and Enterprise. There is no compliance grade.",
+    "description": `Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on ${FULL_PRO}. There is no compliance grade.`,
     "author": {
       "@type": "Organization",
       "name": "Cookie Banner Team"
@@ -92,12 +93,12 @@ export default function HowItWorksPage() {
     }
   }
 
-  const directAnswer = "Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on Pro Annual and Enterprise and show the stored choice. There is no compliance grade."
+  const directAnswer = `Open the site and confirm scripts you added have not run before a choice, then confirm they run after accept. Consent logs are on ${FULL_PRO} and show the stored choice. There is no compliance grade.`
 
   const verificationFeatures = [
     {
       title: "Consent Logs",
-      description: "Pro Annual and Enterprise show the stored choice",
+      description: `${FULL_PRO} show the stored choice`,
       className: "col-span-1 lg:col-span-3 border-b lg:border-r border-border",
     },
     {
@@ -179,7 +180,7 @@ export default function HowItWorksPage() {
                 <h2 id="how-do-i-check-consent-logs-and-records">How Do I Check Consent Logs and Records?</h2>
 
                 <p>
-                  Consent logs are on Pro Annual and Enterprise. They show the stored choice. The free plan and one-time Pro do not include them. There is no compliance grade.
+                  Consent logs are on {FULL_PRO}. They show the stored choice. {byPricing('The free plan and one-time Pro do not include them.', 'Free and Starter do not include them.')} There is no compliance grade.
                 </p>
 
                 <h2 id="what-monitoring-tools-are-available">What Monitoring Tools Are Available?</h2>
@@ -256,7 +257,7 @@ export default function HowItWorksPage() {
                 <ul>
                   <li>Scripts you added stay off until a choice</li>
                   <li>Those scripts run after accept</li>
-                  <li>Consent logs on Pro Annual and Enterprise show the stored choice</li>
+                  <li>Consent logs on {FULL_PRO} show the stored choice</li>
                   <li>There is no compliance grade and no email alert</li>
                 </ul>
 
@@ -281,7 +282,7 @@ export default function HowItWorksPage() {
                 <ul>
                   <li><strong>Check the scripts you added.</strong> They should not run before a choice, and they should run after accept.</li>
                   <li><strong>Other code is separate.</strong> The banner cannot block cookies that other code sets.</li>
-                  <li><strong>Consent logs</strong> are on Pro Annual and Enterprise and show the stored choice. There is no compliance grade.</li>
+                  <li><strong>Consent logs</strong> are on {FULL_PRO} and show the stored choice. There is no compliance grade.</li>
                   <li><strong>Check again</strong> when you add a script, change the banner, or ship a site update.</li>
                 </ul>
 

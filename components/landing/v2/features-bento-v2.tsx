@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { SectionHead } from './section-head'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 const MODES = [
   { law: 'PIPEDA', where: 'Canada' },
@@ -56,7 +57,7 @@ export function FeaturesBentoV2() {
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
           title="What the banner handles for you"
-          lede="Consent modes, one hosted script, 16 languages, and an accessibility menu. Consent logs are on Pro Annual and Enterprise."
+          lede={`Consent modes, one hosted script, 16 languages, and an accessibility menu. Consent logs are on ${FULL_PRO}.`}
         />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-6">

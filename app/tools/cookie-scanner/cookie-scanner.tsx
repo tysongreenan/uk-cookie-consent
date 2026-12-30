@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { captureEvent } from '@/lib/analytics'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -911,7 +912,7 @@ export function CookieScanner() {
                     {i === 0 && (
                       <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 mt-3">
                         <p className="text-sm text-foreground">
-                          Cookie Banner can fix this automatically — starting free, or $99 one-time for Pro.{' '}
+                          Cookie Banner can fix this automatically — {byPricing('starting free, or $99 one-time for Pro.', `starting free, with paid plans from ${NOW.starter}.`)}{' '}
                           <Link href="/free-cookie-banner-generator" className="text-primary font-medium hover:underline">
                             Build your banner now
                           </Link>

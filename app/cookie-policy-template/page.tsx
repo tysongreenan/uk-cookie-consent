@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'What Goes in a Canadian Cookie Policy?',
@@ -452,7 +453,7 @@ export default function CookiePolicyTemplatePage() {
                 A cookie policy without a cookie banner is incomplete, so you need both. Your cookie policy explains what cookies you use, and the cookie banner is where visitors give consent.
               </p>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto mb-10">
-                A banner can link to this policy. Scripts you add in the builder can stay off until a choice. The banner cannot block cookies other code sets, and it does not make the site compliant. Consent logs are on Pro Annual and Enterprise.
+                A banner can link to this policy. Scripts you add in the builder can stay off until a choice. The banner cannot block cookies other code sets, and it does not make the site compliant. Consent logs are on {FULL_PRO}.
               </p>
               <Link href="/auth/signup">
                 <Button size="lg" className="px-8">

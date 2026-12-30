@@ -16,6 +16,7 @@ import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -434,7 +435,7 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'Consent logging',
                   description:
-                    'Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on Pro Annual and Enterprise.',
+                    `Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on ${FULL_PRO}.`,
                 },
                 {
                   title: 'Script control',

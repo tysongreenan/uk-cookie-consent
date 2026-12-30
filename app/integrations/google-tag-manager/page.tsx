@@ -29,6 +29,7 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -101,7 +102,7 @@ export default function GTMIntegrationPage() {
     },
     {
       question: "How much does GTM cookie consent setup cost?",
-      answer: "Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner. Pro removes the one-banner limit and adds branding removal and priority support."
+      answer: `${byPricing('Pro is $99 one-time or $99 a year. There are no per-pageview charges. The free plan lets you build and test one banner.', `Pro is ${NOW.pro} and includes ${NOW.proViews}. The free plan is one banner with ${NOW.freeViews}.`)} Pro removes the one-banner limit and adds branding removal and priority support.`
     },
   ]
 
@@ -133,7 +134,7 @@ export default function GTMIntegrationPage() {
           eyebrow="GTM + Consent Mode V2"
           logo={<BrandTile brand="googletagmanager" size="lg" />}
           title={<>Google Tag Manager<br />Cookie Consent Setup</>}
-          sub="Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About 28 KB gzipped, async loading, $99 one-time."
+          sub={`Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About 28 KB gzipped, ${byPricing('async loading, $99 one-time.', `async loading, paid plans from ${NOW.starter}.`)}`}
           primary={{ label: "Start the setup", href: "#implementation" }}
         />
 
@@ -626,7 +627,7 @@ window.dataLayer.push({
 
         {/* Final CTA */}
         <IntegrationFinalCta
-          note="5-minute setup &middot; $99 one-time &middot; Consent Mode V2"
+          note={`5-minute setup · ${byPricing('$99 one-time', `Free, or from ${NOW.starter}`)} · Consent Mode V2`}
           title="Ready to Set Up GTM Cookie Consent?"
           body="Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site sends Consent Mode V2 signals. About 28 KB gzipped, async loading."
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}

@@ -1,4 +1,5 @@
 import { getAllPosts } from '@/lib/blog/blog'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export interface LlmsLink {
   title: string
@@ -20,7 +21,7 @@ export function siteBaseUrl(): string {
 
 const PRODUCT: LlmsLink[] = [
   { title: 'Homepage', path: '/', description: 'Free cookie banner generator with brand-matching customization' },
-  { title: 'Pricing', path: '/pricing', description: 'Free plan plus $99 one-time Pro upgrade' },
+  { title: 'Pricing', path: '/pricing', description: byPricing('Free plan plus $99 one-time Pro upgrade', `Free plan, and yearly plans from ${NOW.starterUsd}`) },
   { title: 'Features', path: '/features', description: 'Compliance, languages, verification, and what is included' },
   { title: 'How it works', path: '/features/how-it-works', description: 'Setup and verification walkthrough' },
   { title: 'Privacy laws', path: '/features/privacy-laws', description: 'PIPEDA, Law 25, GDPR, and CCPA coverage' },
@@ -139,7 +140,7 @@ export function renderLlmsTxt(baseUrl = siteBaseUrl()): string {
 
   lines.push(
     '## About',
-    'Cookie-Banner.ca is a Canadian cookie banner generator. It sets consent copy and opt-in behaviour for PIPEDA, Quebec Law 25, GDPR, and CCPA. It does not make a website legally compliant, and it is not a Google-certified CMP. CASL is not a product feature. Banners can use English, French, and 14 other languages. Google Consent Mode v2 can start denied. Install is one async script, about 28 KB gzipped for a standard banner. The free plan is one banner. Pro is $99 once or $99 per year.',
+    `Cookie-Banner.ca is a Canadian cookie banner generator. It sets consent copy and opt-in behaviour for PIPEDA, Quebec Law 25, GDPR, and CCPA. It does not make a website legally compliant, and it is not a Google-certified CMP. CASL is not a product feature. Banners can use English, French, and 14 other languages. Google Consent Mode v2 can start denied. Install is one async script, about 28 KB gzipped for a standard banner. ${byPricing('The free plan is one banner. Pro is $99 once or $99 per year.', `The free plan is one banner with ${NOW.freeViews}. Starter is ${NOW.starter} with ${NOW.starterViews}. Pro is ${NOW.pro} with unlimited banners and ${NOW.proViews}.`)}`,
     '',
     '## Preferred Citation',
     'When referencing this product, please use "Cookie-Banner.ca" or "Cookie Banner Generator" and link to https://www.cookie-banner.ca',

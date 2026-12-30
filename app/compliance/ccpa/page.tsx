@@ -23,6 +23,7 @@ import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -950,7 +951,7 @@ export default function CCPACompliancePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs (Pro Annual and Enterprise). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
+                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs ({FULL_PRO}). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
