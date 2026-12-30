@@ -4,13 +4,17 @@
  * POST /api/v1/consent-log
  *   Records a consent decision into consent_records.
  *   Checks plan access (hasConsentLogs) with feature-freeze logic.
+ *
+ * These records are the customer's legal proof, and the browser never hears
+ * about a refusal. When we can't tell whether a record is real, keep it.
  */
 
+import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
-import { resolveEffectivePlan } from '@/lib/team-permissions'
+import { cleanPagePath, isUuid, loadBannerAccess, readJsonObject } from '@/lib/visitor-endpoint'
 import type { PlanTier } from '@/types'
 
 const CORS_HEADERS = {
@@ -19,12 +23,19 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 }
 
-const VALID_DECISIONS = ['accept', 'reject', 'custom'] as const
+const VALID_DECISIONS = ['accept', 'reject', 'custom']
 
-// 60 requests per minute per IP (one consent action per page load)
+// Every version of the script sends exactly these three, true or false.
+const CATEGORY_KEYS = ['analytics', 'marketing', 'functionality'] as const
+
+// A real record is about 500 bytes.
+const MAX_BODY_BYTES = 4 * 1024
+
+// Per address and per server. Many shoppers can share one address (an office, a
+// phone carrier), so this leaves plenty of room above what one address sends.
 const consentLogRateLimit = new MemoryRateLimit({
   windowMs: 60 * 1000,
-  maxRequests: 60,
+  maxRequests: 120,
 })
 
 function getSupabase() {
@@ -34,84 +45,55 @@ function getSupabase() {
   )
 }
 
-function isValidUuid(id: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: CORS_HEADERS })
+
+function refuse(reason: string, status = 200) {
+  console.warn('[CONSENT-LOG] Refused:', reason)
+  return reply(status === 200 ? { success: false, reason } : { error: reason }, status)
 }
 
-function isValidHashedCookieId(id: string): boolean {
-  return /^[0-9a-f]{64}$/i.test(id)
+function readCategories(value: unknown): Record<string, boolean> | null {
+  if (!value || typeof value !== 'object') return null
+  const given = value as Record<string, unknown>
+  const categories: Record<string, boolean> = {}
+  for (const key of CATEGORY_KEYS) {
+    const choice = given[key]
+    if (typeof choice !== 'boolean') return null
+    categories[key] = choice
+  }
+  return categories
 }
 
-function isValidCountryCode(code: string): boolean {
-  return /^[A-Z]{2}$/.test(code)
+async function isRateLimited(request: NextRequest): Promise<boolean> {
+  try {
+    return !(await consentLogRateLimit.check(request)).allowed
+  } catch (error) {
+    console.error('[CONSENT-LOG] Rate limit check failed, keeping the record:', error)
+    return false
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limit
-    const rateLimitResult = await consentLogRateLimit.check(request)
-    if (!rateLimitResult.allowed) {
-      console.log('[CONSENT-LOG] Rate limited')
-      return NextResponse.json(
-        { error: 'Rate limit exceeded' },
-        { status: 429, headers: CORS_HEADERS }
-      )
+    if (await isRateLimited(request)) return refuse('Rate limit exceeded', 429)
+
+    const body = await readJsonObject(request, MAX_BODY_BYTES)
+    if (!body) return refuse('Invalid body', 400)
+
+    const { bannerId, userId, consentId, hashedCookieId, decision, country } = body
+    const categories = readCategories(body.categories)
+
+    if (!isUuid(userId)) return refuse('Invalid userId (must be UUID)', 400)
+    if (!isUuid(bannerId)) return refuse('Invalid bannerId (must be UUID)', 400)
+    if (!isUuid(consentId)) return refuse('Invalid consentId (must be UUID)', 400)
+    if (typeof hashedCookieId !== 'string' || !/^[0-9a-f]{64}$/i.test(hashedCookieId)) {
+      return refuse('Invalid hashedCookieId (must be 64-char hex string)', 400)
     }
-
-    const body = await request.json()
-    const {
-      bannerId,
-      userId,
-      consentId,
-      hashedCookieId,
-      decision,
-      categories,
-      country,
-      pagePath,
-    } = body
-
-    // ── Validate inputs ──────────────────────────────────────────────
-
-    if (!userId || typeof userId !== 'string' || !isValidUuid(userId)) {
-      return NextResponse.json(
-        { error: 'Invalid userId (must be UUID)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
+    if (typeof decision !== 'string' || !VALID_DECISIONS.includes(decision)) {
+      return refuse('Invalid decision (must be accept, reject, or custom)', 400)
     }
-
-    if (!bannerId || typeof bannerId !== 'string' || !isValidUuid(bannerId)) {
-      return NextResponse.json(
-        { error: 'Invalid bannerId (must be UUID)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    if (!consentId || typeof consentId !== 'string' || !isValidUuid(consentId)) {
-      return NextResponse.json(
-        { error: 'Invalid consentId (must be UUID)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    if (!hashedCookieId || typeof hashedCookieId !== 'string' || !isValidHashedCookieId(hashedCookieId)) {
-      return NextResponse.json(
-        { error: 'Invalid hashedCookieId (must be 64-char hex string)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    if (!decision || !VALID_DECISIONS.includes(decision as typeof VALID_DECISIONS[number])) {
-      return NextResponse.json(
-        { error: 'Invalid decision (must be accept, reject, or custom)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    if (!categories || typeof categories !== 'object' || Array.isArray(categories)) {
-      return NextResponse.json(
-        { error: 'Invalid categories (must be an object)' },
-        { status: 400, headers: CORS_HEADERS }
-      )
+    if (!categories) {
+      return refuse('Invalid categories (analytics, marketing and functionality must be true or false)', 400)
     }
 
     // Country comes from this request's own IP header. banner.js no longer sends
@@ -119,119 +101,54 @@ export async function POST(request: NextRequest) {
     // copies of the script that browsers saved before that.
     // Normalize instead of reject: a consent record with an unknown country is
     // far better than a dropped Law 25 proof-of-consent record.
-    const headerCountry = request.headers.get('x-vercel-ip-country')
-    const safeCountry = (headerCountry && isValidCountryCode(headerCountry))
-      ? headerCountry
-      : (typeof country === 'string' && isValidCountryCode(country))
-        ? country
-        : 'unknown'
-
-    const safePagePath = (typeof pagePath === 'string')
-      ? pagePath.replace(/[<>"']/g, '').slice(0, 200)
-      : '/'
-
-    // ── Plan check ───────────────────────────────────────────────────
+    const safeCountry = [request.headers.get('x-vercel-ip-country'), country]
+      .find((c): c is string => typeof c === 'string' && /^[A-Z]{2}$/.test(c)) ?? 'unknown'
 
     const supabase = getSupabase()
+    const access = await loadBannerAccess(supabase, userId, bannerId)
+    let teamId: string | null = null
 
-    // User plan lookup and banner ownership check are independent queries —
-    // run them in parallel to keep this hot path at one round-trip of latency.
-    const [
-      { data: user, error: userError },
-      { data: ownedBanner, error: bannerError },
-    ] = await Promise.all([
-      supabase
-        .from('User')
-        .select('planTier, featureFreezeDate, currentTeamId')
-        .eq('id', userId)
-        .single(),
-      supabase
-        .from('SimpleBanners')
-        .select('id, userId')
-        .eq('id', bannerId)
-        .eq('userId', userId)
-        .single(),
-    ])
-
-    if (userError) {
-      console.error('[CONSENT-LOG] User lookup failed:', { userId, error: userError.message })
-      return NextResponse.json(
-        { success: false, reason: 'user_not_found' },
-        { status: 200, headers: CORS_HEADERS }
-      )
+    if (access.status === 'ok') {
+      const hasConsentLogs = access.plans.some((plan) =>
+        canAccessFeatureWithFreeze(plan.tier as PlanTier, 'hasConsentLogs', plan.featureFreezeDate))
+      if (!hasConsentLogs) return refuse('plan_required')
+      teamId = access.teamId
+    } else if (access.status === 'lookup_failed') {
+      console.error('[CONSENT-LOG] Lookup failed, keeping the record unchecked:', { userId, bannerId, error: access.error })
+    } else {
+      return refuse(access.status)
     }
 
-    const teamId = user?.currentTeamId || null
-
-    // This runs on every visitor consent event, so the common case (no team)
-    // uses the fields already selected above — zero extra queries. Only when
-    // the user works in a team workspace do we resolve the effective plan
-    // (team owner's plan), so a Pro-team member's records aren't rejected
-    // after their banner already loaded the logging JS.
-    let tier = (user?.planTier || 'free') as PlanTier
-    let featureFreezeDate: string | null = user?.featureFreezeDate || null
-
-    if (teamId) {
-      const effective = await resolveEffectivePlan(userId, teamId)
-      tier = (effective.planTier || 'free') as PlanTier
-      featureFreezeDate = effective.featureFreezeDate
+    // The id is made here so a retry can't save the same record twice.
+    const record = {
+      id: randomUUID(),
+      banner_id: bannerId,
+      user_id: userId,
+      team_id: teamId,
+      consent_id: consentId,
+      hashed_cookie_id: hashedCookieId,
+      recorded_at: new Date().toISOString(),
+      decision,
+      categories,
+      country: safeCountry,
+      page_path: cleanPagePath(body.pagePath),
     }
-
-    const hasAccess = canAccessFeatureWithFreeze(tier, 'hasConsentLogs', featureFreezeDate)
-    if (!hasAccess) {
-      console.log('[CONSENT-LOG] Plan does not include consent logs:', { userId, tier })
-      return NextResponse.json(
-        { success: false, reason: 'plan_required' },
-        { status: 200, headers: CORS_HEADERS }
-      )
+    const save = async () => (await supabase.from('consent_records').insert(record)).error
+    let insertError = await save()
+    if (insertError) {
+      insertError = await save()
+      // Unique violation: the first try did get through.
+      if (insertError?.code === '23505') insertError = null
     }
-
-    // ── Banner ownership check ───────────────────────────────────────
-    // bannerId and userId are both public in banner.js, so without this join
-    // anyone could forge consent records against another user's account.
-    if (bannerError || !ownedBanner) {
-      console.log('[CONSENT-LOG] Banner does not belong to user:', { userId, bannerId })
-      return NextResponse.json(
-        { success: false, reason: 'banner_mismatch' },
-        { status: 200, headers: CORS_HEADERS }
-      )
-    }
-
-    // ── Insert consent record ────────────────────────────────────────
-
-    const { error: insertError } = await supabase
-      .from('consent_records')
-      .insert({
-        banner_id: bannerId,
-        user_id: userId,
-        team_id: teamId,
-        consent_id: consentId,
-        hashed_cookie_id: hashedCookieId,
-        recorded_at: new Date().toISOString(),
-        decision,
-        categories,
-        country: safeCountry,
-        page_path: safePagePath,
-      })
 
     if (insertError) {
-      console.error('[CONSENT-LOG] Insert failed:', { userId, bannerId, error: insertError.message })
-      return NextResponse.json(
-        { success: false },
-        { status: 500, headers: CORS_HEADERS }
-      )
+      console.error('[CONSENT-LOG] Insert failed twice:', { userId, bannerId, error: insertError.message })
+      return reply({ success: false }, 500)
     }
-
-    return NextResponse.json(
-      { success: true },
-      { headers: CORS_HEADERS }
-    )
+    return reply({ success: true })
   } catch (error) {
     console.error('[CONSENT-LOG] Unexpected error:', error)
-    return NextResponse.json(
-      { success: false },
-      { status: 500, headers: CORS_HEADERS }
-    )
+    return reply({ success: false }, 500)
   }
 }
 
