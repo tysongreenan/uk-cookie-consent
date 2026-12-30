@@ -8,7 +8,7 @@ import { generateDisputeEvidence } from '@/lib/dispute-evidence'
 import { getStripe } from '@/lib/stripe-client'
 import { maxPlanCents, planOfPrice, tierAfterCancel } from '@/lib/stripe-plans'
 import { YEARLY_PLANS, newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
-import { refreshBanners } from '@/lib/plan-usage'
+import { refreshBanners, settleAccount } from '@/lib/plan-usage'
 import { TOPUP_KIND, creditTopup, takeBackTopup } from '@/lib/topups'
 import type Stripe from 'stripe'
 import { randomUUID } from 'crypto'
@@ -33,6 +33,12 @@ const yearFromNowIso = () => {
   const d = new Date()
   d.setFullYear(d.getFullYear() + 1)
   return d.toISOString()
+}
+
+/** Notes this month's views under the plan they still have, so a smaller plan only counts from next month. */
+async function keepThisMonthsPlan(supabase: SupabaseClient, userId: string) {
+  if (!newPricingOn()) return
+  await settleAccount(supabase, userId).catch((error) => console.error('[WEBHOOK] Could not note the month:', { userId, error: error?.message }))
 }
 
 /**
@@ -389,6 +395,7 @@ export async function POST(request: NextRequest) {
           const current = await getStripe().subscriptions.retrieve(subscription.id)
           const plan = planOfPrice(current.items.data[0]?.price)
           if (current.status === 'active' && plan && plan !== subUser.planTier) {
+            await keepThisMonthsPlan(supabase, subUser.id)
             const { error } = await supabase.from('User').update({ planTier: plan }).eq('id', subUser.id)
             if (error) throw new Error(error.message)
             const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(subUser.planTier)
@@ -426,6 +433,7 @@ export async function POST(request: NextRequest) {
           break
         }
 
+        await keepThisMonthsPlan(supabase, deletedSubUser.id)
         const newPlan = tierAfterCancel(deletedSub.metadata, deletedSubUser.planTier)
         const { error: cancelErr } = await supabase
           .from('User')

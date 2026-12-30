@@ -43,11 +43,15 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     execFileSync('pg_ctl', ['-D', join(dir, 'data'), '-w', '-l', join(dir, 'log'), '-o', `-k ${dir} -c listen_addresses='' -c fsync=off`, 'start'], quiet)
     writeFileSync(join(dir, 'setup.sql'), `
       CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
-      CREATE TABLE "User" (id TEXT PRIMARY KEY);
-      INSERT INTO "User" VALUES ('ann');`)
-    const migration = join(__dirname, '../supabase/migrations/20261230000003_plan_usage.sql')
+      CREATE TABLE "User" (id TEXT PRIMARY KEY, email TEXT, name TEXT, "planTier" TEXT DEFAULT 'free', "currentTeamId" TEXT, "createdAt" timestamp(3) DEFAULT now(),
+        "upgradedAt" timestamp(3), "subscriptionEndsAt" timestamp(3), "stripeSubscriptionId" TEXT, "stripePaymentIntentId" TEXT, "loyaltyUpgradeEligible" boolean DEFAULT false);
+      CREATE TABLE "Team" (id TEXT PRIMARY KEY, owner_id TEXT);
+      CREATE TABLE banner_stats (user_id TEXT, banner_id TEXT, date date, impressions integer);
+      CREATE TABLE free_view_counts (user_id TEXT, banner_id TEXT, month date, views bigint);
+      INSERT INTO "User" (id) VALUES ('ann');`)
+    const [migration, accounts] = ['20261230000003_plan_usage', '20261230000004_accounts_with_views'].map((f) => join(__dirname, `../supabase/migrations/${f}.sql`))
     // Twice: the file says it can be run again safely.
-    for (const file of [join(dir, 'setup.sql'), migration, migration]) {
+    for (const file of [join(dir, 'setup.sql'), migration, migration, accounts, accounts]) {
       execFileSync('psql', ['-h', dir, '-U', 'postgres', '-q', '-v', 'ON_ERROR_STOP=1', '-f', file], quiet)
     }
   }, 60_000)
@@ -160,6 +164,16 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     expect(await claim()).toBe(true)
     await sql(`UPDATE plan_notices SET claimed_at = now() - interval '2 hours', sent_at = now() RETURNING 1`)
     expect(await claim()).toBe(false)
+  })
+
+  it('adds up views per account: workspace banners go to its owner, both counters count, other months do not', async () => {
+    await sql(`
+      INSERT INTO "User" (id, "currentTeamId", "planTier") VALUES ('boss', 't', 'pro_annual'), ('helper', 't', 'free'), ('quiet', NULL, 'free');
+      INSERT INTO "Team" VALUES ('t', 'boss');
+      INSERT INTO banner_stats VALUES ('boss', 'b1', '2027-03-01', 10), ('helper', 'b2', '2027-03-31', 5), ('ann', 'b3', '2027-04-01', 99), ('ann', 'b3', '2027-02-28', 99);
+      INSERT INTO free_view_counts VALUES ('ann', 'b3', '2027-03-01', 7), ('ann', 'b3', '2027-02-01', 70)`)
+    const rows = await sql(`SELECT account_id, views, plan_tier FROM accounts_with_views('${MONTH}') ORDER BY account_id`)
+    expect(rows).toEqual([{ account_id: 'ann', views: 7, plan_tier: 'free' }, { account_id: 'boss', views: 15, plan_tier: 'pro_annual' }])
   })
 
   it('is closed to everyone but the service role', async () => {

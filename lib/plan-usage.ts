@@ -18,7 +18,7 @@ type DbWithRpc = Pick<SupabaseClient, 'from' | 'rpc'>
 const PAGE = 1000
 const HISTORY_MONTHS = 6
 
-async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+export async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1)
@@ -238,7 +238,8 @@ export interface SettledMonth {
 
 /**
  * Counts a month's views again and lets the database work out what they used up. Gives
- * the same answer however often it runs. Null for plans without views (lifetime).
+ * the same answer however often it runs. Null for plans without views (lifetime). A past
+ * month is judged by the limits of that month, not by one that started since.
  */
 export async function settleAccount(supabase: DbWithRpc, accountId: string, now: Date = new Date(), month: string = viewMonth(now)): Promise<SettledMonth | null> {
   const [{ data: account, error }, { data: extra, error: extraError }] = await Promise.all([
@@ -250,12 +251,13 @@ export async function settleAccount(supabase: DbWithRpc, accountId: string, now:
   const planTier: string = account.planTier || 'free'
   if (!isMeteredPlan(planTier)) return null
   const views = await loadViews(supabase, await bannerMakers(supabase, account), planTier, month, now)
+  const asOf = month === viewMonth(now) ? now : new Date(Date.parse(nextMonthStart(month)) - 1)
   const { data, error: settleError } = await supabase.rpc('settle_view_usage', {
     p_account_id: accountId,
     p_month: month,
     p_views: views.months.get(month) || 0,
     p_allowance: PLAN_SETTINGS[planTier].monthlyViews,
-    p_enforce: limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, now).applies,
+    p_enforce: limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, asOf).applies,
   })
   if (settleError) throw new Error(settleError.message)
   return (Array.isArray(data) ? data[0] : data) as SettledMonth

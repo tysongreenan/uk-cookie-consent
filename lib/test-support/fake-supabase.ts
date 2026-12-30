@@ -35,6 +35,15 @@ export function fakeSupabase(
       update: (row: Row) => ((action = 'update'), (payload = row), query),
       delete: () => ((action = 'delete'), query),
       eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
+      match: (wanted: Row) => (filters.push((row) => Object.entries(wanted).every(([k, v]) => row[k] === v)), query),
+      // Only .not(column, 'is', value).
+      not: (column: string, _op: string, value: unknown) => (filters.push((row) => (row[column] ?? null) !== value), query),
+      upsert: (row: Row, { onConflict }: { onConflict: string }) => {
+        const old = rows.find((r) => r[onConflict] === row[onConflict])
+        if (old) Object.assign(old, row)
+        else rows.push({ ...row })
+        return query
+      },
       is: (column: string, value: unknown) => (filters.push((row) => (row[column] ?? null) === value), query),
       in: (column: string, values: unknown[]) => (filters.push((row) => values.includes(row[column])), query),
       gte: (column: string, value: any) => (filters.push((row) => row[column] >= value), query),
@@ -56,9 +65,18 @@ export function fakeSupabase(
     return query
   }
 
-  const rpc = async (name: string, args: Row) => {
-    if (!rpcs[name]) throw new Error(`Unexpected rpc: ${name}`)
-    return { data: rpcs[name](args), error: null }
+  const rpc = (name: string, args: Row) => {
+    let empty = false
+    const call: any = {
+      order: () => call,
+      range: (first: number) => ((empty = first > 0), call),
+      then: (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) =>
+        Promise.resolve().then(() => {
+          if (!rpcs[name]) throw new Error(`Unexpected rpc: ${name}`)
+          return { data: empty ? [] : rpcs[name](args), error: null }
+        }).then(resolve, reject),
+    }
+    return call
   }
 
   return { from, rpc }

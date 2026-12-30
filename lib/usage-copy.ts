@@ -1,7 +1,8 @@
 /** What the dashboard says about views, limits and what to do next. Numbers come from the settings. */
 import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
-import { parseTime, type NextStep } from '@/lib/usage-math'
+import { addDays } from '@/lib/traffic-spike'
+import { isoDay, parseTime, type NextStep } from '@/lib/usage-math'
 
 /** "January 28". Limits run on UTC days, so dates are shown in UTC too. */
 export const longDay = (date: string): string =>
@@ -24,7 +25,7 @@ export const OFF_MEANS = "visitors aren't asked for consent, so your site may tr
 export interface Notice { tone: 'warn' | 'urgent'; title: string; body: string }
 
 /** The notice for an account that is close to its limit or past it, or null when all is well. */
-export function noticeFor(usage: UsageSummary): Notice | null {
+export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice | null {
   const { limit, plan, resetsOn } = usage
   if (!limit || !plan || limit.status === 'fine') return null
   const reset = longDay(resetsOn)
@@ -48,7 +49,8 @@ export function noticeFor(usage: UsageSummary): Notice | null {
         body: `This month's views are used up. Once the banner stops, ${OFF_MEANS}. Add views or move up before then and it stays on.`,
       }
     }
-    return limit.stopsAt
+    const stopsInTime = addDays(isoDay(now), GRACE_DAYS) < resetsOn
+    return limit.stopsAt || !stopsInTime
       ? { tone: 'warn', title: "This month's views are used up", body: `Your banner stays on, because your views start again on ${reset}.` }
       : { tone: 'warn', title: "This month's views are used up", body: `Your banner is still on. We'll email you, and you then have ${GRACE_DAYS} days to add views or move up before it stops.` }
   }
