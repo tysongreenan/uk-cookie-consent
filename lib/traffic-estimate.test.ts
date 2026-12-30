@@ -25,8 +25,8 @@ describe('answerFor', () => {
     }
   })
 
-  it('points a site outside the list at Free, with the reason', () => {
-    expect(answerFor(null)).toMatchObject({ plan: 'free', title: 'Free fits.', basis: 'Not among the million busiest sites, so likely under 1,000 views a month.' })
+  it('points a site outside the list at Free, without a number', () => {
+    expect(answerFor(null)).toMatchObject({ plan: 'free', title: 'Start on Free.', basis: "Yours looks like a smaller site; we'll tell you if you need more." })
   })
 })
 

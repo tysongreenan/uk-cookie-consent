@@ -43,7 +43,7 @@ A view counts when the banner is shown to someone who hasn't chosen yet. We use 
 The plan is the smallest one that includes the number.
 
 ## Not in the list
-Most sites aren't. More than half of local business sites have fewer than 500 visitors a month, 414 on average ([BrightLocal](https://www.searchenginejournal.com/over-50-of-local-business-websites-receive-less-than-500-visits-per-month), 11,000 sites). At 2 pages a visit and half of those showing the banner, that is under Free's 1,000 views. It's wrong for sites that just miss the list: they can have tens of thousands of views. Free counts the real views and emails before the banner stops.
+Most sites aren't. More than half of local business sites have fewer than 500 visitors a month, 414 on average ([BrightLocal](https://www.searchenginejournal.com/over-50-of-local-business-websites-receive-less-than-500-visits-per-month), 11,000 sites). At 2 pages a visit and half of those showing the banner, that is under Free's 1,000 views. It's wrong for sites that just miss the list: they can have tens of thousands of views. So the answer names no number. Free counts the real views and emails before the banner stops.
 
 ## How often it is right
 Checked against the same published numbers, so this flatters it a bit. "Right" means the smallest plan that includes half of the site's real page views.

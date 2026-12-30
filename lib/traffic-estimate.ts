@@ -28,13 +28,13 @@ export interface TrafficAnswer {
 
 const LARGEST = PLAN_ORDER[PLAN_ORDER.length - 1]
 
-/** Always names a plan. A site that isn't in the list is most likely a small one. */
+/** Always names a plan. A site that isn't in the list is most likely a small one, but how small we can't say: no number. */
 export function answerFor(size: SizeGroup | null): TrafficAnswer {
   if (size === null) {
     return {
       plan: 'free',
-      title: `${PLAN_SETTINGS.free.name} fits.`,
-      basis: `Not among the million busiest sites, so likely under ${formatViewsShort(PLAN_SETTINGS.free.monthlyViews)} views a month.`,
+      title: `Start on ${PLAN_SETTINGS.free.name}.`,
+      basis: "Yours looks like a smaller site; we'll tell you if you need more.",
     }
   }
   const views = TYPICAL_VIEWS[size]
