@@ -56,6 +56,7 @@ async function paidForMovingUp(paymentIntent: string): Promise<boolean> {
 async function planAfterRefund(
   user: { email: string | null; planTier: string; stripeSubscriptionId: string | null; stripePaymentIntentId: string | null },
   payment: string | null,
+  by: 'refund' | 'chargeback',
 ) {
   const lifetime = user.stripePaymentIntentId
   // The marks of a lifetime purchase go too, or a later yearly plan would count as "on top of" it.
@@ -64,11 +65,13 @@ async function planAfterRefund(
   // Something else they once paid for, like a yearly plan that has ended since.
   if (lifetime && payment && ['pro_lifetime', 'pro'].includes(user.planTier)) return null
   if (user.stripeSubscriptionId && YEARLY_PLANS.includes(user.planTier as MeteredPlan)) {
-    if (newPricingOn() && payment && (await paidForMovingUp(payment))) {
-      await notifyAdmins(
+    // Only for refunds, which we make ourselves. A chargeback on it ends the plan like any other.
+    if (by === 'refund' && newPricingOn() && payment && (await paidForMovingUp(payment))) {
+      const mailed = await notifyAdmins(
         `cookie-banner.ca: a plan change of ${user.email} was refunded`,
         `The payment ${payment} was the difference for moving up a plan. ${user.email} still has the bigger plan. Move the subscription back in Stripe if they should not.`,
       )
+      if (!mailed) console.error('[WEBHOOK] Refunded plan change needs a look, and the email about it failed:', { payment })
       return null
     }
     const { metadata } = await getStripe().subscriptions.retrieve(user.stripeSubscriptionId)
@@ -547,7 +550,7 @@ export async function POST(request: NextRequest) {
           break
         }
 
-        const after = await planAfterRefund(refundUser, charge.payment_intent as string | null)
+        const after = await planAfterRefund(refundUser, charge.payment_intent as string | null, 'refund')
         if (!after) {
           console.log('[WEBHOOK] Refund of something else, plan stays:', { userId: refundUser.id, chargeId: charge.id })
           break
@@ -610,7 +613,7 @@ export async function POST(request: NextRequest) {
           break
         }
 
-        const afterDispute = await planAfterRefund(disputeUser, disputedPayment)
+        const afterDispute = await planAfterRefund(disputeUser, disputedPayment, 'chargeback')
         if (afterDispute) {
           const { error: disputeErr } = await supabase
             .from('User')

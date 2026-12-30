@@ -7,7 +7,7 @@ const world = vi.hoisted(() => ({ tables: {} as Record<string, any[]>, rpcs: {} 
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase(world.tables, world.rpcs) }))
 vi.mock('@/lib/audit-log', () => ({ logActivity: vi.fn(), AuditAction: {} }))
 const told = vi.hoisted(() => [] as string[])
-vi.mock('@/lib/admin-email', () => ({ notifyAdmins: async (subject: string) => void told.push(subject) }))
+vi.mock('@/lib/admin-email', () => ({ notifyAdmins: async (subject: string) => told.push(subject) > 0 }))
 vi.mock('@/lib/dispute-evidence', () => ({ generateDisputeEvidence: vi.fn() }))
 const purged = vi.hoisted(() => [] as string[])
 vi.mock('@/lib/banner-cache', () => ({ invalidateBannerCache: async (id: string) => void purged.push(id) }))
@@ -224,6 +224,10 @@ it('refunding the difference for a bigger plan leaves the plan and tells us', as
   expect(await send('charge.refunded', charge)).toBe(200)
   expect(user().planTier).toBe('business')
   expect(told).toHaveLength(1)
+  // A chargeback is not our choice: the plan ends.
+  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_up', amount: 5000 })
+  expect(user().planTier).toBe('free')
+  setUser({ planTier: 'business', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
   world.invoice = { id: 'in_2', billing_reason: 'subscription_cycle' }
   await send('charge.refunded', charge)
   expect(user().planTier).toBe('free')
