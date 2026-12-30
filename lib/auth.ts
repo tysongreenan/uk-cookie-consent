@@ -16,9 +16,12 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import GoogleProvider from 'next-auth/providers/google'
 import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
+import { cookies } from 'next/headers'
+import { claimForEmailOwner, passwordMark } from '@/lib/account-proof'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { resolveEffectivePlan } from '@/lib/team-permissions'
 import { sanitizeEmail } from '@/lib/sanitize'
+import { knownBrowserCookie, signInAllowed, TOO_MANY_TRIES } from '@/lib/sign-in-limit'
 import { capturePlanned, identityForUser } from '@/lib/posthog-server'
 import { planServerCapture, planSignupFunnelCaptures } from '@/lib/posthog-identity'
 
@@ -78,7 +81,7 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
         rememberMe: { label: 'Remember Me', type: 'checkbox' }
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) {
           return null
         }
@@ -89,6 +92,7 @@ export const authOptions: NextAuthOptions = {
           return null
         }
 
+        let tooManyTries = false
         try {
           // Get Supabase client
           const supabase = getSupabaseClient()
@@ -99,6 +103,15 @@ export const authOptions: NextAuthOptions = {
             .select('id, email, name, password, emailVerified, planTier, userType, consumerTier, hasConsentBanner, hasPrivacyConsumer, hasCommentTool, currentTeamId')
             .eq('email', email)
             .single()
+
+          const cookieStore = await cookies()
+          tooManyTries = !(await signInAllowed({
+            email,
+            password: user?.password ?? null,
+            header: (name) => req.headers?.[name],
+            cookie: (name) => cookieStore.get(name)?.value,
+          }))
+          if (tooManyTries) throw new Error(TOO_MANY_TRIES)
 
           if (error || !user) {
             console.warn(`Failed login attempt for email: ${credentials.email} - user not found`)
@@ -111,8 +124,6 @@ export const authOptions: NextAuthOptions = {
             throw new Error('This account uses Google Sign-In. Please click "Sign in with Google" instead.')
           }
 
-          // Skip account lock check since field doesn't exist yet
-
           // Verify password
           const isPasswordValid = await bcrypt.compare(
             credentials.password,
@@ -124,6 +135,9 @@ export const authOptions: NextAuthOptions = {
             logActivity(user.id, AuditAction.LOGIN_FAILED, null, { email: credentials.email })
             return null
           }
+
+          const knownBrowser = knownBrowserCookie(email, user.password)
+          if (knownBrowser) cookieStore.set(knownBrowser)
 
           // Get user's current team and role
           // Prefer the workspace stored in currentTeamId so team switches persist across logins
@@ -174,6 +188,7 @@ export const authOptions: NextAuthOptions = {
             email: user.email,
             name: user.name,
             rememberMe: credentials.rememberMe === 'true',
+            passwordMark: passwordMark(user.password),
             currentTeamId: teamMember?.team_id || null,
             userRole: teamMember?.role || 'owner',
             planTier: user.planTier || 'free',
@@ -184,6 +199,8 @@ export const authOptions: NextAuthOptions = {
             hasCommentTool: user.hasCommentTool ?? false,
           }
         } catch (error) {
+          // Thrown again so the sign-in page can say why. Everything else reads as a wrong password.
+          if (tooManyTries) throw error
           console.error('Auth error:', error)
           return null
         }
@@ -199,9 +216,12 @@ export const authOptions: NextAuthOptions = {
     maxAge: SESSION_DURATION.default,
   },
   callbacks: {
-    signIn: async ({ user, account }) => {
+    signIn: async ({ user, account, profile }) => {
       // Only handle OAuth providers (credentials are handled in authorize())
       if (account?.provider !== 'google') return true
+
+      // Accounts are matched by email, so Google has to have checked it.
+      if ((profile as { email_verified?: boolean } | undefined)?.email_verified !== true) return false
 
       try {
         const supabase = getSupabaseClient()
@@ -211,11 +231,14 @@ export const authOptions: NextAuthOptions = {
         // Check if user already exists
         const { data: existingUser } = await supabase
           .from('User')
-          .select('id, name, planTier, userType, consumerTier, hasConsentBanner, hasPrivacyConsumer, hasCommentTool, currentTeamId')
+          .select('id, name, password, emailVerified, planTier, userType, consumerTier, hasConsentBanner, hasPrivacyConsumer, hasCommentTool, currentTeamId')
           .eq('email', email)
           .single()
 
         if (existingUser) {
+          const password = await claimForEmailOwner(supabase, existingUser)
+          ;(user as any).passwordMark = passwordMark(password)
+
           // Existing user — link account by updating profile with Google info if missing
           const updates: Record<string, any> = { updatedAt: new Date().toISOString() }
           if (!existingUser.name && user.name) updates.name = user.name
@@ -289,7 +312,11 @@ export const authOptions: NextAuthOptions = {
           ;(user as any).hasPrivacyConsumer = existingUser.hasPrivacyConsumer ?? false
           ;(user as any).hasCommentTool = existingUser.hasCommentTool ?? false
 
-          logActivity(existingUser.id, AuditAction.LOGIN, null, { email, provider: 'google' })
+          logActivity(existingUser.id, AuditAction.LOGIN, null, {
+            email,
+            provider: 'google',
+            ...(password !== existingUser.password && { oldPasswordRemoved: true }),
+          })
           void captureAuthEvent(existingUser.id, 'login_completed', {
             method: 'google',
             email,
@@ -313,6 +340,7 @@ export const authOptions: NextAuthOptions = {
             email,
             name: displayName,
             image: user.image || null,
+            emailVerified: new Date().toISOString(),
             hasConsentBanner: true,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -363,6 +391,7 @@ export const authOptions: NextAuthOptions = {
         ;(user as any).currentTeamId = teamId
         ;(user as any).userRole = 'owner'
         ;(user as any).planTier = 'free'
+        ;(user as any).passwordMark = passwordMark(null)
 
         logActivity(userId, AuditAction.REGISTER, null, { email, provider: 'google' })
         void capturePlanned(
@@ -385,6 +414,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id
         token.iat = Math.floor(Date.now() / 1000) // Issued at
+        token.passwordMark = (user as any).passwordMark
         token.rememberMe = (user as any).rememberMe || false
         token.currentTeamId = (user as any).currentTeamId || null
         token.userRole = (user as any).userRole || 'owner'
@@ -410,14 +440,17 @@ export const authOptions: NextAuthOptions = {
         }
       } else if (token.id) {
         // Refresh plan data and team role from database on token rotation
-        // so upgrades and team switches take effect without re-login
+        // so upgrades and team switches take effect without re-login.
+        // A session without a mark is from before sessions carried one: that person signs in once more.
+        let passwordChanged = !token.passwordMark
         try {
           const supabase = getSupabaseClient()
           const { data } = await supabase
             .from('User')
-            .select('planTier, userType, consumerTier, hasConsentBanner, hasPrivacyConsumer, hasCommentTool, currentTeamId')
+            .select('password, planTier, userType, consumerTier, hasConsentBanner, hasPrivacyConsumer, hasCommentTool, currentTeamId')
             .eq('id', token.id)
             .single()
+          if (data && passwordMark(data.password) !== token.passwordMark) passwordChanged = true
           if (data?.planTier) token.planTier = data.planTier
           if (data?.userType) token.userType = data.userType
           if (data?.consumerTier) token.consumerTier = data.consumerTier
@@ -448,6 +481,8 @@ export const authOptions: NextAuthOptions = {
         } catch (err) {
           console.error('[AUTH] Failed to refresh plan data from database:', err)
         }
+        // NextAuth answers an error here with no session, and clears the cookie.
+        if (passwordChanged) throw new Error('Signed out: the password changed after this session started')
       }
       return token
     },

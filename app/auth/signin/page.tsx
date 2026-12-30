@@ -76,9 +76,13 @@ function SignInContent() {
 
       if (result?.error) {
         if (result.error === 'CredentialsSignin') {
-          setError('Invalid email or password. Please try again.')
-        } else if (result.error.includes('locked')) {
-          setError('Account temporarily locked due to too many failed attempts. Please try again in 15 minutes.')
+          setError(
+            'Invalid email or password. If you have used "Sign in with Google" before, use it again, or choose "Forgot password?" to set a new password.'
+          )
+        } else if (result.error === 'TooManyAttempts') {
+          setError(
+            'Too many sign-in attempts. To get in now, sign in with Google or choose "Forgot password?". Or try again in an hour.'
+          )
         } else {
           setError('An error occurred during sign in. Please try again.')
         }
@@ -187,7 +191,7 @@ function SignInContent() {
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
                   <Link 
-                    href="/auth/forgot-password" 
+                    href="/auth/forgot-password"
                     className="text-sm font-medium text-primary hover:underline underline-offset-4"
                   >
                     Forgot password?

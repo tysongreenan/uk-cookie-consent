@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { createClient } from '@supabase/supabase-js'
-import { authRateLimit } from '@/lib/rate-limit'
 import { sanitizeEmail } from '@/lib/sanitize'
-import { logLoginAttempt, logAccountLockout, securityMonitor } from '@/lib/security-monitor'
+import { signInAllowed } from '@/lib/sign-in-limit'
+import { logLoginAttempt, securityMonitor } from '@/lib/security-monitor'
 
 // Lazy initialization to avoid build-time errors
 // Use service role key for server-side operations (bypasses RLS)
@@ -31,32 +31,6 @@ export async function POST(request: NextRequest) {
     const cfConnectingIp = request.headers.get('cf-connecting-ip');
     const ip = forwarded?.split(',')[0] || realIp || cfConnectingIp || 'unknown';
     const userAgent = request.headers.get('user-agent') || 'unknown';
-
-    // Check rate limit
-    const rateLimitResult = await authRateLimit.check(request);
-    if (!rateLimitResult.allowed) {
-      // Log suspicious activity
-      securityMonitor.logEvent({
-        type: 'suspicious_activity',
-        ip,
-        userAgent,
-        details: { reason: 'rate_limit_exceeded' },
-        severity: 'medium'
-      });
-
-      return NextResponse.json(
-        { error: 'Too many login attempts. Please try again later.' },
-        { 
-          status: 429,
-          headers: {
-            'X-RateLimit-Limit': '5',
-            'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': rateLimitResult.resetTime.toString(),
-            'Retry-After': Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
-          }
-        }
-      );
-    }
 
     const { email, password } = await request.json()
 
@@ -89,20 +63,33 @@ export async function POST(request: NextRequest) {
       .eq('email', sanitizedEmail)
       .single()
 
-    if (error || !user) {
+    // The same limit as the sign-in the site uses (lib/auth.ts)
+    const allowed = await signInAllowed({
+      email: sanitizedEmail,
+      password: user?.password ?? null,
+      header: (name) => request.headers.get(name),
+      cookie: (name) => request.cookies.get(name)?.value,
+    })
+    if (!allowed) {
+      securityMonitor.logEvent({
+        type: 'suspicious_activity',
+        ip,
+        userAgent,
+        details: { reason: 'rate_limit_exceeded' },
+        severity: 'medium'
+      });
+
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please try again later.' },
+        { status: 429 }
+      );
+    }
+
+    if (error || !user?.password) {
       logLoginAttempt(sanitizedEmail, ip, userAgent, false);
       return NextResponse.json(
         { error: 'Invalid email or password' },
         { status: 401 }
-      )
-    }
-
-    // Check for suspicious activity before processing
-    if (securityMonitor.detectSuspiciousActivity(ip, sanitizedEmail)) {
-      logAccountLockout(sanitizedEmail, ip, userAgent, 'suspicious_activity_detected');
-      return NextResponse.json(
-        { error: 'Account temporarily locked due to suspicious activity. Please try again later.' },
-        { status: 423 }
       )
     }
 
