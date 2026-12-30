@@ -139,7 +139,8 @@ export async function GET(request: NextRequest) {
     }
     
     // No in-memory cache: every run reads the banner from the database.
-    const supabase = getSupabaseClient(AbortSignal.timeout(DATABASE_TIMEOUT_MS))
+    const timeout = AbortSignal.timeout(DATABASE_TIMEOUT_MS)
+    const supabase = getSupabaseClient(timeout)
     const { data: banner, error: bannerError } = await supabase
       .from('SimpleBanners')
       .select('id, name, config, "isActive", "userId"')
@@ -714,6 +715,9 @@ ${a11yLoaderJs}
 })();
 `
     
+    // A read that was cut off (plan, view counts) leaves a script nobody should keep.
+    const incomplete = planLookupFailed || timeout.aborted
+
     return new NextResponse(combinedScript, {
       headers: {
         'Content-Type': 'application/javascript; charset=utf-8',
@@ -722,8 +726,8 @@ ${a11yLoaderJs}
         // purged by tag on edit) and is never forwarded downstream.
         // The cache tag lets banner writes purge all variants instantly
         // (lib/banner-cache.ts).
-        'Cache-Control': planLookupFailed ? NO_STORE_CACHE_CONTROL : browserCacheControl,
-        ...(planLookupFailed ? {} : { 'Vercel-CDN-Cache-Control': noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL }),
+        'Cache-Control': incomplete ? NO_STORE_CACHE_CONTROL : browserCacheControl,
+        ...(incomplete ? {} : { 'Vercel-CDN-Cache-Control': noCache ? 'no-store' : VERCEL_CDN_CACHE_CONTROL }),
         'Vercel-Cache-Tag': `banner-${bannerId}`,
         'Vary': vary,
         'ETag': etagFor(combinedScript),

@@ -46,8 +46,8 @@ describe('banner.js when the database never answers', () => {
     expect(ms).toBeLessThan(3500)
   })
 
-  it('serves the banner without storing it when only the plan is slow', async () => {
-    const { res, ms } = await load('33333333-3333-4333-8333-333333333333', 'User')
+  it.each(['User', 'banner_stats'])('serves the banner without storing it when only %s is slow', async (table) => {
+    const { res, ms } = await load('33333333-3333-4333-8333-333333333333', table)
     expect(res.status).toBe(200)
     expect(res.headers.get('Cache-Control')).toContain('no-store')
     expect(res.headers.get('Vercel-CDN-Cache-Control')).toBeNull()

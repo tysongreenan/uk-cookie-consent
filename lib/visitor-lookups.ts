@@ -42,7 +42,7 @@ export async function getBannerAccess(
 ): Promise<BannerAccess> {
   const key = `visitor-access:v1:${userId}:${bannerId}`
   const known = await recall<BannerAccess>(key)
-  if (known?.status === 'ok' && enough(known)) return known
+  if (known?.status === 'ok' && Array.isArray(known.plans) && enough(known)) return known
 
   const fresh = await loadBannerAccess(supabase, userId, bannerId)
   if (fresh.status === 'ok' && enough(fresh)) remember(key, fresh)
@@ -53,7 +53,7 @@ export async function getBannerAccess(
 export async function isBusyBanner(supabase: Pick<SupabaseClient, 'from'>, userId: string, bannerId: string): Promise<boolean> {
   const key = `visitor-busy:v1:${userId}:${bannerId}`
   const known = await recall<boolean>(key)
-  if (known !== null) return known
+  if (typeof known === 'boolean') return known
 
   const views = await paidViewsLast30Days(supabase, userId, bannerId)
   if (views === null) return false // Didn't answer. Don't remember that as "quiet".

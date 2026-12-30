@@ -13,9 +13,10 @@ let statRows: { impressions: number }[] = []
 let freeCount: { views: number } | null = null
 
 const cache = vi.hoisted(() => new Map<string, any>())
+const ttls = vi.hoisted(() => [] as unknown[])
 vi.mock('@vercel/functions', () => ({
   waitUntil: () => {},
-  getCache: () => ({ get: async (key: string) => cache.get(key) ?? null, set: async (key: string, value: any) => { cache.set(key, value) } }),
+  getCache: () => ({ get: async (key: string) => cache.get(key) ?? null, set: async (key: string, value: any, options: any) => { ttls.push(options?.ttl); cache.set(key, value) } }),
 }))
 vi.mock('@/lib/memory-rate-limit', () => ({ MemoryRateLimit: class { check = async () => ({ allowed: true }) } }))
 vi.mock('@supabase/supabase-js', () => ({
@@ -190,6 +191,8 @@ describe('/api/v1/track', () => {
     statRows = [{ impressions: PAID_WEIGHT_ACCEPT_FROM_VIEWS_30D }]
     for (let i = 0; i < 5; i++) await post({ weight: 20 })
     expect(tableCalls.sort()).toEqual(['SimpleBanners', 'User', 'banner_stats'])
+    expect(ttls).toContain(300)
+    expect(new Set(ttls).size).toBe(1)
     expect(rpcs.filter((r) => r.fn === 'record_banner_stat').map((r) => r.args.p_weight)).toEqual([20, 20, 20, 20, 20])
   })
 

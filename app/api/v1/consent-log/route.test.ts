@@ -15,9 +15,10 @@ let inserts: any[] = []
 let reads: string[] = []
 
 const cache = vi.hoisted(() => new Map<string, any>())
+const ttls = vi.hoisted(() => [] as unknown[])
 vi.mock('@vercel/functions', () => ({
   waitUntil: () => {},
-  getCache: () => ({ get: async (key: string) => { if (cacheBroken) throw new Error('cache'); return cache.get(key) ?? null }, set: async (key: string, value: any) => { if (cacheBroken) throw new Error('cache'); cache.set(key, value) } }),
+  getCache: () => ({ get: async (key: string) => { if (cacheBroken) throw new Error('cache'); return cache.get(key) ?? null }, set: async (key: string, value: any, options: any) => { ttls.push(options?.ttl); if (cacheBroken) throw new Error('cache'); cache.set(key, value) } }),
 }))
 let cacheBroken = false
 
@@ -188,11 +189,19 @@ describe('/api/v1/consent-log', () => {
       for (let i = 0; i < 5; i++) await post()
       expect(reads.sort()).toEqual(['SimpleBanners', 'User'])
       expect(saved).toHaveLength(5)
+      expect(new Set(ttls)).toEqual(new Set([300]))
     })
 
     it('but never refuses on an old answer: a plan bought a minute ago counts', async () => {
       cache.set(`visitor-access:v1:${USER}:${BANNER}`, { status: 'ok', teamId: null, plans: [{ tier: 'free', featureFreezeDate: null }] })
       expect(await answer()).toEqual({ success: true })
+    })
+
+    it('and asks again when the remembered answer makes no sense', async () => {
+      for (const odd of [{ status: 'ok' }, 'x', 5, { status: 'ok', plans: 'x' }]) {
+        cache.set(`visitor-access:v1:${USER}:${BANNER}`, odd)
+        expect(await answer()).toEqual({ success: true })
+      }
     })
 
     it('and remembers no refusal, so made-up ids fill nothing', async () => {
