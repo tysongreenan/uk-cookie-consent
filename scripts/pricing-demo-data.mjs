@@ -11,6 +11,13 @@ const dayOfMonth = now.getUTCDate()
 /** Real sites are quieter on some days. Same shape every run. */
 const wobble = [1.1, 1.05, 0.95, 1.15, 1, 0.8, 0.95]
 
+/** Yearly plans have a subscription in the pretend Stripe. */
+const paying = (n, planTier) => ({
+  stripeCustomerId: planTier === 'free' ? null : `cus_demo${n}`,
+  stripeSubscriptionId: ['free', 'pro_lifetime'].includes(planTier) ? null : `sub_demo${n}`,
+  stripePaymentIntentId: planTier === 'pro_lifetime' ? `pi_demo${n}` : null,
+})
+
 /**
  * `used` is this month's total; earlier months follow from it. `banners` are [name, share of the views].
  */
@@ -18,7 +25,7 @@ function add(n, label, planTier, { used = 0, banners = [['Main website', 1]], fr
   const id = uuid(n)
   accounts.push({ id, label })
   const joined = new Date(now.getTime() - (from === 'new' ? 40 : 400) * DAY).toISOString()
-  tables.User.push({ id, name: `Demo ${n}`, email: `demo${n}@example.com`, password: null, planTier, currentTeamId: null, hasConsentBanner: true, createdAt: joined, upgradedAt: planTier === 'free' ? null : joined, ...user })
+  tables.User.push({ id, name: `Demo ${n}`, email: `demo${n}@example.com`, password: null, planTier, currentTeamId: null, hasConsentBanner: true, createdAt: joined, upgradedAt: planTier === 'free' ? null : joined, ...paying(n, planTier), ...user })
   banners.forEach(([name, share], i) => {
     const bannerId = uuid(n * 100 + i + 1)
     tables.SimpleBanners.push({ id: bannerId, userId: id, name, isActive: true, config: {}, createdAt: joined, updatedAt: joined })

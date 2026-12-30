@@ -1,0 +1,147 @@
+'use client'
+
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { useSession } from 'next-auth/react'
+import { useSearchParams } from 'next/navigation'
+import { CheckCircle, Loader2 } from 'lucide-react'
+import { Header } from '@/components/landing/header'
+import { Footer } from '@/components/landing/footer'
+import { Button } from '@/components/ui/button'
+import { captureEvent } from '@/lib/analytics'
+import { postPayBuilderHref } from '@/lib/builder-draft'
+import { PLAN_SETTINGS, formatViews, isMeteredPlan, planLabelFor } from '@/lib/plan-settings'
+import { readLastSiteUrl } from '@/lib/scan-url'
+
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null }
+type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
+type State = Paid | { step: 'loading' } | { step: 'unpaid' } | { step: 'unknown' }
+
+const TRY_EVERY_MS = 2000
+const TRIES = 15
+
+/** One look at whether the payment has reached the account. */
+async function look(sessionId: string | null, changedTo: string | null): Promise<State> {
+  if (sessionId) {
+    const response = await fetch(`/api/upgrade/session?session_id=${encodeURIComponent(sessionId)}`)
+    if (response.status === 404 || response.status === 400) return { step: 'unknown' }
+    if (!response.ok) throw new Error(String(response.status))
+    const s = await response.json()
+    if (!s.paid) return { step: 'unpaid' }
+    return { step: s.activated ? 'done' : 'waiting', bought: { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl } }
+  }
+  if (!isMeteredPlan(changedTo)) return { step: 'unknown' }
+  const response = await fetch('/api/account/usage')
+  if (!response.ok) throw new Error(String(response.status))
+  const { usage } = await response.json()
+  return { step: usage?.plan === changedTo ? 'done' : 'waiting', bought: { kind: 'plan', plan: changedTo, views: null, receipt: null } }
+}
+
+/** Where Stripe sends people after paying. Waits until the account has what they bought, then says so. */
+export function NewSuccessPage() {
+  const params = useSearchParams()
+  const { status, update } = useSession()
+  const [state, setState] = useState<State>({ step: 'loading' })
+  const [bannerId, setBannerId] = useState<string | null>(null)
+  const sessionId = params.get('session_id')
+  const changedTo = params.get('plan')
+  const seen = useRef(false)
+
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout>
+    const check = async (tries: number) => {
+      // A failed look counts as a try; the payment itself is safe either way.
+      const next = await look(sessionId, changedTo).catch(() => null)
+      if (stopped) return
+      if (next?.step === 'waiting' && tries >= TRIES) return setState({ ...next, step: 'slow' })
+      if (next) setState(next)
+      if (!next && tries >= TRIES) return setState({ step: 'unknown' })
+      if (!next || next.step === 'waiting') timer = setTimeout(() => check(tries + 1), TRY_EVERY_MS)
+    }
+    void check(1)
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [status, sessionId, changedTo])
+
+  const done = state.step === 'done' ? state.bought : null
+  useEffect(() => {
+    if (!done || seen.current) return
+    seen.current = true
+    captureEvent('upgrade_success_viewed', { plan_tier: done.plan, kind: done.kind })
+    if (done.kind === 'plan') {
+      // The sign-in still says the old plan until it is refreshed.
+      void update()
+      fetch('/api/banners/simple').then((r) => (r.ok ? r.json() : null)).then((d) => setBannerId(d?.banners?.[0]?.id ?? null)).catch(() => {})
+    }
+  }, [done, update])
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header sticky={false} />
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-24 pt-16 text-center md:pt-24" aria-live="polite">
+        <Content state={state} signedOut={status === 'unauthenticated'} bannerId={bannerId} />
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+function Content({ state, signedOut, bannerId }: { state: State; signedOut: boolean; bannerId: string | null }) {
+  if (signedOut) {
+    return <Message title="Sign in to see your plan" body="If you paid, your account already has it."><Button asChild size="lg"><Link href="/auth/signin?callbackUrl=/dashboard/usage">Sign in</Link></Button></Message>
+  }
+  if (state.step === 'loading') return <Message busy title="Checking your payment" body="This takes a few seconds." />
+  if (state.step === 'unpaid') {
+    return <Message title="This payment didn't go through" body="Nothing was charged. You can try again."><Button asChild size="lg"><Link href="/upgrade">Back to plans</Link></Button></Message>
+  }
+  if (state.step === 'unknown') {
+    return (
+      <Message title="We couldn't look up this payment" body="If you paid, your views or plan show up under Usage. If they don't, email support@cookie-banner.ca and we'll sort it out.">
+        <Button asChild size="lg"><Link href="/dashboard/usage">Go to usage</Link></Button>
+      </Message>
+    )
+  }
+  const { bought } = state as Paid
+  const what = bought.kind === 'topup' ? `${formatViews(bought.views ?? 0)} views` : isMeteredPlan(bought.plan) ? planLabelFor(bought.plan) : 'your plan'
+  if (state.step === 'waiting') return <Message busy title="Payment received" body={`Adding ${what} to your account.`} />
+  if (state.step === 'slow') {
+    return (
+      <Message title="Payment received" body={`We're still adding ${what} to your account. You don't need to wait here or pay again. If it isn't there in an hour, email support@cookie-banner.ca.`}>
+        <Button asChild size="lg"><Link href="/dashboard/usage">Go to usage</Link></Button>
+      </Message>
+    )
+  }
+  const receipt = bought.receipt ? <a href={bought.receipt} className="mt-4 inline-block text-sm text-primary underline underline-offset-4">See your receipt</a> : null
+  if (bought.kind === 'topup') {
+    return (
+      <Message good title={`${what} added`} body="They're used after your monthly views, and they don't expire. If your banner had stopped, it's back within about 10 minutes.">
+        <Button asChild size="lg"><Link href="/dashboard/usage">See your usage</Link></Button>
+        <br />{receipt}
+      </Message>
+    )
+  }
+  const plan = isMeteredPlan(bought.plan) ? bought.plan : null
+  return (
+    <Message good title={`You're on ${what}`} body={`${plan ? `Your plan includes ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. ` : ''}It renews once a year, and you can cancel any time in Settings.`}>
+      {bannerId
+        ? <Button asChild size="lg"><Link href="/dashboard">Go to your dashboard</Link></Button>
+        : <Button asChild size="lg"><Link href={postPayBuilderHref({ siteUrl: readLastSiteUrl() })}>Make your first banner</Link></Button>}
+      <br />{receipt}
+    </Message>
+  )
+}
+
+function Message({ title, body, busy, good, children }: { title: string; body: string; busy?: boolean; good?: boolean; children?: ReactNode }) {
+  return (
+    <>
+      <div className="mb-5 flex h-10 justify-center" aria-hidden="true">
+        {busy ? <Loader2 className="h-9 w-9 animate-spin text-muted-foreground motion-reduce:animate-none" /> : null}
+        {good ? <CheckCircle className="h-10 w-10 text-primary" /> : null}
+      </div>
+      <h1 className="text-balance text-4xl font-medium">{title}</h1>
+      <p className="mt-3 text-pretty text-muted-foreground">{body}</p>
+      {children ? <div className="mt-8">{children}</div> : null}
+    </>
+  )
+}

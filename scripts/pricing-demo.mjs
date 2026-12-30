@@ -4,7 +4,7 @@
  *   node scripts/pricing-demo.mjs        then open http://localhost:4048
  *
  * Nothing real is behind it: the database is a list in this file's memory, there is
- * no email key, and the Stripe key is not a key. It refuses to start next to an env
+ * no email key, and paying goes to a pretend page (pricing-demo-stripe.mjs). It refuses to start next to an env
  * file, so it can't pick up live settings by accident.
  */
 import { spawn } from 'node:child_process'
@@ -13,10 +13,12 @@ import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { accounts, tables } from './pricing-demo-data.mjs'
+import { fakeStripe } from './pricing-demo-stripe.mjs'
 
 const APP = Number(process.env.PORT || 4047)
 const DB = APP + 1
 const SECRET = 'pricing-demo-only'
+const WEBHOOK_SECRET = 'whsec_pricing_demo'
 const { encode } = createRequire(import.meta.url)('next-auth/jwt')
 
 const envFile = ['.env', '.env.local', '.env.development', '.env.development.local'].find((f) => existsSync(f))
@@ -47,17 +49,50 @@ function matches(row, params) {
 }
 const readBody = (request) => new Promise((done) => {
   let text = ''
-  request.on('data', (part) => (text += part)).on('end', () => done(text ? JSON.parse(text) : null))
+  request.on('data', (part) => (text += part)).on('end', () => done(text))
 })
 
-async function rest(request, response, url) {
+/** What the functions in supabase/migrations/20261230000003_plan_usage.sql do, for one person clicking. */
+const rowFor = (table, key, fresh) => {
+  const rows = (tables[table] ??= [])
+  let row = rows.find((r) => Object.entries(key).every(([k, v]) => r[k] === v))
+  if (!row) rows.push((row = { ...key, ...fresh }))
+  return row
+}
+const account = (id) => rowFor('view_accounts', { account_id: id }, { topup_balance: 0, limits_apply_from: null })
+const monthRow = (id, month) => rowFor('view_usage_months', { account_id: id, month }, { views: 0, allowance: 0, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null })
+const functions = {
+  settle_view_usage(a) {
+    const acct = account(a.p_account_id)
+    const m = monthRow(a.p_account_id, a.p_month)
+    m.views = a.p_views
+    m.allowance = Math.max(m.allowance, a.p_allowance)
+    const over = a.p_enforce ? Math.max(m.views - m.allowance - m.waived, 0) : 0
+    const used = Math.min(over, m.topup_used + acct.topup_balance)
+    acct.topup_balance += m.topup_used - used
+    m.topup_used = used
+    m.ran_out_at = over > used ? m.ran_out_at ?? new Date().toISOString() : null
+    if (!m.ran_out_at) m.stops_at = null
+    return m
+  },
+  credit_view_topup(a) {
+    if (tables.view_topups.some((t) => t.stripe_session_id === a.p_session_id)) return false
+    tables.view_topups.push({ id: crypto.randomUUID(), account_id: a.p_account_id, stripe_session_id: a.p_session_id, stripe_payment_intent_id: a.p_payment_intent_id, views: a.p_views, amount_cents: a.p_amount_cents, currency: a.p_currency, views_taken_back: 0, created_at: new Date().toISOString() })
+    account(a.p_account_id).topup_balance += a.p_views
+    const m = monthRow(a.p_account_id, a.p_month)
+    if (m.ran_out_at) Object.assign(m, { waived: Math.max(m.views - m.allowance - m.topup_used, m.waived), ran_out_at: null, stops_at: null })
+    return true
+  },
+}
+
+async function rest(request, response, url, text) {
   const send = (status, body) => {
     response.writeHead(status, { 'Content-Type': 'application/json' })
     response.end(body === undefined ? '' : JSON.stringify(body))
   }
   const name = decodeURIComponent(url.pathname.replace('/rest/v1/', ''))
-  const body = await readBody(request)
-  if (name.startsWith('rpc/')) return send(200, null)
+  const body = text ? JSON.parse(text) : null
+  if (name.startsWith('rpc/')) return send(200, functions[name.slice(4)]?.(body) ?? null)
   const table = (tables[name] ??= [])
   let rows
   if (request.method === 'POST') {
@@ -81,14 +116,17 @@ async function rest(request, response, url) {
 // ── Pick an account ─────────────────────────────────────────────────
 const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
-<h1>Pricing demo</h1><p>Everything here is made up. Paying, emails and the live database are not connected.</p>
+<h1>Pricing demo</h1><p>Everything here is made up. Paying is pretend: no card, no money. Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
 <h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
 
+const stripe = fakeStripe({ app: APP, secret: WEBHOOK_SECRET, tables })
+
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
-  if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url)
+  if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url, await readBody(request))
+  if (/^\/(v1|pay|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
   if (url.pathname.startsWith('/as/')) {
     const user = tables.User.find((row) => row.id === url.pathname.slice(4))
     const passwordMark = createHash('sha256').update('').digest('hex')
@@ -114,7 +152,8 @@ const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], 
     NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10),
     NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
     NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
-    STRIPE_SECRET_KEY: 'sk_test_not_a_key',
+    STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    STRIPE_PRICE_ANNUAL: 'price_pro_annual', STRIPE_COUPON_LOYALTY: 'loyalty',
   },
 })
 console.log(`\n  Pricing demo: http://localhost:${DB}  (site on ${APP})\n`)
