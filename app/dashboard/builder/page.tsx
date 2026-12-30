@@ -1861,9 +1861,9 @@ function BannerBuilderContent() {
                           (config.behavior.gpc?.mode || 'auto') === 'off'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
-                        } ${session?.user?.planTier === 'free' ? 'opacity-60 cursor-pointer' : 'cursor-pointer'}`}
+                        } ${!canAccessFeature(userPlan, 'hasGpcConfig') ? 'opacity-60 cursor-pointer' : 'cursor-pointer'}`}
                         onClick={() => {
-                          if (session?.user?.planTier === 'free') {
+                          if (!canAccessFeature(userPlan, 'hasGpcConfig')) {
                             router.push('/upgrade')
                             return
                           }
@@ -1881,7 +1881,7 @@ function BannerBuilderContent() {
                           Ignore GPC browser signals. Not recommended — may violate CCPA requirements.
                         </div>
                         <Badge variant="outline" className="text-xs">Pro</Badge>
-                        {session?.user?.planTier === 'free' && (
+                        {!canAccessFeature(userPlan, 'hasGpcConfig') && (
                           <div className="mt-3">
                             <UpgradePrompt feature="GPC Configuration" description="Configure GPC behavior. Auto-detect is free and recommended for compliance." />
                           </div>

@@ -28,6 +28,7 @@ import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { WorkspaceSwitcher } from '@/components/dashboard/workspace-switcher'
 import { shouldShowUpgradeCta } from '@/lib/just-paid'
+import { hasProFeatures } from '@/lib/plan-restrictions'
 
 interface NavItem {
   title: string
@@ -86,7 +87,7 @@ export function Sidebar({ className }: SidebarProps) {
   const { data: session } = useSession()
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const userPlan = (session?.user?.planTier || 'free') as string
-  const isPro = userPlan !== 'free'
+  const isPro = hasProFeatures(userPlan)
   const showUpgradeCta = shouldShowUpgradeCta(userPlan)
   const hasBanner = (session?.user as any)?.hasConsentBanner ?? true
   const hasPrivacy = (session?.user as any)?.hasPrivacyConsumer ?? false

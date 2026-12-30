@@ -8,8 +8,10 @@
  * Counting only for now: nothing is switched off when a site passes the limit.
  */
 
+import { PLAN_SETTINGS } from '@/lib/plan-settings'
+
 /** Banner views a free account gets per calendar month (UTC). */
-export const FREE_VIEW_LIMIT = 500
+export const FREE_VIEW_LIMIT = PLAN_SETTINGS.free.monthlyViews
 
 /**
  * Every view is counted until a banner reaches this many in the month. Past it
@@ -17,7 +19,7 @@ export const FREE_VIEW_LIMIT = 500
  * SAMPLED_VIEW_WEIGHT and add that weight each time. This caps what a busy free
  * site can cost us in requests.
  */
-export const FULL_COUNT_UNTIL = FREE_VIEW_LIMIT * 4
+export const FULL_COUNT_UNTIL = Math.max(2_000, FREE_VIEW_LIMIT * 2)
 export const SAMPLED_VIEW_WEIGHT = 20
 
 export const FREE_VIEW_EVENT = 'view'

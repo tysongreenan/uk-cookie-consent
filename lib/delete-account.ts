@@ -1,3 +1,4 @@
+import { YEARLY_PLANS } from '@/lib/plan-settings'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { deleteAccountOwnedRows } from '@/lib/delete-account-data'
@@ -102,14 +103,14 @@ export async function deleteAccount(
 
   // Lifetime plans and plans we set up by hand have no subscription, so nothing to cancel.
   const subscriptionId: string | null | undefined = person.data?.stripeSubscriptionId
-  const yearly = person.data?.planTier === 'pro_annual' || person.data?.billingCycle === 'annual'
+  const yearly = YEARLY_PLANS.includes(person.data?.planTier) || person.data?.billingCycle === 'annual'
   if (yearly && !subscriptionId) {
     // A yearly payment means it wasn't set up by hand: Stripe has a plan we don't know the id of.
     const payments = await supabase
       .from('Payment')
       .select('id')
       .eq('userId', userId)
-      .eq('planTier', 'pro_annual')
+      .in('planTier', YEARLY_PLANS)
       .limit(1)
     if (payments.error) return nothingDeleted(payments.error)
     if (payments.data.length > 0) return { error: PLAN_NOT_FOUND, status: 409 }

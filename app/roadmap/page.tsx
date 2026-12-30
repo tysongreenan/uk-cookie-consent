@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { includesEverything } from '@/lib/plan-restrictions'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Dialog,
@@ -654,7 +655,7 @@ export default function RoadmapPage() {
   const [replyText, setReplyText] = useState<Record<number, string>>({})
   const [postingComment, setPostingComment] = useState(false)
 
-  const isAnnualUser = session?.user?.planTier === 'pro_annual' || session?.user?.planTier === 'enterprise'
+  const isAnnualUser = includesEverything(session?.user?.planTier)
 
   useEffect(() => {
     fetchRoadmapItems()

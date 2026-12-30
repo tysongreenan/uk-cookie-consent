@@ -1,0 +1,115 @@
+/**
+ * Every price, view limit and top-up size, in one place. The pricing page, the
+ * dashboard, the emails, checkout and the tests all read them from here.
+ *
+ * Changing a yearly price also needs a matching price in Stripe: checkout compares
+ * the two and refuses to sell when they differ.
+ */
+
+export type MeteredPlan = 'free' | 'starter' | 'pro_annual' | 'business' | 'business_max'
+
+export interface PlanSettings {
+  name: string
+  /** US dollars a year. */
+  yearlyUsd: number
+  /** Banner views included each calendar month (UTC). */
+  monthlyViews: number
+  /** Views one top-up buys on this plan. */
+  topupViews: number
+  /**
+   * What happens to an account that stays over its limit after the emails.
+   * 'stop': the banner stops after GRACE_DAYS. Only ever honoured on Free.
+   * 'remind': emails and dashboard notices, nothing else. This is the place to add
+   * a next step for paid plans, once that is decided.
+   */
+  whenOver: 'stop' | 'remind'
+}
+
+export const PLAN_SETTINGS: Record<MeteredPlan, PlanSettings> = {
+  free: { name: 'Free', yearlyUsd: 0, monthlyViews: 1_000, topupViews: 10_000, whenOver: 'stop' },
+  starter: { name: 'Starter', yearlyUsd: 49, monthlyViews: 10_000, topupViews: 25_000, whenOver: 'remind' },
+  pro_annual: { name: 'Pro', yearlyUsd: 99, monthlyViews: 250_000, topupViews: 100_000, whenOver: 'remind' },
+  business: { name: 'Business', yearlyUsd: 199, monthlyViews: 1_000_000, topupViews: 250_000, whenOver: 'remind' },
+  business_max: { name: 'Business', yearlyUsd: 325, monthlyViews: 6_000_000, topupViews: 750_000, whenOver: 'remind' },
+}
+
+/** Cheapest first. The two Business sizes are separate plans underneath, one card on the page. */
+export const PLAN_ORDER: MeteredPlan[] = ['free', 'starter', 'pro_annual', 'business', 'business_max']
+
+/** The plans billed once a year in Stripe. */
+export const YEARLY_PLANS = PLAN_ORDER.filter((plan) => PLAN_SETTINGS[plan].yearlyUsd > 0)
+
+/** One top-up costs the same on every plan. */
+export const TOPUP_USD = 5
+
+/** What existing lifetime customers pay a year for Pro. The Stripe coupon decides what is charged. */
+export const LOYALTY_YEARLY_USD = 49
+
+/** Emails and dashboard notices go out at these shares of the month's views. */
+export const WARN_AT = 0.8
+
+/** Days between the "you've used them all" email and a free banner stopping. */
+export const GRACE_DAYS = 7
+
+/** Notice an account from before the new pricing gets before a limit applies to it. */
+export const NOTICE_DAYS = 30
+
+export function isMeteredPlan(tier: string | null | undefined): tier is MeteredPlan {
+  return PLAN_ORDER.includes(tier as MeteredPlan)
+}
+
+/** The sizes inside the Business card. */
+export const BUSINESS_SIZES = ['business', 'business_max'] as const satisfies readonly MeteredPlan[]
+
+export const isBusiness = (plan: string | null | undefined): boolean => plan === 'business' || plan === 'business_max'
+
+// ── The off switch ──────────────────────────────────────────────────
+
+/**
+ * The day the new pricing started, or null while it is off (the default).
+ *
+ * NEW_PRICING_FROM=YYYY-MM-DD turns everything on: new plans on sale, limits,
+ * notices, emails, the usage page. Unset, not a date, or in the future means off.
+ * Set it to the day it is turned on: accounts from before that date count as
+ * existing customers and get notice first. Needs a new deployment to take effect.
+ */
+export function newPricingFrom(now: Date = new Date()): Date | null {
+  // next.config.mjs also hands this one value to the browser code.
+  const raw = process.env.NEW_PRICING_FROM
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
+  const from = new Date(`${raw}T00:00:00Z`)
+  if (Number.isNaN(from.getTime()) || from.toISOString().slice(0, 10) !== raw || from > now) return null
+  return from
+}
+
+export function newPricingOn(now: Date = new Date()): boolean {
+  return newPricingFrom(now) !== null
+}
+
+// ── The cheapest plan at a given pace ───────────────────────────────
+
+/** A year on this plan at this many views a month, top-ups included. */
+export function yearlyCost(plan: MeteredPlan, viewsPerMonth: number): number {
+  const { yearlyUsd, monthlyViews, topupViews } = PLAN_SETTINGS[plan]
+  const over = Math.round(Math.max(0, viewsPerMonth - monthlyViews) * 12)
+  // Top-ups don't expire, so they are counted over the year, not month by month.
+  return yearlyUsd + Math.ceil(over / topupViews) * TOPUP_USD
+}
+
+/** The cheapest plan at this pace; the bigger plan when two cost the same. */
+export function cheapestPlan(viewsPerMonth: number, allowed: MeteredPlan[] = PLAN_ORDER): MeteredPlan {
+  return allowed.reduce((best, plan) => (yearlyCost(plan, viewsPerMonth) <= yearlyCost(best, viewsPerMonth) ? plan : best))
+}
+
+// ── Wording helpers ─────────────────────────────────────────────────
+
+export const formatViews = (views: number): string => Math.round(views).toLocaleString('en-US')
+/** "1 million", "250,000": for limits in headings, where digits are hard to compare. */
+export const formatViewsShort = (views: number): string =>
+  views >= 1_000_000 ? `${(views / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })} million` : formatViews(views)
+/** "Pro", or "Business, 6 million views" where the name alone doesn't say which size. */
+export function planLabelFor(plan: MeteredPlan): string {
+  const { name, monthlyViews } = PLAN_SETTINGS[plan]
+  return isBusiness(plan) ? `${name}, ${formatViewsShort(monthlyViews)} views` : name
+}
+export const formatUsd = (usd: number): string => `$${usd.toLocaleString('en-US')}`

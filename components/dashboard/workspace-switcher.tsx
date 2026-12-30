@@ -1,5 +1,6 @@
 'use client'
 
+import { hasProFeatures } from '@/lib/plan-restrictions'
 import { createContext, useContext, useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
@@ -53,7 +54,7 @@ export function WorkspaceSwitcher() {
     joinedFromInvite: boolean
   } | null>(null)
   const userPlan = (session?.user?.planTier || 'free') as string
-  const isPro = userPlan !== 'free'
+  const isPro = hasProFeatures(userPlan)
 
   useEffect(() => {
     if (session?.user?.id) {

@@ -1,3 +1,4 @@
+import { hasProFeatures } from '@/lib/plan-restrictions'
 import type { BannerConfig, TrackingScript } from '@/types'
 import {
   buildTrackingScript,
@@ -182,7 +183,7 @@ export function addScriptToConfig(
     )
   }
 
-  const useGa4Integration = template.usesGa4Integration && planTier !== 'free'
+  const useGa4Integration = template.usesGa4Integration && hasProFeatures(planTier)
   if (useGa4Integration) {
     const measurementId = resolveVendorId(input, 'measurementId')
     const script = buildTrackingScript({ ...input, template: 'google-analytics-4' })

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
+import { hasProFeatures } from '@/lib/plan-restrictions'
 import {
   FREE_VIEW_EVENT,
   FREE_WEIGHT_ACCEPT_FROM_VIEWS,
@@ -150,8 +151,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, reason: access.status }, { status: 200, headers: CORS_HEADERS })
     }
 
-    // Statistics need a paid plan: the account's own or its workspace owner's.
-    if (access.plans.every((plan) => plan.tier === 'free')) {
+    // Statistics need Pro: the account's own or its workspace owner's.
+    if (!access.plans.some((plan) => hasProFeatures(plan.tier))) {
       // Free accounts get no analytics, but their banner views are counted
       // against the monthly free allowance (one row per banner per month).
       const view = events.find((e) => e.type === FREE_VIEW_EVENT)
