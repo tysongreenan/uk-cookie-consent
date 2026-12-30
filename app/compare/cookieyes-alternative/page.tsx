@@ -593,7 +593,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Auto-Translation</h3>
                 <p>
-                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong> on Pro, and the banner can show in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
+                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong>{byPricing(' on Pro', '')}, and the banner can show in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
                 </p>
               </motion.div>
 
@@ -641,7 +641,7 @@ export default function CookieYesAlternativePage() {
                         'About 28 KB gzipped, async loading',
                         byPricing('Native PIPEDA + Law 25 compliance', 'PIPEDA and Law 25 modes'),
                         '14 layouts with visual builder (Pro)',
-                        '16 languages (Pro)',
+                        byPricing('16 languages (Pro)', '16 languages'),
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />

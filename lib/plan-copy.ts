@@ -22,22 +22,18 @@ export const PLAN_FOR: Record<CardPlan, string> = {
 }
 
 /** Under the thin line on a card: what the plan does for you. One line each where it fits, five at most. */
-export interface PlanPoints { heading: string; points: string[] }
+export interface PlanPoints { heading: string; points: string[]; /** Not included here, but worth knowing. No check mark. */ note?: string }
 
 /** Only what works today and is on this plan in lib/plan-restrictions.ts. Views and running out have their own place on the card. */
-export const PLAN_POINTS: Record<CardPlan, PlanPoints> = {
+export const PLAN_POINTS: Record<Exclude<CardPlan, 'business'>, PlanPoints> = {
   free: {
     heading: 'Free includes:',
     points: ['Scripts you add wait for a yes', 'GDPR, PIPEDA, CCPA modes', 'Shows in 16 languages', 'Accessibility menu included', '1 banner, "Powered by" link'],
   },
-  starter: { heading: 'Everything in Free, plus:', points: ['No "Powered by" link', 'Help by email'] },
+  starter: { heading: 'Everything in Free, plus:', points: ['No "Powered by" link on your banner', 'Help by email'] },
   pro_annual: {
     heading: 'Everything in Starter, plus:',
     points: ['Unlimited banners', 'Different rules by location', 'A record of each choice', 'See how many people accept', 'Hosted privacy policy page'],
-  },
-  business: {
-    heading: 'Everything in Pro, plus:',
-    points: [`Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}`],
   },
 }
 
@@ -48,11 +44,13 @@ const LIFETIME_BUSINESS_POINTS: Record<BusinessPlan, PlanPoints> = {
 }
 
 export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
-  if (!isBusiness(plan)) return PLAN_POINTS[cardFor(plan)]
-  if (noLimit) return LIFETIME_BUSINESS_POINTS[plan as BusinessPlan]
-  const times = PLAN_SETTINGS[plan].monthlyViews / PLAN_SETTINGS.pro_annual.monthlyViews
-  const support = plan === 'business_max' ? ['Support from a person'] : PLAN_POINTS.business.points
-  return { heading: PLAN_POINTS.business.heading, points: [`${formatViews(times)} times the views of Pro`, ...support] }
+  if (plan !== 'business' && plan !== 'business_max') return PLAN_POINTS[plan]
+  if (noLimit) return LIFETIME_BUSINESS_POINTS[plan]
+  const times = `${formatViews(PLAN_SETTINGS[plan].monthlyViews / PLAN_SETTINGS.pro_annual.monthlyViews)} times the views of Pro`
+  const heading = 'Everything in Pro, plus:'
+  return plan === 'business_max'
+    ? { heading, points: [times, 'Support from a person'] }
+    : { heading, points: [times], note: `Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}` }
 }
 
 /** Under the button on a card. */

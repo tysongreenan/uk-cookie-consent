@@ -33,7 +33,7 @@ describe('plan cards', () => {
   })
 
   it('counts Business against Pro from the settings', () => {
-    expect(pointsFor('business').points[0]).toBe('4 times the views of Pro')
+    expect(pointsFor('business').points).toEqual(['4 times the views of Pro'])
     expect(pointsFor('business_max').points).toEqual(['24 times the views of Pro', 'Support from a person'])
     expect(pointsFor('business_max', true).points).toEqual(['Support from a person'])
   })

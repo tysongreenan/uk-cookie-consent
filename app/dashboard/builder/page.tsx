@@ -2913,7 +2913,7 @@ function BannerBuilderContent() {
                             &quot;Powered by&quot; branding removed
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Included with your Pro plan — the cookie-banner.ca attribution is hidden on your live banner.
+                            Included with your {byPricing('Pro ', '')}plan — the cookie-banner.ca attribution is hidden on your live banner.
                           </p>
                         </div>
                       ) : (

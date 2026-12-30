@@ -541,7 +541,7 @@ export default function TermlyAlternativePage() {
                         'Focused exclusively on cookie consent',
                         'Cookie consent is the only product',
                         '14 layouts with visual builder (Pro)',
-                        '16 languages (Pro)',
+                        byPricing('16 languages (Pro)', '16 languages'),
                         'About 28 KB gzipped, async loading',
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">

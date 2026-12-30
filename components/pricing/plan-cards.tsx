@@ -45,7 +45,7 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
             label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
             highlighted={highlighted}
             noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
-            sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} noLimit={Boolean(ownsLifetime)} /> : null}
+            sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
             action={action(plan)}
             note={note(plan)}
           />
@@ -67,7 +67,7 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
   note: string | null
 }) {
   const settings = PLAN_SETTINGS[plan]
-  const { heading, points } = pointsFor(plan, noLimit)
+  const { heading, points, note: footnote } = pointsFor(plan, noLimit)
   const info = noLimit ? null : (
     <InfoTip label={`About views on ${settings.name}`}>
       <p>{viewsInfo(plan)}</p>
@@ -81,10 +81,10 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
     </div>
   )
   const features = (
-    <div key="features" className="-mx-5 border-t border-border px-5 pt-4 text-sm">
-      <p className="text-muted-foreground">{heading}</p>
+    <div key="features" className={cn('-mx-5 border-t border-border px-5 pt-4 text-sm', BUTTON_AT === 'bottom' && 'mt-5')}>
+      <p id={`plan-${card}-has`} className="text-muted-foreground">{heading}</p>
       {points.length ? (
-        <ul className="mt-2.5 flex flex-col gap-2">
+        <ul aria-labelledby={`plan-${card}-has`} className="mt-2.5 flex flex-col gap-2">
           {points.map((point) => (
             <li key={point} className="flex items-start gap-2">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -93,6 +93,7 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
           ))}
         </ul>
       ) : null}
+      {footnote ? <p className="mt-2 pl-6 text-muted-foreground">{footnote}</p> : null}
     </div>
   )
   return (
@@ -121,9 +122,9 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
           {sizes ?? <p className="font-medium">{noLimit ? 'No view limit for you' : `${formatViewsShort(settings.monthlyViews)} views a month`}</p>}
           {sizes ? null : info}
         </div>
-        {noLimit ? null : (
+        {noLimit ? (sizes ? <p className="mt-1.5 font-medium">No view limit for you</p> : null) : (
           <div className="mt-1.5 text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
-            <p>{topupLine(plan)} {sizes ? info : null}</p>
+            <p>{sizes ? <>Views a month. {topupLine(plan).replace(/ views$/, '')} {info}</> : topupLine(plan)}</p>
             <p>{runOutPoint(plan)}</p>
           </div>
         )}
@@ -135,10 +136,10 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
 }
 
 /** Both sizes and both prices, always visible. Real radio buttons: arrow keys and screen readers just work. */
-function SizeChoice({ size, onSize, current, noLimit }: { size: BusinessSize; onSize: (size: BusinessSize) => void; current?: MeteredPlan | null; noLimit: boolean }) {
+function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (size: BusinessSize) => void; current?: MeteredPlan | null }) {
   const name = useId()
   return (
-    <fieldset className="min-w-0 flex-1">
+    <fieldset className="relative z-10 min-w-0 flex-1">
       <legend className="sr-only">Size: views a month and yearly price</legend>
       <div className="grid grid-cols-2 rounded-md border border-border bg-muted/60 p-0.5">
         {BUSINESS_SIZES.map((option) => (
@@ -150,7 +151,7 @@ function SizeChoice({ size, onSize, current, noLimit }: { size: BusinessSize; on
             )}
           >
             <input type="radio" name={name} value={option} checked={option === size} onChange={() => onSize(option)} className="sr-only" />
-            <span className="whitespace-nowrap text-sm font-medium">{formatViewsShort(PLAN_SETTINGS[option].monthlyViews)}{noLimit ? '' : ' views'}</span>
+            <span className="text-sm font-medium">{formatViewsShort(PLAN_SETTINGS[option].monthlyViews)}</span>
             <span className="text-xs tabular-nums">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : ' a year'}</span>
           </label>
         ))}
