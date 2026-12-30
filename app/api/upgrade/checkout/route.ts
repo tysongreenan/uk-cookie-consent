@@ -2,22 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe-client'
+import { openCheckout, readPurchase } from '@/lib/plan-checkout'
+import { newPricingOn } from '@/lib/plan-settings'
 
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
-}
-
-const getStripe = () => {
-  if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error('Stripe secret key not configured')
-  }
-  return new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: '2025-09-30.clover',
-  })
 }
 
 export async function POST(request: NextRequest) {
@@ -29,6 +23,19 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
+    const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
+
+    if (newPricingOn()) {
+      const purchase = readPurchase(body)
+      if (!purchase) return NextResponse.json({ error: "That plan isn't sold any more. Pick one on the pricing page." }, { status: 400 })
+      const answer = await openCheckout({
+        supabase: getSupabase(), stripe: getStripe(), userId: session.user.id, email: session.user.email, purchase, baseUrl: BASE_URL,
+      })
+      return 'url' in answer
+        ? NextResponse.json({ url: answer.url })
+        : NextResponse.json({ error: answer.error }, { status: answer.status })
+    }
+
     const { userId, billingCycle = 'one_time' } = body
 
     if (userId !== session.user.id) {
@@ -40,7 +47,6 @@ export async function POST(request: NextRequest) {
     }
 
     const stripe = getStripe()
-    const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
 
     // Check for existing Stripe customer
     const supabase = getSupabase()
@@ -167,6 +173,7 @@ export async function POST(request: NextRequest) {
       statusCode: error?.statusCode,
       raw: error?.raw?.message,
     })
-    return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 })
+    const shown = newPricingOn() ? "We couldn't open the payment page. Nothing was charged. Please try again." : 'Failed to create checkout session'
+    return NextResponse.json({ error: shown }, { status: 500 })
   }
 }

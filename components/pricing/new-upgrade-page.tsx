@@ -178,7 +178,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         }}
       />
       <div className="mt-6 max-w-3xl space-y-2 text-pretty text-sm text-muted-foreground">
-        {current !== 'free' ? <p>When you move up, the part of your year you haven&apos;t used is taken off the price.</p> : null}
+        {current !== 'free' ? <p>When you move up, you pay only the difference for the rest of your year. Your renewal date stays the same.</p> : null}
         <p>{VIEW_EXPLAINED}</p>
         <p>Prices are in US dollars, before tax. 30-day refund. You can cancel any time and keep the plan until the year you paid for ends.</p>
       </div>

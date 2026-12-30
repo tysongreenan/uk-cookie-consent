@@ -1,0 +1,132 @@
+/** Opens the Stripe page for one purchase of the new pricing: a yearly plan, a bigger plan, or a view top-up. */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type Stripe from 'stripe'
+import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { usageViewer } from '@/lib/plan-usage'
+import { fallbackFor, planPrice, topupPrice } from '@/lib/stripe-plans'
+import { TOPUP_KIND } from '@/lib/topups'
+
+export type Purchase = { plan: MeteredPlan } | { topups: number }
+type Answer = { url: string } | { error: string; status: number }
+
+/** One checkout can hold this many top-ups. Far more than anyone is ever offered. */
+export const MAX_TOPUPS = 50
+
+const BY_HAND = 'Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.'
+const refuse = (error: string, status = 400): Answer => ({ error, status })
+
+/** What was asked for, or null. `billingCycle: 'annual'` is a page that was open since before the new pricing. */
+export function readPurchase(body: unknown): Purchase | null {
+  const { plan, topups, billingCycle } = (body ?? {}) as Record<string, unknown>
+  if (YEARLY_PLANS.includes(plan as MeteredPlan)) return { plan: plan as MeteredPlan }
+  if (plan === undefined && Number.isInteger(topups) && (topups as number) >= 1 && (topups as number) <= MAX_TOPUPS) return { topups: topups as number }
+  return plan === undefined && topups === undefined && billingCycle === 'annual' ? { plan: 'pro_annual' } : null
+}
+
+export async function openCheckout({ supabase, stripe, userId, email, purchase, baseUrl }: {
+  supabase: Pick<SupabaseClient, 'from'>
+  stripe: Stripe
+  userId: string
+  email: string | null | undefined
+  purchase: Purchase
+  baseUrl: string
+}): Promise<Answer> {
+  const viewer = await usageViewer(supabase, userId)
+  if (viewer.access !== 'owner') {
+    return refuse(`This workspace runs on ${viewer.ownerName || 'its owner'}'s plan, so only they can buy for it. Switch to your own workspace to buy for yourself.`, 403)
+  }
+  const { data: user, error } = await supabase
+    .from('User').select('planTier, stripeCustomerId, stripeSubscriptionId').eq('id', userId).single()
+  if (error || !user) throw new Error(error?.message || 'account not found')
+  const current: string = user.planTier || 'free'
+
+  const common = {
+    billing_address_collection: 'required',
+    payment_method_types: ['card'],
+    success_url: `${baseUrl}/upgrade/success?session_id={CHECKOUT_SESSION_ID}`,
+  } satisfies Stripe.Checkout.SessionCreateParams
+  const customer = user.stripeCustomerId ? { customer: user.stripeCustomerId as string } : { customer_email: email || undefined }
+
+  if ('topups' in purchase) {
+    if (!isMeteredPlan(current)) return refuse('Your plan has no view limit, so there is nothing to add.')
+    const price = await topupPrice(stripe)
+    const metadata = { kind: TOPUP_KIND, userId, plan: current, views: String(PLAN_SETTINGS[current].topupViews * purchase.topups) }
+    const session = await stripe.checkout.sessions.create({
+      ...common, ...customer,
+      ...(user.stripeCustomerId ? {} : { customer_creation: 'always' as const }),
+      mode: 'payment',
+      line_items: [{ price: price.id, quantity: purchase.topups }],
+      cancel_url: `${baseUrl}/dashboard/usage`,
+      metadata,
+      // Also on the payment, so a refund can tell a top-up from a plan.
+      payment_intent_data: { metadata, receipt_email: email || undefined },
+      invoice_creation: { enabled: true },
+    })
+    return { url: session.url! }
+  }
+
+  const { plan } = purchase
+  const ownsPro = fallbackFor(current) === 'pro_lifetime'
+  if (current !== 'free' && !ownsPro) {
+    if (!isMeteredPlan(current) || !user.stripeSubscriptionId || !user.stripeCustomerId) return refuse(BY_HAND)
+    return changePlan({ stripe, current, plan, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl })
+  }
+  if (current === 'free' && user.stripeSubscriptionId) {
+    // Refunded, but the yearly plan was left running: buying now would bill them for two.
+    const old = await stripe.subscriptions.retrieve(user.stripeSubscriptionId).catch(() => null)
+    if (old && !['canceled', 'incomplete_expired'].includes(old.status)) return refuse(BY_HAND)
+  }
+  if (ownsPro && plan === 'starter') return refuse('You already own Pro, which includes everything in Starter.')
+
+  const price = await planPrice(stripe, plan)
+  const coupon = ownsPro && plan === 'pro_annual' ? await loyaltyCoupon(stripe) : null
+  const metadata = { userId, userEmail: email || '', planTier: plan, billingCycle: 'annual', cancelTo: fallbackFor(current) }
+  const session = await stripe.checkout.sessions.create({
+    ...common, ...customer,
+    mode: 'subscription',
+    line_items: [{ price: price.id, quantity: 1 }],
+    cancel_url: `${baseUrl}/upgrade?plan=${plan}`,
+    // Stripe takes a discount or a promo code field, not both.
+    ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
+    metadata,
+    subscription_data: { metadata },
+  })
+  return { url: session.url! }
+}
+
+/** The page promises lifetime customers a price, so without a coupon that gives it there is no sale. */
+async function loyaltyCoupon(stripe: Stripe): Promise<string> {
+  const id = process.env.STRIPE_COUPON_LOYALTY
+  if (!id) throw new Error('STRIPE_COUPON_LOYALTY is not set. Not selling.')
+  const full = PLAN_SETTINGS.pro_annual.yearlyUsd * 100
+  const { amount_off, percent_off, valid } = await stripe.coupons.retrieve(id)
+  const pays = Math.round(full - (amount_off ?? (full * (percent_off ?? 0)) / 100))
+  if (!valid || pays !== LOYALTY_YEARLY_USD * 100) throw new Error(`The loyalty coupon makes yearly Pro ${pays} cents, the site says ${LOYALTY_YEARLY_USD * 100}. Not selling.`)
+  return id
+}
+
+/**
+ * Moving up while subscribed. Stripe's own page shows the difference for the rest of the
+ * year and takes the payment; the webhook then changes the plan.
+ */
+async function changePlan({ stripe, current, plan, subscriptionId, customer, baseUrl }: {
+  stripe: Stripe; current: MeteredPlan; plan: MeteredPlan; subscriptionId: string; customer: string; baseUrl: string
+}): Promise<Answer> {
+  if (plan === current) return refuse(`You are already on ${planLabelFor(plan)}.`)
+  if (YEARLY_PLANS.indexOf(plan) < YEARLY_PLANS.indexOf(current)) return refuse('To move to a smaller plan, go to Settings, then Billing.')
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+  if (subscription.cancel_at_period_end || subscription.cancel_at) return refuse('Your plan is set to end. Turn it back on in Settings, then Billing, and try again.')
+  if (subscription.status !== 'active') return refuse('Your last payment did not go through. Update your card in Settings, then Billing, and try again.')
+  const price = await planPrice(stripe, plan)
+  const done = `${baseUrl}/upgrade/success?plan=${plan}`
+  const session = await stripe.billingPortal.sessions.create({
+    customer,
+    return_url: `${baseUrl}/upgrade`,
+    flow_data: {
+      type: 'subscription_update_confirm',
+      subscription_update_confirm: { subscription: subscriptionId, items: [{ id: subscription.items.data[0].id, price: price.id, quantity: 1 }] },
+      after_completion: { type: 'redirect', redirect: { return_url: done } },
+    },
+  })
+  return { url: session.url }
+}

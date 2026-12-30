@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD } from './plan-settings'
+import { MAX_TOPUPS, openCheckout, readPurchase, type Purchase } from './plan-checkout'
+import { PRICE_KEYS, TOPUP_PRICE_KEY } from './stripe-plans'
+import { fakeSupabase } from './test-support/fake-supabase'
+
+const yearly = (id: string, usd: number, plan: string) => ({ id, active: true, currency: 'usd', unit_amount: usd * 100, recurring: { interval: 'year', interval_count: 1 }, metadata: { plan } })
+let prices: Record<string, any>
+let subscription: any
+let opened: { checkout: any[]; portal: any[] }
+const stripe: any = {
+  prices: {
+    list: async ({ lookup_keys: [key] }: any) => ({ data: prices[key] ? [prices[key]] : [] }),
+    retrieve: async (id: string) => prices[id],
+  },
+  coupons: { retrieve: async () => ({ valid: true, amount_off: (PLAN_SETTINGS.pro_annual.yearlyUsd - LOYALTY_YEARLY_USD) * 100, percent_off: null }) },
+  subscriptions: { retrieve: async () => subscription },
+  checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
+  billingPortal: { sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
+}
+beforeEach(() => {
+  vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_pro')
+  vi.stubEnv('STRIPE_COUPON_LOYALTY', 'loyal')
+  prices = {
+    [PRICE_KEYS.starter!]: yearly('price_starter', PLAN_SETTINGS.starter.yearlyUsd, 'starter'),
+    price_pro: yearly('price_pro', PLAN_SETTINGS.pro_annual.yearlyUsd, ''),
+    [PRICE_KEYS.business!]: yearly('price_business', PLAN_SETTINGS.business.yearlyUsd, 'business'),
+    [PRICE_KEYS.business_max!]: yearly('price_max', PLAN_SETTINGS.business_max.yearlyUsd, 'business_max'),
+    [TOPUP_PRICE_KEY]: { id: 'price_topup', active: true, currency: 'usd', unit_amount: TOPUP_USD * 100, recurring: null, metadata: {} },
+  }
+  subscription = { status: 'active', cancel_at_period_end: false, cancel_at: null, items: { data: [{ id: 'si_1' }] } }
+  opened = { checkout: [], portal: [] }
+})
+afterEach(() => vi.unstubAllEnvs())
+
+const buy = (purchase: Purchase, user: object = {}, team: Record<string, any[]> = {}) =>
+  openCheckout({
+    supabase: fakeSupabase({ User: [{ id: 'u1', planTier: 'free', currentTeamId: null, stripeCustomerId: null, stripeSubscriptionId: null, ...user }], ...team }) as any,
+    stripe, userId: 'u1', email: 'u1@example.com', purchase, baseUrl: 'https://site',
+  })
+const subscribed = (planTier: string) => ({ planTier, stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
+
+it('reads only what is for sale', () => {
+  expect(readPurchase({ plan: 'business_max' })).toEqual({ plan: 'business_max' })
+  expect(readPurchase({ topups: 2 })).toEqual({ topups: 2 })
+  expect(readPurchase({ userId: 'u1', billingCycle: 'annual' })).toEqual({ plan: 'pro_annual' })
+  for (const bad of [null, {}, { plan: 'free' }, { plan: 'pro_lifetime' }, { billingCycle: 'one_time' }, { topups: 0 }, { topups: 1.5 }, { topups: -3 }, { topups: '2' }, { topups: MAX_TOPUPS + 1 }]) {
+    expect(readPurchase(bad)).toBeNull()
+  }
+})
+
+describe('a plan', () => {
+  it.each([['starter', 'price_starter'], ['pro_annual', 'price_pro'], ['business', 'price_business'], ['business_max', 'price_max']] as const)('%s opens checkout with its own price', async (plan, price) => {
+    expect(await buy({ plan })).toEqual({ url: 'https://pay' })
+    const [session] = opened.checkout
+    expect(session).toMatchObject({ mode: 'subscription', line_items: [{ price, quantity: 1 }], metadata: { planTier: plan }, subscription_data: { metadata: { cancelTo: 'free' } } })
+  })
+
+  it('is not sold when Stripe would charge something else than the site shows', async () => {
+    for (const wrong of [{ unit_amount: 4800 }, { currency: 'cad' }, { active: false }, { recurring: { interval: 'month', interval_count: 1 } }]) {
+      prices[PRICE_KEYS.starter!] = { ...yearly('price_starter', PLAN_SETTINGS.starter.yearlyUsd, 'starter'), ...wrong }
+      await expect(buy({ plan: 'starter' })).rejects.toThrow('Not selling')
+    }
+    delete prices[PRICE_KEYS.starter!]
+    await expect(buy({ plan: 'starter' })).rejects.toThrow()
+    expect(opened.checkout).toEqual([])
+  })
+
+  it('lifetime customers get their price, go back to lifetime later, and are not sold Starter', async () => {
+    await buy({ plan: 'pro_annual' }, { planTier: 'pro_lifetime' })
+    expect(opened.checkout[0]).toMatchObject({ discounts: [{ coupon: 'loyal' }], subscription_data: { metadata: { cancelTo: 'pro_lifetime' } } })
+    expect(opened.checkout[0]).not.toHaveProperty('allow_promotion_codes')
+    expect(await buy({ plan: 'starter' }, { planTier: 'pro_lifetime' })).toHaveProperty('error')
+    vi.stubEnv('STRIPE_COUPON_LOYALTY', '')
+    await expect(buy({ plan: 'pro_annual' }, { planTier: 'pro_lifetime' })).rejects.toThrow('Not selling')
+  })
+
+  it('moving up goes through the portal, on the plan they already pay for', async () => {
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
+    expect(opened.checkout).toEqual([])
+    expect(opened.portal[0]).toMatchObject({ customer: 'cus_1', flow_data: { subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_1', price: 'price_business' }] } } })
+  })
+
+  it('never opens a second subscription', async () => {
+    expect(await buy({ plan: 'pro_annual' }, subscribed('pro_annual'))).toHaveProperty('error')
+    expect(await buy({ plan: 'starter' }, subscribed('pro_annual'))).toHaveProperty('error')
+    expect(await buy({ plan: 'business' }, { planTier: 'pro_annual' })).toHaveProperty('error')
+    expect(await buy({ plan: 'starter' }, { stripeSubscriptionId: 'sub_1' })).toHaveProperty('error')
+    subscription.cancel_at_period_end = true
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toHaveProperty('error')
+    subscription = { ...subscription, cancel_at_period_end: false, status: 'past_due' }
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toHaveProperty('error')
+    expect(opened).toEqual({ checkout: [], portal: [] })
+    subscription.status = 'canceled'
+    expect(await buy({ plan: 'starter' }, { stripeSubscriptionId: 'sub_1' })).toHaveProperty('url')
+  })
+})
+
+describe('a top-up', () => {
+  it.each(['free', 'starter', 'pro_annual', 'business', 'business_max'] as const)('on %s buys the views of that plan', async (planTier) => {
+    await buy({ topups: 3 }, { planTier })
+    const metadata = { kind: 'topup', userId: 'u1', views: String(PLAN_SETTINGS[planTier].topupViews * 3) }
+    expect(opened.checkout[0]).toMatchObject({ mode: 'payment', line_items: [{ price: 'price_topup', quantity: 3 }], metadata, payment_intent_data: { metadata } })
+  })
+
+  it('is not sold to someone without a limit', async () => {
+    expect(await buy({ topups: 1 }, { planTier: 'pro_lifetime' })).toHaveProperty('error')
+    expect(opened.checkout).toEqual([])
+  })
+})
+
+it('only the owner of a workspace can buy for it', async () => {
+  const team = { Team: [{ id: 't', owner_id: 'boss' }], TeamMember: [{ team_id: 't', user_id: 'u1', role: 'admin' }] }
+  expect(await buy({ topups: 1 }, { currentTeamId: 't' }, team)).toMatchObject({ status: 403 })
+  expect(await buy({ plan: 'starter' }, { currentTeamId: 't' }, team)).toMatchObject({ status: 403 })
+})

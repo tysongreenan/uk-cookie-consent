@@ -2,10 +2,9 @@
 
 import { useState } from 'react'
 import { captureEvent } from '@/lib/analytics'
-import type { MeteredPlan } from '@/lib/plan-settings'
+import type { Purchase } from '@/lib/plan-checkout'
 
-/** What to pay for: a yearly plan (exact Business size included) or top-ups. */
-export type Purchase = { plan: MeteredPlan } | { topups: number }
+export type { Purchase }
 
 const sameThing = (a: Purchase | null, b: Purchase) => a !== null && JSON.stringify(a) === JSON.stringify(b)
 
