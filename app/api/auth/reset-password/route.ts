@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
+import { revokeApiKeys } from '@/lib/account-proof'
 import { passwordResetSubmitRateLimit } from '@/lib/rate-limit'
+import { resetTokenMatches } from '@/lib/reset-token'
 import { sanitizeEmail, validatePassword } from '@/lib/sanitize'
+import { knownBrowserCookie } from '@/lib/sign-in-limit'
 
 function getSupabase() {
   return createClient(
@@ -46,7 +48,7 @@ export async function POST(request: NextRequest) {
     // Look up user by email, then verify token with timing-safe comparison
     const { data: user, error: userError } = await supabase
       .from('User')
-      .select('id, resetToken, resetTokenExpiresAt')
+      .select('id, password, emailVerified, resetToken, resetTokenExpiresAt')
       .eq('email', cleanEmail)
       .single()
 
@@ -54,15 +56,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid or expired reset link' }, { status: 400 })
     }
 
-    // Timing-safe token comparison to prevent timing attacks
-    if (!user.resetToken || user.resetToken.length !== token.length) {
-      return NextResponse.json({ error: 'Invalid or expired reset link' }, { status: 400 })
-    }
-    const tokensMatch = crypto.timingSafeEqual(
-      Buffer.from(user.resetToken, 'utf-8'),
-      Buffer.from(token, 'utf-8')
-    )
-    if (!tokensMatch) {
+    if (!resetTokenMatches(user.resetToken, token)) {
       return NextResponse.json({ error: 'Invalid or expired reset link' }, { status: 400 })
     }
 
@@ -79,7 +73,7 @@ export async function POST(request: NextRequest) {
     // Hash the new password
     const hashedPassword = await bcrypt.hash(password, 12)
 
-    // Update password and clear the token
+    // Update password and clear the token. Every session made with the old password ends here (see passwordMark).
     const { error: updateError } = await supabase
       .from('User')
       .update({
@@ -94,7 +88,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to update password' }, { status: 500 })
     }
 
-    return NextResponse.json({ message: 'Password updated successfully' })
+    // The link came from the inbox, so the address is proven now. If it never was before, a password on the account may
+    // have been somebody else's, and so may its API keys. If that fails, the address stays unproven and the next proof
+    // tries again.
+    if (!user.emailVerified && (!user.password || (await revokeApiKeys(supabase, user.id)))) {
+      const { error: verifiedError } = await supabase
+        .from('User')
+        .update({ emailVerified: new Date().toISOString() })
+        .eq('id', user.id)
+      if (verifiedError) console.error('[RESET-PASSWORD] Could not mark the email as proven:', verifiedError)
+      // Again, for a key that was being made while the password changed.
+      if (user.password) await revokeApiKeys(supabase, user.id)
+    }
+
+    const response = NextResponse.json({ message: 'Password updated successfully' })
+    const knownBrowser = knownBrowserCookie(cleanEmail, hashedPassword)
+    if (knownBrowser) response.cookies.set(knownBrowser)
+    return response
   } catch (error) {
     console.error('[RESET-PASSWORD] Error:', error)
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })

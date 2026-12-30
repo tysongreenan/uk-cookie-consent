@@ -30,18 +30,23 @@ export function fakeSupabase(
     const query: any = {
       select: () => query,
       order: () => query,
+      limit: () => query,
       insert: (row: Row) => ((action = 'insert'), (payload = row), query),
       update: (row: Row) => ((action = 'update'), (payload = row), query),
       delete: () => ((action = 'delete'), query),
       eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
+      is: (column: string, value: unknown) => (filters.push((row) => (row[column] ?? null) === value), query),
       in: (column: string, values: unknown[]) => (filters.push((row) => values.includes(row[column])), query),
       single: async () => {
         const found = run()
         return found.length === 1
-          ? { data: found[0], error: null }
+          ? { data: { ...found[0] }, error: null }
           : { data: null, error: { code: 'PGRST116', message: 'not exactly one row' } }
       },
-      maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
+      maybeSingle: async () => {
+        const [found] = run()
+        return { data: found ? { ...found } : null, error: null }
+      },
       then: (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) =>
         Promise.resolve({ data: run(), error: null }).then(resolve, reject),
     }

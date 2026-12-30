@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 import { passwordResetRateLimit } from '@/lib/rate-limit'
+import { hashResetToken } from '@/lib/reset-token'
 import { sanitizeEmail } from '@/lib/sanitize'
 import { sendEmail } from '@/lib/email'
 
@@ -43,11 +44,11 @@ export async function POST(request: NextRequest) {
       const token = crypto.randomBytes(32).toString('hex')
       const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString() // 1 hour
 
-      // Store the token
+      // Store a hash of it: the code itself is only in the email
       await supabase
         .from('User')
         .update({
-          resetToken: token,
+          resetToken: hashResetToken(token),
           resetTokenExpiresAt: expiresAt,
         })
         .eq('id', user.id)

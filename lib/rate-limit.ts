@@ -66,6 +66,11 @@ export class RateLimit {
    * account and can't be reset by rotating IPs.
    */
   public async check(req: Request, customKey?: string): Promise<{ allowed: boolean; remaining: number; resetTime: number }> {
+    return this.checkKey(customKey ?? this.keyGenerator(req))
+  }
+
+  /** Same, for callers that have no Request. */
+  public async checkKey(bucket: string): Promise<{ allowed: boolean; remaining: number; resetTime: number }> {
     const deny = {
       allowed: false,
       remaining: 0,
@@ -78,7 +83,7 @@ export class RateLimit {
     const supabase = getClient()
     if (!supabase) return fallback
 
-    const key = `${this.name}:${this.windowMs}:${this.maxRequests}:${customKey ?? this.keyGenerator(req)}`
+    const key = `${this.name}:${this.windowMs}:${this.maxRequests}:${bucket}`
     const windowSeconds = Math.max(1, Math.ceil(this.windowMs / 1000))
 
     try {
@@ -108,13 +113,6 @@ export class RateLimit {
 
 // Pre-configured rate limiters. `name` disambiguates limiters that share
 // (windowMs, maxRequests) so they don't collide on the same Postgres bucket.
-export const authRateLimit = new RateLimit({
-  name: 'auth',
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  maxRequests: 5,
-  failClosed: true,
-})
-
 export const strictAuthRateLimit = new RateLimit({
   name: 'auth-strict',
   windowMs: 60 * 60 * 1000, // 1 hour
