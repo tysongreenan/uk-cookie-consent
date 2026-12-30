@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 // Saving a banner, against a fake database.
@@ -26,6 +26,8 @@ const save = async () => {
 }
 
 describe('POST /api/banners/simple', () => {
+  afterEach(() => { planTier = 'pro' })
+
   it("says whether this was the account's first banner", async () => {
     list = { data: [], error: null }
     expect(await save()).toMatchObject({ success: true, isFirstBanner: true })
@@ -44,6 +46,5 @@ describe('POST /api/banners/simple', () => {
     planTier = tier
     list = { data: [{ id: 'older' }], error: null }
     expect(await save()).toMatchObject({ upgradeRequired: true, error: expect.stringContaining(`1 banner limit on the ${name} plan`) })
-    planTier = 'pro'
   })
 })
