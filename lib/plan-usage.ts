@@ -124,7 +124,7 @@ export interface UsageSummary {
 
 export async function loadUsage(supabase: Db, accountId: string, now: Date = new Date()): Promise<UsageSummary> {
   const { data: account, error } = await supabase
-    .from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt').eq('id', accountId).single()
+    .from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', accountId).single()
   if (error || !account) throw new Error(error?.message || 'account not found')
   const planTier: string = account.planTier || 'free'
   const month = viewMonth(now)
@@ -240,7 +240,7 @@ export interface SettledMonth {
  */
 export async function settleAccount(supabase: DbWithRpc, accountId: string, now: Date = new Date(), month: string = viewMonth(now)): Promise<SettledMonth | null> {
   const [{ data: account, error }, { data: extra, error: extraError }] = await Promise.all([
-    supabase.from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt').eq('id', accountId).single(),
+    supabase.from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', accountId).single(),
     supabase.from('view_accounts').select('limits_apply_from').eq('account_id', accountId).maybeSingle(),
   ])
   if (error || !account) throw new Error(error?.message || 'account not found')

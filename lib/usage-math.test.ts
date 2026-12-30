@@ -111,3 +111,10 @@ it('dates', () => {
   expect(parseTime('2027-03-20T12:00:00')).toEqual(now)
   expect(parseTime('nonsense')).toBeNull()
 })
+
+it('paying yearly on top of a lifetime purchase never brings a limit', () => {
+  const yearly = { planTier: 'pro_annual', createdAt: '2027-03-01', upgradedAt: '2027-03-01' }
+  expect(limitFor(yearly, new Date('2027-03-20T00:00:00Z')).applies).toBe(true)
+  expect(limitFor({ ...yearly, stripePaymentIntentId: 'pi_1' }, new Date('2027-03-20T00:00:00Z'))).toEqual({ applies: false })
+  expect(limitFor({ ...yearly, loyaltyUpgradeEligible: true }, new Date('2027-03-20T00:00:00Z'))).toEqual({ applies: false })
+})

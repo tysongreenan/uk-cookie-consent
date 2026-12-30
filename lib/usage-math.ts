@@ -34,19 +34,25 @@ export type Limit =
   | { applies: false; from: string }
   | { applies: true }
 
+/** Bought Pro once for life, also while a yearly plan runs on top of it. */
+export const ownsLifetimePro = (account: { planTier: string; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null }): boolean =>
+  account.planTier === 'pro_lifetime' || account.planTier === 'pro' || Boolean(account.planTier !== 'free' && (account.stripePaymentIntentId || account.loyaltyUpgradeEligible))
+
 /**
- * Lifetime and enterprise accounts never have a limit. Accounts from before the new
+ * Lifetime and enterprise accounts never have a limit, and paying yearly for Pro on top
+ * of a lifetime purchase doesn't bring one. Accounts from before the new
  * pricing get one only after their notice (`limitsApplyFrom`). Unknown dates count as
  * "from before", so a gap in the data never puts a limit on someone.
  */
 export function limitFor(
-  account: { planTier: string; createdAt?: string | null; upgradedAt?: string | null; limitsApplyFrom?: string | null },
+  account: { planTier: string; createdAt?: string | null; upgradedAt?: string | null; limitsApplyFrom?: string | null; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null },
   now: Date = new Date(),
 ): Limit {
   const start = newPricingFrom(now)
   if (!start || !isMeteredPlan(account.planTier)) return { applies: false }
   // Only sold since the new pricing.
   if (['starter', 'business', 'business_max'].includes(account.planTier)) return { applies: true }
+  if (account.planTier === 'pro_annual' && ownsLifetimePro(account)) return { applies: false }
   const joined = parseTime(account.planTier === 'free' ? account.createdAt : account.upgradedAt)
   if (joined && joined >= start) return { applies: true }
   if (!account.limitsApplyFrom) return { applies: false }

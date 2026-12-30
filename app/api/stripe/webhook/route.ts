@@ -162,7 +162,8 @@ export async function POST(request: NextRequest) {
               upgradedAt: new Date().toISOString(),
               subscriptionEndsAt: yearFromNowIso(),
               featureFreezeDate: null,
-              loyaltyUpgradeEligible: false,
+              // Stays on for people who own Pro for life: it is what tells them apart from other yearly plans.
+              loyaltyUpgradeEligible: session.metadata?.cancelTo === 'pro_lifetime',
             })
             .eq('id', userId)
 
