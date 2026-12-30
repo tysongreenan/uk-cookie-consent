@@ -37,6 +37,9 @@ export function fakeSupabase(
       eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
       is: (column: string, value: unknown) => (filters.push((row) => (row[column] ?? null) === value), query),
       in: (column: string, values: unknown[]) => (filters.push((row) => values.includes(row[column])), query),
+      gte: (column: string, value: any) => (filters.push((row) => row[column] >= value), query),
+      // One page holds everything a test puts in; later pages are empty.
+      range: (first: number) => (first > 0 && filters.push(() => false), query),
       single: async () => {
         const found = run()
         return found.length === 1
