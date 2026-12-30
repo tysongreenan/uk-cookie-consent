@@ -36,7 +36,6 @@ export function PlanCards({ size, onSize, highlight, current, action }: PlanCard
             plan={plan}
             label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
             highlighted={highlighted}
-            showFrom={card === 'business' && !size}
             sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
             action={action(plan)}
           />
@@ -46,12 +45,11 @@ export function PlanCards({ size, onSize, highlight, current, action }: PlanCard
   )
 }
 
-function PlanCard({ card, plan, label, highlighted, showFrom, sizes, action }: {
+function PlanCard({ card, plan, label, highlighted, sizes, action }: {
   card: CardPlan
   plan: MeteredPlan
   label: string | null
   highlighted: boolean
-  showFrom: boolean
   sizes: ReactNode
   action: ReactNode
 }) {
@@ -73,8 +71,7 @@ function PlanCard({ card, plan, label, highlighted, showFrom, sizes, action }: {
         <p className="mt-0.5 text-sm text-muted-foreground">{PLAN_FOR[card]}</p>
       </div>
 
-      <p className="mt-5 flex flex-wrap items-baseline gap-x-1.5">
-        {showFrom ? <span className="text-sm text-muted-foreground">From</span> : null}
+      <p className="mt-5 flex items-baseline whitespace-nowrap gap-x-1.5">
         <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(settings.yearlyUsd)}</span>
         <span className="text-sm text-muted-foreground">{settings.yearlyUsd ? 'USD a year' : 'no card needed'}</span>
       </p>

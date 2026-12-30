@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cleanDomain, type TrafficAnswer } from '@/lib/traffic-estimate'
+import { answerFor, cleanDomain } from '@/lib/traffic-estimate'
 import { newPricingOn } from '@/lib/plan-settings'
 
 export const dynamic = 'force-dynamic'
@@ -9,10 +9,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const domain = cleanDomain(body?.domain)
   if (!domain) return NextResponse.json({ error: 'Enter a domain like yoursite.com.' }, { status: 400 })
-  const sizes: TrafficAnswer[] = [
-    { sample: true, domain, status: 'unknown', plan: 'free', title: '' },
-    { sample: true, domain, status: 'found', plan: 'pro_annual', title: 'roughly 50,000 to 250,000 banner views a month' },
-    { sample: true, domain, status: 'found', plan: 'business_max', title: 'roughly 2 to 5 million banner views a month' },
-  ]
-  return NextResponse.json(sizes[domain.length % 3])
+  // Made up until the real lookup is connected: too wide to use, a mid-size site, a very busy one.
+  const [low, high] = [[50_000, 250_000], [120_000, 300_000], [2_000_000, 5_000_000]][domain.length % 3]
+  return NextResponse.json({ ...answerFor(domain, low, high), sample: true })
 }

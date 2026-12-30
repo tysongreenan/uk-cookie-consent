@@ -1,4 +1,4 @@
-import type { MeteredPlan } from '@/lib/plan-settings'
+import { cheapestPlan, formatViewsShort, type MeteredPlan } from '@/lib/plan-settings'
 
 export interface TrafficAnswer {
   /** 'found': a rough size. 'unknown': we can't tell, and say so. */
@@ -11,6 +11,20 @@ export interface TrafficAnswer {
   plan: MeteredPlan
   /** Made-up answer, only while the lookup isn't connected. */
   sample?: boolean
+}
+
+/** A guess wider than this (high over low) says too little to sell a paid plan on. */
+const WIDEST_RANGE = 3
+
+/** Turns a range of banner views a month into an answer. A weak guess points at Free, where real views get counted. */
+export function answerFor(domain: string, low: number, high: number): TrafficAnswer {
+  if (!(low > 0) || !(high >= low) || high / low > WIDEST_RANGE) return { status: 'unknown', domain, title: '', plan: 'free' }
+  return {
+    status: 'found',
+    domain,
+    title: `roughly ${formatViewsShort(low)} to ${formatViewsShort(high)} banner views a month`,
+    plan: cheapestPlan(Math.sqrt(low * high)),
+  }
 }
 
 /**

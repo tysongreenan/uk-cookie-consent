@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { PLAN_SETTINGS, formatUsd, isBusiness, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
-import { VIEW_EXPLAINED, topupLine } from '@/lib/plan-copy'
+import { VIEW_EXPLAINED, cardFor, topupLine } from '@/lib/plan-copy'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { TrafficBox } from './traffic-box'
 
@@ -43,7 +43,7 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
           action={(plan) => {
             const { href, label } = buyLink(plan)
             return (
-              <Button asChild size="lg" variant={fits?.plan === plan || (!fits && plan === 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
+              <Button asChild size="lg" variant={(fits ? cardFor(fits.plan) === cardFor(plan) : plan === 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
                 <Link href={href} prefetch={false}>{label}</Link>
               </Button>
             )

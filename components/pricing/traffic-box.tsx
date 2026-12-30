@@ -9,6 +9,8 @@ import type { TrafficAnswer } from '@/lib/traffic-estimate'
 import { cn } from '@/lib/utils'
 
 const PROMPT = 'Enter your domain'
+/** Longer than this and we say we couldn't tell. */
+const GIVE_UP_MS = 5000
 // Reserved names: nobody can own these.
 const TYPED = [PROMPT, 'your-bakery.example', 'maple-bikes.example', 'northshoredental.example']
 
@@ -100,6 +102,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domain }),
+        signal: AbortSignal.timeout(GIVE_UP_MS),
       })
       const body = (await response.json()) as TrafficAnswer & { error?: string }
       if (mine !== latest.current) return
@@ -113,11 +116,12 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         sample: body.sample,
         unknown: body.status === 'unknown',
         basis: body.status === 'unknown'
-          ? `${body.domain} isn't in the public list we check, like most sites. Free counts your real views and shows which plan fits.`
+          ? `We can't tell how busy ${body.domain} is. Free counts your real views and shows which plan fits.`
           : `Based on ${body.domain}, an estimate: ${body.title}.`,
       }, body.status === 'unknown' ? 'Start here' : 'Fits your site')
-    } catch {
-      if (mine === latest.current) setError(problem)
+    } catch (failure) {
+      const slow = failure instanceof DOMException && failure.name === 'TimeoutError'
+      if (mine === latest.current) setError(slow ? "That took too long, so we can't tell. Pick your views instead, or start on Free." : problem)
     } finally {
       if (mine === latest.current) setLoading(false)
     }
@@ -197,7 +201,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
       {/* The one place an answer appears. It always holds a line or two, so nothing moves. */}
       <div id={`${id}-answer`} role="status" className="flex min-h-[7.25rem] flex-col justify-start border-t border-border pt-3 text-sm md:min-h-[4.5rem] md:justify-center md:border-l md:border-t-0 md:pl-8 md:pt-0">
         {error ? <p className="font-medium text-destructive">{error}</p> : null}
-        {!error && loading ? <p className="text-muted-foreground">Looking for your site in a public list of popular sites.</p> : null}
+        {!error && loading ? <p className="text-muted-foreground">Checking how busy your site is.</p> : null}
         {!error && !loading && result ? (
           <>
             <p className="text-base font-medium">
