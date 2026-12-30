@@ -5,7 +5,7 @@ import { Footer } from '@/components/landing/footer'
 import { CARD_PLANS } from '@/lib/plan-copy'
 import {
   BUSINESS_SIZES, GRACE_DAYS, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, WARN_AT,
-  formatUsd, formatViews, planLabelFor,
+  formatUsd, formatViews, isBusiness, planLabelFor,
 } from '@/lib/plan-settings'
 import { CompareTable } from './compare-table'
 import { PlanChooser } from './plan-chooser'
@@ -24,7 +24,8 @@ const QUESTIONS: [string, ReactNode][] = [
   [`What does ${topup} get me?`, (
     <>
       It depends on your plan:{' '}
-      {PLAN_ORDER.map((plan, i) => `${i ? ', ' : ''}${formatViews(PLAN_SETTINGS[plan].topupViews)} views on ${planLabelFor(plan)}`)}.
+      {PLAN_ORDER.filter((plan) => !isBusiness(plan)).map((plan) => `${formatViews(PLAN_SETTINGS[plan].topupViews)} views on ${PLAN_SETTINGS[plan].name}, `)}
+      and on Business {BUSINESS_SIZES.map((plan) => formatViews(PLAN_SETTINGS[plan].topupViews)).join(' or ')}, depending on the size.
       It&apos;s one payment, not a subscription. The views are only used after your month&apos;s included views, they don&apos;t expire, and you keep them if you change plan.
     </>
   )],

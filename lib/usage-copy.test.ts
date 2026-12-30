@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UsageSummary } from './plan-usage'
-import { formatCount, formatPace, longDay, noticeFor, percentUsed, remaining, stepCopy } from './usage-copy'
+import { formatCount, formatPace, longDay, noLimitLine, noticeFor, percentUsed, remaining, stepCopy } from './usage-copy'
 
 const usage = (limit: Partial<NonNullable<UsageSummary['limit']>> | null, rest: Partial<UsageSummary> = {}): UsageSummary => ({
   planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, monthlyPace: 1_500,
@@ -33,6 +33,14 @@ describe('noticeFor', () => {
       expect(notice.body).toContain('Your banner stays on')
     }
   })
+})
+
+it('noLimitLine never leaves someone without a limit thinking they are over one', () => {
+  const plan = { plan: 'pro_annual', planTier: 'pro_annual' } as const
+  expect(noLimitLine(usage({}))).toBeNull()
+  expect(noLimitLine(usage(null, plan))).toContain('no view limit today')
+  expect(noLimitLine(usage(null, { ...plan, limitFrom: '2027-06-01' }))).toContain('From June 1, your plan includes 250,000 views')
+  expect(noLimitLine(usage(null, { ...plan, ownsLifetime: true }))).toContain('own Pro for life')
 })
 
 it('stepCopy asks for the right money', () => {

@@ -1,5 +1,5 @@
 /** What the dashboard says about views, limits and what to do next. Numbers come from the settings. */
-import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { addDays } from '@/lib/traffic-spike'
 import { isoDay, parseTime, type NextStep } from '@/lib/usage-math'
@@ -62,6 +62,16 @@ export function noticeFor(usage: UsageSummary, now: Date = new Date()): Notice |
       ? `At this pace they run out around ${longDay(limit.runsOutOn)}. They start again on ${reset}.`
       : `At this pace they last until ${reset}, when they start again.`,
   }
+}
+
+/** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
+export function noLimitLine(usage: UsageSummary): string | null {
+  if (usage.limit || !usage.plan) return null
+  if (usage.ownsLifetime) return 'You have no view limit, because you own Pro for life. If you cancel the yearly plan, you go back to that.'
+  if (usage.limitFrom) {
+    return `From ${longDay(usage.limitFrom)}, your plan includes ${formatViews(PLAN_SETTINGS[usage.plan].monthlyViews)} views a month. Nothing changes before then.`
+  }
+  return `You have no view limit today. We'll email you at least ${NOTICE_DAYS} days before one starts.`
 }
 
 /** Views left this month, top-ups included. */

@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from 'react'
 import { Check, Pause } from 'lucide-react'
 import { Pill } from '@/components/integrations/pill'
-import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, type MeteredPlan } from '@/lib/plan-settings'
+import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
 import { CARD_PLANS, PLAN_FOR, PLAN_POINTS, cardFor, extraUsageInfo, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
@@ -17,12 +17,14 @@ interface PlanCardsProps {
   /** The card to point at, and why. */
   highlight?: { plan: MeteredPlan; label: string } | null
   current?: MeteredPlan | null
+  /** Lifetime Pro owners pay less for yearly Pro. */
+  ownsLifetime?: boolean
   /** The button. Gets the exact plan, size included. */
   action: (plan: MeteredPlan) => ReactNode
 }
 
 /** Name, price, button, then about five points. Rows line up across cards. */
-export function PlanCards({ size, onSize, highlight, current, action }: PlanCardsProps) {
+export function PlanCards({ size, onSize, highlight, current, ownsLifetime, action }: PlanCardsProps) {
   return (
     <div className="-mb-4 grid grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-4">
       {CARD_PLANS.map((card) => {
@@ -34,6 +36,7 @@ export function PlanCards({ size, onSize, highlight, current, action }: PlanCard
             key={card}
             card={card}
             plan={plan}
+            yearlyUsd={yearlyPriceFor(plan, ownsLifetime)}
             label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
             highlighted={highlighted}
             sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
@@ -45,9 +48,10 @@ export function PlanCards({ size, onSize, highlight, current, action }: PlanCard
   )
 }
 
-function PlanCard({ card, plan, label, highlighted, sizes, action }: {
+function PlanCard({ card, plan, yearlyUsd, label, highlighted, sizes, action }: {
   card: CardPlan
   plan: MeteredPlan
+  yearlyUsd: number
   label: string | null
   highlighted: boolean
   sizes: ReactNode
@@ -72,8 +76,8 @@ function PlanCard({ card, plan, label, highlighted, sizes, action }: {
       </div>
 
       <p className="mt-5 flex items-baseline whitespace-nowrap gap-x-1.5">
-        <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(settings.yearlyUsd)}</span>
-        <span className="text-sm text-muted-foreground">{settings.yearlyUsd ? 'USD a year' : 'no card needed'}</span>
+        <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(yearlyUsd)}</span>
+        <span className="text-sm text-muted-foreground">{yearlyUsd ? 'USD a year' : 'no card needed'}</span>
       </p>
 
       <div className="mt-5">{action}</div>

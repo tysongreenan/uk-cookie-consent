@@ -16,7 +16,7 @@ import {
   LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED } from '@/lib/plan-copy'
-import { formatCount, formatPace, noticeFor } from '@/lib/usage-copy'
+import { formatCount, formatPace, noLimitLine, noticeFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
@@ -115,7 +115,7 @@ function SignedOut({ asked }: { asked: MeteredPlan | null }) {
 function SignedIn({ answer, asked, straightToPay }: { answer: UsageAnswer; asked: MeteredPlan | null; straightToPay: boolean }) {
   const { usage, access, ownerName } = answer
   const back = (
-    <Link href="/dashboard/usage" className="mb-4 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+    <Link href="/dashboard/usage" className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />Usage and plan
     </Link>
   )
@@ -138,6 +138,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
   const pick = asked && above(asked) ? asked : suggested
   const [size, setSize] = useState<BusinessSize | null>(isBusiness(pick) ? (pick as BusinessSize) : isBusiness(current) ? (current as BusinessSize) : null)
   const notice = noticeFor(usage)
+  const noLimit = noLimitLine(usage)
 
   // Back from making an account with a plan already picked: open the payment page once.
   const opened = useRef(false)
@@ -158,15 +159,19 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
       {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
+      {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}</p> : null}
       <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
       <PlanCards
         size={size}
         onSize={setSize}
         current={current}
+        ownsLifetime={usage.ownsLifetime}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
           if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
           if (!above(plan)) {
+            // Cancelling takes a lifetime owner back to Pro, so a smaller plan is never a step they'd want.
+            if (usage.ownsLifetime && plan !== 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Less than you own</Button>
             return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">{plan === 'free' ? 'Cancel in billing' : 'Move down in billing'}</Link></Button>
           }
           const verb = current === 'free' ? 'Get' : 'Move up to'

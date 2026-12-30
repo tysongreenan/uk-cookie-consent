@@ -91,7 +91,8 @@ function ThisMonth({ usage }: { usage: UsageSummary }) {
                 : 'From the last two weeks.'}
           </Small>
         </Fact>
-        {limit && plan ? <Fact term="If views run out"><span className="font-normal">{overLine(plan)}</span></Fact> : null}
+        {/* Once a Free banner is stopping or stopped, the notice above says what happens, with the day. */}
+        {limit && plan && !(PLAN_SETTINGS[plan].whenOver === 'stop' && ['over', 'stopped'].includes(limit.status)) ? <Fact term="If views run out"><span className="font-normal">{overLine(plan)}</span></Fact> : null}
       </dl>
       {about ? <p className="mt-4 text-sm text-muted-foreground">Busy banners report one view in 20, so these numbers are close, not exact.</p> : null}
       <p className="mt-4 max-w-[65ch] text-pretty text-sm text-muted-foreground">{VIEW_EXPLAINED}</p>
@@ -154,7 +155,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
           {plan || lifetime ? (
             <Button variant="outline" asChild><Link href="/upgrade">{lifetime ? 'See the yearly offer' : 'Compare or change plan'}</Link></Button>
           ) : null}
-          <Link href="/dashboard/settings#billing" className="mt-1 inline-flex min-h-8 items-center self-start text-sm text-primary underline underline-offset-4">
+          <Link href="/dashboard/settings#billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
             {plan === 'free' ? 'Receipts' : 'Receipts, card and cancelling'}
           </Link>
           <p role="alert" className="text-sm font-medium text-destructive empty:hidden">{error}</p>
@@ -175,6 +176,7 @@ function BarTable({ title, head, rows, empty, about }: {
         <div className={cn('mt-3', rows.length > 8 && 'max-h-[26rem] overflow-y-auto')} {...(rows.length > 8 ? { tabIndex: 0, role: 'region', 'aria-label': title } : {})}>
           <table className="w-full table-fixed text-sm">
             <caption className="sr-only">{title}</caption>
+            <colgroup><col /><col className={about ? 'w-32' : 'w-24'} /></colgroup>
             <thead className="sr-only"><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>
             <tbody>
               {rows.map((row) => (
@@ -185,7 +187,7 @@ function BarTable({ title, head, rows, empty, about }: {
                       <span className="block h-full rounded-full bg-primary" style={{ width: `${(row.views / most) * 100}%` }} />
                     </span>
                   </th>
-                  <td className="w-32 py-2 text-right align-bottom font-medium tabular-nums">{about && row.views >= 1000 ? 'about ' : ''}{formatCount(row.views, about && row.views >= 1000)}</td>
+                  <td className="py-2 text-right align-bottom font-medium tabular-nums">{about && row.views >= 1000 ? 'about ' : ''}{formatCount(row.views, about && row.views >= 1000)}</td>
                 </tr>
               ))}
             </tbody>

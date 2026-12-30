@@ -115,7 +115,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         unknown: body.status === 'unknown',
         basis: body.status === 'unknown'
           ? body.busy
-            ? `${body.domain} is one of the 100,000 busiest sites, but we can't tell how many banner views it gets. Free counts them for you and shows which plan fits.`
+            ? `${body.domain} is one of the 100,000 busiest sites, but we can't tell its banner views. Free counts them and shows which plan fits.`
             : `We can't tell how busy ${body.domain} is. Free counts your real views and shows which plan fits.`
           : `Based on ${body.domain}, an estimate: ${body.title}.`,
       }, body.status === 'unknown' ? 'Start here' : 'Fits your site')
@@ -142,7 +142,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
       <form onSubmit={analyze} noValidate>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id={`${id}-title`} className="text-base font-medium">Analyze your web traffic</h2>
-          <button type="button" onClick={switchMode} className="min-h-6 text-sm text-primary underline underline-offset-4">
+          <button type="button" onClick={switchMode} className="relative min-h-6 text-sm text-primary after:absolute after:-inset-2 underline underline-offset-4">
             {mode === 'domain' ? 'I know my views' : 'Use my domain'}
           </button>
         </div>
@@ -205,7 +205,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         {!error && !loading && result ? (
           <>
             <p className="text-base font-medium">
-              <a href={`#plan-${cardFor(result.plan)}`} className="underline decoration-primary decoration-2 underline-offset-4">
+              <a href={`#plan-${cardFor(result.plan)}`} className="relative underline decoration-primary after:absolute after:-inset-2.5 decoration-2 underline-offset-4">
                 {result.unknown ? 'Start on Free' : `Go with ${planLabelFor(result.plan)}`}
               </a>
               <span className="font-normal text-muted-foreground"> {PLAN_SETTINGS[result.plan].yearlyUsd ? `${formatUsd(PLAN_SETTINGS[result.plan].yearlyUsd)} a year` : '$0'}</span>
