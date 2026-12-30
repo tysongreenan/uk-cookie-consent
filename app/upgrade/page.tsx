@@ -11,6 +11,8 @@ import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { captureEvent } from '@/lib/analytics'
+import { NewUpgradePage } from '@/components/pricing/new-upgrade-page'
+import { newPricingOn } from '@/lib/plan-settings'
 import { authUrlForUpgrade, checkoutBillingCycle, resolveBillingCycle, shouldAutoStartCheckout } from '@/lib/upgrade-flow'
 
 function UpgradeContent() {
@@ -383,7 +385,7 @@ export default function UpgradePage() {
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
       </div>
     }>
-      <UpgradeContent />
+      {newPricingOn() ? <NewUpgradePage /> : <UpgradeContent />}
     </Suspense>
   )
 }

@@ -1,0 +1,232 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useSession } from 'next-auth/react'
+import { useSearchParams } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
+import { Header } from '@/components/landing/header'
+import { Footer } from '@/components/landing/footer'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { NoticeBox, StepButton } from '@/components/usage/usage-notice'
+import { useCheckout } from '@/components/usage/use-checkout'
+import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
+import {
+  LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, isMeteredPlan, planLabelFor, type MeteredPlan,
+} from '@/lib/plan-settings'
+import { VIEW_EXPLAINED } from '@/lib/plan-copy'
+import { formatCount, formatPace, noticeFor } from '@/lib/usage-copy'
+import { buyLink } from './plan-chooser'
+import { PlanCards, type BusinessSize } from './plan-cards'
+import { CompareTable } from './compare-table'
+
+const perYear = (plan: MeteredPlan) => `${formatUsd(PLAN_SETTINGS[plan].yearlyUsd)} a year`
+
+/** The plan someone asked for in the link, or null. Free is nothing to buy. */
+export function askedPlan(raw: string | null): MeteredPlan | null {
+  return isMeteredPlan(raw) && raw !== 'free' ? raw : null
+}
+
+export function NewUpgradePage() {
+  const { data: session, status } = useSession()
+  const params = useSearchParams()
+  const asked = askedPlan(params.get('plan'))
+  const straightToPay = params.get('checkout') === '1'
+  const usage = useUsage()
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header sticky={false} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-10 md:px-8 md:pt-14">
+        {status === 'loading' || (session && usage.status === 'loading') ? <Loading /> : null}
+        {status !== 'loading' && !session ? (asked && straightToPay ? <MakeAccount plan={asked} /> : <SignedOut asked={asked} />) : null}
+        {session && usage.status === 'error' ? (
+          <div role="alert" className="mx-auto max-w-xl text-center">
+            <h1 className="text-3xl font-medium">We couldn&apos;t load your plan</h1>
+            <p className="mt-2 text-muted-foreground">Nothing has been charged. Try again in a moment.</p>
+            <Button className="mt-6" onClick={usage.retry}>Try again</Button>
+          </div>
+        ) : null}
+        {session && usage.status === 'ready' ? <SignedIn answer={usage.answer} asked={asked} straightToPay={straightToPay} /> : null}
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+function Loading() {
+  return (
+    <div role="status" aria-label="Loading your plan">
+      <Skeleton className="mb-8 mt-10 h-12 w-72 max-w-full" />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[34rem]" />)}</div>
+    </div>
+  )
+}
+
+function Title({ children, lede }: { children: string; lede: string }) {
+  return (
+    <div className="mb-8 max-w-2xl">
+      <h1 className="text-balance text-4xl font-medium">{children}</h1>
+      <p className="mt-3 text-pretty text-muted-foreground">{lede}</p>
+    </div>
+  )
+}
+
+// ── Not signed in ───────────────────────────────────────────────────
+
+const authUrl = (kind: 'signin' | 'signup', plan: MeteredPlan) =>
+  `/auth/${kind}?callbackUrl=${encodeURIComponent(`/upgrade?plan=${plan}&checkout=1`)}`
+
+/** Picked a plan on the pricing page: one step left before paying. */
+function MakeAccount({ plan }: { plan: MeteredPlan }) {
+  return (
+    <div className="mx-auto max-w-lg text-center">
+      <h1 className="text-balance text-4xl font-medium">{planLabelFor(plan)}, {perYear(plan)}</h1>
+      <p className="mt-3 text-pretty text-muted-foreground">Your plan goes with an account, so make one first. After that you go straight to the payment page.</p>
+      <Button size="lg" asChild className="mt-8 w-full max-w-sm"><Link href={authUrl('signup', plan)}>Make an account and pay</Link></Button>
+      <p className="mt-4 text-sm">Already have one? <Link href={authUrl('signin', plan)} className="text-primary underline underline-offset-4">Sign in and pay</Link></p>
+      <p className="mt-6 text-sm text-muted-foreground">{formatViews(PLAN_SETTINGS[plan].monthlyViews)} banner views a month. US dollars, before tax. 30-day refund, cancel any time.</p>
+      <p className="mt-2 text-sm"><Link href="/pricing" className="text-primary underline underline-offset-4">Back to all plans</Link></p>
+    </div>
+  )
+}
+
+function SignedOut({ asked }: { asked: MeteredPlan | null }) {
+  const [size, setSize] = useState<BusinessSize | null>(isBusiness(asked) ? (asked as BusinessSize) : null)
+  return (
+    <>
+      <Title lede="Paid plans are billed once a year. You make an account first, then pay.">Pick a plan</Title>
+      <PlanCards
+        size={size}
+        onSize={setSize}
+        highlight={asked ? { plan: asked, label: 'Your pick' } : null}
+        action={(plan) => {
+          const { href, label } = buyLink(plan)
+          return <Button asChild size="lg" variant={plan === (asked ?? 'pro_annual') ? 'default' : 'outline'} className="w-full px-3"><Link href={href}>{label}</Link></Button>
+        }}
+      />
+    </>
+  )
+}
+
+// ── Signed in ───────────────────────────────────────────────────────
+
+function SignedIn({ answer, asked, straightToPay }: { answer: UsageAnswer; asked: MeteredPlan | null; straightToPay: boolean }) {
+  const { usage, access, ownerName } = answer
+  const back = (
+    <Link href="/dashboard/usage" className="mb-4 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />Usage and plan
+    </Link>
+  )
+  if (access !== 'owner' || !usage) {
+    return <>{back}<Title lede={`This workspace runs on ${ownerName || 'its owner'}'s plan, so only they can change it. To buy a plan for yourself, switch to your own workspace first.`}>Ask the workspace owner</Title></>
+  }
+  if (usage.planTier === 'pro_lifetime' || usage.planTier === 'pro') return <>{back}<Lifetime /></>
+  if (!usage.plan) {
+    return <>{back}<Title lede="Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.">You have a custom plan</Title></>
+  }
+  return <>{back}<ChangePlan answer={answer} current={usage.plan} asked={asked} straightToPay={straightToPay} /></>
+}
+
+function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAnswer; current: MeteredPlan; asked: MeteredPlan | null; straightToPay: boolean }) {
+  const usage = answer.usage!
+  const { buy, busy, opening, error } = useCheckout()
+  const step = usage.limit?.next
+  const suggested = step?.kind === 'plan' ? step.plan : null
+  const above = (plan: MeteredPlan) => PLAN_ORDER.indexOf(plan) > PLAN_ORDER.indexOf(current)
+  const pick = asked && above(asked) ? asked : suggested
+  const [size, setSize] = useState<BusinessSize | null>(isBusiness(pick) ? (pick as BusinessSize) : isBusiness(current) ? (current as BusinessSize) : null)
+  const notice = noticeFor(usage)
+
+  // Back from making an account with a plan already picked: open the payment page once.
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!straightToPay || opened.current) return
+    opened.current = true
+    // Without this, Back from Stripe would open it again.
+    window.history.replaceState(null, '', asked ? `/upgrade?plan=${asked}` : '/upgrade')
+    if (asked && above(asked)) void buy({ plan: asked })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const views = `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)}`
+  const lede = usage.monthlyPace
+    ? `Your banners used ${views} views so far this month, a pace of ${formatPace(usage.monthlyPace)} a month.`
+    : `Your banners used ${views} views so far this month.`
+  return (
+    <>
+      <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
+      {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
+      <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
+      <PlanCards
+        size={size}
+        onSize={setSize}
+        current={current}
+        highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
+        action={(plan) => {
+          if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
+          if (!above(plan)) {
+            return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">{plan === 'free' ? 'Cancel in billing' : 'Move down in billing'}</Link></Button>
+          }
+          const verb = current === 'free' ? 'Get' : 'Move up to'
+          return (
+            <Button size="lg" variant={plan === pick || (!pick && plan === 'pro_annual') ? 'default' : 'outline'} aria-disabled={opening} onClick={() => buy({ plan })} className="w-full px-3">
+              {busy({ plan }) ? 'Opening payment page' : `${verb} ${PLAN_SETTINGS[plan].name}`}
+            </Button>
+          )
+        }}
+      />
+      <div className="mt-6 max-w-3xl space-y-2 text-pretty text-sm text-muted-foreground">
+        {current !== 'free' ? <p>When you move up, the part of your year you haven&apos;t used is taken off the price.</p> : null}
+        <p>{VIEW_EXPLAINED}</p>
+        <p>Prices are in US dollars, before tax. 30-day refund. You can cancel any time and keep the plan until the year you paid for ends.</p>
+      </div>
+      {usage.limit ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
+      <section className="mt-14" aria-labelledby="compare">
+        <h2 id="compare" className="mb-6 text-2xl font-medium">Everything side by side</h2>
+        <CompareTable />
+      </section>
+    </>
+  )
+}
+
+/** One busy month doesn't need a bigger plan. */
+function JustViews({ plan, buying, buy }: { plan: MeteredPlan; buying: boolean; buy: () => void }) {
+  return (
+    <section className="mt-10 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="just-views">
+      <div>
+        <h2 id="just-views" className="font-medium">Just one busy month?</h2>
+        <p className="mt-1 max-w-[60ch] text-pretty text-sm text-muted-foreground">
+          Stay on {PLAN_SETTINGS[plan].name} and add {formatViews(PLAN_SETTINGS[plan].topupViews)} views. It&apos;s one payment, they don&apos;t expire, and you keep them if you change plan.
+        </p>
+      </div>
+      <Button variant="outline" onClick={buy} aria-disabled={buying} className="shrink-0">{buying ? 'Opening payment page' : `Add views for ${formatUsd(TOPUP_USD)}`}</Button>
+    </section>
+  )
+}
+
+function Lifetime() {
+  const { buy, busy, error } = useCheckout()
+  const yearly = { plan: 'pro_annual' as const }
+  return (
+    <div className="max-w-2xl">
+      <Title lede="You bought Pro once, for life. You keep everything you bought, with no view limit, whether or not you take this offer.">Your Pro is yours to keep</Title>
+      <section className="rounded-lg border border-border bg-card p-6 shadow-sm" aria-labelledby="yearly-offer">
+        <h2 id="yearly-offer" className="text-lg font-medium">Add everything new, for {formatUsd(LOYALTY_YEARLY_USD)} a year</h2>
+        <p className="mt-1 text-sm text-muted-foreground">The yearly price is {formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)} for new customers. Yours is {formatUsd(LOYALTY_YEARLY_USD)} because you already paid for Pro.</p>
+        <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
+          <li>Consent logs: a record of each choice, to show who agreed to what</li>
+          <li>Version history for your hosted privacy policy</li>
+          <li>Your own look for the Accessibility Menu</li>
+          <li>Features we add while you subscribe</li>
+        </ul>
+        <Button size="lg" className="mt-6 w-full sm:w-auto" onClick={() => buy(yearly)} aria-disabled={busy(yearly)}>
+          {busy(yearly) ? 'Opening payment page' : `Add yearly Pro, ${formatUsd(LOYALTY_YEARLY_USD)} a year`}
+        </Button>
+        <p role="alert" className="mt-3 text-sm font-medium text-destructive empty:hidden">{error}</p>
+        <p className="mt-4 text-sm text-muted-foreground">US dollars, before tax. 30-day refund. If you cancel, you go back to the Pro you bought.</p>
+      </section>
+    </div>
+  )
+}
