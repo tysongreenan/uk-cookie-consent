@@ -9,13 +9,16 @@ import { formatCount, monthName, percentUsed } from '@/lib/usage-copy'
 const card = 'rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6'
 
 /** Accepted and declined, this month and the last few. Starter's whole statistics page, and the last card on Pro's. */
-export function ChoiceTotals() {
-  const [state, setState] = useState<'loading' | 'error' | { refused: string } | Totals>('loading')
+export function ChoiceTotals({ expected }: { /** Their own plan has it. Someone in another workspace may see it too, and that only shows once it is there. */ expected: boolean }) {
+  const [state, setState] = useState<'loading' | 'error' | 'none' | { refused: string } | Totals>('loading')
   const load = useCallback(async () => {
     setState('loading')
     try {
       const response = await fetch('/api/account/choices')
-      if (response.status === 403) return setState({ refused: (await response.json()).error })
+      if (response.status === 403) {
+        const { error, access } = await response.json()
+        return setState(access === 'plan' ? 'none' : { refused: error })
+      }
       if (!response.ok) throw new Error(`choices ${response.status}`)
       setState(await response.json())
     } catch {
@@ -24,6 +27,7 @@ export function ChoiceTotals() {
   }, [])
   useEffect(() => void load(), [load])
 
+  if (state === 'none' || (!expected && (state === 'loading' || state === 'error'))) return null
   if (state === 'loading') return <div role="status" aria-label="Loading accepted and declined"><Skeleton className="h-64 rounded-lg" /></div>
   if (state === 'error') {
     return (

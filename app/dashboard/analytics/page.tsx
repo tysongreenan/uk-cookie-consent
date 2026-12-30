@@ -213,7 +213,9 @@ export default function AnalyticsPage() {
   const chartColors = useChartColors()
 
   const bannersWithoutGa4 = useMemo(() => banners.filter(b => !b.hasGa4), [banners])
-  const showTotals = newPricingOn() && canAccessFeature((session?.user?.planTier || 'free') as PlanTier, 'hasChoiceTotals')
+  // The workspace's plan decides, and only the server knows that one. Their own says what to expect.
+  const showTotals = newPricingOn()
+  const expectTotals = canAccessFeature((session?.user?.planTier || 'free') as PlanTier, 'hasChoiceTotals')
   const showGa4Notice = analyticsEnabled && selectedBanner === 'all' && bannersWithoutGa4.length > 0 && !ga4NoticeDismissed
 
   useEffect(() => {
@@ -505,8 +507,10 @@ export default function AnalyticsPage() {
 
         {!analyticsEnabled && showTotals ? (
           <>
-            <ChoiceTotals />
-            <UpgradePrompt feature="The full statistics page" description="Every day, by country, device and page, for each banner." variant="banner" />
+            <ChoiceTotals expected={expectTotals} />
+            {expectTotals
+              ? <UpgradePrompt feature="The full statistics page" description="Every day, by country, device and page, for each banner." variant="banner" />
+              : <UpgradePrompt feature="Analytics Dashboard" description="Upgrade to Pro to track impressions, acceptance rates, decision time, and traffic estimation with detailed analytics." variant="banner" />}
           </>
         ) : !analyticsEnabled ? (
           <UpgradePrompt
@@ -1327,7 +1331,7 @@ export default function AnalyticsPage() {
                 </div>
               </CardContent>
             </Card>
-            {showTotals && selectedBanner === 'all' ? <ChoiceTotals /> : null}
+            {showTotals && selectedBanner === 'all' ? <ChoiceTotals expected={expectTotals} /> : null}
           </>
         )}
       </div>

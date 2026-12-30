@@ -103,12 +103,33 @@ describe('the file', () => {
     for (let i = 0; i < 5; i++) record(boss, `2027-02-0${i + 1}T10:00:00+00:00`)
     const cut = await csv({ userId: boss, teamId: null }, {}, { records: 3, ms: 60_000 })
     expect(cut).toHaveLength(5)
-    expect(cut[4]).toContain(`${CUT_MARK}: this file stops at 2027-02-03`)
+    expect(cut[4]).toContain(`${CUT_MARK}: the next file starts at 2027-02-02T10:00:00.000Z`)
     expect((await csv({ userId: boss, teamId: null }, {}, { records: 5, ms: 60_000 })).join()).not.toContain(CUT_MARK)
   })
 })
 
 describe('the address', () => {
+  it('a file that stops early and the ones after it hold every record once, also with many at one moment', async () => {
+    for (let i = 0; i < 40; i++) record(boss, i > 5 && i < 25 ? '2027-02-02T10:00:00.123456+00:00' : stamp(i), { team_id: i % 3 ? team : null })
+    const got: string[] = []
+    let to = END
+    for (let files = 0; files < 20; files++) {
+      const lines = await csv({ userId: boss, teamId: team }, { to }, { records: 4, ms: 60_000 })
+      const next = lines[lines.length - 1].match(/next file starts at (\S+)Z/)?.[1]
+      got.push(...ids(next ? lines.slice(0, -1) : lines))
+      if (!next) break
+      to = `${next}999Z`
+    }
+    expect(got).toHaveLength(40)
+    expect(new Set(got).size).toBe(40)
+  })
+  it('starts the next file where the last one stopped', async () => {
+    record(boss, '2026-02-02T10:00:00.5+00:00')
+    record(boss, '2026-02-02T10:00:01+00:00')
+    const answer = await get('?start=2026-02-02T10:00:00.500Z')
+    expect(ids((await answer.text()).trimEnd().split('\r\n'))).toEqual(['c1'])
+    expect((await get('?start=yesterday')).status).toBe(400)
+  })
   const get = (query = '') => GET(new Request(`http://x/api/consent-logs/download${query}`) as any)
   it('is not there while the new pricing is off', async () => {
     vi.stubEnv('NEW_PRICING_FROM', '')

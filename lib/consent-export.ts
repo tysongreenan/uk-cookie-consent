@@ -18,7 +18,7 @@ const PAGE = 1000
 export const MAX_RECORDS = 250_000
 /** Or here: the server gets 300 seconds. */
 const MAX_MS = 240_000
-/** How the last line of a file starts when it isn't everything. The page looks for it. */
+/** How the last line of a file starts when it isn't everything. The page looks for it, and for the moment after it. */
 export const CUT_MARK = 'NOT ALL RECORDS'
 
 export interface ExportScope { userId: string; teamId: string | null }
@@ -131,14 +131,15 @@ export async function* consentCsv(supabase: SupabaseClient, scope: ExportScope, 
   // The mark in front makes Excel read accents right.
   let piece = `\uFEFF${csvRow(HEADER)}`
   let count = 0
-  let last = ''
+  let last = 0
   for await (const record of merged(lists)) {
-    if (count >= limits.records || Date.now() - began > limits.ms) {
-      const day = last.slice(0, 10)
-      yield piece + csvRow([`${CUT_MARK}: this file stops at ${day}. For older ones, download again with ${day} as the last day.`])
+    const moment = Date.parse(record.recorded_at)
+    // Never between two records of one moment: the next file starts at this one, so no record is in both or in neither.
+    if ((count >= limits.records || Date.now() - began > limits.ms) && moment !== last) {
+      yield piece + csvRow([`${CUT_MARK}: the next file starts at ${new Date(moment).toISOString()}`])
       return
     }
-    last = record.recorded_at
+    last = moment
     piece += csvRow([
       record.consent_id, new Date(record.recorded_at).toISOString().replace('T', ' ').slice(0, 19), DECISIONS[record.decision] ?? record.decision,
       named(record.categories, true), named(record.categories, false),

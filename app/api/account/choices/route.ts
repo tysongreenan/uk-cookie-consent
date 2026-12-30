@@ -23,7 +23,7 @@ export async function GET() {
     const { data: account, error } = await supabase.from('User').select('id, planTier, currentTeamId').eq('id', viewer.accountId).single()
     if (error || !account) throw new Error(error?.message || 'account not found')
     const planTier: string = account.planTier || 'free'
-    if (!canAccessFeature(planTier as PlanTier, 'hasChoiceTotals')) return NextResponse.json({ error: 'These totals come with Starter.' }, { status: 403 })
+    if (!canAccessFeature(planTier as PlanTier, 'hasChoiceTotals')) return NextResponse.json({ error: 'These totals come with Starter.', access: 'plan' }, { status: 403 })
     return NextResponse.json(await loadChoiceTotals(supabase, { ...account, planTier }))
   } catch (error) {
     console.error('[CHOICES] could not load:', error instanceof Error ? error.message : error)
