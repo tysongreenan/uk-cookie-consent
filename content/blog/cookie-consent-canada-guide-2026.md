@@ -335,10 +335,10 @@ If your website targets Canadian users (or you're located in Canada), cookie com
 
 ### Get Started with a Compliant Cookie Banner
 
-[Cookie Banner](https://www.cookie-banner.ca) has a free plan with one banner, and Pro at $99 once or $99 a year. Scripts you add in the builder can stay off until the visitor chooses. The banner cannot block cookies that other code sets. A banner does not make the site compliant.
+[Cookie Banner](https://www.cookie-banner.ca) has a free plan with one banner and 1,000 banner views a month. Paid plans start at $49 USD a year. Scripts you add in the builder can stay off until the visitor chooses. The banner cannot block cookies that other code sets. A banner does not make the site compliant.
 
-- Free plan: one banner and a powered-by badge
-- Pro: unlimited banners and branding removal
+- Free plan: one banner, 1,000 banner views a month and a powered-by badge
+- Pro, $99 USD a year: unlimited banners, 250,000 banner views a month and no badge
 - One async script, about 28 KB gzipped
 - Works on WordPress, Shopify, and custom sites
 - A banner does not make the site legally compliant
