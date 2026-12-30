@@ -144,6 +144,15 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     expect(await refund('cs_unknown', 500)).toEqual([{ account: null }])
   })
 
+  it('does not hand refunded views out again when the plan gets bigger', async () => {
+    await credit('cs_1', 1000)
+    await settle(2000)
+    await refund('cs_1', 500)
+    expect(await settle(2000)).toMatchObject({ topup_used: 0, ran_out_at: null })
+    await settle(2000, { allowance: 10_000 })
+    expect(await balance()).toBe(0)
+  })
+
   it('lets one sender claim an email, and a dead claim be retried', async () => {
     const claim = async () => (await sql(`SELECT claim_plan_notice('ann', 'used_100', '${MONTH}') AS mine`))[0].mine
     expect((await Promise.all(Array.from({ length: 8 }, claim))).filter(Boolean)).toHaveLength(1)

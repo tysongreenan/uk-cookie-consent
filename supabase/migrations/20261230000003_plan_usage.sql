@@ -150,6 +150,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Takes a refunded or disputed top-up back: the refunded share of its views, as far as
 -- they are still unused. Works from the total refunded so far, so a repeat does nothing.
+-- Refunds are made by hand by us, so a waived overage is not put back.
 -- Returns the account, or NULL when the payment is not a top-up.
 CREATE OR REPLACE FUNCTION take_back_view_topup(
   p_payment_intent_id TEXT,
@@ -160,6 +161,7 @@ RETURNS TEXT AS $$
 DECLARE
   t view_topups;
   target bigint;
+  short bigint;
 BEGIN
   SELECT * INTO t FROM view_topups WHERE stripe_payment_intent_id = p_payment_intent_id;
   IF NOT FOUND THEN
@@ -171,6 +173,14 @@ BEGIN
 
   target := LEAST(t.views, t.views * p_refunded_cents / GREATEST(p_charged_cents, 1));
   IF target > t.views_taken_back THEN
+    -- What was already used can't be taken back. Write it off, so that a later
+    -- correction or a bigger plan doesn't hand the refunded views out again.
+    SELECT GREATEST(target - t.views_taken_back - topup_balance, 0) INTO short
+    FROM view_accounts WHERE account_id = t.account_id;
+    UPDATE view_usage_months
+    SET waived = waived + LEAST(short, topup_used), topup_used = topup_used - LEAST(short, topup_used)
+    WHERE account_id = t.account_id
+      AND month = (SELECT max(month) FROM view_usage_months WHERE account_id = t.account_id);
     UPDATE view_accounts
     SET topup_balance = GREATEST(topup_balance - (target - t.views_taken_back), 0), updated_at = now()
     WHERE account_id = t.account_id;
