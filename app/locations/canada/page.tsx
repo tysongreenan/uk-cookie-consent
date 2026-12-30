@@ -234,6 +234,10 @@ export default function CanadaCompliancePage() {
               <p className="text-xl text-gray-600">
                 Understanding Canada's federal privacy law and cookie consent obligations
               </p>
+              <p className="mt-4 text-gray-600">
+                A proposed law, Bill C-36, would replace these rules. PIPEDA still applies today.{' '}
+                <Link href="/blog/bill-c-36-canada-privacy-law-cookie-banners" className="underline underline-offset-4">See what Bill C-36 could change</Link>
+              </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-8 mb-12">

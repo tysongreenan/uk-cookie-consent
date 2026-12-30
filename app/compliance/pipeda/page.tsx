@@ -308,6 +308,10 @@ export default function PIPEDACompliancePage() {
                   <p className="text-muted-foreground leading-relaxed">
                     Quebec Law 25 takes this further and requires GDPR-style opt-in consent for all non-essential cookies, regardless of sensitivity. Since roughly 23% of Canada&apos;s population lives in Quebec, most Canadian websites should implement opt-in consent for Quebec visitors at minimum.
                   </p>
+                  <p className="mt-4 text-muted-foreground leading-relaxed">
+                    A proposed law, Bill C-36, would replace these PIPEDA rules. It is not in force.{' '}
+                    <Link href="/blog/bill-c-36-canada-privacy-law-cookie-banners" className="text-foreground underline underline-offset-4">See what Bill C-36 could change</Link>
+                  </p>
                 </div>
 
                 <div className="rounded-xl border border-border bg-muted/30 p-6">

@@ -2,7 +2,7 @@
 title: "What Is a Cookie Banner? How It Works and What Makes It Legal (2027)"
 description: "A cookie banner asks visitors for consent before non-essential cookies load. Learn what it must do, the rules in the EU, UK, Canada and US, and the mistakes regulators fine."
 date: "2026-10-15"
-updatedDate: "2026-10-15"
+updatedDate: "2026-12-30"
 heroCta:
   primary:
     label: "Scan your site"
@@ -165,7 +165,7 @@ So in the EU, non-essential cookies are **opt-in**. Nothing loads until the visi
 
 ### United Kingdom: ask first, with a few new exceptions
 
-The UK applies the same opt-in model through **PECR** and the UK GDPR. The **Data (Use and Access) Act 2025** relaxes consent for some low-risk uses, such as certain analytics, as long as you're transparent and offer an opt-out. It also raises the maximum PECR fine from £500,000 to UK GDPR levels. Parts of the Act depend on secondary legislation and ICO guidance, so check the ICO's current position before relying on an exception.
+The UK applies the same opt-in model through **PECR** and the UK GDPR. Since **February 5, 2026**, the **Data (Use and Access) Act 2025** has allowed [a few low-risk exceptions](https://www.legislation.gov.uk/ukpga/2025/18/schedule/12). The main two are statistics used only to improve your own site, and cookies that only adapt how the site looks or works. You still have to explain them clearly and give people a simple, free way to object. Advertising cookies aren't on the list, so they still need consent. The Act also raises the maximum PECR fine from £500,000 to UK GDPR levels. Read the [ICO's guidance on the exceptions](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/) before relying on one.
 
 ### Canada: depends on the province
 
