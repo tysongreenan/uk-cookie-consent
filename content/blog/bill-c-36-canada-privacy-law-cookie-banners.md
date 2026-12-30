@@ -65,7 +65,7 @@ schema:
 
 The federal government introduced Bill C-36 on June 15, 2026. It would create a new law called the **Protecting Privacy and Consumer Data Act**. It would also repeal Part 1 of PIPEDA, the part that covers how businesses handle personal information. What's left of PIPEDA would be renamed the Electronic Documents Act.
 
-It isn't the first try. An earlier bill, C-27, died when Parliament was dissolved in January 2025. The [Library of Parliament's summary](https://lop.parl.ca/sites/default/files/researchpublications/legislativesummaries/pdf/45-1/pv_45-1-c36-e.pdf) says C-36 reuses much of it.
+It isn't the first try. An earlier bill, C-27, died in January 2025 without passing. The [Library of Parliament's summary](https://lop.parl.ca/sites/default/files/researchpublications/legislativesummaries/pdf/45-1/pv_45-1-c36-e.pdf) says C-36 reuses much of it.
 
 ---
 
@@ -73,7 +73,7 @@ It isn't the first try. An earlier bill, C-27, died when Parliament was dissolve
 
 Nobody can give you a date yet. The bill still has to finish second reading, go through committee and third reading, then pass the Senate and get royal assent. It could change along the way, or not pass at all.
 
-Even then, the new rules wouldn't start right away. The federal cabinet would pick the day. The rules also couldn't start before the bill's part on the new regulator does, and that regulator would be set up under a separate bill, [C-34](https://www.parl.ca/legisinfo/en/bill/45-1/c-34), which was in committee when we checked.
+Even then, the new rules wouldn't start right away. The federal cabinet would pick the day. The rules also couldn't start before the bill's part on the new regulator does, and that regulator would be set up under a separate bill, [C-34](https://www.parl.ca/legisinfo/en/bill/45-1/c-34), which was in committee when we checked. So C-34 would have to pass too.
 
 Until then, PIPEDA still applies, and the Privacy Commissioner of Canada still oversees it.
 
@@ -92,7 +92,7 @@ These are the parts that matter most for a website:
 - **Tricks would void consent.** Consent obtained through false information or deceptive practices would be invalid (section 16).
 - **You couldn't demand extra data.** You couldn't make someone agree to more collection than you need to provide the product or service.
 - **People could change their mind.** They could withdraw consent, and ask you to delete their information in certain cases (sections 17 and 54).
-- **Some uses wouldn't need consent.** Examples are what's necessary to deliver a service someone asked for, or to keep your systems secure. A separate "legitimate interest" exception would need a written privacy impact assessment first (section 18).
+- **Some uses wouldn't need consent.** Examples are what's necessary to deliver a service someone asked for, or to keep your systems secure. A separate "legitimate interest" exception would need a privacy impact assessment first (section 18).
 
 Those section 18 exceptions have a limit that matters for ads. They wouldn't apply when information is used to **influence a person's behaviour or decisions**.
 
@@ -103,7 +103,7 @@ Those section 18 exceptions have a limit that matters for ads. They wouldn't app
 This section is our reading, not something the bill spells out. Lawyers, the regulator or later changes to the bill could land somewhere else.
 
 - **Ad pixels and retargeting:** Ads are meant to influence what people do, so we think the no-consent exceptions would be hard to use here. Asking first looks like the safer plan.
-- **Analytics:** This is less clear. Simple visit counts might fit an exception or implied consent. Session recordings and tools that share data with ad networks would be harder to defend.
+- **Analytics:** This is less clear. Simple visit counts might fit the legitimate interest exception, or implied consent. The bill doesn't say. Session recordings and tools that share data with ad networks would be harder to defend.
 - **Banner wording:** "We use cookies to improve your experience" probably wouldn't be enough. It doesn't say what you collect or who gets it.
 - **Banner design:** A hidden decline button or confusing choices could raise the question of deceptive practices.
 - **Tools outside Canada:** The bill would require a privacy impact assessment before sending personal information outside the country (section 57). Many popular analytics and ad tools could raise that question.
