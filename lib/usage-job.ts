@@ -122,7 +122,7 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
 
   if (status === 'near') return once(supabase, id, 'near', period, () => mail(row, nearEmail(usage, row.name)))
   if (status === 'stopped') {
-    return once(supabase, id, 'stopped', period, async () => {
+    return once(supabase, id, 'stopped', `${period}/${usage.limit.stopsAt?.slice(0, 10)}`, async () => {
       await refreshBanners(supabase, id)
       return mail(row, stoppedEmail(usage, row.name))
     })
@@ -130,7 +130,9 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   // Counted a moment apart; next hour the two agree.
   if (!settled.ran_out_at) return 0
   const plan = usage.plan
-  return once(supabase, id, 'used-up', period, async () => {
+  // A corrected count can take an account back under its limit and its stop day with it. Going
+  // over again on a later day is a new notice with a new week, or the stop would never return.
+  return once(supabase, id, 'used-up', `${period}/${settled.ran_out_at.slice(0, 10)}`, async () => {
     if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
       const sent = await mail(row, usedUpEmail(usage, null, row.name))
       if (sent) await tellUs(row, plan, usage.used)

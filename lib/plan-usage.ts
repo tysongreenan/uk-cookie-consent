@@ -252,11 +252,14 @@ export async function settleAccount(supabase: DbWithRpc, accountId: string, now:
   if (!isMeteredPlan(planTier)) return null
   const views = await loadViews(supabase, await bannerMakers(supabase, account), planTier, month, now)
   const asOf = month === viewMonth(now) ? now : new Date(Date.parse(nextMonthStart(month)) - 1)
+  // A bigger plan bought since doesn't reach back: a month that has a row keeps its own allowance.
+  const past = month === viewMonth(now) ? null : await supabase.from('view_usage_months').select('allowance').eq('account_id', accountId).eq('month', month).maybeSingle()
+  if (past?.error) throw new Error(past.error.message)
   const { data, error: settleError } = await supabase.rpc('settle_view_usage', {
     p_account_id: accountId,
     p_month: month,
     p_views: views.months.get(month) || 0,
-    p_allowance: PLAN_SETTINGS[planTier].monthlyViews,
+    p_allowance: past?.data ? Number(past.data.allowance) : PLAN_SETTINGS[planTier].monthlyViews,
     p_enforce: limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, asOf).applies,
   })
   if (settleError) throw new Error(settleError.message)

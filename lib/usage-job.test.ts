@@ -26,12 +26,13 @@ function account(id: string, planTier: string, views: number, extra: Partial<Acc
   })
 }
 const run = () => runUsageJob(fakeSupabase(tables, {
-  accounts_with_views: ({ p_month }) => (p_month === '2027-03-01' ? tables.list : []),
+  accounts_with_views: ({ p_month }) => (p_month === '2027-03-01' ? tables.list : tables.lastMonth || []),
   // The database's own sums are tested in plan-usage.db.test.ts.
   settle_view_usage: (a) => {
     let m = tables.view_usage_months.find((r) => r.account_id === a.p_account_id && r.month === a.p_month)
     if (!m) tables.view_usage_months.push((m = { account_id: a.p_account_id, month: a.p_month, allowance: 0, topup_used: 0, waived: 0, stops_at: null }))
-    Object.assign(m, { views: a.p_views, allowance: Math.max(m.allowance, a.p_allowance), ran_out_at: a.p_enforce && a.p_views > a.p_allowance ? 'then' : null })
+    Object.assign(m, { views: a.p_views, allowance: Math.max(m.allowance, a.p_allowance), ran_out_at: a.p_enforce && a.p_views > m.allowance ? m.ran_out_at ?? now.toISOString() : null })
+    if (!m.ran_out_at) m.stops_at = null
     return m
   },
   claim_plan_notice: (a) => {
@@ -108,6 +109,20 @@ describe('a free account that ran out', () => {
     expect(month().stops_at).toBeNull()
   })
 
+  it('gets a new email and a new week when a corrected count dips and climbs again', async () => {
+    account('a', 'free', free * 2)
+    await run()
+    tables.banner_stats[0].impressions = free * 0.9
+    now = new Date('2027-03-11T12:00:00Z')
+    await run()
+    expect(month().stops_at).toBeNull()
+    tables.banner_stats[0].impressions = free * 2
+    now = new Date('2027-03-12T12:00:00Z')
+    await run()
+    expect(mail.sent.at(-1)!.subject).toBe('Your cookie banner stops on March 19')
+    expect(month().stops_at).toBe('2027-03-19T12:00:00.000Z')
+  })
+
   it('hears once that the banner is off, and the CDN copy goes', async () => {
     account('a', 'free', free * 2)
     await run()
@@ -117,6 +132,18 @@ describe('a free account that ran out', () => {
     expect(mail.sent.map((m) => m.subject)).toEqual(['Your cookie banner stops on March 17', 'Your cookie banner is off'])
     expect(purged).toEqual(['b-a'])
   })
+})
+
+it('on the 1st, closes last month with the plan it had, not one bought since', async () => {
+  account('a', 'pro_annual', free * 2)
+  tables.banner_stats[0].date = '2027-02-27'
+  tables.lastMonth = tables.list
+  tables.list = []
+  tables.lastMonth[0].views = PLAN_SETTINGS.pro_annual.monthlyViews
+  tables.view_usage_months.push({ account_id: 'a', month: '2027-02-01', allowance: free, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null })
+  now = new Date('2027-03-01T03:00:00Z')
+  await run()
+  expect(tables.view_usage_months).toMatchObject([{ month: '2027-02-01', views: free * 2, allowance: free }])
 })
 
 it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('never stops a %s banner; tells them and us once', async (plan) => {
