@@ -243,6 +243,10 @@ export default function Law25CookieBannerPage() {
                 <p className="text-xl text-muted-foreground">
                   Here is how the three laws compare, and which banner mode matches each one
                 </p>
+                <p className="mt-4 text-muted-foreground">
+                  A proposed federal law, Bill C-36, would replace PIPEDA&apos;s privacy rules but not Law 25.{' '}
+                  <Link href="/blog/bill-c-36-canada-privacy-law-cookie-banners" className="text-foreground underline underline-offset-4">Read about Bill C-36</Link>
+                </p>
               </div>
 
               <div className="overflow-x-auto">

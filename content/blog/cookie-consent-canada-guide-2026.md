@@ -2,7 +2,7 @@
 title: "Is Cookie Consent Required in Canada? PIPEDA and Law 25 (2027)"
 description: "Canada has no single cookie statute. PIPEDA expects meaningful consent. Quebec Law 25 expects express consent. CASL is the anti-spam law, not a cookie-banner rule."
 date: "2025-01-15"
-updatedDate: "2026-11-21"
+updatedDate: "2026-12-30"
 heroCta:
   primary:
     label: "Scan your site"
@@ -106,6 +106,9 @@ PIPEDA (Personal Information Protection and Electronic Documents Act) is Canada'
 - Protect personal information with appropriate safeguards
 
 **What this means for cookies:** If a cookie collects personal information, you need meaningful consent. For non-sensitive analytics, clear notice can be enough. Sensitive tracking and marketing need a clearer yes. Read [PIPEDA](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/) from the Office of the Privacy Commissioner of Canada.
+
+**Coming up:** A federal bill, C-36, would replace these PIPEDA rules. It is not law yet, so PIPEDA still applies.
+Read [what Bill C-36 could change for cookie banners](/blog/bill-c-36-canada-privacy-law-cookie-banners).
 
 ### CASL and cookies
 

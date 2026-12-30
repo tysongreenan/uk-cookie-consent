@@ -2,7 +2,7 @@
 title: "GDPR Cookie Consent Requirements: The 6 Rules (2027)"
 description: "Six GDPR cookie rules — freely given, specific, informed, unambiguous, prior, and easy to withdraw — plus a free checklist. Fines can reach €20 million."
 date: "2025-01-17"
-updatedDate: "2026-12-13"
+updatedDate: "2026-12-30"
 heroCta:
   primary:
     label: "Scan your site"
@@ -147,7 +147,13 @@ GDPR matters for cookies because cookies are one of the most common ways website
 - It works alongside the **[ePrivacy Directive](https://eur-lex.europa.eu/eli/dir/2002/58/oj)** (sometimes called the "Cookie Law"), which specifically addresses cookie consent
 - Fines can reach **20 million euros or 4% of annual global revenue**, whichever is higher
 - Enforcement has accelerated significantly since 2022, with data protection authorities across Europe issuing thousands of decisions
-- The upcoming **ePrivacy Regulation** will further strengthen cookie consent rules when adopted
+- The rules may change, but they haven't yet (see below)
+
+### Is the EU changing its cookie rules?
+
+Maybe. In November 2025 the European Commission proposed the [Digital Omnibus](https://digital-strategy.ec.europa.eu/en/faqs/digital-package). It would let people refuse all cookies with one click and drop the consent request for some low-risk uses, such as counting visitors. In October 2026 the EU's member states agreed [their own version](https://data.consilium.europa.eu/doc/document/ST-14756-2026-INIT/en/pdf), which also has one-click refusal and a list of uses that wouldn't need consent.
+
+It is still a proposal. When we checked on December 30, 2026, the European Parliament's [page for the file](https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)) said it was awaiting a committee decision. The consent rules in this guide still apply.
 
 Ready to implement? See our [free GDPR cookie banner tool](/compliance/gdpr) to get compliant in minutes.
 
