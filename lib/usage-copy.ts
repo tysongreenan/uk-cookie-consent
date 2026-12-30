@@ -25,10 +25,10 @@ export const yearGone = (period: UsageSummary['period'], now: Date = new Date())
   Math.round(Math.min(1, Math.max(0, (now.getTime() - Date.parse(period.start)) / (Date.parse(period.end) - Date.parse(period.start)))) * 100)
 
 /** Under a yearly total: what it covers, and why it can differ from the plan's own number. */
-export function yearExplained({ period, partYear }: UsageSummary): string {
+export function yearExplained({ period, partYear, limit }: UsageSummary): string {
   const late = period.countFrom > period.start
   return [
-    late ? `One total for your year. We count from ${dayAndYear(period.countFrom)}.` : `One total for your year, from ${dayAndYear(period.start)}. There is no monthly limit, so a busy month is fine.`,
+    late ? `One total for your year. We count from ${dayAndYear(period.countFrom)}.` : `One total for your year, from ${dayAndYear(period.start)}.${limit?.status === 'over' ? '' : ' There is no monthly limit, so a busy month is fine.'}`,
     partYear ? 'It differs from your plan\'s usual number because you bought views or changed plan partway.' : '',
   ].filter(Boolean).join(' ')
 }
@@ -96,7 +96,7 @@ function smallerLimitNotice(usage: UsageSummary, plan: MeteredPlan, { step, topu
   const topups = `about ${formatUsd(topupUsd)} a year`
   const cheapest = step.kind === 'topup'
     ? `${topupLine(plan)}, ${topups} at this pace`
-    : `${planLabelFor(step.plan)}, ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year${topupUsd ? ` plus ${topups} in added views` : ''}`
+    : `${planLabelFor(step.plan)}, ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year${topupUsd ? ` plus ${topups} in extra views` : ''}`
   return {
     tone: 'warn',
     title: `From ${longDay(usage.limitFrom ?? usage.resetsOn)}, you have ${limitWords(plan)}`,
@@ -115,9 +115,9 @@ export function endLine(usage: UsageSummary): string | null {
     : 'Then you keep Pro, with no view limit.'}`
 }
 
-/** A payment that failed. Null when nothing is owed. */
-export const dueLine = (usage: UsageSummary): string | null =>
-  usage.paymentDue ? "Your last payment didn't go through. You can pay it, or change your card, in Settings under Billing." : null
+/** A payment that failed. Null when nothing is owed. `here`: on the billing card itself, above the button. */
+export const dueLine = (usage: UsageSummary, here = false): string | null =>
+  usage.paymentDue ? `Your last payment didn't go through. Pay it or change your card ${here ? 'below' : 'in Settings, under Billing'}.` : null
 
 /** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
 export function noLimitLine(usage: UsageSummary): string | null {
@@ -150,12 +150,12 @@ export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Da
     if (move) {
       return {
         label: `Move up to ${PLAN_SETTINGS[step.plan].name} for ${moveUpPrice(move)} now`,
-        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs no more than topping up.`,
+        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs no more than buying extra views.`,
       }
     }
     return {
       label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${formatUsd(yearlyUsd)} a year`,
-      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs no more than topping up.`,
+      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs no more than buying extra views.`,
     }
   }
   const views = PLAN_SETTINGS[usage.plan].topupViews * step.count

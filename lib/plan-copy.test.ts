@@ -47,9 +47,9 @@ describe('plan cards', () => {
 
   it('Business says what it adds, and support only on the size that has it', () => {
     expect(PLAN_SETTINGS.business.topupViews).toBeGreaterThan(PLAN_SETTINGS.pro_annual.topupViews)
-    expect(words(pointsFor('business'))).toEqual(['Download consent records', 'Monthly report', 'Cheaper extra views'])
-    expect(words(pointsFor('business_max'))).toEqual(['Download consent records', 'Monthly report', 'Cheaper extra views', 'Support from a person'])
-    expect(words(pointsFor('business', true))).toEqual(['Download consent records', 'Monthly report'])
-    expect(words(pointsFor('business_max', true))).toEqual(['Download consent records', 'Monthly report', 'Support from a person'])
+    expect(words(pointsFor('business'))).toEqual(['Download consent logs', 'Monthly report', 'Cheaper extra views'])
+    expect(words(pointsFor('business_max'))).toEqual(['Download consent logs', 'Monthly report', 'Cheaper extra views', 'Support from a person'])
+    expect(words(pointsFor('business', true))).toEqual(['Download consent logs', 'Monthly report'])
+    expect(words(pointsFor('business_max', true))).toEqual(['Download consent logs', 'Monthly report', 'Support from a person'])
   })
 })

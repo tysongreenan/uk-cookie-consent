@@ -118,6 +118,8 @@ export const formatViews = (views: number): string => Math.round(views).toLocale
 /** "1 million", "250,000": for limits in headings, where digits are hard to compare. */
 export const formatViewsShort = (views: number): string =>
   views >= 1_000_000 ? `${(views / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })} million` : formatViews(views)
+/** "6M", "250,000": where there is only room for a few letters. */
+export const formatViewsTiny = (views: number): string => (views >= 1_000_000 ? `${(views / 1_000_000).toLocaleString('en-US')}M` : formatViews(views))
 /** "Pro", or "Business, 6 million views" where the name alone doesn't say which size. */
 export function planLabelFor(plan: MeteredPlan): string {
   const { name, monthlyViews } = PLAN_SETTINGS[plan]

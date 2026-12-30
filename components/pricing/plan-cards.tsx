@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from 'react'
 import { Pill } from '@/components/integrations/pill'
-import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
+import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, formatViewsTiny, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
 import { CARD_PLANS, PLAN_FOR, VIEW_IN_SHORT, cardFor, pointsFor, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
@@ -140,14 +140,13 @@ function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (si
           <label
             key={option}
             className={cn(
-              'flex min-h-10 cursor-pointer flex-col items-center justify-center rounded-[5px] border px-1 py-1 text-center leading-tight transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
-              option === size ? 'border-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground',
+              'flex min-h-10 cursor-pointer flex-col items-center justify-center whitespace-nowrap rounded-[5px] border text-center text-xs leading-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
+              option === size ? 'border-primary bg-card' : 'border-transparent hover:bg-card/60',
             )}
           >
             <input type="radio" name={name} value={option} checked={option === size} onChange={() => onSize(option)} className="sr-only" />
-            <span className="text-sm font-medium">{formatViewsShort(PLAN_SETTINGS[option].monthlyViews)}</span>
-            <span className="text-xs">views a month</span>
-            <span className="text-xs tabular-nums">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : ' a year'}</span>
+            <span className="font-medium">{formatViewsTiny(PLAN_SETTINGS[option].monthlyViews)} views/month</span>
+            <span className="tabular-nums text-muted-foreground">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : '/year'}</span>
           </label>
         ))}
       </div>

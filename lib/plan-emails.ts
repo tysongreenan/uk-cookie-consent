@@ -69,7 +69,7 @@ export function usedUpEmail(usage: UsageSummary, stopsAt: string | null, name?: 
   return email(
     stopsAt ? `Your cookie banner stops on ${longDay(stopsAt)}` : `This ${period}'s banner views are used up`, name,
     [
-      `Your banner has used ${usedSoFar(usage)}, and you have no added views left.`,
+      `Your banner has used ${usedSoFar(usage)}, and you have no extra views left.`,
       stopsAt
         ? `It keeps running for ${GRACE_DAYS} more days. On ${longDay(stopsAt)} it stops, and it comes back on ${reset}. While it is stopped, ${OFF_MEANS}.`
         : `Your banner stays on. Your views start again on ${reset}, before it would have to stop.`,
@@ -89,8 +89,8 @@ export function yearUsedUpEmail(usage: UsageSummary, name?: string | null, again
   return email(
     again ? 'Reminder: your banner views are used up' : "This year's banner views are used up", name,
     [
-      `Your banner is still on, and it stays on. ${again ? 'Your views for the year are used up' : `It has used ${usedSoFar(usage)}`}, and your balance of added views is empty.`,
-      `Please add views to your balance: ${formatUsd(TOPUP_USD)} for ${views}. It's one payment, and they don't expire.`,
+      `Your banner is still on, and it stays on. ${again ? 'Your views for the year are used up' : `It has used ${usedSoFar(usage)}`}, and you have no extra views left.`,
+      `Please add views: ${formatUsd(TOPUP_USD)} for ${views}. It's one payment, and they don't expire.`,
       cheaper && `Or ${cheaper.label.charAt(0).toLowerCase()}${cheaper.label.slice(1)}, on your usage page. ${cheaper.why}`,
       `Your year of views starts again on ${resetDay(usage)}.`,
     ],
@@ -151,7 +151,7 @@ function yearWords(usage: UsageSummary, report: MonthReport): string | null {
   }
   const included = formatViews(limit.included)
   if (limit.left <= 0) return `Your ${included} views for the year are used up.${PLAN_SETTINGS[plan].whenOver === 'stop' ? '' : ' Your banner stays on.'}`
-  if (usage.used >= limit.included) return `Your ${included} views for the year are used up. You're on your added views now, with ${formatCount(limit.topupLeft, usage.about)} left.`
+  if (usage.used >= limit.included) return `Your ${included} views for the year are used up. You're on your extra views now, with ${formatCount(limit.topupLeft, usage.about)} left.`
   if (usage.period.start >= nextMonthStart(report.month)) return `A new year of views started on ${longDay(usage.period.start)}: ${included} for the year.`
   const pace = limit.runsOutOn
     ? ` At this pace they run out around ${dayAndYear(limit.runsOutOn)}.`
@@ -173,7 +173,7 @@ export function monthReportEmail(usage: UsageSummary, report: MonthReport, accou
         `${banner} had ${count(views)} in ${month}${before?.views ? `, ${changeWords(views, before)}` : ''}.`,
         share === null ? null : `People accepted ${share}% of the time${moved}.`,
         ...report.banners.map((b) => `${b.name}: ${count(b.views)}, ${b.share}% accepted`),
-        report.moreBanners ? `And ${report.moreBanners} more ${report.moreBanners === 1 ? 'banner' : 'banners'}, on your statistics page.` : null,
+        report.moreBanners ? `And ${report.moreBanners} more ${report.moreBanners === 1 ? 'banner' : 'banners'}, on your analytics page.` : null,
         yearWords(usage, report),
       ]
     : [
@@ -183,7 +183,7 @@ export function monthReportEmail(usage: UsageSummary, report: MonthReport, accou
   return {
     ...email(
       views ? `${banner} in ${month}: ${count(views)}` : `${banner} had no views in ${month}`, name, body,
-      { label: 'See your statistics', url: statisticsUrl },
+      { label: 'See your analytics', url: statisticsUrl },
       { line: "Don't want this each month?", label: 'Turn it off', url: off.page },
     ),
     // Lets Gmail and others show their own "Unsubscribe" button. They send a POST, a link scanner only opens addresses.

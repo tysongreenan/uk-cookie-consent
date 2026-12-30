@@ -150,8 +150,9 @@ export function dailyPace(totals: { date: string; views: number }[], now: Date, 
 /** The day the views and top-ups are used up at this pace, or null if they last until they start again. */
 export function runsOutOn(left: number, perDay: number | null, now: Date, resetsOn: string): string | null {
   if (!perDay || left <= 0) return null
-  const day = isoDay(new Date(now.getTime() + (left / perDay) * DAY_MS))
-  return day < resetsOn ? day : null
+  // Compared as times: on a quiet site this lies thousands of years ahead, which is no longer a date.
+  const at = now.getTime() + (left / perDay) * DAY_MS
+  return at < Date.parse(resetsOn) ? isoDay(new Date(at)) : null
 }
 
 // ── Status and the next step ────────────────────────────────────────

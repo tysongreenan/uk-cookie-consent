@@ -166,7 +166,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   const plan = isMeteredPlan(bought.plan) ? bought.plan : null
   return (
-    <Message good title={`You're on ${what}`} body={`${plan && bought.usage ? yearBought(bought.usage, plan) : ''}${bought.move ? 'The details are in Settings.' : 'It renews once a year, and you can cancel any time in Settings.'}`}>
+    <Message good title={`You're on ${what}`} body={`${plan && bought.usage ? yearBought(bought.usage, plan) : ''}${bought.move ? (bought.usage?.limit ? '' : 'Your account has it now.') : 'It renews once a year, and you can cancel any time in Settings.'}`}>
       {bannerId
         ? <Button asChild size="lg"><Link href="/dashboard">Go to your dashboard</Link></Button>
         : <Button asChild size="lg"><Link href={postPayBuilderHref({ siteUrl: readLastSiteUrl() })}>Make your first banner</Link></Button>}

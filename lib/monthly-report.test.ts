@@ -51,7 +51,7 @@ describe('what it says', () => {
       'Your banner had 3,100 views in March, 11% more than in February.',
       'People accepted 40% of the time, down from 50%.',
       "Your year so far: 8,600 of 12,000,000 views. At this pace that's enough until your year starts again on January 5, 2028.",
-      'See your statistics: https://www.cookie-banner.ca/dashboard/analytics',
+      'See your analytics: https://www.cookie-banner.ca/dashboard/analytics',
     ])
   })
 
@@ -71,7 +71,7 @@ describe('what it says', () => {
     await run()
     expect(text().match(/^Site \d/gm)).toEqual(['Site 7', 'Site 6', 'Site 5', 'Site 4', 'Site 3'])
     expect(text()).toContain('Your banners had 8,680 views in March')
-    expect(text()).toContain('And 2 more banners, on your statistics page.')
+    expect(text()).toContain('And 2 more banners, on your analytics page.')
   })
 
   it('leaves the list out when a new member brought views the total never had', async () => {

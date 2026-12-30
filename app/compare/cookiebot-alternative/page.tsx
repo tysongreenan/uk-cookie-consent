@@ -97,7 +97,7 @@ const faqData = [
   },
   {
     question: "Can I use a free Cookiebot alternative for a commercial website?",
-    answer: `Yes. Cookie-Banner.ca's free plan can be used on ${byPricing('commercial websites with unlimited pages.', `commercial websites, up to ${NOW.freeViews}.`)} The free plan includes 1 cookie banner, 4 layout options, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, and Google Consent Mode v2 support. ${byPricing("The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan.", `The banner carries 'Powered by' branding, which is removed on paid plans, from ${NOW.starter}.`)}`
+    answer: `Yes. Cookie-Banner.ca's free plan can be used on ${byPricing('commercial websites with unlimited pages.', `commercial websites, up to ${NOW.freeViews}.`)} The free plan includes 1 cookie banner, ${byPricing('4 layout options', '7 layouts')}, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, and Google Consent Mode v2 support. ${byPricing("The only limitation is 'Powered by' branding on the banner, which is removed on the $99 one-time Pro plan.", `The banner carries 'Powered by' branding, which is removed on paid plans, from ${NOW.starter}.`)}`
   },
   {
     question: "What happens to my consent data if I switch from Cookiebot?",

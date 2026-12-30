@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useSession } from 'next-auth/react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
+import { newPricingOn } from '@/lib/plan-settings'
 import { buildSignupHref, handleSignupCtaClick } from '@/lib/signup-navigation'
 
 const NAV = [
@@ -17,6 +18,11 @@ const NAV = [
   { href: '/support', label: 'Support' },
   { href: '/status', label: 'Status' },
 ]
+
+/** Six links and two buttons don't fit a tablet, so there the menu button takes over. Waits for the new pricing, like everything else that changes with it. */
+const AT = newPricingOn()
+  ? { bar: 'hidden lg:flex lg:flex-1 lg:items-center lg:justify-between lg:gap-6', menu: 'lg:hidden' }
+  : { bar: 'hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-6', menu: 'md:hidden' }
 
 /** `sticky={false}` where the page's own content needs the whole screen, like the plan cards. */
 export function Header({ sticky = true }: { sticky?: boolean } = {}) {
@@ -58,7 +64,7 @@ export function Header({ sticky = true }: { sticky?: boolean } = {}) {
           />
         </Link>
 
-        <div className="hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-6">
+        <div className={AT.bar}>
           <nav aria-label="Main" className="flex items-center gap-1 text-sm font-medium">
             {NAV.map((item) => (
               <Link
@@ -93,7 +99,7 @@ export function Header({ sticky = true }: { sticky?: boolean } = {}) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl md:hidden"
+          className={`flex h-10 w-10 items-center justify-center rounded-xl ${AT.menu}`}
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
         >
@@ -102,7 +108,7 @@ export function Header({ sticky = true }: { sticky?: boolean } = {}) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-background shadow dark:border-white/10-[0_8px_30px_-12px_rgba(15,23,60,0.35)] md:hidden">
+        <div className={`mx-auto mt-2 max-w-[1040px] rounded-2xl border border-black/5 bg-background shadow dark:border-white/10-[0_8px_30px_-12px_rgba(15,23,60,0.35)] ${AT.menu}`}>
           <nav aria-label="Main" className="px-5 pb-5">
             {NAV.map((item) => (
               <Link

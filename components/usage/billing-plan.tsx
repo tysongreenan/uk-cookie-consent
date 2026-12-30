@@ -18,7 +18,7 @@ export function BillingPlan({ ownTier }: { ownTier: string }) {
   const tier = usage?.planTier ?? ownTier
   const plan = isMeteredPlan(tier) ? tier : null
   const lifetime = tier === 'pro_lifetime' || tier === 'pro'
-  const ending = usage ? dueLine(usage) ?? endLine(usage) : null
+  const ending = usage ? dueLine(usage, true) ?? endLine(usage) : null
   const elsewhere = state.status === 'ready' && state.answer.access !== 'owner'
   return (
     <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">

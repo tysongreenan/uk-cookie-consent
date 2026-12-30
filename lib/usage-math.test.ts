@@ -78,6 +78,13 @@ it('runsOutOn only names a day before the reset', () => {
   expect(runsOutOn(5_000, 100, now, '2027-04-01')).toBeNull()
   expect(runsOutOn(0, 100, now, '2027-04-01')).toBeNull()
   expect(runsOutOn(500, null, now, '2027-04-01')).toBeNull()
+  // The whole of the last day still counts as before the reset.
+  expect(runsOutOn(1, 100, new Date('2027-03-31T12:00:00Z'), '2027-04-01')).toBe('2027-03-31')
+})
+
+it('runsOutOn: a quiet site on a big plan runs out thousands of years from now, which is not "soon" and not an error', () => {
+  expect(runsOutOn(72_000_000, 8.5, now, '2028-03-10')).toBeNull()
+  expect(runsOutOn(3_000_000, 1 / 90, now, '2028-03-10')).toBeNull()
 })
 
 it('statusFor', () => {

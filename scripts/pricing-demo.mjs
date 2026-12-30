@@ -60,6 +60,7 @@ const consentLogs = (a) => tables.consent_records.filter((r) =>
 const functions = {
   ...planFunctions(() => tables),
   get_consent_logs: (a) => consentLogs(a).sort((x, y) => (x.recorded_at < y.recorded_at ? 1 : -1)).slice(a.p_offset, a.p_offset + a.p_limit),
+  get_banners_simple: (a) => tables.SimpleBanners.filter((b) => b.userId === a.user_id),
   count_consent_logs: (a) => consentLogs(a).length,
 }
 

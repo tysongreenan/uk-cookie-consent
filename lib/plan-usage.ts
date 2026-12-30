@@ -154,7 +154,7 @@ export interface UsageSummary {
   limit: { included: number; /** Until they run out, added views too. */ left: number; topupLeft: number; /** Added views this period has used. */ topupUsed: number; status: UsageStatus; stopsAt: string | null; runsOutOn: string | null; next: NextStep } | null
   /** Notice was given: a limit starts on this day. */
   limitFrom: string | null
-  /** They moved to another plan partway, so this year's total is not the plan's own. */
+  /** They moved to another plan partway, or bought views when they were already over, so this year's total is not the plan's own. */
   partYear: boolean
   /** A limit is coming and this pace goes past it: the cheapest way on. */
   fix: Fix | null
@@ -242,7 +242,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
         year: period.kind === 'year' ? { ...period, today: isoDay(now) } : undefined,
       }),
     }
-    summary.partYear = included !== includedViews(plan)
+    summary.partYear = summary.limit.included !== includedViews(plan)
   }
   if (plan && !summary.ends && summary.limitFrom) summary.fix = cheapestFix(plan, banners.length, summary.monthlyPace ?? usedThisMonth)
   // Months before the account had a banner would only be zeros.

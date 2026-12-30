@@ -56,7 +56,7 @@ export function MonthlyReportSetting() {
             ? "We couldn't load this setting. Refresh the page to try again."
             : someoneElses
               ? "This workspace's report goes to its owner."
-              : 'Your views and accepts, by email each month.'}
+              : 'Your views and accept rate, by email each month.'}
         </p>
         {someoneElses || failed ? null : setting ? (
           <Switch aria-label="Monthly report" aria-describedby="monthly-report-about" checked={setting.on} aria-busy={saving} onCheckedChange={change} />

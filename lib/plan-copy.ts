@@ -2,7 +2,7 @@
 import { PLAN_FEATURES } from '@/lib/plan-restrictions'
 import {
   BUSINESS_SIZES, GRACE_DAYS, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD,
-  formatUsd, formatViews, formatViewsShort, includedViews, isBusiness, type MeteredPlan,
+  formatUsd, formatViews, formatViewsShort, formatViewsTiny, includedViews, isBusiness, type MeteredPlan,
 } from '@/lib/plan-settings'
 import type { PlanFeatures } from '@/types'
 
@@ -29,7 +29,7 @@ export interface PlanPoint { text: string; icon: PointIconName }
 export interface PlanPoints { heading: string; points: PlanPoint[] }
 
 const point = (icon: PointIconName, text: string): PlanPoint => ({ icon, text })
-const DOWNLOAD = point('download', 'Download consent records')
+const DOWNLOAD = point('download', 'Download consent logs')
 const REPORT = point('report', 'Monthly report')
 const PERSON = point('person', 'Support from a person')
 
@@ -43,13 +43,13 @@ export const PLAN_POINTS: Record<Exclude<CardPlan, 'business'>, PlanPoints> = {
     heading: 'Everything in Free, plus:',
     points: [
       point('noLink', 'No "Powered by" link'), point('totals', 'Accept and decline totals'),
-      ...(PLAN_SETTINGS.starter.whenOver === 'stop' ? [] : [point('staysOn', 'Stays on past limit')]),
+      ...(PLAN_SETTINGS.starter.whenOver === 'stop' ? [] : [point('staysOn', 'Banner never stops')]),
       point('email', 'Help by email'),
     ],
   },
   pro_annual: {
     heading: 'Everything in Starter, plus:',
-    points: [point('unlimited', 'Unlimited banners'), point('location', 'Rules by location'), point('records', 'Consent records'), point('statistics', 'Full statistics')],
+    points: [point('unlimited', 'Unlimited banners'), point('location', 'Rules by location'), point('records', 'Consent logs'), point('statistics', 'Full analytics')],
   },
 }
 
@@ -68,7 +68,7 @@ export function pointsFor(plan: MeteredPlan, noLimit = false): PlanPoints {
 }
 
 export const LIFETIME_BUSINESS_LINE =
-  `Business adds your consent records as a file, a monthly report and, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size, support from a person.`
+  `Business adds downloads of your consent logs, a monthly report and, on the ${formatUsd(PLAN_SETTINGS.business_max.yearlyUsd)} size, support from a person.`
 
 /** The one line under the cards. */
 export const RUN_OUT_LINE = `Run out? Add more views for ${formatUsd(TOPUP_USD)}. ${
@@ -119,20 +119,20 @@ const feature = (label: string, key: keyof PlanFeatures): CompareRow => ({ label
 
 export const COMPARE_ROWS: CompareRow[] = [
   { label: 'Price a year (USD)', cells: perPlan((p) => formatUsd(PLAN_SETTINGS[p].yearlyUsd), both((p) => formatUsd(PLAN_SETTINGS[p].yearlyUsd))) },
-  { label: 'Views a month', cells: perPlan((p) => formatViewsShort(PLAN_SETTINGS[p].monthlyViews), both((p) => formatViewsShort(PLAN_SETTINGS[p].monthlyViews))) },
-  { label: 'One total for the year', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? formatViewsShort(includedViews(p)) : false), both((p) => formatViewsShort(includedViews(p)))) },
+  { label: 'Views a month', cells: perPlan((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews), both((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews))) },
+  { label: 'One total for the year', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? formatViewsTiny(includedViews(p)) : false), both((p) => formatViewsTiny(includedViews(p)))) },
   { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? 'When you renew' : 'Every month')) },
-  { label: `Views one ${formatUsd(TOPUP_USD)} top-up adds`, cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
+  { label: `Extra views for ${formatUsd(TOPUP_USD)}`, cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
   { label: 'Banner stays on when views run out', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
   { label: 'Banners', cells: perPlan((p) => (PLAN_FEATURES[p].maxBanners === 'unlimited' ? 'Unlimited' : String(PLAN_FEATURES[p].maxBanners))) },
   feature('No "Powered by" link', 'hasBrandingRemoval'),
   { label: 'Google Consent Mode', cells: perPlan(() => true) },
   feature('Accept and decline totals', 'hasChoiceTotals'),
-  feature('Full statistics', 'hasInternalAnalytics'),
+  feature('Full analytics', 'hasInternalAnalytics'),
   feature('Google Analytics 4', 'hasGA4Integration'),
-  feature('Location rules, Quebec included', 'hasGeoTargeting'),
-  feature('Consent records', 'hasConsentLogs'),
-  feature('Download consent records', 'hasConsentExport'),
+  feature('Rules by location, Quebec included', 'hasGeoTargeting'),
+  feature('Consent logs', 'hasConsentLogs'),
+  feature('Download consent logs', 'hasConsentExport'),
   feature('Monthly report by email', 'hasMonthlyReport'),
   feature('Hosted privacy policies', 'hasPrivacyPolicyGenerator'),
   feature('Your logo on the banner', 'hasImageUpload'),

@@ -13,10 +13,10 @@ import { NoticeBox, StepButton } from '@/components/usage/usage-notice'
 import { useCheckout } from '@/components/usage/use-checkout'
 import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
-  LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, isBusiness, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan,
+  BUSINESS_SIZES, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, isBusiness, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
 import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE } from '@/lib/plan-copy'
-import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, moveUpViews, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
+import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
@@ -155,12 +155,12 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
   }, [])
 
   const views = `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)}`
-  const lede = `Your banners used ${views}${usage.period.kind === 'year' && usage.limit ? ` of ${formatViews(usage.limit.included)}` : ''} views so far this ${usage.period.kind}${usage.monthlyPace ? `, a pace of ${formatPace(usage.monthlyPace)} a month` : ''}.`
+  const lede = `Your banners used ${views}${usage.period.kind === 'year' && usage.limit ? ` of ${formatViews(usage.limit.included)}` : ''} views so far this ${usage.period.kind}${usage.monthlyPace && usage.period.kind === 'year' ? `, a pace of ${formatPace(usage.monthlyPace)} a month` : ''}.`
   return (
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
       {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
-      {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}{usage.ownsLifetime && !isBusiness(current) ? ` ${LIFETIME_BUSINESS_LINE}` : ''}</p> : null}
+      {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}</p> : null}
       {ending ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{ending} To change plan, turn yours back on first.</p> : null}
       {due ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{due}</p> : null}
       <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
@@ -172,7 +172,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         note={(plan) => {
           if (!above(plan) || usage.ends) return null
           const move = moveUpFor(usage, plan)
-          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${moveUpViews(move)}` : null
+          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(Number(move.views.toPrecision(3)))} more views` : null
         }}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
@@ -198,7 +198,8 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         {usage.ownsLifetime ? null : <p>{RUN_OUT_LINE}</p>}
         <p>{current !== 'free' ? 'Moving up costs only the difference for the rest of your year. ' : ''}Prices are before tax. 30-day refund, cancel any time.</p>
       </div>
-      {usage.limit ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
+      {/* The notice above may already offer the same button. */}
+      {usage.limit && !(notice && step?.kind === 'topup') ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
       <section className="mt-14" aria-labelledby="compare">
         <h2 id="compare" className="mb-6 text-2xl font-medium">Everything side by side</h2>
         <CompareTable />
@@ -225,7 +226,6 @@ function JustViews({ plan, buying, buy }: { plan: MeteredPlan; buying: boolean; 
 function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
   const { buy, busy, error } = useCheckout()
   const yearly = { plan: 'pro_annual' as const }
-  const max = { plan: 'business_max' as const }
   return (
     <div className="max-w-2xl">
       <Title lede="You bought Pro once, for life. You keep everything you bought, with no view limit, whether or not you take this offer.">Your Pro is yours to keep</Title>
@@ -233,7 +233,7 @@ function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
         <h2 id="yearly-offer" className="text-lg font-medium">Add everything new, for {formatUsd(LOYALTY_YEARLY_USD)} a year</h2>
         <p className="mt-1 text-sm text-muted-foreground">The yearly price is {formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)} for new customers. Yours is {formatUsd(LOYALTY_YEARLY_USD)} because you already paid for Pro.</p>
         <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
-          <li>Consent logs: a record of each choice, to show who agreed to what</li>
+          <li>Consent logs, a record of each choice</li>
           <li>Your own look for the Accessibility Menu</li>
           <li>Features we add while you subscribe</li>
         </ul>
@@ -247,9 +247,13 @@ function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
         <section className="mt-6 rounded-lg border border-border bg-card p-6" aria-labelledby="business-offer">
           <h2 id="business-offer" className="font-medium">Looking for Business?</h2>
           <p className="mt-1 text-pretty text-sm text-muted-foreground">You already have no view limit. {LIFETIME_BUSINESS_LINE} The rest is the same as yearly Pro.</p>
-          <Button variant="outline" className="mt-4 h-auto min-h-10 whitespace-normal" onClick={() => buy(max)} aria-disabled={busy(max)}>
-            {busy(max) ? 'Opening payment page' : `Get Business with both, ${perYear('business_max')}`}
-          </Button>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            {BUSINESS_SIZES.map((plan) => (
+              <Button key={plan} variant="outline" className="h-auto min-h-10 whitespace-normal" onClick={() => buy({ plan })} aria-disabled={busy({ plan })}>
+                {busy({ plan }) ? 'Opening payment page' : `${plan === 'business' ? 'Get Business' : 'With support from a person'}, ${perYear(plan)}`}
+              </Button>
+            ))}
+          </div>
         </section>
       ) : null}
     </div>

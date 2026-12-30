@@ -99,6 +99,20 @@ it('says when a year is not the plan\'s own total, and counts waived views as pa
   expect(await loadUsage(db(tables), 'owner', now)).toMatchObject({ partYear: true, limit: { included: 95_000 } })
 })
 
+it('says so too when only the waived views make the difference: a pack bought after going over', async () => {
+  const tables = world()
+  const plan = tables.User[0].planTier as 'starter'
+  tables.view_periods.push({ account_id: 'owner', kind: 'year', starts_on: '2027-03-01', allowance: includedViews(plan), topup_used: 0, waived: 5_000, stops_at: null })
+  expect(await loadUsage(db(tables), 'owner', now)).toMatchObject({ partYear: true, limit: { included: includedViews(plan) + 5_000 } })
+})
+
+it('one view in three months on a big plan still gives a usage page', async () => {
+  const tables = world()
+  tables.User[0].planTier = 'business_max'
+  tables.banner_stats = [day('owner', 'b1', '2027-01-10', 1)]
+  expect((await loadUsage(db(tables), 'owner', now)).limit).toMatchObject({ status: 'fine', runsOutOn: null, next: { kind: 'none' } })
+})
+
 it('an old Free account with notice gets the cheapest way on, and none when its views fit', async () => {
   const tables = world()
   Object.assign(tables.User[0], { planTier: 'free', createdAt: '2026-01-01', upgradedAt: null })

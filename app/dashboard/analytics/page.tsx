@@ -509,8 +509,8 @@ export default function AnalyticsPage() {
           <>
             {expectTotals || session?.user?.currentTeamId ? <ChoiceTotals expected={expectTotals} /> : null}
             {expectTotals
-              ? <UpgradePrompt feature="The full statistics page" description="Every day, by country, device and page, for each banner." variant="banner" />
-              : <UpgradePrompt feature="The full statistics page" description={`Every day, by country, device and page, for each banner. Only want to know how many accept and decline? Starter has that, for ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year.`} variant="banner" />}
+              ? <UpgradePrompt feature="Full analytics" description="Every day, by country, device and page, for each banner." variant="banner" />
+              : <UpgradePrompt feature="Full analytics" description={`Every day, by country, device and page, for each banner. Only want to know how many accept and decline? Starter has that, for ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year.`} variant="banner" />}
           </>
         ) : !analyticsEnabled ? (
           <UpgradePrompt

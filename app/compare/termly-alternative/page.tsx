@@ -484,7 +484,7 @@ export default function TermlyAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Limited Cookie Banner Customization</h3>
                 <p>
-                  Because Termly spreads its development resources across legal docs and consent, the cookie banner offers fewer layout options and less design flexibility than dedicated tools. Cookie-Banner.ca offers <strong className="text-foreground">11 banner layouts on Pro</strong> with a full visual builder, live preview, and real-time customization.
+                  Because Termly spreads its development resources across legal docs and consent, the cookie banner offers fewer layout options and less design flexibility than dedicated tools. Cookie-Banner.ca offers <strong className="text-foreground">{byPricing('11', '14')} banner layouts on Pro</strong> with a full visual builder, live preview, and real-time customization.
                 </p>
 
                 <h3 className="font-heading text-foreground">No Auto-Translation</h3>

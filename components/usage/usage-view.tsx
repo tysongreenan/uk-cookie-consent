@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
+import { InfoTip } from '@/components/pricing/info-tip'
 import { Button } from '@/components/ui/button'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
@@ -68,10 +69,16 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
   const pace = usage.monthlyPace
   return (
     <section className={card} aria-labelledby="this-period">
-      <h2 id="this-period" className="font-medium">{isYear ? 'This year' : 'This month'}</h2>
+      <div className="flex items-center gap-1">
+        <h2 id="this-period" className="font-medium">{isYear ? 'This year' : 'This month'}</h2>
+        <InfoTip label="What is a view?">
+          <p>{VIEW_EXPLAINED}</p>
+          {about ? <p className="mt-2">Busy banners report one view in 20, so these numbers are close, not exact.</p> : null}
+        </InfoTip>
+      </div>
       <p className="mt-3 text-pretty text-lg tabular-nums">
         <span className="text-3xl font-medium">{about ? 'About ' : ''}{formatCount(used, about)}</span>
-        {limit ? ` of ${formatViews(limit.included)} views` : used === 1 ? ' view' : ' views'}
+        {' '}<span className="inline-block">{limit ? `of ${formatViews(limit.included)} views` : used === 1 ? 'view' : 'views'}</span>
       </p>
       {limit ? <Meter used={used} included={limit.included} about={about} urgent={noticeFor(usage)?.tone === 'urgent'} period={period} /> : null}
       <dl className="mt-5 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
@@ -79,7 +86,7 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
           <>
             <Fact term="Left">
               {formatCount(limit.left, about)}
-              {limit.topupLeft ? <Small>Your balance of {formatViews(limit.topupLeft)} is in this.</Small> : null}
+              {limit.topupLeft ? <Small>{limit.topupLeft >= limit.left ? 'All of them are extra views.' : `${formatViews(limit.topupLeft)} of them are extra views.`}</Small> : null}
             </Fact>
             <Fact term="Starts again">{resetDay(usage)}<Small>Then you have {limitWords(plan!)}.</Small></Fact>
           </>
@@ -96,12 +103,10 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
                   : `From the last ${isYear ? '90 days' : 'two weeks'}.`}
           </Small>
         </Fact>
-        {/* Once a Free banner is stopping or stopped, the notice above says what happens, with the day. */}
-        {limit && plan && !(PLAN_SETTINGS[plan].whenOver === 'stop' && ['over', 'stopped'].includes(limit.status)) ? <Fact term="If views run out"><span className="font-normal">{overLine(plan)}</span></Fact> : null}
+        {/* Once they are used up, the notice above says what happens. */}
+        {limit && plan && !['over', 'stopped'].includes(limit.status) ? <Fact term="If views run out"><span className="font-normal">{overLine(plan)}</span></Fact> : null}
       </dl>
       {isYear ? <p className="mt-4 max-w-[65ch] text-pretty text-sm text-muted-foreground">{yearExplained(usage)}</p> : null}
-      {about ? <p className="mt-4 text-sm text-muted-foreground">Busy banners report one view in 20, so these numbers are close, not exact.</p> : null}
-      <p className="mt-4 max-w-[65ch] text-pretty text-sm text-muted-foreground">{VIEW_EXPLAINED}</p>
     </section>
   )
 }
@@ -182,7 +187,8 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
             : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage.ownsLifetime))} USD a year` : 'Costs nothing'}${limit ? `, ${limitWords(plan)}` : ''}.${usage.ownsLifetime ? ` There is no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel, you go back to that.'}` : ''}`}
       </p>
       {ending ? <p className="mt-3 text-pretty text-sm font-medium">{ending}</p> : null}
-      {usage.limitFrom && plan ? (
+      {/* The notice says it too, for someone who would go over. */}
+      {usage.limitFrom && plan && !noticeFor(usage) ? (
         <p className="mt-3 text-pretty text-sm">From {longDay(usage.limitFrom)}, your plan includes {limitWords(plan)}. Nothing changes before then.</p>
       ) : null}
       {owner ? (
@@ -191,7 +197,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
             <Button variant="outline" asChild><Link href="/upgrade">{lifetime ? 'See the yearly offer' : 'Compare or change plan'}</Link></Button>
           ) : null}
           <Link href="/dashboard/settings#billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
-            {plan === 'free' ? 'Receipts' : usage.ends ? 'Receipts, or turn your plan back on' : 'Receipts, card and cancelling'}
+            {plan === 'free' || lifetime ? 'Receipts' : usage.ends ? 'Receipts, or turn your plan back on' : 'Receipts, card and cancelling'}
           </Link>
         </div>
       ) : null}
@@ -207,7 +213,7 @@ function BarTable({ title, head, rows, empty, about }: {
     <section className={card}>
       <h2 className="font-medium">{title}</h2>
       {rows.length ? (
-        <div className={cn('mt-3', rows.length > 8 && 'max-h-[26rem] overflow-y-auto')} {...(rows.length > 8 ? { tabIndex: 0, role: 'region', 'aria-label': title } : {})}>
+        <div className={cn('mt-3', rows.length > 13 && 'max-h-[38rem] overflow-y-auto')} {...(rows.length > 13 ? { tabIndex: 0, role: 'region', 'aria-label': title } : {})}>
           <table className="w-full table-fixed text-sm">
             <caption className="sr-only">{title}</caption>
             <colgroup><col /><col className={about ? 'w-32' : 'w-24'} /></colgroup>
@@ -235,9 +241,9 @@ function BarTable({ title, head, rows, empty, about }: {
 function TopUps({ usage }: { usage: UsageSummary }) {
   return (
     <section className={card}>
-      <h2 className="font-medium">Views you&apos;ve added</h2>
+      <h2 className="font-medium">Extra views you bought</h2>
       <table className="mt-3 w-full text-sm">
-        <caption className="sr-only">Past top-ups</caption>
+        <caption className="sr-only">Extra views you bought</caption>
         <thead>
           <tr className="border-b border-border text-left text-muted-foreground">
             <th scope="col" className="pb-2 font-normal">Date</th>

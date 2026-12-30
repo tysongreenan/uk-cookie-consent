@@ -22,7 +22,7 @@ export function CompareTable() {
       <tbody>
         {COMPARE_ROWS.map((row) => (
           <tr key={row.label} className="border-b border-border">
-            <th scope="row" className="py-3 pr-2 font-normal text-muted-foreground">{row.label}</th>
+            <th scope="row" className="py-3 pr-2 align-top font-normal text-muted-foreground">{row.label}</th>
             {CARD_PLANS.map((plan) => {
               const cell = row.cells[plan]
               return (
