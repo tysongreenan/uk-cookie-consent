@@ -50,7 +50,6 @@ interface Result {
   plan: MeteredPlan
   /** What the answer rests on, in the visitor's own terms. */
   basis: string
-  sample?: boolean
   unknown?: boolean
 }
 
@@ -113,10 +112,11 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
       }
       show({
         plan: body.plan,
-        sample: body.sample,
         unknown: body.status === 'unknown',
         basis: body.status === 'unknown'
-          ? `We can't tell how busy ${body.domain} is. Free counts your real views and shows which plan fits.`
+          ? body.busy
+            ? `${body.domain} is one of the 100,000 busiest sites, but we can't tell how many banner views it gets. Free counts them for you and shows which plan fits.`
+            : `We can't tell how busy ${body.domain} is. Free counts your real views and shows which plan fits.`
           : `Based on ${body.domain}, an estimate: ${body.title}.`,
       }, body.status === 'unknown' ? 'Start here' : 'Fits your site')
     } catch (failure) {
@@ -210,13 +210,13 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
               </a>
               <span className="font-normal text-muted-foreground"> {PLAN_SETTINGS[result.plan].yearlyUsd ? `${formatUsd(PLAN_SETTINGS[result.plan].yearlyUsd)} a year` : '$0'}</span>
             </p>
-            <p className="mt-1 text-pretty text-muted-foreground">{result.basis}{result.sample ? <strong className="font-medium text-destructive"> Sample data, lookup not connected yet.</strong> : null}</p>
+            <p className="mt-1 text-pretty text-muted-foreground">{result.basis}</p>
           </>
         ) : null}
         {!error && !loading && !result ? (
           <p className="text-pretty text-muted-foreground">
             {mode === 'domain'
-              ? "We'll estimate your size and point to the plan that fits. We don't visit your site or keep the domain."
+              ? "We check it against the world's busiest sites. For most sites, starting on Free tells you more. We don't visit your site or keep the domain."
               : 'Expect fewer banner views than page views: once someone accepts or declines, they stop counting.'}
           </p>
         ) : null}

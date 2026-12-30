@@ -81,6 +81,9 @@ export function NewPricingPage() {
           <p className="mt-6 text-sm text-muted-foreground">
             Need something else, or more views than this? <a href="mailto:support@cookie-banner.ca" className={link}>support@cookie-banner.ca</a>
           </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The traffic check uses the <a href="https://developer.chrome.com/docs/crux" className={link}>Chrome UX Report</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/" className={link}>CC BY 4.0</a>.
+          </p>
         </section>
       </main>
       <Footer />

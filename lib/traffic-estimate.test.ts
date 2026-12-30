@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { siteSize } from './busy-sites'
 import { answerFor, cleanDomain } from './traffic-estimate'
 
 describe('answerFor', () => {
-  it('points at Free when the range is too wide or makes no sense', () => {
-    for (const [low, high] of [[50_000, 250_000], [0, 100], [100, 50], [NaN, 100], [100, NaN]]) {
-      expect(answerFor('a.example', low, high), `${low} to ${high}`).toMatchObject({ status: 'unknown', plan: 'free', title: '' })
-    }
+  it('names a plan only for the busiest sites, and Free for all others', () => {
+    expect(answerFor('a.example', 'top')).toMatchObject({ status: 'found', plan: 'business_max' })
+    expect(answerFor('a.example', 'busy')).toEqual({ status: 'unknown', domain: 'a.example', title: '', plan: 'free', busy: true })
+    expect(answerFor('a.example', null)).toEqual({ status: 'unknown', domain: 'a.example', title: '', plan: 'free', busy: false })
   })
+})
 
-  it('names a plan only for a narrow range', () => {
-    expect(answerFor('a.example', 120_000, 300_000)).toMatchObject({ status: 'found', plan: 'pro_annual' })
-    expect(answerFor('a.example', 2_000_000, 5_000_000)).toMatchObject({ status: 'found', plan: 'business_max' })
+describe('siteSize', () => {
+  it('finds well-known sites in the list and nothing for made-up ones', () => {
+    expect(siteSize('nytimes.com')).toBe('top')
+    expect(siteSize('wikivoyage.org')).toBeNull()
+    expect(siteSize('your-bakery.example')).toBeNull()
   })
 })
 
