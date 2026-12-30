@@ -93,7 +93,7 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
           ))}
         </ul>
       ) : null}
-      {footnote ? <p className="mt-2 pl-6 text-muted-foreground">{footnote}</p> : null}
+      {footnote ? <p className="mt-2 text-balance pl-6 text-muted-foreground">{footnote}</p> : null}
     </div>
   )
   return (
