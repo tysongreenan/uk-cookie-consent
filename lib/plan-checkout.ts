@@ -127,7 +127,7 @@ async function changePlan({ stripe, current, plan, subscriptionId, customer, bas
   // They picked this one before and it isn't paid yet: that bill, not a second one.
   const bill = await openBill(stripe, subscriptionId, price.id)
   if (bill?.same) return { url: bill.url }
-  if (bill) return refuse('An earlier plan change is not paid yet. Pay it in Settings, then Billing, and try again.')
+  if (bill) return refuse('An earlier bill is not paid yet. Pay it in Settings, then Billing, and try again.')
   if (subscription.cancel_at_period_end || subscription.cancel_at) return refuse('Your plan is set to end. Turn it back on in Settings, then Billing, and try again.')
   if (subscription.status !== 'active') return refuse('Your last payment did not go through. Update your card in Settings, then Billing, and try again.')
   const done = `${baseUrl}/upgrade/success?plan=${plan}`

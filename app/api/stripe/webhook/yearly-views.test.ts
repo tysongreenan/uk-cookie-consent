@@ -324,6 +324,20 @@ describe('a bigger plan and its payment', () => {
     expect(world.tables.view_periods.find((p) => p.starts_on === '2027-03-10').allowance).toBe(STARTER)
   })
 
+  it('the difference is paid but the renewal is not: nothing until both are, and a year written off long ago does not count', async () => {
+    await buy('starter', '2025-03-10')
+    invoice('starter', '2026-03-10', 'uncollectible')
+    const year = invoice('starter', '2027-03-10', 'open')
+    at(DAY)
+    invoice('business', DAY, 'paid', 'starter')
+    world.subscription = subscription('business', '2025-03-10')
+    await changed()
+    expect(user().planTier).toBe('starter')
+    year.status = 'paid'
+    await send('invoice.paid', year)
+    expect(user().planTier).toBe('business')
+  })
+
   it('having paid for the bigger plan once does not count after going down, when the new bill was called off', async () => {
     await buy('starter', '2027-03-10')
     await change('business', '2027-03-10', '2027-04-01')
