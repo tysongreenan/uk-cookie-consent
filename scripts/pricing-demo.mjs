@@ -83,7 +83,7 @@ const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
 <h1>Pricing demo</h1><p>Everything here is made up. Paying, emails and the live database are not connected.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
-<h2>Signed in as</h2><ul>${accounts.map((a) => `<li><a href="/as/${a.id}">${a.label}</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
+<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a></li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
 
 createServer(async (request, response) => {

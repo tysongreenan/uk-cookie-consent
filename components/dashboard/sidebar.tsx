@@ -22,13 +22,15 @@ import {
   Crown,
   SlidersHorizontal,
   History,
-  Key
+  Key,
+  Gauge
 } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { WorkspaceSwitcher } from '@/components/dashboard/workspace-switcher'
 import { shouldShowUpgradeCta } from '@/lib/just-paid'
 import { hasProFeatures } from '@/lib/plan-restrictions'
+import { PLAN_SETTINGS, formatUsd, newPricingOn } from '@/lib/plan-settings'
 
 interface NavItem {
   title: string
@@ -57,7 +59,8 @@ const navigationItems: NavItem[] = [
     title: 'Team Settings',
     href: '/dashboard/team',
     icon: Users
-  }
+  },
+  ...(newPricingOn() ? [{ title: 'Usage', href: '/dashboard/usage', icon: Gauge }] : [])
 ]
 
 const getSupportItems = (isPro: boolean): NavItem[] => [
@@ -89,6 +92,9 @@ export function Sidebar({ className }: SidebarProps) {
   const userPlan = (session?.user?.planTier || 'free') as string
   const isPro = hasProFeatures(userPlan)
   const showUpgradeCta = shouldShowUpgradeCta(userPlan)
+  const upgradeCta = newPricingOn()
+    ? { title: 'See plans', price: `Paid plans from ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year` }
+    : { title: 'Upgrade to Pro', price: '$99 USD/year, all features' }
   const hasBanner = (session?.user as any)?.hasConsentBanner ?? true
   const hasPrivacy = (session?.user as any)?.hasPrivacyConsumer ?? false
 
@@ -229,9 +235,9 @@ export function Sidebar({ className }: SidebarProps) {
           >
             <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Crown className="h-4 w-4 text-registry" aria-hidden="true" />
-              Upgrade to Pro
+              {upgradeCta.title}
             </span>
-            <span className="mt-1 block text-xs text-muted-foreground">$99 USD/year, all features</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{upgradeCta.price}</span>
           </Link>
         )}
         <Link
