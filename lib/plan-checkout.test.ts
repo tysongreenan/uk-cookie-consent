@@ -10,6 +10,7 @@ let prices: Record<string, any>
 let subscription: any
 let coupon: any
 let invoices: any[]
+let proration_behavior: string
 let opened: { checkout: any[]; portal: any[] }
 const stripe: any = {
   prices: {
@@ -20,7 +21,7 @@ const stripe: any = {
   coupons: { retrieve: async () => coupon },
   subscriptions: { retrieve: async () => subscription },
   checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
-  billingPortal: { sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
+  billingPortal: { configurations: { list: async () => ({ data: [{ features: { subscription_update: { proration_behavior } } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
 }
 beforeEach(() => {
   vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_pro')
@@ -37,6 +38,7 @@ beforeEach(() => {
   subscription = { status: 'active', cancel_at_period_end: false, cancel_at: null, items: { data: [{ id: 'si_1' }] } }
   opened = { checkout: [], portal: [] }
   invoices = []
+  proration_behavior = 'always_invoice'
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -102,6 +104,12 @@ describe('a plan', () => {
     expect(opened.portal).toEqual([])
     invoices = [bill('price_business', 'paid'), year]
     expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
+  })
+
+  it('moving up is not sold while Stripe would not bill it right away', async () => {
+    proration_behavior = 'create_prorations'
+    await expect(buy({ plan: 'business' }, subscribed('starter'))).rejects.toThrow('Not selling')
+    expect(opened.portal).toEqual([])
   })
 
   it('never opens a second subscription', async () => {

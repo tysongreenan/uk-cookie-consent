@@ -221,6 +221,7 @@ export function fakeStripe({ app, port, secret, tables }) {
     if (kind === 'subscriptions') return found(subscriptions.get(one))
     if (kind === 'invoices') return json({ object: 'list', has_more: false, data: invoices.filter((i) => i.subscription === url.searchParams.get('subscription')).reverse() })
     if (kind === 'checkout') return creating ? open(startCheckout(parseForm(body))) : found(sessions.get(two))
+    if (kind === 'billing_portal' && one === 'configurations') return json({ object: 'list', data: [{ features: { subscription_update: { proration_behavior: 'always_invoice' } } }] })
     if (kind === 'billing_portal') {
       const form = parseForm(body)
       return form.flow_data ? open(startChange(form)) : json({ id: newId('bps'), url: `${base}/portal?customer=${form.customer}` })

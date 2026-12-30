@@ -15,7 +15,7 @@ import type { UsageSummary } from '@/lib/plan-usage'
 import { readLastSiteUrl } from '@/lib/scan-url'
 import { dayAndYear } from '@/lib/usage-copy'
 
-type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; /** What their account has now. */ usage?: UsageSummary | null; /** A move to a bigger plan: the address names the plan, and says nothing about a payment. */ move?: { from: string; /** The difference is still to be paid. */ bill: { url: string; failed: boolean } | null } }
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; /** What their account has now. */ usage?: UsageSummary | null; /** A move to a bigger plan: the address names the plan, and says nothing about a payment. */ move?: { from: string; /** The difference is still to be paid. */ bill: { url: string; failed: boolean; same: boolean } | null } }
 type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
 type State = Paid | { step: 'loading' } | { step: 'unpaid'; bought?: Purchase } | { step: 'unknown' }
 
@@ -41,7 +41,7 @@ async function look(sessionId: string | null, changedTo: string | null): Promise
   if (!response.ok) throw new Error(String(response.status))
   const { now, bill } = await response.json()
   const bought: Purchase = { kind: 'plan', plan: changedTo, views: null, receipt: null, move: { from: now, bill } }
-  if (now !== changedTo) return { step: bill?.failed ? 'unpaid' : 'waiting', bought }
+  if (now !== changedTo) return { step: bill && (bill.failed || !bill.same) ? 'unpaid' : 'waiting', bought }
   bought.usage = await fetch('/api/account/usage').then((r) => r.json()).then((d) => d.usage ?? null).catch(() => null)
   return { step: 'done', bought }
 }
@@ -59,19 +59,21 @@ export function NewSuccessPage() {
   useEffect(() => {
     if (status !== 'authenticated') return
     let stopped = false
+    let round = 0
     let timer: ReturnType<typeof setTimeout>
-    const check = async (tries: number) => {
+    const check = async (tries: number, mine: number) => {
       // A failed look counts as a try; the payment itself is safe either way.
       const next = await look(sessionId, changedTo).catch(() => null)
-      if (stopped) return
+      if (stopped || mine !== round) return
       if (next?.step === 'waiting' && tries >= TRIES) return setState({ ...next, step: 'slow' })
       if (next) setState(next)
       if (!next && tries >= TRIES) return setState({ step: 'unknown' })
-      if (!next || next.step === 'waiting') timer = setTimeout(() => check(tries + 1), TRY_EVERY_MS)
+      const paying = next?.step === 'unpaid' && next.bought
+      if (!next || next.step === 'waiting' || (paying && tries < TRIES)) timer = setTimeout(() => check(tries + 1, mine), TRY_EVERY_MS)
     }
-    void check(1)
+    void check(1, round)
     // Back from paying the bill in another tab, or later: look again.
-    const again = () => { clearTimeout(timer); void check(1) }
+    const again = () => { clearTimeout(timer); void check(1, ++round) }
     window.addEventListener('focus', again)
     return () => { stopped = true; clearTimeout(timer); window.removeEventListener('focus', again) }
   }, [status, sessionId, changedTo])
@@ -106,6 +108,14 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   if (state.step === 'loading') return <Message busy title="Checking your payment" body="This takes a few seconds." />
   if (state.step === 'unpaid' && state.bought?.move?.bill) {
     const { plan, move } = state.bought
+    if (!move!.bill!.same) {
+      return (
+        <Message title="An earlier bill isn't paid" body={`${stillOn(move!.from)} Pay it first, then pick ${planLabelFor(plan as MeteredPlan)} again if you aren't on it.`}>
+          <Button asChild size="lg"><a href={move!.bill!.url} target="_blank" rel="noreferrer">Pay the bill</a></Button>
+          <p className="mt-4 text-sm"><Link href="/dashboard/usage" className="text-primary underline underline-offset-4">Go to usage</Link></p>
+        </Message>
+      )
+    }
     return (
       <Message title="Your card didn't go through" body={`${stillOn(move!.from)} Pay the difference and ${planLabelFor(plan as MeteredPlan)} starts within a minute.`}>
         <Button asChild size="lg"><a href={move!.bill!.url} target="_blank" rel="noreferrer">Pay the difference</a></Button>

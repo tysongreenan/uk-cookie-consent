@@ -130,6 +130,9 @@ async function changePlan({ stripe, current, plan, subscriptionId, customer, bas
   if (bill) return refuse('An earlier bill is not paid yet. Pay it in Settings, then Billing, and try again.')
   if (subscription.cancel_at_period_end || subscription.cancel_at) return refuse('Your plan is set to end. Turn it back on in Settings, then Billing, and try again.')
   if (subscription.status !== 'active') return refuse('Your last payment did not go through. Update your card in Settings, then Billing, and try again.')
+  // The bigger plan waits for its bill, so without a bill right away they would wait until the renewal.
+  const { data: [portal] } = await stripe.billingPortal.configurations.list({ is_default: true, limit: 1 })
+  if (portal?.features.subscription_update.proration_behavior !== 'always_invoice') throw new Error("Stripe's portal does not charge for a bigger plan right away. Not selling.")
   const done = `${baseUrl}/upgrade/success?plan=${plan}`
   const session = await stripe.billingPortal.sessions.create({
     customer,

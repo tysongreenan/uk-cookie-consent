@@ -338,6 +338,28 @@ describe('a bigger plan and its payment', () => {
     expect(user().planTier).toBe('business')
   })
 
+  it('down and up again without any bill for it gives nothing extra', async () => {
+    await buy('business', '2027-03-10')
+    at('2027-06-01')
+    world.subscription = subscription('starter', '2027-03-10')
+    await changed()
+    const before = await has()
+    at(DAY)
+    world.subscription = subscription('business', '2027-03-10')
+    await changed()
+    expect(await has2()).toEqual(['starter', before])
+  })
+
+  it('a discount that makes the difference zero still counts as paid', async () => {
+    const bill = await pick('paid')
+    bill.lines.data = [
+      { ...bill.lines.data[0], amount: 0, parent: { subscription_item_details: { proration_details: { credited_items: {} } } } } as any,
+      { ...bill.lines.data[1], amount: 0 },
+    ]
+    await changed()
+    expect(await has2()).toEqual(['business', promised()])
+  })
+
   it('having paid for the bigger plan once does not count after going down, when the new bill was called off', async () => {
     await buy('starter', '2027-03-10')
     await change('business', '2027-03-10', '2027-04-01')

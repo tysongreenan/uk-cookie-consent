@@ -8,9 +8,10 @@ import { isoDay } from '@/lib/usage-math'
 
 type Asks = Pick<Stripe, 'invoices'>
 
-/** The line that charges for a price. What is given back for the old plan is a line below zero. */
+/** A line that charges, also when a discount makes it zero. What is given back for the old plan is the other kind. */
+const charges = (line: Stripe.InvoiceLineItem) => line.amount >= 0 && !line.parent?.subscription_item_details?.proration_details?.credited_items
 const chargeFor = (invoice: Stripe.Invoice, priceId: string) =>
-  invoice.lines.data.find((line) => line.amount > 0 && line.pricing?.price_details?.price === priceId)
+  invoice.lines.data.find((line) => charges(line) && line.pricing?.price_details?.price === priceId)
 
 /** What was billed for the plan, newest first. A voided bill was replaced or called off. */
 async function planInvoices(stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice[]> {
@@ -31,17 +32,18 @@ function owedOf(invoices: Stripe.Invoice[]): Stripe.Invoice[] {
 }
 
 /**
- * The UTC day from which `priceId` is paid for, or null while it isn't. The newest charge
+ * The UTC day from which `priceId` is paid for, or null while it isn't. `year`: it was paid
+ * as a whole year, and not as the difference between two plans. The newest charge
  * has to be for this price and paid, and nothing may be owed from before: going up,
  * not paying and going back can leave credit at Stripe, which must not pay for the next
  * move or a renewal in between.
  */
-export async function paidSince(stripe: Asks, subscriptionId: string, priceId: string): Promise<string | null> {
+export async function paidSince(stripe: Asks, subscriptionId: string, priceId: string): Promise<{ day: string; year: boolean } | null> {
   const invoices = await planInvoices(stripe, subscriptionId)
   if (owedOf(invoices).length) return null
-  const newest = invoices.find((invoice) => invoice.lines.data.some((line) => line.amount > 0))
+  const newest = invoices.find((invoice) => invoice.lines.data.some(charges))
   const line = newest?.status === 'paid' ? chargeFor(newest, priceId) : undefined
-  return line ? isoDay(new Date(line.period.start * 1000)) : null
+  return line ? { day: isoDay(new Date(line.period.start * 1000)), year: newest?.billing_reason !== 'subscription_update' } : null
 }
 
 export interface OpenBill {

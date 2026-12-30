@@ -89,6 +89,13 @@ async function planAfterRefund(
   return free
 }
 
+/** Has the plan changed in the year that started on this day? Then that year's payment is not one for changing again. */
+async function movedSince(supabase: SupabaseClient, accountId: string, yearStart: string): Promise<boolean> {
+  const { data, error } = await supabase.from('view_periods').select('allowance, plan_views').eq('account_id', accountId).eq('kind', 'year').eq('starts_on', yearStart).maybeSingle()
+  if (error) throw new Error(error.message)
+  return Boolean(data && Number(data.allowance) !== Number(data.plan_views))
+}
+
 /**
  * Gives an account the plan its subscription has now. A smaller plan counts at once, from
  * `day`. A bigger one counts once the difference is paid: until then nothing changes here,
@@ -106,7 +113,9 @@ async function followPlan(
   const plan = chosen === 'starter' && (current.metadata?.cancelTo === 'pro_lifetime' || user.stripePaymentIntentId) ? 'pro_annual' : chosen
   if (current.status !== 'active' || !plan || plan === user.planTier || !YEARLY_PLANS.includes(user.planTier)) return user.planTier
   const up = YEARLY_PLANS.indexOf(plan) > YEARLY_PLANS.indexOf(user.planTier)
-  const from = up ? await paidSince(getStripe(), current.id, price.id) : day
+  // With the new pricing off, everything goes as it always did.
+  const paid = up && newPricingOn() ? await paidSince(getStripe(), current.id, price.id) : { day, year: false }
+  const from = paid && !(paid.year && (await movedSince(supabase, user.id, paid.day))) ? paid.day : null
   if (!from) {
     console.log('[WEBHOOK] Bigger plan not paid yet, nothing changes:', { userId: user.id, plan })
     return user.planTier
