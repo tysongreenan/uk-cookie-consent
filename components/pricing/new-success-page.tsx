@@ -110,14 +110,14 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
     const { plan, move } = state.bought
     if (!move!.bill!.same) {
       return (
-        <Message title="An earlier bill isn't paid" body={`${stillOn(move!.from)} Pay it first, then pick ${planLabelFor(plan as MeteredPlan)} again if you aren't on it.`}>
+        <Message title="An earlier bill isn't paid" body={`Pay it first, then pick ${planLabelFor(plan as MeteredPlan)} again. ${stillOn(move!.from)}`}>
           <Button asChild size="lg"><a href={move!.bill!.url} target="_blank" rel="noreferrer">Pay the bill</a></Button>
           <p className="mt-4 text-sm"><Link href="/dashboard/usage" className="text-primary underline underline-offset-4">Go to usage</Link></p>
         </Message>
       )
     }
     return (
-      <Message title="Your card didn't go through" body={`${stillOn(move!.from)} Pay the difference and ${planLabelFor(plan as MeteredPlan)} starts within a minute.`}>
+      <Message title="Your card didn't go through" body={`Pay the difference and ${planLabelFor(plan as MeteredPlan)} starts within a minute. ${stillOn(move!.from)}`}>
         <Button asChild size="lg"><a href={move!.bill!.url} target="_blank" rel="noreferrer">Pay the difference</a></Button>
         <p className="mt-4 text-sm"><Link href="/dashboard/usage" className="text-primary underline underline-offset-4">Go to usage</Link></p>
       </Message>
@@ -142,7 +142,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   if (bought.move && state.step === 'slow') {
     return (
-      <Message title={`${what} isn't on yet`} body={`${stillOn(bought.move.from)} If you just paid for it, give it a few minutes and don't pay again. If it isn't there in an hour, email support@cookie-banner.ca.`}>
+      <Message title={`${what} isn't on yet`} body={`If you just paid for it, give it a few minutes and don't pay again. ${stillOn(bought.move.from)} If it isn't there in an hour, email support@cookie-banner.ca.`}>
         <Button asChild size="lg"><Link href="/dashboard/usage">Go to usage</Link></Button>
       </Message>
     )
