@@ -130,7 +130,8 @@ export default function IntegrationsPage() {
         setBanners(updatedBanners)
         toast.success(`Google Analytics settings saved for "${bannerName}"!`)
       } else {
-        throw new Error('Failed to save settings')
+        const data = await updateResponse.json().catch(() => null)
+        toast.error(data?.error || 'Failed to save Google Analytics settings')
       }
     } catch (error) {
       console.error('Error saving GA settings:', error)

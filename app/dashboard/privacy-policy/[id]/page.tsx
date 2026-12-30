@@ -270,7 +270,8 @@ export default function PolicyDetailPage() {
         method: 'DELETE',
       })
       if (!res.ok) {
-        throw new Error('Failed to delete policy')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error || 'Failed to delete policy')
       }
       toast.success('Privacy policy deleted')
       router.push('/dashboard/privacy-policy')

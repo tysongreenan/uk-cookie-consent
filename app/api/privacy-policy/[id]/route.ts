@@ -11,9 +11,9 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessFeature } from '@/lib/plan-restrictions'
-import { isTeamMember } from '@/lib/team-permissions'
+import { checkTeamPermission } from '@/lib/team-permissions'
 import { suggestSlugs, validateSlug } from '@/lib/privacy-policy/slug'
-import type { PlanTier } from '@/types'
+import type { PlanTier, TeamPermission } from '@/types'
 
 function getSupabase() {
   return createClient(
@@ -54,11 +54,12 @@ function serializePolicy(row: any) {
   }
 }
 
-/** Verify the current user owns the policy (directly or via team membership). */
+/** Verify the current user owns the policy, or that their team role allows this. */
 async function verifyOwnership(
   supabase: ReturnType<typeof getSupabase>,
   policyId: string,
-  userId: string
+  userId: string,
+  permission: TeamPermission
 ): Promise<{ policy: any | null; error: string | null; status: number }> {
   const { data: policy, error } = await supabase
     .from('privacy_policies')
@@ -77,9 +78,16 @@ async function verifyOwnership(
 
   // Team member
   if (policy.team_id) {
-    const isMember = await isTeamMember(userId, policy.team_id)
-    if (isMember) {
+    const { hasPermission, userRole } = await checkTeamPermission(userId, policy.team_id, permission)
+    if (hasPermission) {
       return { policy, error: null, status: 200 }
+    }
+    if (userRole) {
+      return {
+        policy: null,
+        error: `Your role in this workspace doesn't allow you to ${permission} this policy. Ask a workspace owner or admin.`,
+        status: 403,
+      }
     }
   }
 
@@ -102,7 +110,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     }
 
     const supabase = getSupabase()
-    const { policy, error, status } = await verifyOwnership(supabase, id, session.user.id)
+    const { policy, error, status } = await verifyOwnership(supabase, id, session.user.id, 'view')
 
     if (error) {
       return NextResponse.json({ error }, { status })
@@ -155,7 +163,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 
     // ── Verify ownership ────────────────────────────────────────────
 
-    const { policy: existing, error: ownerError, status: ownerStatus } = await verifyOwnership(supabase, id, session.user.id)
+    const { policy: existing, error: ownerError, status: ownerStatus } = await verifyOwnership(supabase, id, session.user.id, 'edit')
     if (ownerError) {
       return NextResponse.json({ error: ownerError }, { status: ownerStatus })
     }
@@ -315,7 +323,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
 
     // ── Verify ownership ────────────────────────────────────────────
 
-    const { error: ownerError, status: ownerStatus } = await verifyOwnership(supabase, id, session.user.id)
+    const { error: ownerError, status: ownerStatus } = await verifyOwnership(supabase, id, session.user.id, 'delete')
     if (ownerError) {
       return NextResponse.json({ error: ownerError }, { status: ownerStatus })
     }

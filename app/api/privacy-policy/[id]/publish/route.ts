@@ -11,7 +11,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessFeature } from '@/lib/plan-restrictions'
-import { isTeamMember } from '@/lib/team-permissions'
+import { checkTeamPermission } from '@/lib/team-permissions'
 import {
   brandPrivacySlug,
   generateUniqueSlug,
@@ -99,9 +99,16 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     if (policy.user_id !== session.user.id) {
       if (policy.team_id) {
-        const isMember = await isTeamMember(session.user.id, policy.team_id)
-        if (!isMember) {
-          return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        const { hasPermission, userRole } = await checkTeamPermission(session.user.id, policy.team_id, 'edit')
+        if (!hasPermission) {
+          return NextResponse.json(
+            {
+              error: userRole
+                ? "Your role in this workspace doesn't allow you to publish this policy. Ask a workspace owner or admin."
+                : 'Forbidden',
+            },
+            { status: 403 }
+          )
         }
       } else {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
