@@ -3,8 +3,10 @@ import type { MeteredPlan } from '@/lib/plan-settings'
 export interface TrafficAnswer {
   /** 'found': a rough size. 'unknown': we can't tell, and say so. */
   status: 'found' | 'unknown'
+  /** The domain as we read it: "sway.ca" for "https://www.sway.ca/". */
+  domain: string
+  /** "roughly 2 to 5 million banner views a month", or empty when we can't tell. */
   title: string
-  detail: string
   /** The plan to point at. Free when we can't tell. */
   plan: MeteredPlan
   /** Made-up answer, only while the lookup isn't connected. */

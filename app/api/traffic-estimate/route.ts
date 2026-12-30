@@ -10,9 +10,9 @@ export async function POST(request: NextRequest) {
   const domain = cleanDomain(body?.domain)
   if (!domain) return NextResponse.json({ error: 'Enter a domain like yoursite.com.' }, { status: 400 })
   const sizes: TrafficAnswer[] = [
-    { sample: true, status: 'unknown', plan: 'free', title: "We couldn't tell how busy this site is.", detail: 'Most sites are too small to show up in public data. Start on Free: once the banner is on your site we count the real views and tell you which plan fits.' },
-    { sample: true, status: 'found', plan: 'pro_annual', title: 'Roughly 50,000 to 250,000 views a month', detail: 'This is an estimate, not a count.' },
-    { sample: true, status: 'found', plan: 'business_max', title: 'Roughly 2 to 5 million views a month', detail: 'This is an estimate, not a count.' },
+    { sample: true, domain, status: 'unknown', plan: 'free', title: '' },
+    { sample: true, domain, status: 'found', plan: 'pro_annual', title: 'roughly 50,000 to 250,000 banner views a month' },
+    { sample: true, domain, status: 'found', plan: 'business_max', title: 'roughly 2 to 5 million banner views a month' },
   ]
   return NextResponse.json(sizes[domain.length % 3])
 }

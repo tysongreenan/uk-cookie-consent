@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { PLAN_SETTINGS, formatUsd, isBusiness, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
@@ -12,13 +12,13 @@ import { TrafficBox } from './traffic-box'
 export function buyLink(plan: MeteredPlan): { href: string; label: string } {
   return plan === 'free'
     ? { href: '/builder', label: 'Start free' }
-    : { href: `/upgrade?plan=${plan}&checkout=1`, label: `Get ${PLAN_SETTINGS[plan].name}, ${formatUsd(PLAN_SETTINGS[plan].yearlyUsd)} a year` }
+    : { href: `/upgrade?plan=${plan}&checkout=1`, label: `Get ${PLAN_SETTINGS[plan].name}` }
 }
 
-/** Traffic box and plan cards, used by the pricing page. The homepage shows the cards alone. */
-export function PlanChooser({ withTrafficBox = false }: { withTrafficBox?: boolean }) {
+/** Plan finder and plan cards, used by the pricing page. The homepage shows the cards alone. */
+export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBox?: boolean; heading?: ReactNode }) {
   const [size, setSize] = useState<BusinessSize | null>(null)
-  const [fits, setFits] = useState<MeteredPlan | null>(null)
+  const [fits, setFits] = useState<{ plan: MeteredPlan; label: string } | null>(null)
   const [spoken, setSpoken] = useState('')
 
   function pickSize(next: BusinessSize) {
@@ -26,24 +26,24 @@ export function PlanChooser({ withTrafficBox = false }: { withTrafficBox?: boole
     setSpoken(`${planLabelFor(next)} a month, ${formatUsd(PLAN_SETTINGS[next].yearlyUsd)} a year. ${topupLine(next)}.`)
   }
 
-  function point(plan: MeteredPlan) {
-    setFits(plan)
+  function point(plan: MeteredPlan | null, label = '') {
+    setFits(plan && { plan, label })
     setSize(isBusiness(plan) ? (plan as BusinessSize) : null)
   }
 
   return (
     <>
-      {withTrafficBox ? <TrafficBox onPlan={point} /> : null}
-      <div className={withTrafficBox ? 'mt-14' : ''}>
-        {withTrafficBox ? <h2 className="mb-6 text-center text-3xl font-medium sm:text-4xl">Plans and prices</h2> : null}
+      {heading}
+      {withTrafficBox ? <div className="mt-6"><TrafficBox onPlan={point} /></div> : null}
+      <div className={withTrafficBox ? 'mt-4' : ''}>
         <PlanCards
           size={size}
           onSize={pickSize}
-          highlight={fits ? { plan: fits, label: 'Fits your site' } : null}
+          highlight={fits}
           action={(plan) => {
             const { href, label } = buyLink(plan)
             return (
-              <Button asChild size="lg" variant={fits === plan || (!fits && plan === 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
+              <Button asChild size="lg" variant={fits?.plan === plan || (!fits && plan === 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
                 <Link href={href} prefetch={false}>{label}</Link>
               </Button>
             )

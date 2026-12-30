@@ -48,14 +48,18 @@ export function NewPricingPage() {
     })),
   }
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background bg-[linear-gradient(180deg,#e3f2f4_0,hsl(var(--background))_40rem)] bg-no-repeat dark:bg-[linear-gradient(180deg,#0f2a31_0,hsl(var(--background))_40rem)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <Header />
+      <Header sticky={false} />
       <main>
-        <section className="bg-[linear-gradient(180deg,#e3f2f4_0%,#ffffff_36rem)] px-5 pb-16 pt-12 dark:bg-[linear-gradient(180deg,#0f2a31_0%,hsl(var(--background))_36rem)] md:px-8 md:pt-20">
+        <section className="px-5 pb-16 pt-6 dark:bg-[linear-gradient(180deg,#0f2a31_0%,hsl(var(--background))_36rem)] md:px-8 md:pt-6">
           <div className="mx-auto max-w-6xl">
-            <h1 className="mx-auto mb-8 max-w-[18ch] text-center text-4xl font-medium sm:text-5xl md:text-[3.5rem]">Analyze your web traffic</h1>
-            <PlanChooser withTrafficBox />
+            <PlanChooser withTrafficBox heading={(
+              <div className="text-center">
+                <h1 className="text-4xl font-medium sm:text-5xl">Pricing</h1>
+                <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">Start free. Paid plans are billed once a year, from {formatUsd(PLAN_SETTINGS.starter.yearlyUsd)}.</p>
+              </div>
+            )} />
           </div>
         </section>
 

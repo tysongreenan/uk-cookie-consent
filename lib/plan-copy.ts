@@ -13,29 +13,18 @@ export type CardPlan = (typeof CARD_PLANS)[number]
 export const cardFor = (plan: MeteredPlan): CardPlan => (isBusiness(plan) ? 'business' : (plan as CardPlan))
 
 export const PLAN_FOR: Record<CardPlan, string> = {
-  free: 'A small local site, like a café or a tradesperson',
-  starter: 'A busy small business site or an active blog',
-  pro_annual: 'An online shop, or a business with several sites',
-  business: 'A large store, or a news or community site',
+  free: 'Small local sites',
+  starter: 'Busy small sites and blogs',
+  pro_annual: 'Online shops and growing sites',
+  business: 'Large stores and news sites',
 }
 
-export const PLAN_INCLUDES: Record<CardPlan, { heading: string; items: string[] }> = {
-  free: {
-    heading: 'What you get',
-    items: ['1 banner', 'Modes for GDPR, PIPEDA and CCPA', 'Many languages, English and French included', 'A small "Powered by" link stays on the banner'],
-  },
-  starter: {
-    heading: 'Everything in Free, and',
-    items: ['No "Powered by" link', 'Help by email', 'Still 1 banner'],
-  },
-  pro_annual: {
-    heading: 'Everything in Starter, and',
-    items: ['Unlimited banners', 'Statistics and Google Analytics 4', 'Location rules, Quebec included', 'Consent logs', 'Hosted privacy policies', 'Your whole team'],
-  },
-  business: {
-    heading: 'Everything in Pro, and',
-    items: ['Room for a lot more views', `Support from a person on the ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)} size`],
-  },
+/** What sets each plan apart, after the views and extra usage every card starts with. Short on purpose. */
+export const PLAN_POINTS: Record<CardPlan, string[]> = {
+  free: ['1 banner with a "Powered by" link', 'GDPR, PIPEDA and CCPA modes'],
+  starter: ['No "Powered by" link', '1 banner', 'Help by email'],
+  pro_annual: ['Unlimited banners and teammates', 'Statistics and consent logs', 'Location rules, like Quebec'],
+  business: ['Everything in Pro', `Support from a person at ${formatViewsShort(PLAN_SETTINGS.business_max.monthlyViews)}`],
 }
 
 export const VIEW_EXPLAINED =
@@ -50,6 +39,14 @@ export function overLine(plan: MeteredPlan): string {
     ? `We email you. Add views within ${GRACE_DAYS} days or the banner stops until next month.`
     : 'We email you. Your banner stays on.'
 }
+
+/** Views a day in round numbers: easier to picture than a month. */
+const aDay = (monthly: number): string => formatViews(Number((monthly / 30.4).toPrecision(1)))
+
+/** Behind the info icons on the plan cards. */
+export const viewsInfo = (plan: MeteredPlan): string => `About ${aDay(PLAN_SETTINGS[plan].monthlyViews)} a day. ${VIEW_EXPLAINED}`
+export const extraUsageInfo = (plan: MeteredPlan): string =>
+  `${topupLine(plan)}. One payment, and they don't expire. If your views run out: ${overLine(plan).replace(/^We/, 'we')}`
 
 /** "Up to 10,000" and so on: one per plan, for people who know their number. */
 export const VIEW_RANGES: { plan: MeteredPlan; label: string }[] = PLAN_ORDER.map((plan, i) => ({

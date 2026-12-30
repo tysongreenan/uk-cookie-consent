@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { PLAN_SETTINGS, formatUsd, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, formatUsd, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { VIEW_RANGES, cardFor } from '@/lib/plan-copy'
 import type { TrafficAnswer } from '@/lib/traffic-estimate'
 import { cn } from '@/lib/utils'
@@ -43,139 +43,180 @@ function useTyping(paused: boolean): string {
   return text
 }
 
-export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan) => void }) {
+type Mode = 'domain' | 'views'
+interface Result {
+  plan: MeteredPlan
+  /** What the answer rests on, in the visitor's own terms. */
+  basis: string
+  sample?: boolean
+  unknown?: boolean
+}
+
+/**
+ * "Find your plan": one field, one answer. The field takes a domain, or, for people who
+ * know it, their banner views; switching clears the answer, so there is only ever one.
+ */
+export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?: string) => void }) {
   const id = useId()
-  const input = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLInputElement & HTMLSelectElement>(null)
+  const latest = useRef(0)
+  const [mode, setMode] = useState<Mode>('domain')
   const [domain, setDomain] = useState('')
   const [focused, setFocused] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [answer, setAnswer] = useState<TrafficAnswer | null>(null)
-  const [range, setRange] = useState<MeteredPlan | null>(null)
-  const typed = useTyping(focused || domain !== '')
+  const [result, setResult] = useState<Result | null>(null)
+  const typed = useTyping(focused || domain !== '' || mode !== 'domain')
+
+  function clear() {
+    // An answer still on its way belongs to the old question.
+    latest.current += 1
+    setLoading(false)
+    setError('')
+    if (result) onPlan(null)
+    setResult(null)
+  }
+
+  function show(next: Result, label: string) {
+    setResult(next)
+    onPlan(next.plan, label)
+  }
+
+  function switchMode() {
+    clear()
+    setMode(mode === 'domain' ? 'views' : 'domain')
+    requestAnimationFrame(() => field.current?.focus())
+  }
 
   async function analyze(event: React.FormEvent) {
     event.preventDefault()
-    if (loading) return
-    setError('')
-    setAnswer(null)
-    setRange(null)
+    if (loading || mode !== 'domain') return
+    clear()
+    const mine = latest.current
     setLoading(true)
+    const problem = "We couldn't check that just now. Pick your views instead, or start on Free."
     try {
       const response = await fetch('/api/traffic-estimate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domain }),
       })
-      const body = await response.json()
+      const body = (await response.json()) as TrafficAnswer & { error?: string }
+      if (mine !== latest.current) return
       if (!response.ok) {
-        setError(body.error || "We couldn't check that just now. Pick a range below instead.")
-        input.current?.focus()
+        setError(body.error || problem)
+        field.current?.focus()
         return
       }
-      setAnswer(body)
-      if (body.plan) onPlan(body.plan)
+      show({
+        plan: body.plan,
+        sample: body.sample,
+        unknown: body.status === 'unknown',
+        basis: body.status === 'unknown'
+          ? `${body.domain} isn't in the public list we check, like most sites. Free counts your real views and shows which plan fits.`
+          : `Based on ${body.domain}, an estimate: ${body.title}.`,
+      }, body.status === 'unknown' ? 'Start here' : 'Fits your site')
     } catch {
-      setError("We couldn't check that just now. Pick a range below instead.")
+      if (mine === latest.current) setError(problem)
     } finally {
-      setLoading(false)
+      if (mine === latest.current) setLoading(false)
     }
   }
 
-  function pickRange(plan: MeteredPlan) {
-    setRange(plan)
-    setAnswer(null)
+  function pickViews(plan: MeteredPlan) {
     setError('')
-    onPlan(plan)
+    const range = VIEW_RANGES[PLAN_ORDER.indexOf(plan)].label.toLowerCase()
+    show({ plan, basis: `Based on ${range} banner views a month, the number you picked.` }, 'Fits your views')
   }
 
-  const plan = answer?.plan ?? range
+  const fieldClass = 'h-11 w-full rounded-full border border-muted-foreground/60 bg-card text-base shadow-sm'
   return (
-    <div className="mx-auto w-full max-w-2xl text-left">
+    <section
+      aria-labelledby={`${id}-title`}
+      className="grid gap-4 rounded-lg border border-border bg-card px-4 py-3.5 shadow-sm md:grid-cols-[1.15fr_1fr] md:items-center md:gap-8 md:px-6 text-left"
+    >
       <form onSubmit={analyze} noValidate>
-        <label htmlFor={`${id}-domain`} className="block text-sm font-medium">Your website&apos;s domain</label>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Globe className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input
-              ref={input}
-              id={`${id}-domain`}
-              name="domain"
-              type="text"
-              inputMode="url"
-              autoComplete="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={253}
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${id}-error` : undefined}
-              className="h-14 w-full rounded-full border border-muted-foreground/60 bg-card pl-12 pr-5 text-base shadow-sm sm:text-lg"
-            />
-            {domain === '' ? (
-              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-12 right-5 flex items-center overflow-hidden whitespace-nowrap text-base text-muted-foreground sm:text-lg">
-                {typed}
-                {focused ? null : <span className="ml-px h-5 w-px bg-current motion-safe:animate-pulse" />}
-              </span>
-            ) : null}
-          </div>
-          <Button type="submit" size="lg" className="h-14 px-8 text-base" aria-disabled={loading}>
-            {/* Both labels take part in the width, so the button never changes size. */}
-            <span className="grid">
-              <span className={cn('col-start-1 row-start-1', loading && 'invisible')}>Analyze</span>
-              <span className={cn('col-start-1 row-start-1', !loading && 'invisible')}>Checking</span>
-            </span>
-          </Button>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 id={`${id}-title`} className="text-base font-medium">Analyze your web traffic</h2>
+          <button type="button" onClick={switchMode} className="min-h-6 text-sm text-primary underline underline-offset-4">
+            {mode === 'domain' ? 'I know my views' : 'Use my domain'}
+          </button>
+        </div>
+        <div className="mt-2 flex gap-2">
+          {mode === 'domain' ? (
+            <>
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor={`${id}-domain`} className="sr-only">Your website&apos;s domain</label>
+                <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <input
+                  ref={field}
+                  id={`${id}-domain`}
+                  name="domain"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={253}
+                  value={domain}
+                  onChange={(e) => { setDomain(e.target.value); if (result || error || loading) clear() }}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={`${id}-answer`}
+                  className={cn(fieldClass, 'pl-10 pr-4')}
+                />
+                {domain === '' ? (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-10 right-4 flex items-center overflow-hidden whitespace-nowrap text-base text-muted-foreground">
+                    {typed}
+                    {focused ? null : <span className="ml-px h-4 w-px bg-current motion-safe:animate-pulse" />}
+                  </span>
+                ) : null}
+              </div>
+              <Button type="submit" size="lg" aria-disabled={loading}>
+                {/* Both labels take part in the width, so the button never changes size. */}
+                <span className="grid">
+                  <span className={cn('col-start-1 row-start-1', loading && 'invisible')}>Analyze</span>
+                  <span className={cn('col-start-1 row-start-1', !loading && 'invisible')}>Checking</span>
+                </span>
+              </Button>
+            </>
+          ) : (
+            <>
+              <label htmlFor={`${id}-views`} className="sr-only">Banner views a month</label>
+              <select ref={field} id={`${id}-views`} value={result?.plan ?? ''} onChange={(e) => pickViews(e.target.value as MeteredPlan)} aria-describedby={`${id}-answer`} className={cn(fieldClass, 'px-4')}>
+                <option value="" disabled>Banner views a month</option>
+                {VIEW_RANGES.map(({ plan, label }) => <option key={plan} value={plan}>{label}</option>)}
+              </select>
+            </>
+          )}
         </div>
       </form>
 
-      {/* Fixed room for the answer, so the cards below never move. */}
-      <div className="mt-4 min-h-[11.5rem] sm:min-h-[9rem]" role="status">
-        {error ? <p id={`${id}-error`} className="text-sm font-medium text-destructive">{error}</p> : null}
-        {!error && loading ? <p className="text-sm text-muted-foreground">Looking your site up in Chrome&apos;s list of popular sites.</p> : null}
-        {!error && !loading && (answer || range) ? (
-          <div className="rounded-lg border border-border bg-card p-4">
-            {answer?.sample ? (
-              <p className="mb-2 text-sm font-medium text-destructive">Sample data: this answer is made up. The real lookup isn&apos;t connected yet.</p>
-            ) : null}
-            <p className="font-medium">{answer ? answer.title : `${planLabelFor(range!)} fits that size.`}</p>
-            {answer ? <p className="mt-1 text-sm text-muted-foreground">{answer.detail}</p> : null}
-            {plan ? (
-              <p className="mt-2 text-sm">
-                <a href={`#plan-${cardFor(plan)}`} className="font-medium text-primary underline underline-offset-4">
-                  {answer?.status === 'unknown' ? 'Start on Free' : `See ${planLabelFor(plan)}`}
-                </a>
-                <span className="text-muted-foreground"> · {PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(PLAN_SETTINGS[plan].yearlyUsd)} USD a year` : 'costs nothing'}</span>
-              </p>
-            ) : null}
-          </div>
+      {/* The one place an answer appears. It always holds a line or two, so nothing moves. */}
+      <div id={`${id}-answer`} role="status" className="flex min-h-[7.25rem] flex-col justify-start border-t border-border pt-3 text-sm md:min-h-[4.5rem] md:justify-center md:border-l md:border-t-0 md:pl-8 md:pt-0">
+        {error ? <p className="font-medium text-destructive">{error}</p> : null}
+        {!error && loading ? <p className="text-muted-foreground">Looking for your site in a public list of popular sites.</p> : null}
+        {!error && !loading && result ? (
+          <>
+            <p className="text-base font-medium">
+              <a href={`#plan-${cardFor(result.plan)}`} className="underline decoration-primary decoration-2 underline-offset-4">
+                {result.unknown ? 'Start on Free' : `Go with ${planLabelFor(result.plan)}`}
+              </a>
+              <span className="font-normal text-muted-foreground"> {PLAN_SETTINGS[result.plan].yearlyUsd ? `${formatUsd(PLAN_SETTINGS[result.plan].yearlyUsd)} a year` : '$0'}</span>
+            </p>
+            <p className="mt-1 text-pretty text-muted-foreground">{result.basis}{result.sample ? <strong className="font-medium text-destructive"> Sample data, lookup not connected yet.</strong> : null}</p>
+          </>
         ) : null}
-        {!error && !loading && !answer && !range ? (
-          <p className="text-sm text-muted-foreground">You get a rough size and the plan that fits. We don&apos;t visit your site, or keep the domain.</p>
+        {!error && !loading && !result ? (
+          <p className="text-pretty text-muted-foreground">
+            {mode === 'domain'
+              ? "We'll estimate your size and point to the plan that fits. We don't visit your site or keep the domain."
+              : 'Expect fewer banner views than page views: once someone accepts or declines, they stop counting.'}
+          </p>
         ) : null}
       </div>
-
-      <fieldset className="mt-4">
-        <legend className="text-sm font-medium">Already know your views a month?</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {VIEW_RANGES.map(({ plan: option, label }) => (
-            <label
-              key={option}
-              className={cn(
-                'inline-flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
-                range === option ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/60 bg-card hover:border-foreground',
-              )}
-            >
-              <input type="radio" name={`${id}-range`} className="sr-only" checked={range === option} onChange={() => pickRange(option)} />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </div>
+    </section>
   )
 }

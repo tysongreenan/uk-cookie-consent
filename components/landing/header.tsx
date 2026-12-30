@@ -18,7 +18,8 @@ const NAV = [
   { href: '/status', label: 'Status' },
 ]
 
-export function Header() {
+/** `sticky={false}` where the page's own content needs the whole screen, like the plan cards. */
+export function Header({ sticky = true }: { sticky?: boolean } = {}) {
   const { data: session } = useSession()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -36,7 +37,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full px-3 pt-3">
+    <header className={`${sticky ? 'sticky' : 'relative'} top-0 z-40 w-full px-3 pt-3`}>
       <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-6 rounded-2xl border border-black/5 bg-background/95 pl-4 pr-2 dark:border-white/10 shadow-[0_8px_30px_-12px_rgba(15,23,60,0.35)] supports-[backdrop-filter]:bg-background/90 supports-[backdrop-filter]:backdrop-blur-md md:rounded-full md:pl-5">
         <Link href="/" className="flex shrink-0 items-center rounded-md">
           <Image
