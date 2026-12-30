@@ -21,7 +21,7 @@ describe('plan cards', () => {
   })
 
   it('explain a plan in three lines behind the icon', () => {
-    expect(viewsInfo('pro_annual')).toEqual(['3 million for the year, in any month.', '$5 adds 100,000 views.', 'Run out? Your banner stays on.'])
+    expect(viewsInfo('pro_annual')).toEqual(['3 million a year. Use them in any month.', '$5 adds 100,000 views.', 'Run out? Your banner stays on.'])
     expect(viewsInfo('free')).toEqual(['Starts again every month.', '$5 adds 10,000 views.', 'Run out? The banner stops after 7 days.'])
     expect(RUN_OUT_LINE).toBe('Run out? Add more views for $5. Paid banners stay on; free ones stop after 7 days.')
   })

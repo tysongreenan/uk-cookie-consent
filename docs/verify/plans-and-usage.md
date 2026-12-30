@@ -5,9 +5,9 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - Prices, monthly views, top-up sizes and what happens over the limit: `lib/plan-settings.ts`, nowhere else.
 - `/pricing`: plan cards, a traffic check that looks a domain up in our own list (`data/busy-sites.bin`), a comparison table.
 - The traffic check always names a plan, as a guess: `lib/traffic-estimate.ts`, with the sources and sums in `docs/traffic-estimate.md`. Try `https://www.gymshark.com/` (Business, 6 million), a made-up name (Free) and `name.myshopify.com` (Free, not Shopify's size). The answer has its own space above the cards, so nothing may move when it appears.
-- The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price, views a month, button, a thin line, then four features at most, each with its own icon (`PLAN_POINTS` in `lib/plan-copy.ts`). The year's total, the $5 pack and what running out means are behind the info icon, in the table and in the questions. `BUTTON_AT` moves the button to the bottom.
+- The cards (`components/pricing/plan-cards.tsx`) are the same on `/pricing`, the homepage and `/upgrade`: price, views a month, button, a thin line, then four features at most, each with its own icon (`PLAN_POINTS` in `lib/plan-copy.ts`). Business shows both sizes, also to someone who owns Pro for life. The year's total, the $5 pack and what running out means are behind the info icon, in the table and in the questions. `BUTTON_AT` moves the button to the bottom.
 - Accept and decline totals per month, on `/dashboard/analytics`: all Starter gets there, and the last card on Pro's statistics. `/api/account/choices` adds up `banner_stats`, for the owner and admins only. The full statistics and their API stay Pro (`hasInternalAnalytics`).
-- Consent records as a CSV file on `/dashboard/consent-logs`, for Business (`hasConsentExport`), owner and admins only. `lib/consent-export.ts` reads 1,000 records at a time and each page starts where the last one ended, so the 200th is as cheap as the first. A file stops at 250,000 records or 4 minutes; its last line and the page both say so. It has what the page shows, never the visitor code.
+- Consent logs as a CSV file on `/dashboard/consent-logs`, for Business (`hasConsentExport`), owner and admins only. `lib/consent-export.ts` reads 1,000 records at a time and each page starts where the last one ended, so the 200th is as cheap as the first. A file stops at 250,000 records or 4 minutes; its last line and the page both say so. It has what the page shows, never the visitor code.
 - The monthly report (`lib/monthly-report.ts`, words in `lib/plan-emails.ts`), Business only (`hasMonthlyReport`), lifetime owners too: views, share who accepted, the change, the year's total, five banners at most. The hourly job sends it from the 1st, 13:00 UTC, and tries again until the 7th. Once per account per month (`plan_notices`, kind `report`). No views is one email, not one every month. Bought this month: the first one comes next month. Moved up from Pro this month: last month's comes right away, in the first week.
 - Turning it off: the link in the email goes to `/monthly-report`, signed, no sign-in, and only its button (a POST) does it. Mail programs' own Unsubscribe button posts to `/api/monthly-report/off`. Also a switch in Settings. `view_accounts.monthly_report_off_at` stays when the plan changes.
 - `/upgrade`, `/upgrade/success`, `/dashboard/usage`, the billing card in Settings, and a notice on the dashboard when views run low.
@@ -25,6 +25,8 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - Free and Starter views go into `banner_stats` once the switch is on, and into `free_view_counts` while it is off. Never both.
 - Old and new wording on public pages sit next to each other: `byPricing(today, new)` in `lib/pricing-words.ts`.
 
+- One word everywhere for what $5 buys: "extra views". The code still says top-up. The features are called consent logs and analytics.
+
 ## How a user gets there
 - Signed out: Pricing in the header, the homepage pricing section, links from compare and integration pages.
 - Signed in: Usage in the dashboard menu, the dashboard notice, Settings then Billing, and the upgrade prompts on features a plan doesn't have.
@@ -41,6 +43,9 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 9. Tests: `npx vitest run lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
+- After a payment in the demo, "Checking your payment" can stay for 20 seconds the first time. That is the demo building the page; the second time takes under a second.
+- The narrowest cards are at 1280 to 1440 on `/upgrade`, not on a phone. Check there that the two Business sizes don't touch.
+- "Free" never has a yearly total, and a quiet site on a big plan has a pace near zero: open the usage page for both after changing the sums.
 - The demo's report counts days after the 1st in the year's total, because the demo pretends to be on the 1st. The real job runs on the day itself.
 - The report's off link is signed with `NEXTAUTH_SECRET`. A new secret breaks links in emails already sent; Settings still works.
 - A paid customer's plan has to be changed in Stripe. Changing `planTier` by hand in the database leaves this year's total as it was.

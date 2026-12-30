@@ -3,8 +3,9 @@ import { NextRequest } from 'next/server'
 
 // Saving a banner, against a fake database.
 let list: { data: object[] | null; error: object | null }
+let planTier = 'pro'
 
-vi.mock('next-auth', () => ({ getServerSession: async () => ({ user: { id: 'user-1', planTier: 'pro' } }) }))
+vi.mock('next-auth', () => ({ getServerSession: async () => ({ user: { id: 'user-1', planTier } }) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -38,5 +39,11 @@ describe('POST /api/banners/simple', () => {
     const saved = await save()
     expect(saved.success).toBe(true)
     expect(saved).not.toHaveProperty('isFirstBanner')
+  })
+  it.each([['free', 'Free'], ['starter', 'Starter']])('names the plan someone is on when its banner limit is reached: %s', async (tier, name) => {
+    planTier = tier
+    list = { data: [{ id: 'older' }], error: null }
+    expect(await save()).toMatchObject({ upgradeRequired: true, error: expect.stringContaining(`1 banner limit on the ${name} plan`) })
+    planTier = 'pro'
   })
 })

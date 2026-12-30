@@ -99,7 +99,7 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
               : limit?.runsOutOn
                 ? `Your views run out around ${isYear ? dayAndYear(limit.runsOutOn) : longDay(limit.runsOutOn)}.`
                 : limit && limit.left > 0
-                  ? isYear ? 'On pace: your views last the whole year.' : 'Enough until your views start again.'
+                  ? isYear ? 'Your views last the whole year.' : 'Enough until your views start again.'
                   : `From the last ${isYear ? '90 days' : 'two weeks'}.`}
           </Small>
         </Fact>

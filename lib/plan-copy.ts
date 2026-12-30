@@ -91,7 +91,7 @@ export function overLine(plan: MeteredPlan): string {
 
 /** Behind the info icon on a plan card, one short line each. */
 export const viewsInfo = (plan: MeteredPlan): string[] => [
-  PLAN_SETTINGS[plan].yearlyUsd ? `${formatViewsShort(includedViews(plan))} for the year, in any month.` : 'Starts again every month.',
+  PLAN_SETTINGS[plan].yearlyUsd ? `${formatViewsShort(includedViews(plan))} a year. Use them in any month.` : 'Starts again every month.',
   `${topupLine(plan)}.`,
   PLAN_SETTINGS[plan].whenOver === 'stop' ? `Run out? The banner stops after ${GRACE_DAYS} days.` : 'Run out? Your banner stays on.',
 ]

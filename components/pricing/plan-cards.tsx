@@ -77,7 +77,7 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
   const button = (
     <div key="button" className={BUTTON_AT === 'top' ? 'pb-4 pt-4' : 'pt-5'}>
       {action}
-      {note ? <p className="mt-2 text-center text-xs text-muted-foreground">{note}</p> : null}
+      {note ? <p className="mt-2 text-balance text-center text-xs text-muted-foreground">{note}</p> : null}
     </div>
   )
   const features = (
@@ -145,8 +145,8 @@ function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (si
             )}
           >
             <input type="radio" name={name} value={option} checked={option === size} onChange={() => onSize(option)} className="sr-only" />
-            <span className="font-medium">{formatViewsTiny(PLAN_SETTINGS[option].monthlyViews)} views/month</span>
-            <span className="tabular-nums text-muted-foreground">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : '/year'}</span>
+            <span className="font-medium">{formatViewsTiny(PLAN_SETTINGS[option].monthlyViews)} views/mo</span>
+            <span className="tabular-nums text-muted-foreground">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : '/yr'}</span>
           </label>
         ))}
       </div>

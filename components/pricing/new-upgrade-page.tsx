@@ -172,7 +172,7 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         note={(plan) => {
           if (!above(plan) || usage.ends) return null
           const move = moveUpFor(usage, plan)
-          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(Number(move.views.toPrecision(3)))} more views` : null
+          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(Number(move.views.toPrecision(3))).replace(' ', '\u00a0')} more views` : null
         }}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
         action={(plan) => {
