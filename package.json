@@ -4,6 +4,8 @@
   "description": "A modern webapp for creating and managing cookie consent banners",
   "private": true,
   "scripts": {
+    "prepare": "[ ! -f scripts/install-hooks.mjs ] || node scripts/install-hooks.mjs",
+    "check": "tsc --noEmit && vitest run",
     "dev": "next dev",
     "build": "prisma generate && cross-env NEXT_DISABLE_TRACE_BATCHING=1 NEXT_PRIVATE_BUILD_SKIP_TRACE_CLEANUP=1 next build",
     "start": "next start",
