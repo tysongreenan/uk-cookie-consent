@@ -254,7 +254,7 @@ Your cookie banner must:
 - ✅ Not use pre-checked boxes
 - ✅ Link to your privacy policy
 
-**Action:** Install a PIPEDA-compliant cookie banner (like [Cookie Banner Generator](https://www.cookie-banner.ca)).
+**Action:** Install a cookie banner with a PIPEDA mode (like [Cookie Banner Generator](https://www.cookie-banner.ca)).
 
 ### Block cookies until consent
 
@@ -577,7 +577,7 @@ Create processes to:
 - **Security is mandatory** — HTTPS, secure storage, breach response plan
 
 **Next Steps:**
-1. Install a PIPEDA-compliant cookie banner
+1. Install a cookie banner with a PIPEDA mode
 2. Create or update your privacy policy
 3. Implement user rights mechanisms
 4. Conduct a security audit
@@ -633,4 +633,4 @@ Both PIPEDA and [GDPR](/compliance/gdpr) require consent for data collection, tr
 
 ---
 
-**Ready to make your website PIPEDA compliant?** [Get your free cookie banner →](https://www.cookie-banner.ca/auth/signup)
+**Ready to start on the banner?** [Get your free cookie banner →](https://www.cookie-banner.ca/auth/signup)

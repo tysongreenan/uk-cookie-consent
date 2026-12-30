@@ -448,7 +448,7 @@ The gap between what website owners *think* their sites collect and what they *a
 1. [Scan your website for free](/tools/cookie-scanner) to see your current cookie inventory
 2. Review and categorize every cookie found
 3. Remove unnecessary tracking cookies
-4. [Build a compliant cookie banner](/builder) using your scan results
+4. [Build a cookie banner](/builder) using your scan results
 5. Schedule monthly re-scans to stay compliant
 
 **Start your audit now:** [Scan your website for free with cookie-banner.ca →](/tools/cookie-scanner)

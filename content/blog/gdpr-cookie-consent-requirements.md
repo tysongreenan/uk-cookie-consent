@@ -155,7 +155,7 @@ Maybe. In November 2025 the European Commission proposed the [Digital Omnibus](h
 
 It is still a proposal. When we checked on December 30, 2026, the European Parliament's [page for the file](https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)) said it was awaiting a committee decision. The consent rules in this guide still apply.
 
-Ready to implement? See our [free GDPR cookie banner tool](/compliance/gdpr) to get compliant in minutes.
+Ready to implement? See our [free GDPR cookie banner tool](/compliance/gdpr).
 
 ---
 
@@ -874,7 +874,7 @@ The **only exception** is strictly necessary cookies that are essential for the 
 
 ---
 
-**Ready to make your website GDPR compliant?** [Start with a free cookie scan](/tools/cookie-scanner) | [Create your compliant cookie banner](/free-cookie-banner)
+**Ready to start?** [Start with a free cookie scan](/tools/cookie-scanner) | [Create your cookie banner](/free-cookie-banner)
 
 ---
 

@@ -333,7 +333,7 @@ If your website targets Canadian users (or you're located in Canada), cookie com
 4. **Test your banner** — Make sure cookies only load after consent
 5. **Stay updated** — Canadian privacy laws are evolving
 
-### Get Started with a Compliant Cookie Banner
+### Get Started with a Cookie Banner
 
 [Cookie Banner](https://www.cookie-banner.ca) has a free plan with one banner and 1,000 banner views a month. Paid plans start at $49 USD a year. Scripts you add in the builder can stay off until the visitor chooses. The banner cannot block cookies that other code sets. A banner does not make the site compliant.
 

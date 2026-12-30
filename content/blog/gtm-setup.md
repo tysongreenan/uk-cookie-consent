@@ -333,7 +333,7 @@ Click the **Consent** tab in the Tag Assistant panel. You should see:
 
 ---
 
-**Ready to get started?** [Create your free Cookie Banner Generator account](https://cookie-banner.ca/signup), set up your banner, install the GTM template, and have full Consent Mode v2 compliance in under 10 minutes.
+**Ready to get started?** [Create your free Cookie Banner Generator account](https://cookie-banner.ca/signup), set up your banner, install the GTM template, and have Consent Mode v2 running in under 10 minutes.
 
 ---
 
