@@ -251,6 +251,19 @@ describe('/api/v1/track', () => {
     ])
   })
 
+  it('saves every event of the request that way, and menu events only once', async () => {
+    rpcErrors.record_banner_events = { code: 'PGRST202', message: 'x' }
+    const { POST } = await import('./route')
+    const { NextRequest } = await import('next/server')
+    await POST(new NextRequest('https://x/api/v1/track', {
+      method: 'POST', body: JSON.stringify({ userId: U, bannerId: PB, events: [{ type: 'impression' }, { type: 'a11y_toggle' }, { type: 'reject' }] }),
+    }))
+    const types = (fn: string) => rpcs.filter((r) => r.fn === fn).map((r) => r.args.p_event_type)
+    expect(types('record_banner_stat')).toEqual(['impression', 'reject'])
+    expect(types('record_banner_visitor')).toEqual(['impression', 'reject'])
+    expect(types('increment_a11y_stat')).toEqual(['a11y_toggle'])
+  })
+
   // No answer, a lost connection, a gateway page: it may have been saved. 5x: the database is full, busy or stopping.
   it.each([undefined, '', 'ECONNRESET', 'EPIPE', 'PGRST000', 'PGRST001', 'PGRST003', '08006', '40003', '53300', '55P03', '57014', '57P01'])('never saves twice after %s', async (code) => {
     rpcErrors.record_banner_events = { code, message: 'x' }
