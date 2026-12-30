@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
+import { BillingPlan } from '@/components/usage/billing-plan'
+import { newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -282,7 +284,7 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg border bg-muted/30">
+              {newPricingOn() ? <BillingPlan ownTier={planTier} /> : <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg border bg-muted/30">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-lg capitalize">{planTier} Plan</span>
@@ -299,7 +301,7 @@ export default function SettingsPage() {
                     <Link href="/upgrade">Upgrade to Pro</Link>
                   </Button>
                 )}
-              </div>
+              </div>}
 
               {(planTier !== 'free' || invoices.length > 0) && (
                 <Button
@@ -311,7 +313,7 @@ export default function SettingsPage() {
                     'Opening...'
                   ) : (
                     <>
-                      Open billing portal
+                      {newPricingOn() ? 'Card, receipts, cancel or move down' : 'Open billing portal'}
                       <ExternalLink className="ml-2 h-4 w-4" />
                     </>
                   )}

@@ -6,7 +6,7 @@ import { hasProFeatures } from '@/lib/plan-restrictions'
 import { PLAN_SETTINGS, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
 import { HISTORY_DAYS, addDays, type Day } from '@/lib/traffic-spike'
 import {
-  DAYS_A_MONTH, countedDays, dailyPace, limitFor, nextMonthStart, nextStep, runsOutOn, statusFor,
+  DAYS_A_MONTH, countedDays, dailyPace, limitFor, nextMonthStart, nextStep, ownsLifetimePro, runsOutOn, statusFor,
   type NextStep, type UsageStatus,
 } from '@/lib/usage-math'
 
@@ -105,6 +105,8 @@ export interface UsageSummary {
   planTier: string
   /** Set on every plan except lifetime and enterprise. */
   plan: MeteredPlan | null
+  /** Bought Pro once for life, also while a yearly plan runs on top. */
+  ownsLifetime: boolean
   used: number
   about: boolean
   resetsOn: string
@@ -150,7 +152,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
   const plan = isMeteredPlan(planTier) ? planTier : null
 
   const summary: UsageSummary = {
-    planTier, plan, used, about: views.sampled, resetsOn, limit: null,
+    planTier, plan, ownsLifetime: ownsLifetimePro({ ...account, planTier }), used, about: views.sampled, resetsOn, limit: null,
     limitFrom: 'from' in limit ? limit.from : null,
     monthlyPace: perDay === null ? null : Math.round(perDay * DAYS_A_MONTH),
     banners: banners.map((b) => ({ id: b.id, name: b.name || 'Unnamed banner', views: views.perBanner.get(b.id) || 0 })).sort((a, b) => b.views - a.views),

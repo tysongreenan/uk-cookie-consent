@@ -2918,6 +2918,7 @@ function BannerBuilderContent() {
                       ) : (
                         <UpgradePrompt
                           feature="Remove Branding"
+                          plan="starter"
                           description="Hide the 'Powered by cookie-banner.ca' attribution"
                           variant="inline"
                         />

@@ -3,7 +3,7 @@ import type { UsageSummary } from './plan-usage'
 import { formatCount, formatPace, longDay, noticeFor, percentUsed, remaining, stepCopy } from './usage-copy'
 
 const usage = (limit: Partial<NonNullable<UsageSummary['limit']>> | null, rest: Partial<UsageSummary> = {}): UsageSummary => ({
-  planTier: 'free', plan: 'free', used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, monthlyPace: 1_500,
+  planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, monthlyPace: 1_500,
   banners: [], deletedBannerViews: 0, months: [], topups: [],
   limit: limit && { included: 1_000, topupLeft: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
   ...rest,

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
+import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
 import { formatCount, formatPace, longDay, monthName, noticeFor, percentUsed, remaining } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
@@ -139,7 +139,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
           ? `You keep everything you bought, and there is no view limit. Features we add later are ${formatUsd(LOYALTY_YEARLY_USD)} a year for you.`
           : !plan
             ? 'There is no view limit on your plan.'
-            : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(PLAN_SETTINGS[plan].yearlyUsd)} USD a year` : 'Costs nothing'}${limit ? `, ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month` : ''}.`}
+            : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage.ownsLifetime))} USD a year` : 'Costs nothing'}${limit ? `, ${formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month` : ''}.${usage.ownsLifetime ? ' There is no view limit, because you own Pro for life. If you cancel, you go back to that.' : ''}`}
       </p>
       {usage.limitFrom && plan ? (
         <p className="mt-3 text-pretty text-sm">From {longDay(usage.limitFrom)}, your plan includes {formatViews(PLAN_SETTINGS[plan].monthlyViews)} views a month. Nothing changes before then.</p>

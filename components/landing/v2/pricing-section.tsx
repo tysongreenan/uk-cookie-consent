@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { PlanChooser } from '@/components/pricing/plan-chooser'
+import { PLAN_SETTINGS, formatUsd, formatViews, newPricingOn } from '@/lib/plan-settings'
 import { SectionHead } from './section-head'
 
 type PriceCard = {
@@ -86,7 +88,25 @@ const CARDS: PriceCard[] = [
   },
 ]
 
+function NewPricingSection() {
+  return (
+    <section id="pricing" className="bg-background py-20 lg:py-24">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <SectionHead
+          title={<>Start free. Pay when your site grows.</>}
+          lede={`Free covers ${formatViews(PLAN_SETTINGS.free.monthlyViews)} banner views a month. Paid plans start at ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year.`}
+        />
+        <PlanChooser />
+        <p className="mt-4 text-center text-sm">
+          <Link href="/pricing" className="font-medium text-primary underline underline-offset-4">Not sure which one? Check your traffic and compare plans</Link>
+        </p>
+      </div>
+    </section>
+  )
+}
+
 export function PricingSection() {
+  if (newPricingOn()) return <NewPricingSection />
   return (
     <section id="pricing" className="bg-background py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">

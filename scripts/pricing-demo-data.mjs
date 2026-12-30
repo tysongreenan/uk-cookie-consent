@@ -70,6 +70,7 @@ add(12, 'Business, 1 million views', 'business', { used: 640_000, banners: [['St
 add(13, 'Business, 6 million views', 'business_max', { used: 5_120_000, topups: [[60, 750_000]], topup: 750_000 })
 add(14, 'Yearly Pro from before, no notice yet', 'pro_annual', { used: 410_000, from: 'old' })
 add(15, 'Lifetime customer', 'pro_lifetime', { used: 73_000, from: 'old' })
+add(19, 'Lifetime customer who added yearly Pro', 'pro_annual', { used: 310_000, stripePaymentIntentId: 'pi_demo19' })
 const boss = add(16, 'Workspace owner on Pro', 'pro_annual', { used: 141_000, name: 'Alex Demo' })
 const admin = add(17, 'Workspace admin (not the owner)', 'free', { banners: [] })
 const editor = add(18, 'Workspace editor (not the owner)', 'free', { banners: [] })

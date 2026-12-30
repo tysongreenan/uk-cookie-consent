@@ -45,6 +45,10 @@ export const TOPUP_USD = 5
 /** What existing lifetime customers pay a year for Pro. The Stripe coupon decides what is charged. */
 export const LOYALTY_YEARLY_USD = 49
 
+/** What this account pays for a plan. The lifetime price is for Pro only. */
+export const yearlyPriceFor = (plan: MeteredPlan, ownsLifetime = false): number =>
+  ownsLifetime && plan === 'pro_annual' ? LOYALTY_YEARLY_USD : PLAN_SETTINGS[plan].yearlyUsd
+
 /** Emails and dashboard notices go out at these shares of the month's views. */
 export const WARN_AT = 0.8
 

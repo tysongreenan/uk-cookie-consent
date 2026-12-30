@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { PageHeader } from '@/components/dashboard/page-header'
@@ -216,12 +217,12 @@ export default function ConsentLogsPage() {
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Shield className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h2 className="mb-2 text-xl font-medium">Consent logs are on Pro Annual</h2>
+              <h2 className="mb-2 text-xl font-medium">{newPricingOn() ? 'Consent logs come with yearly Pro' : 'Consent logs are on Pro Annual'}</h2>
               <p className="mb-6 max-w-md text-sm text-muted-foreground">
-                Pro Annual keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
+                {newPricingOn() ? 'Yearly Pro' : 'Pro Annual'} keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
               <Button asChild>
-                <a href="/upgrade?billing=annual">Upgrade to Pro Annual</a>
+                <a href={newPricingOn() ? '/upgrade?plan=pro_annual' : '/upgrade?billing=annual'}>{newPricingOn() ? 'See yearly Pro' : 'Upgrade to Pro Annual'}</a>
               </Button>
             </CardContent>
           </Card>
