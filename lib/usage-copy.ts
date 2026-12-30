@@ -146,12 +146,12 @@ export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Da
     if (move) {
       return {
         label: `Move up to ${PLAN_SETTINGS[step.plan].name} for ${moveUpPrice(move)} now`,
-        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs less than topping up.`,
+        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs no more than topping up.`,
       }
     }
     return {
       label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${formatUsd(yearlyUsd)} a year`,
-      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs less than topping up.`,
+      why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs no more than topping up.`,
     }
   }
   const views = PLAN_SETTINGS[usage.plan].topupViews * step.count

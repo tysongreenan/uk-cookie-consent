@@ -1,5 +1,6 @@
 -- For the hourly job (app/api/cron/plan-usage): every account with banner views in a
--- month, how many, and what the job needs to know about its plan. Not run on live yet.
+-- month, and every paid plan with a yearly total, how many, and what the job needs to know
+-- about its plan. Not run on live yet.
 --
 -- A banner's views belong to the owner of the workspace its maker is working in, as in
 -- banner.js. The number is the raw count: bot floods are taken out later, per account.
@@ -23,16 +24,23 @@ RETURNS TABLE (
     JOIN "User" maker ON maker.id = c.user_id
     LEFT JOIN "Team" t ON t.id = maker."currentTeamId"
     GROUP BY 1
+  ), listed AS (
+    SELECT id, n FROM per_account WHERE n > 0
+    UNION ALL
+    -- A quiet month is a month of the year too: their days are written down like anyone's.
+    SELECT v.account_id, 0 FROM view_accounts v
+    WHERE (v.year_anchor IS NOT NULL OR v.limits_apply_from IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM per_account q WHERE q.id = v.account_id AND q.n > 0)
   )
   SELECT u.id, p.n, u."planTier", u.email, u.name,
     u."createdAt"::timestamp, u."upgradedAt"::timestamp, u."subscriptionEndsAt"::timestamp,
     u."stripeSubscriptionId" IS NOT NULL,
     u."stripePaymentIntentId" IS NOT NULL OR COALESCE(u."loyaltyUpgradeEligible", false),
     a.limits_apply_from, (SELECT max(m.updated_at) FROM view_periods m WHERE m.account_id = u.id)
-  FROM per_account p
+  FROM listed p
   JOIN "User" u ON u.id = p.id
   LEFT JOIN view_accounts a ON a.account_id = u.id
-  WHERE p.n > 0
+  WHERE p.n > 0 OR u."planTier" IN ('starter', 'pro_annual', 'business', 'business_max')
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public;
 
 REVOKE EXECUTE ON FUNCTION accounts_with_views(date) FROM PUBLIC, anon, authenticated;

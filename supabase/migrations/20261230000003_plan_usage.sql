@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS view_accounts (
   -- Accounts from before the new pricing: the day a limit starts to apply, set once
   -- their notice has been sent. NULL means no notice yet, so no limit.
   limits_apply_from date,
+  -- The day an account from before the new pricing picked Starter, which always has a
+  -- limit. Only used while on Starter, so trying it out costs nobody a bigger plan without one.
+  starter_from date,
   -- The day Stripe's billing year started, first or last time. Every later year follows
   -- from it, so a renewal needs no message from Stripe to start a new total.
   year_anchor date,
@@ -121,7 +124,8 @@ BEGIN
   IF p_enforce THEN
     over := GREATEST(m.views - m.allowance - m.waived, 0);
   END IF;
-  used := LEAST(over, m.topup_used + acct.topup_balance);
+  -- A period that has ended never takes more from the balance: that may have been bought since.
+  used := LEAST(over, m.topup_used + CASE WHEN m.ends_on > (now() AT TIME ZONE 'utc')::date THEN acct.topup_balance ELSE 0 END);
 
   UPDATE view_accounts
   SET topup_balance = topup_balance + m.topup_used - used, updated_at = now()
@@ -159,7 +163,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 -- difference between the two plans for the days that are left, today included, which is
 -- how Stripe works out the money. Returns that difference.
 -- A repeat does nothing: the row remembers which plan it was last worked out for.
--- Moving up, like a top-up, buys new views: what went over before it is waived.
+-- Moving up, like a top-up, buys new views: what went over before it is waived. Moving
+-- down never charges views from before it to the added ones: those were in the plan then.
 -- Must stay the same sum as moveUp in lib/usage-math.ts, which shows it before they pay.
 CREATE OR REPLACE FUNCTION move_view_plan(
   p_account_id TEXT, p_starts_on date, p_ends_on date, p_day date, p_from_views bigint, p_to_views bigint
@@ -168,6 +173,7 @@ RETURNS bigint AS $$
 DECLARE
   m view_periods;
   added bigint;
+  total bigint;
 BEGIN
   INSERT INTO view_accounts (account_id) VALUES (p_account_id) ON CONFLICT DO NOTHING;
   PERFORM 1 FROM view_accounts WHERE account_id = p_account_id FOR UPDATE;
@@ -178,15 +184,34 @@ BEGIN
     RETURN 0;
   END IF;
   added := round((p_to_views - m.plan_views)::numeric * LEAST(GREATEST(m.ends_on - p_day, 0), m.ends_on - m.starts_on) / (m.ends_on - m.starts_on));
+  total := GREATEST(m.allowance + added, 0);
   UPDATE view_periods SET
     plan_views = p_to_views,
-    allowance = GREATEST(m.allowance + added, 0),
-    waived = CASE WHEN added > 0 AND m.ran_out_at IS NOT NULL THEN GREATEST(m.views - m.allowance - m.topup_used, m.waived) ELSE m.waived END,
+    allowance = total,
+    waived = CASE
+      WHEN added > 0 AND m.ran_out_at IS NOT NULL THEN GREATEST(m.views - m.allowance - m.topup_used, m.waived)
+      WHEN added < 0 THEN GREATEST(LEAST(m.views, m.allowance + m.waived) - total, m.waived)
+      ELSE m.waived END,
     ran_out_at = CASE WHEN added > 0 THEN NULL ELSE m.ran_out_at END,
     stops_at = CASE WHEN added > 0 THEN NULL ELSE m.stops_at END,
     updated_at = now()
   WHERE account_id = p_account_id AND kind = 'year' AND starts_on = p_starts_on;
   RETURN added;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Remembers the day Stripe's billing year starts. When that turns out a few days off from
+-- what was used so far, the year moves along instead of counting the same views twice.
+CREATE OR REPLACE FUNCTION note_view_year(p_account_id TEXT, p_anchor date, p_starts_on date, p_ends_on date)
+RETURNS void AS $$
+BEGIN
+  INSERT INTO view_accounts (account_id) VALUES (p_account_id) ON CONFLICT DO NOTHING;
+  PERFORM 1 FROM view_accounts WHERE account_id = p_account_id FOR UPDATE;
+  UPDATE view_accounts SET year_anchor = p_anchor, updated_at = now() WHERE account_id = p_account_id;
+  UPDATE view_periods SET starts_on = p_starts_on, ends_on = p_ends_on
+  WHERE account_id = p_account_id AND kind = 'year' AND abs(starts_on - p_starts_on) BETWEEN 1 AND 31
+    AND NOT EXISTS (SELECT 1 FROM view_periods o WHERE o.account_id = p_account_id AND o.kind = 'year' AND o.starts_on = p_starts_on)
+    AND starts_on = (SELECT max(o.starts_on) FROM view_periods o WHERE o.account_id = p_account_id AND o.kind = 'year');
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
@@ -299,6 +324,7 @@ BEGIN
     'settle_view_usage(TEXT, TEXT, date, date, bigint, bigint, boolean)',
     'start_view_year(TEXT, date, date, bigint)',
     'move_view_plan(TEXT, date, date, date, bigint, bigint)',
+    'note_view_year(TEXT, date, date, date)',
     'start_view_free(TEXT, date)',
     'credit_view_topup(TEXT, TEXT, date, TEXT, TEXT, bigint, integer, TEXT)',
     'take_back_view_topup(TEXT, bigint, bigint)',

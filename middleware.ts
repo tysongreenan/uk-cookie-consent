@@ -106,7 +106,8 @@ export function middleware(request: NextRequest) {
 
     if (!sessionToken) {
       const signInUrl = new URL('/auth/signin', request.url)
-      signInUrl.searchParams.set('callbackUrl', pathname)
+      // "Add views" in our emails is /dashboard/usage?add=1, and most people open those signed out.
+      signInUrl.searchParams.set('callbackUrl', pathname === '/dashboard/usage' ? pathname + request.nextUrl.search : pathname)
       return NextResponse.redirect(signInUrl)
     }
   }

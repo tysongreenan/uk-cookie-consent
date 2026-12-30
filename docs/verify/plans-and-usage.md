@@ -12,6 +12,10 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - `lib/plan-moves.ts`: what buying, moving and ending do to someone's views. The webhook calls it before it changes the plan.
 - `view_days` keeps one row per account per finished day, so a year is a few hundred rows to add up. Nothing deletes them, or `banner_stats`.
 - `/api/cron/plan-usage`, hourly: adds up views, uses top-ups, sends the emails, and sets the day a free banner stops.
+- A paid year that is used up never stops the banner. They get one email with one button, then a short reminder every 30 days until they add views or the year starts again.
+- That button opens `/dashboard/usage?add=1`, which goes straight to the payment page for one $5 pack. The Balance card on the usage page has the same button.
+- `note_view_year` saves the day Stripe's billing year starts. When that day is up to 31 days off from what we used so far, the year's row moves along, so nothing is counted twice.
+- Someone from before the new pricing who picks Starter has a limit from that day (`view_accounts.starter_from`), only while on Starter. Back on Pro they keep the time without a limit they had.
 - `banner.js` sends a one-line script instead of the banner for a stopped account. The Accessibility Menu still loads.
 - Free and Starter views go into `banner_stats` once the switch is on, and into `free_view_counts` while it is off. Never both.
 - Old and new wording on public pages sit next to each other: `byPricing(today, new)` in `lib/pricing-words.ts`.
@@ -31,9 +35,11 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 ## What usually lies
 - A paid customer's plan has to be changed in Stripe. Changing `planTier` by hand in the database leaves this year's total as it was.
 - The demo and the webhook tests use `scripts/pricing-demo-functions.mjs` in place of the SQL functions. A test runs the same steps through both and compares. Change one, change the other.
-- Paid plans are looked at once a UTC day, Free every hour. A paid account that goes over hears about it the next day at the latest.
+- Paid plans are looked at once a UTC day, also without any views, Free every hour. A paid account that goes over hears about it the next day at the latest.
 - A true flag in `lib/plan-restrictions.ts` only says a plan allows a feature, not that it works. Data requests can't find anyone by name or email, and policy version history is saved but has no page. Check a feature before putting it on a card.
 - The switch is read at build time for browser code. Changing it needs a new deployment.
+- Moving up gives the views when the plan changes, not when it is paid. The Stripe portal has to charge the difference right away and move people down at the end of the period.
+- The last count of a year or month that is over never takes from the balance.
 - The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.
 - The CDN keeps a stopped script for up to 5 minutes and browsers for up to 10. A top-up clears the CDN copy only.

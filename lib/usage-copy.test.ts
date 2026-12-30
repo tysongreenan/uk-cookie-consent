@@ -10,7 +10,7 @@ const NOW = new Date('2027-03-15T12:00:00Z')
 const usage = (limit: Partial<NonNullable<UsageSummary['limit']>> | null, rest: Partial<UsageSummary> = {}): UsageSummary => ({
   planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, period: MONTH, usedThisMonth: rest.used ?? 1_000, partYear: false, fix: null, ends: null, monthlyPace: 1_500,
   banners: [], deletedBannerViews: 0, months: [], topups: [],
-  limit: limit && { included: 1_000, left: 0, topupLeft: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
+  limit: limit && { included: 1_000, left: 0, topupLeft: 0, topupUsed: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
   ...rest,
 })
 

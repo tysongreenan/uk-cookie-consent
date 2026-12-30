@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { SAMPLE_PAID_ABOVE_VIEWS_30D, FULL_COUNT_UNTIL, viewMonth } from '@/lib/free-views'
 import { hasProFeatures } from '@/lib/plan-restrictions'
-import { PLAN_SETTINGS, includedViews, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_SETTINGS, WARN_AT, includedViews, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
 import { HISTORY_DAYS, addDays, type Day } from '@/lib/traffic-spike'
 import {
   DAYS_A_MONTH, cheapestFix, countedDays, dailyPace, isoDay, limitFor, nextMonthStart, nextStep, ownsLifetimePro, periodFor, planEnd, runsOutOn, statusFor, yearAnchor,
@@ -117,8 +117,11 @@ export async function loadViews(supabase: Db, accountId: string, makers: string[
   const sampledFrom = hasProFeatures(planTier) ? SAMPLE_PAID_ABOVE_VIEWS_30D : FULL_COUNT_UNTIL
   views.sampled = Array.from(views.perBanner.values()).some((count) => count >= sampledFrom)
 
-  // Yesterday can still get a last late count, so it is kept from tomorrow on.
-  const finished = Array.from(fresh, ([day, count]) => ({ account_id: accountId, day, views: count })).filter((row) => row.day < addDays(today, -1))
+  // Yesterday can still get a last late count, so it is kept from tomorrow on. Days without
+  // views are kept too: someone who joins later doesn't bring views from before they did.
+  const firstDay = lastKept ? firstNew : Array.from(fresh.keys()).sort()[0] ?? addDays(today, -2)
+  const finished: { account_id: string; day: string; views: number }[] = []
+  for (let day = firstDay; day < addDays(today, -1); day = addDays(day, 1)) finished.push({ account_id: accountId, day, views: fresh.get(day) || 0 })
   if (finished.length) {
     // Two at once write the same numbers. A failure only means working them out again next time.
     const { error } = await supabase.from('view_days').upsert(finished, { onConflict: 'account_id,day', ignoreDuplicates: true })
@@ -148,7 +151,7 @@ export interface UsageSummary {
   resetsOn: string
   usedThisMonth: number
   /** Only when a limit applies now. */
-  limit: { included: number; /** Until they run out, added views too. */ left: number; topupLeft: number; status: UsageStatus; stopsAt: string | null; runsOutOn: string | null; next: NextStep } | null
+  limit: { included: number; /** Until they run out, added views too. */ left: number; topupLeft: number; /** Added views this period has used. */ topupUsed: number; status: UsageStatus; stopsAt: string | null; runsOutOn: string | null; next: NextStep } | null
   /** Notice was given: a limit starts on this day. */
   limitFrom: string | null
   /** They moved to another plan partway, so this year's total is not the plan's own. */
@@ -178,7 +181,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
   const makers = await bannerMakers(supabase, account)
   const { data: extra, error: extraError } = await supabase.from('view_accounts').select(ACCOUNT_EXTRA).eq('account_id', accountId).maybeSingle()
   if (extraError) throw new Error(extraError.message)
-  const limit = limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, now)
+  const limit = limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from, starterFrom: extra?.starter_from }, now)
   // Without a limit there is no yearly total to show, so those plans are shown by the month.
   const period = periodOf({ ...account, planTier: limit.applies ? planTier : 'none' }, extra, now, limit)
   const [banners, views, settled, topups] = await Promise.all([
@@ -222,12 +225,14 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
     const available = included + waived + topupViews
     const left = Math.max(0, available - used)
     const stopsAt = PLAN_SETTINGS[plan].whenOver === 'stop' && left === 0 ? settled.data?.stops_at ?? null : null
-    const status = statusFor({ used, available, stopsAt }, now)
+    // On a yearly total, once they use their balance, only the last bit of it is worth a warning.
+    const onBalance = period.kind === 'year' && used >= included + waived && left > PLAN_SETTINGS[plan].topupViews * (1 - WARN_AT)
+    const status = onBalance ? 'fine' : statusFor({ used, available, stopsAt }, now)
     const daysLeft = (Date.parse(resetsOn) - now.getTime()) / 86_400_000
     summary.limit = {
       // On a yearly total, views that were let go when they bought more are part of what the year has.
       included: period.kind === 'year' ? included + waived : included,
-      left, topupLeft, status, stopsAt,
+      left, topupLeft, topupUsed: topupViews - topupLeft, status, stopsAt,
       runsOutOn: runsOutOn(left, perDay, now, resetsOn),
       next: nextStep({
         plan, banners: banners.length, left, perDay, daysLeft, status, ending: summary.ends !== null,
@@ -242,8 +247,8 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
   return summary
 }
 
-const ACCOUNT_EXTRA = 'topup_balance, limits_apply_from, year_anchor, free_from'
-type AccountExtra = { limits_apply_from?: string | null; year_anchor?: string | null; free_from?: string | null } | null
+const ACCOUNT_EXTRA = 'topup_balance, limits_apply_from, starter_from, year_anchor, free_from'
+type AccountExtra = { limits_apply_from?: string | null; starter_from?: string | null; year_anchor?: string | null; free_from?: string | null } | null
 
 /** The period an account is in, from what the User row and view_accounts say. */
 const periodOf = (account: { planTier: string; upgradedAt?: string | null }, extra: AccountExtra, now: Date, limit: Limit): Period =>
@@ -325,7 +330,7 @@ export async function settleAccount(supabase: DbWithRpc, accountId: string, now:
   if (extraError) throw new Error(extraError.message)
   const planTier: string = account.planTier || 'free'
   if (!isMeteredPlan(planTier)) return null
-  const limit = limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from }, at)
+  const limit = limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from, starterFrom: extra?.starter_from }, at)
   const period = periodOf({ ...account, planTier }, extra, at, limit)
   if (at < now) {
     const began = period.kind === 'year' ? yearAnchor({ ...account, yearAnchor: extra?.year_anchor }, now) : extra?.free_from

@@ -123,6 +123,18 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     expect(await balance()).toBe(500)
   })
 
+  it('a month or year that is over takes nothing more from the balance, but can give back', async () => {
+    const LAST = '2025-05-01'
+    const late = (views: number) => settle(views, { month: LAST })
+    await late(1400)
+    await credit('cs_1', 1000)
+    expect(await late(1500)).toMatchObject({ topup_used: 0, views: 1500 })
+    expect(await balance()).toBe(1000)
+    await sql(`UPDATE view_periods SET topup_used = 300 RETURNING 1`)
+    await late(1100)
+    expect(await balance()).toBe(1200)
+  })
+
   it('gives top-up views back when the count is corrected', async () => {
     await credit('cs_1', 1000)
     await settle(1800)
@@ -220,6 +232,34 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       expect((await row()).allowance).toBe(0)
     })
 
+    it('moving down leaves the balance alone: what was used before was in the bigger plan', async () => {
+      await start(PRO)
+      await sql(`SELECT credit_view_topup('ann', 'year', '${YEAR.start}', 'cs_y', 'pi_cs_y', 200000, 1000, 'usd')`)
+      await count(2_000_000)
+      await move(PRO, STARTER, '2027-09-21')
+      const { allowance, waived } = await row()
+      expect(allowance + waived).toBe(2_000_000)
+      expect(await count(2_000_000)).toMatchObject({ topup_used: 0, ran_out_at: null })
+      expect(await count(2_000_700)).toMatchObject({ topup_used: 700, ran_out_at: null })
+      expect(await balance()).toBe(199_300)
+    })
+
+    it('a start day that turns out a few days off moves the year along; another year is left alone', async () => {
+      const note = (anchor: string, year = billingYear(anchor, '2027-06-01')) => sql(`SELECT note_view_year('ann', '${anchor}', '${year.start}', '${year.end}')`)
+      await start(STARTER)
+      await sql(`SELECT credit_view_topup('ann', 'year', '${YEAR.start}', 'cs_y', 'pi_cs_y', 25000, 500, 'usd')`)
+      await count(STARTER + 10_000)
+      await note(YEAR.start)
+      await note('2027-03-07')
+      await note('2027-03-07')
+      const moved = { start: '2027-03-07', end: '2028-03-07' }
+      expect(await count(STARTER + 10_000, moved)).toMatchObject({ topup_used: 10_000 })
+      expect(await sql('SELECT starts_on, ends_on FROM view_periods')).toEqual([{ starts_on: moved.start, ends_on: moved.end }])
+      expect(await balance()).toBe(15_000)
+      await note('2027-03-07', billingYear('2027-03-07', '2028-04-01'))
+      expect(await row(moved)).toBeTruthy()
+    })
+
     it('moving up while over buys new views: what went over is let go', async () => {
       await start(STARTER)
       expect((await count(STARTER + 50_000)).ran_out_at).not.toBeNull()
@@ -290,6 +330,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
         () => ['settle_view_usage', { ...who, p_kind: 'year', ...year, p_views: pick([0, 90_000, 121_000, 200_000, 3_100_000, 13_000_000]), p_plan_views: plans[0], p_enforce: pick([true, true, true, false]) }],
         () => ['move_view_plan', { ...who, ...year, p_day: day, p_from_views: plans[0], p_to_views: pick(plans) }],
         () => ['credit_view_topup', { ...who, p_kind: 'year', p_starts_on: YEAR[0], p_session_id: `cs_${pick([i, 1])}`, p_payment_intent_id: `pi_${i}`, p_views: pick([25_000, 750_000]), p_amount_cents: 500, p_currency: 'usd' }],
+        () => ['note_view_year', { ...who, p_anchor: pick(['2027-03-05', '2026-03-05']), p_starts_on: YEAR[0], p_ends_on: YEAR[1] }],
         () => ['start_view_free', { ...who, p_day: day }],
         ...(i % 10 ? [] : [() => ['start_view_year', { ...who, ...year, p_plan_views: pick(plans) }] as [string, Record<string, unknown>]]),
       ])()
@@ -323,6 +364,10 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       INSERT INTO free_view_counts VALUES ('ann', 'b3', '2027-03-01', 7), ('ann', 'b3', '2027-02-01', 70)`)
     const rows = await sql(`SELECT account_id, views, plan_tier FROM accounts_with_views('${MONTH}') ORDER BY account_id`)
     expect(rows).toEqual([{ account_id: 'ann', views: 7, plan_tier: 'free' }, { account_id: 'boss', views: 15, plan_tier: 'pro_annual' }])
+    // A paid plan without any views is still looked at; a Free one isn't.
+    await sql(`INSERT INTO "User" (id, "planTier") VALUES ('still', 'starter') ON CONFLICT DO NOTHING`)
+    await sql(`INSERT INTO view_accounts (account_id, year_anchor) VALUES ('still', '2027-01-01'), ('quiet', '2027-01-01'), ('boss', '2027-01-01')`)
+    expect((await sql(`SELECT account_id, views FROM accounts_with_views('${MONTH}') ORDER BY account_id`)).map((r) => [r.account_id, r.views])).toEqual([['ann', 7], ['boss', 15], ['still', 0]])
   })
 
   it('is closed to everyone but the service role', async () => {

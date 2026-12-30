@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { config } from '../middleware'
+import { NextRequest } from 'next/server'
+import { config, middleware } from '../middleware'
 
 // Next compiles each matcher string into an anchored regex. Our matcher has no
 // named params, so anchoring it directly mirrors what Next does at the edge.
@@ -33,4 +34,13 @@ describe('middleware matcher', () => {
     expect(runsMiddleware('/_next/static/chunk.js')).toBe(false)
     expect(runsMiddleware('/logo.svg')).toBe(false)
   })
+})
+
+it.each([
+  ['/dashboard/usage?add=1', '/dashboard/usage?add=1'], // the button in our emails
+  ['/dashboard/usage', '/dashboard/usage'],
+  ['/dashboard/settings?tab=billing', '/dashboard/settings'],
+])('signed out, %s comes back to %s after signing in', (path, back) => {
+  const to = new URL(middleware(new NextRequest(`https://www.cookie-banner.ca${path}`)).headers.get('location')!)
+  expect([to.pathname, to.searchParams.get('callbackUrl')]).toEqual(['/auth/signin', back])
 })

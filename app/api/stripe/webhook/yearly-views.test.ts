@@ -104,6 +104,19 @@ describe('buying', () => {
     expect(await has()).toBe(after)
   })
 
+  it('someone over their year who adds a pack is fine until that pack is nearly used', async () => {
+    await buy('starter', '2027-03-10')
+    views('2027-04-10', 130_000)
+    at('2027-04-11')
+    await settleAccount(db(), 'u1')
+    expect((await usage())!.limit).toMatchObject({ status: 'over', left: 0 })
+    await db().rpc('credit_view_topup', { p_account_id: 'u1', p_kind: 'year', p_starts_on: '2027-03-10', p_session_id: 'cs_t', p_payment_intent_id: 'pi_t', p_views: 25_000, p_amount_cents: 500, p_currency: 'usd' })
+    expect((await usage())!.limit).toMatchObject({ status: 'fine', left: 25_000, topupLeft: 25_000 })
+    views('2027-04-12', 21_000)
+    at('2027-04-13')
+    expect((await usage())!.limit).toMatchObject({ status: 'near', left: 4_000, topupUsed: 21_000 })
+  })
+
   it('an old purchase message about a plan that is over gives nothing', async () => {
     at('2027-05-01')
     world.subscription = subscription('pro_annual', '2027-03-10', { status: 'canceled' })
@@ -269,6 +282,31 @@ describe('customers from before the new pricing', () => {
     const now = await usage()
     expect(now).toMatchObject({ plan: 'starter', used: 40, period: { countFrom: '2027-03-15' }, limit: { status: 'fine' } })
     expect(now.limit!.included).toBeGreaterThanOrEqual(STARTER)
+  })
+
+  it('trying Starter for a day costs nobody the time without a limit, or moves the day in their notice', async () => {
+    await change('starter', '2026-06-01', '2027-03-15')
+    await change('pro_annual', '2026-06-01', '2027-03-16')
+    views('2027-03-20', 3_100_000)
+    at('2027-03-25')
+    expect(await usage()).toMatchObject({ plan: 'pro_annual', limit: null, limitFrom: null })
+    world.tables.view_accounts[0].limits_apply_from = '2027-06-01'
+    await change('starter', '2026-06-01', '2027-04-15')
+    await change('pro_annual', '2026-06-01', '2027-04-16')
+    expect(await usage()).toMatchObject({ limit: null, limitFrom: '2027-06-01' })
+  })
+
+  it('a start day at Stripe that differs from ours by a day keeps what was used', async () => {
+    Object.assign(user(), { upgradedAt: '2027-03-02T00:10:00', planTier: 'starter' })
+    views('2027-03-10', 130_000)
+    world.tables.view_accounts.push({ account_id: 'u1', topup_balance: 25_000, limits_apply_from: null, year_anchor: null, free_from: null })
+    at('2027-03-12')
+    await settleAccount(db(), 'u1')
+    world.subscription = subscription('starter', '2027-03-01')
+    await send('customer.subscription.updated', world.subscription)
+    await settleAccount(db(), 'u1')
+    expect(world.tables.view_periods).toMatchObject([{ starts_on: '2027-03-01', topup_used: 10_000 }])
+    expect(world.tables.view_accounts[0].topup_balance).toBe(15_000)
   })
 
   it('someone who owns Pro for life has no limit and nothing noted as used', async () => {

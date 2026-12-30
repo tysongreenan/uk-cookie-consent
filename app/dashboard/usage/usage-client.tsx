@@ -15,7 +15,7 @@ export function UsageClient() {
   const router = useRouter()
   const state = useUsage()
   useEffect(() => {
-    if (status === 'unauthenticated') router.replace('/auth/signin?callbackUrl=/dashboard/usage')
+    if (status === 'unauthenticated') router.replace(`/auth/signin?callbackUrl=${encodeURIComponent(`/dashboard/usage${window.location.search}`)}`)
   }, [status, router])
 
   return (

@@ -5,6 +5,7 @@
  * checks that these give the same answers.
  */
 const DAY = 86_400_000
+const isoDay = (date) => date.toISOString().slice(0, 10)
 const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
 
 /** @param {() => Record<string, any[]>} getTables @param {() => Date} now @returns {Record<string, (a: any) => any>} */
@@ -17,7 +18,7 @@ export function planFunctions(getTables, now = () => new Date()) {
     return row
   }
   const stamp = () => now().toISOString()
-  const account = (id) => rowFor('view_accounts', { account_id: id }, { topup_balance: 0, limits_apply_from: null, year_anchor: null, free_from: null })
+  const account = (id) => rowFor('view_accounts', { account_id: id }, { topup_balance: 0, limits_apply_from: null, starter_from: null, year_anchor: null, free_from: null })
   const period = (id, kind, starts_on, ends_on, plan) =>
     rowFor('view_periods', { account_id: id, kind, starts_on }, { ends_on, views: 0, plan_views: plan, allowance: plan, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null, updated_at: stamp() })
   const noStops = (id) => (getTables().view_periods ??= []).filter((m) => m.account_id === id).forEach((m) => (m.stops_at = null))
@@ -29,7 +30,7 @@ export function planFunctions(getTables, now = () => new Date()) {
       const m = period(a.p_account_id, a.p_kind, a.p_starts_on, a.p_ends_on, a.p_plan_views)
       m.views = Math.max(a.p_views, 0)
       const over = a.p_enforce ? Math.max(m.views - m.allowance - m.waived, 0) : 0
-      const used = Math.min(over, m.topup_used + acct.topup_balance)
+      const used = Math.min(over, m.topup_used + (m.ends_on > isoDay(now()) ? acct.topup_balance : 0))
       acct.topup_balance += m.topup_used - used
       m.topup_used = used
       m.ran_out_at = over > used ? m.ran_out_at ?? stamp() : null
@@ -50,9 +51,18 @@ export function planFunctions(getTables, now = () => new Date()) {
       const total = days(m.starts_on, m.ends_on)
       const exact = ((a.p_to_views - m.plan_views) * Math.min(Math.max(days(a.p_day, m.ends_on), 0), total)) / total
       const added = Math.sign(exact) * Math.round(Math.abs(exact))
+      const allowance = Math.max(m.allowance + added, 0)
       if (added > 0) waive(m)
-      Object.assign(m, { plan_views: a.p_to_views, allowance: Math.max(m.allowance + added, 0) })
+      if (added < 0) m.waived = Math.max(Math.min(m.views, m.allowance + m.waived) - allowance, m.waived)
+      Object.assign(m, { plan_views: a.p_to_views, allowance })
       return added
+    },
+    note_view_year(a) {
+      account(a.p_account_id).year_anchor = a.p_anchor
+      const years = (getTables().view_periods ??= []).filter((m) => m.account_id === a.p_account_id && m.kind === 'year').sort((x, y) => (x.starts_on < y.starts_on ? 1 : -1))
+      const off = years[0] ? Math.abs(days(years[0].starts_on, a.p_starts_on)) : 0
+      if (off >= 1 && off <= 31 && !years.some((m) => m.starts_on === a.p_starts_on)) Object.assign(years[0], { starts_on: a.p_starts_on, ends_on: a.p_ends_on })
+      return null
     },
     start_view_free(a) {
       const acct = account(a.p_account_id)

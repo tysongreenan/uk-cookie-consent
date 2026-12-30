@@ -158,7 +158,7 @@ it('on the 1st, gives last month its final count, but not for a plan bought sinc
 describe('paid plans', () => {
   /** What accounts_with_views says: when the account was last looked at. */
   const looked = () => { tables.list[0].last_settled = tables.view_periods.map((p) => p.updated_at).sort().at(-1) ?? null }
-  const runAt = async (time: string) => { now = new Date(time); looked(); return run() }
+  const runAt = async (time: string) => { now = new Date(time); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now); looked(); return run() }
 
   it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('%s: a month far over its monthly number is nothing to write about', async (plan) => {
     account('a', plan, PLAN_SETTINGS[plan].monthlyViews * 5)
@@ -167,11 +167,13 @@ describe('paid plans', () => {
 
   it.each(['starter', 'pro_annual', 'business', 'business_max'] as const)('%s: a used up year never stops the banner; tells them and us once', async (plan) => {
     account('a', plan, includedViews(plan) * 2)
-    await run()
+    await runAt('2027-03-10T12:00:00Z')
     await runAt('2027-03-11T12:00:00Z')
     expect(mail.sent.map((m) => m.subject)).toEqual(["This year's banner views are used up"])
-    expect(mail.sent[0].text).toContain('Your banner stays on')
+    expect(mail.sent[0].text).toContain('Your banner is still on, and it stays on.')
     expect(mail.sent[0].text).toContain('March 1, 2028')
+    // One button, straight to one $5 pack.
+    expect(mail.sent[0].text).toContain(`Add ${PLAN_SETTINGS[plan].topupViews.toLocaleString('en-US')} views for $5: https://www.cookie-banner.ca/dashboard/usage?add=1`)
     expect(mail.admin).toHaveLength(1)
     expect(month().stops_at).toBeNull()
   })
@@ -192,13 +194,44 @@ describe('paid plans', () => {
 
   it('are reminded every 30 days while they stay over, us only the first time', async () => {
     account('a', 'starter', includedViews('starter') * 2)
-    await run()
-    for (const day of ['2027-04-08', '2027-04-09', '2027-04-10', '2027-05-09']) await runAt(`${day}T13:00:00Z`)
-    expect(mail.sent).toHaveLength(3)
+    const day0 = Date.parse('2027-03-10T12:00:00Z')
+    const heard: number[] = []
+    for (let day = 0; day <= 95; day++) if ((await runAt(new Date(day0 + day * 86_400_000).toISOString())).sent) heard.push(day)
+    expect(heard).toEqual([0, 30, 60, 90])
+    expect(mail.sent.slice(1).every((m) => m.subject === 'Reminder: your banner views are used up')).toBe(true)
+    expect(mail.sent[1].text.length).toBeLessThan(mail.sent[0].text.length)
     expect(mail.admin).toHaveLength(1)
   })
 
-  it('start again from zero at the renewal, and the old year gets its last count', async () => {
+  it('never hear twice in a month when the count goes a little under and over again', async () => {
+    account('a', 'starter', includedViews('starter') + 5)
+    await runAt('2027-03-10T12:00:00Z')
+    tables.banner_stats[0].impressions = includedViews('starter') - 5
+    await runAt('2027-03-11T00:30:00Z')
+    tables.banner_stats.push({ ...tables.banner_stats[0], date: '2027-03-12', impressions: 50 })
+    await runAt('2027-03-12T12:00:00Z')
+    expect(mail.sent.filter((m) => /used up/.test(m.subject))).toHaveLength(1)
+  })
+
+  it('hear nothing the day after adding views, and again when that balance is nearly gone', async () => {
+    account('a', 'pro_annual', includedViews('pro_annual') + 5)
+    await runAt('2027-03-10T12:00:00Z')
+    const add = (at: string) => {
+      tables.view_topups.unshift({ account_id: 'a', created_at: at, amount_cents: 500, currency: 'usd', views: 100_000, views_taken_back: 0 })
+      tables.view_accounts[0].topup_balance += 100_000
+    }
+    add('2027-03-10T15:00:00Z')
+    expect(await runAt('2027-03-11T12:00:00Z')).toMatchObject({ checked: 1, sent: 0 })
+    tables.banner_stats.push({ ...tables.banner_stats[0], date: '2027-03-12', impressions: 85_000, accepts: 40_000 })
+    await runAt('2027-03-13T12:00:00Z')
+    expect(mail.sent.at(-1)!.subject).toMatch(/of your views for the year/)
+    expect(mail.sent).toHaveLength(2)
+    // Added before anything ran out: the same warning doesn't come back.
+    add('2027-03-13T15:00:00Z')
+    expect(await runAt('2027-03-14T12:00:00Z')).toMatchObject({ sent: 0 })
+  })
+
+  it('start again from zero at the renewal; the old year gets its last count, but nothing from the balance', async () => {
     account('a', 'starter', 100_000)
     tables.view_topups.push({ account_id: 'a', created_at: '2027-03-01', amount_cents: 500, currency: 'usd', views: 25_000, views_taken_back: 0 })
     tables.view_accounts.push({ account_id: 'a', topup_balance: 25_000, limits_apply_from: null, year_anchor: '2027-03-01', free_from: null })
@@ -207,10 +240,10 @@ describe('paid plans', () => {
     tables.banner_stats.push({ user_id: 'a', banner_id: 'b-a', date: '2028-02-29', impressions: 30_000, accepts: 15_000, rejects: 0 }, { user_id: 'a', banner_id: 'b-a', date: '2028-03-01', impressions: 40, accepts: 20, rejects: 0 })
     await runAt('2028-03-01T00:30:00Z')
     expect(tables.view_periods).toMatchObject([
-      { starts_on: '2027-03-01', views: 130_000, topup_used: 10_000 },
+      { starts_on: '2027-03-01', views: 130_000, topup_used: 0 },
       { starts_on: '2028-03-01', views: 40, topup_used: 0, allowance: 120_000 },
     ])
-    expect(tables.view_accounts[0].topup_balance).toBe(15_000)
+    expect(tables.view_accounts[0].topup_balance).toBe(25_000)
   })
 })
 

@@ -24,8 +24,9 @@ async function call(supabase: Db, name: string, args: Record<string, unknown>) {
 /** Remembers the start of the billing year. Only for what Stripe says now, never for what an old event says. */
 export async function noteBillingYear(supabase: Db, userId: string, subscription: Stripe.Subscription): Promise<void> {
   if (!newPricingOn()) return
-  const { error } = await supabase.from('view_accounts').upsert({ account_id: userId, year_anchor: anchorOf(subscription) }, { onConflict: 'account_id' })
-  if (error) throw new Error(error.message)
+  const anchor = anchorOf(subscription)
+  const year = billingYear(anchor, isoDay(new Date()))
+  await call(supabase, 'note_view_year', { p_account_id: userId, p_anchor: anchor, p_starts_on: year.start, p_ends_on: year.end })
 }
 
 /** A yearly plan was bought. Free gets its last count first, then the first year starts with its full total. */
@@ -54,15 +55,15 @@ export async function movePaidYear(supabase: Db, userId: string, from: string, t
   const current = billingYear(anchor, isoDay(new Date())).start
   if (current > day) await move(current)
 
-  // Someone without a limit so far who picked a plan that has one: only views from today count.
+  // Someone without a limit so far who picked Starter, which has one: only views from today count.
   const [{ data: user, error }, { data: extra, error: extraError }] = await Promise.all([
     supabase.from('User').select('planTier, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', userId).single(),
     supabase.from('view_accounts').select('limits_apply_from').eq('account_id', userId).maybeSingle(),
   ])
   if (error || extraError || !user) throw new Error(error?.message || extraError?.message || 'account not found')
   const limited = (planTier: string) => limitFor({ ...user, planTier, limitsApplyFrom: extra?.limits_apply_from }).applies
-  if (!limited(from) && limited(to) && !ownsLifetimePro({ ...user, planTier: from })) {
-    const { error: startError } = await supabase.from('view_accounts').upsert({ account_id: userId, limits_apply_from: day }, { onConflict: 'account_id' })
+  if (to === 'starter' && !limited(from) && !ownsLifetimePro({ ...user, planTier: from })) {
+    const { error: startError } = await supabase.from('view_accounts').upsert({ account_id: userId, starter_from: day }, { onConflict: 'account_id' })
     if (startError) throw new Error(startError.message)
   }
 }

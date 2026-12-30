@@ -11,6 +11,8 @@ export interface PlanEmail { subject: string; text: string; html: string }
 
 const SITE = 'https://www.cookie-banner.ca'
 const usageUrl = `${SITE}/dashboard/usage`
+/** Opens the payment page for one top-up, after signing in where needed. */
+const addUrl = `${usageUrl}?add=1`
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -55,23 +57,40 @@ export function nearEmail(usage: UsageSummary, name?: string | null): PlanEmail 
   )
 }
 
-/** Used up. `stopsAt` is set only for plans whose banner stops, and only when that is before the views start again. */
+/** Used up, on a plan whose banner stops. `stopsAt` is set only when that is before the views start again. */
 export function usedUpEmail(usage: UsageSummary, stopsAt: string | null, name?: string | null): PlanEmail {
   const plan = usage.plan!
   const reset = resetDay(usage)
   const period = usage.period.kind
-  const canStop = PLAN_SETTINGS[plan].whenOver === 'stop'
   return email(
     stopsAt ? `Your cookie banner stops on ${longDay(stopsAt)}` : `This ${period}'s banner views are used up`, name,
     [
       `Your banner has used ${usedSoFar(usage)}, and you have no added views left.`,
       stopsAt
         ? `It keeps running for ${GRACE_DAYS} more days. On ${longDay(stopsAt)} it stops, and it comes back on ${reset}. While it is stopped, ${OFF_MEANS}.`
-        : `Your banner stays on. ${canStop ? `Your views start again on ${reset}, before it would have to stop.` : `Please add views or move up a plan. Your views start again on ${reset}.`}`,
+        : `Your banner stays on. Your views start again on ${reset}, before it would have to stop.`,
       options(usage, plan),
       stopsAt ? 'Add views or move up a plan before then and your banner stays on.' : null,
     ],
-    { label: canStop ? 'Keep your banner on' : 'See your options', url: usageUrl },
+    { label: 'Keep your banner on', url: usageUrl },
+  )
+}
+
+/** A paid plan used up its year. The banner stays on; `again` is the short reminder while nothing changes. */
+export function yearUsedUpEmail(usage: UsageSummary, name?: string | null, again = false): PlanEmail {
+  const plan = usage.plan!
+  const views = formatViews(PLAN_SETTINGS[plan].topupViews)
+  const step = usage.limit!.next
+  const cheaper = !again && step.kind === 'plan' ? stepCopy(step, usage)! : null
+  return email(
+    again ? 'Reminder: your banner views are used up' : "This year's banner views are used up", name,
+    [
+      `Your banner is still on, and it stays on. ${again ? 'Your views for the year are used up' : `It has used ${usedSoFar(usage)}`}, and your balance of added views is empty.`,
+      `Please add views to your balance: ${formatUsd(TOPUP_USD)} for ${views}. It's one payment, and they don't expire.`,
+      cheaper && `Or ${cheaper.label.charAt(0).toLowerCase()}${cheaper.label.slice(1)}, on your usage page. ${cheaper.why}`,
+      `Your year of views starts again on ${resetDay(usage)}.`,
+    ],
+    { label: `Add ${views} views for ${formatUsd(TOPUP_USD)}`, url: addUrl },
   )
 }
 

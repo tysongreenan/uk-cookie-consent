@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
@@ -33,7 +33,10 @@ export function UsageView({ answer }: { answer: UsageAnswer }) {
       {notice ? <NoticeBox notice={notice}>{owner ? <StepButton usage={usage} /> : null}</NoticeBox> : null}
       <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <ThisPeriod usage={usage} />
-        <YourPlan usage={usage} owner={owner} />
+        <div className="grid gap-6">
+          {usage.limit ? <Balance usage={usage} owner={owner} /> : null}
+          <YourPlan usage={usage} owner={owner} />
+        </div>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <BarTable
@@ -53,7 +56,7 @@ export function UsageView({ answer }: { answer: UsageAnswer }) {
           about={usage.about}
         />
       </div>
-      {usage.plan || usage.topups.length ? <TopUps usage={usage} /> : null}
+      {usage.topups.length ? <TopUps usage={usage} /> : null}
     </div>
   )
 }
@@ -76,7 +79,7 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
           <>
             <Fact term="Left">
               {formatCount(limit.left, about)}
-              <Small>{limit.topupLeft ? `${formatViews(limit.topupLeft)} of them are views you added. They don’t expire.` : `${formatUsd(TOPUP_USD)} adds ${formatViews(PLAN_SETTINGS[plan!].topupViews)} more.`}</Small>
+              {limit.topupLeft ? <Small>Your balance of {formatViews(limit.topupLeft)} is in this.</Small> : null}
             </Fact>
             <Fact term="Starts again">{resetDay(usage)}<Small>Then you have {limitWords(plan!)}.</Small></Fact>
           </>
@@ -129,12 +132,43 @@ const Fact = ({ term, children }: { term: string; children: ReactNode }) => (
   <div><dt className="text-muted-foreground">{term}</dt><dd className="mt-0.5 font-medium tabular-nums">{children}</dd></div>
 )
 
-/** What they are on, and the two things they can always do: add views, change plan. */
-function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
+/** Views they bought on top of the plan. The emails link here with ?add=1, which opens the payment page at once. */
+function Balance({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
   const { buy, busy, error } = useCheckout()
   const { plan, limit } = usage
-  const lifetime = usage.planTier === 'pro_lifetime' || usage.planTier === 'pro'
   const one = { topups: 1 }
+  const canAdd = owner && limit !== null && plan !== null
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!canAdd || opened.current || new URLSearchParams(window.location.search).get('add') !== '1') return
+    opened.current = true
+    // Without this, Back from Stripe would open it again.
+    window.history.replaceState(null, '', '/dashboard/usage')
+    void buy({ topups: 1 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canAdd])
+  if (!limit || !plan) return null
+  return (
+    <section className={card} aria-labelledby="your-balance">
+      <h2 id="your-balance" className="font-medium">Your balance</h2>
+      <p className="mt-3 text-lg font-medium tabular-nums">{formatViews(limit.topupLeft)} extra views</p>
+      <p className="mt-1 text-pretty text-sm text-muted-foreground">
+        {limit.topupUsed ? `${formatViews(limit.topupUsed)} used this ${usage.period.kind}. ` : ''}Used after the views in your plan. They don’t expire.
+      </p>
+      {canAdd ? (
+        <Button variant="outline" onClick={() => buy(one)} aria-disabled={busy(one)} className="mt-4 h-auto min-h-10 w-full whitespace-normal">
+          {busy(one) ? 'Opening payment page' : `Add ${formatViews(PLAN_SETTINGS[plan].topupViews)} views for ${formatUsd(TOPUP_USD)}`}
+        </Button>
+      ) : null}
+      <p role="alert" className="mt-2 text-sm font-medium text-destructive empty:hidden">{error}</p>
+    </section>
+  )
+}
+
+/** What they are on, and where to change it. */
+function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
+  const { plan, limit } = usage
+  const lifetime = usage.planTier === 'pro_lifetime' || usage.planTier === 'pro'
   const ending = endLine(usage)
   return (
     <section className={card} aria-labelledby="your-plan">
@@ -153,18 +187,12 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
       ) : null}
       {owner ? (
         <div className="mt-5 flex flex-col gap-2">
-          {limit && plan ? (
-            <Button variant="outline" onClick={() => buy(one)} aria-disabled={busy(one)} className="h-auto min-h-10 whitespace-normal">
-              {busy(one) ? 'Opening payment page' : `Add ${formatViews(PLAN_SETTINGS[plan].topupViews)} views for ${formatUsd(TOPUP_USD)}`}
-            </Button>
-          ) : null}
           {plan || lifetime ? (
             <Button variant="outline" asChild><Link href="/upgrade">{lifetime ? 'See the yearly offer' : 'Compare or change plan'}</Link></Button>
           ) : null}
           <Link href="/dashboard/settings#billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
             {plan === 'free' ? 'Receipts' : usage.ends ? 'Receipts, or turn your plan back on' : 'Receipts, card and cancelling'}
           </Link>
-          <p role="alert" className="text-sm font-medium text-destructive empty:hidden">{error}</p>
         </div>
       ) : null}
     </section>
@@ -208,32 +236,28 @@ function TopUps({ usage }: { usage: UsageSummary }) {
   return (
     <section className={card}>
       <h2 className="font-medium">Views you&apos;ve added</h2>
-      {usage.topups.length ? (
-        <table className="mt-3 w-full text-sm">
-          <caption className="sr-only">Past top-ups</caption>
-          <thead>
-            <tr className="border-b border-border text-left text-muted-foreground">
-              <th scope="col" className="pb-2 font-normal">Date</th>
-              <th scope="col" className="pb-2 text-right font-normal">Views</th>
-              <th scope="col" className="pb-2 text-right font-normal">Paid</th>
+      <table className="mt-3 w-full text-sm">
+        <caption className="sr-only">Past top-ups</caption>
+        <thead>
+          <tr className="border-b border-border text-left text-muted-foreground">
+            <th scope="col" className="pb-2 font-normal">Date</th>
+            <th scope="col" className="pb-2 text-right font-normal">Views</th>
+            <th scope="col" className="pb-2 text-right font-normal">Paid</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border tabular-nums">
+          {usage.topups.map((t) => (
+            <tr key={t.date}>
+              <td className="py-2.5">{longDay(t.date)}, {t.date.slice(0, 4)}</td>
+              <td className="py-2.5 text-right">
+                {formatViews(t.views)}
+                {t.refunded ? <span className="block text-muted-foreground">{t.refunded >= t.views ? 'Refunded' : `${formatViews(t.refunded)} refunded`}</span> : null}
+              </td>
+              <td className="py-2.5 text-right">{(t.cents / 100).toLocaleString('en-US', { style: 'currency', currency: t.currency })}</td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-border tabular-nums">
-            {usage.topups.map((t) => (
-              <tr key={t.date}>
-                <td className="py-2.5">{longDay(t.date)}, {t.date.slice(0, 4)}</td>
-                <td className="py-2.5 text-right">
-                  {formatViews(t.views)}
-                  {t.refunded ? <span className="block text-muted-foreground">{t.refunded >= t.views ? 'Refunded' : `${formatViews(t.refunded)} refunded`}</span> : null}
-                </td>
-                <td className="py-2.5 text-right">{(t.cents / 100).toLocaleString('en-US', { style: 'currency', currency: t.currency })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="mt-2 text-sm text-muted-foreground">{usage.plan && usage.limit ? 'None so far. Views you add are used after the ones in your plan, and they don’t expire.' : 'None so far.'}</p>
-      )}
+          ))}
+        </tbody>
+      </table>
     </section>
   )
 }

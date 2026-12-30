@@ -13,7 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { notifyAdmins } from '@/lib/admin-email'
 import { sendEmail } from '@/lib/email'
 import { viewMonth } from '@/lib/free-views'
-import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, type PlanEmail } from '@/lib/plan-emails'
+import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, yearUsedUpEmail, type PlanEmail } from '@/lib/plan-emails'
 import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, formatViews, isBusiness, isMeteredPlan, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { allRows, loadUsage, refreshBanners, settleAccount, type SettledPeriod, type UsageSummary } from '@/lib/plan-usage'
 import { ENDING, isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
@@ -145,7 +145,9 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   const period = `${settled.starts_on}/${settled.allowance}/${usage.topups[0]?.date ?? 'none'}`
   const { status } = usage.limit
 
-  if (status === 'near') return once(supabase, id, 'near', period, () => mail(row, nearEmail(usage, row.name)))
+  // Buying a pack early is no reason to hear the same thing twice.
+  const onBalance = usage.used >= usage.limit.included
+  if (status === 'near') return once(supabase, id, 'near', settled.kind === 'month' || onBalance ? period : `${settled.starts_on}/${settled.allowance}`, () => mail(row, nearEmail(usage, row.name)))
   if (status === 'stopped') {
     return once(supabase, id, 'stopped', `${period}/${usage.limit.stopsAt?.slice(0, 10)}`, async () => {
       await refreshBanners(supabase, id)
@@ -155,14 +157,15 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   // Counted a moment apart; next hour the two agree.
   if (!settled.ran_out_at) return 0
   const plan = usage.plan
+  if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
+    const last = await lastReminder(supabase, id, period)
+    if (last && now.getTime() - last.getTime() < REMIND_AGAIN_DAYS * DAY_MS) return 0
+    return once(supabase, id, 'used-up', `${period}/${isoDay(now)}`, () => mail(row, yearUsedUpEmail(usage, row.name, last !== null)),
+      () => (last ? Promise.resolve() : tellUs(row, plan, usage)))
+  }
   // A corrected count can take an account back under its limit and its stop day with it. Going
   // over again on a later day is a new notice with a new week, or the stop would never return.
   const usedUp = `${period}/${settled.ran_out_at.slice(0, 10)}`
-  if (PLAN_SETTINGS[plan].whenOver !== 'stop') {
-    const reminder = Math.floor((now.getTime() - Date.parse(settled.ran_out_at)) / (REMIND_AGAIN_DAYS * DAY_MS))
-    return once(supabase, id, 'used-up', reminder > 0 ? `${usedUp}/${reminder}` : usedUp, () => mail(row, usedUpEmail(usage, null, row.name)),
-      () => (reminder > 0 ? Promise.resolve() : tellUs(row, plan, usage)))
-  }
   if (settled.stops_at) return 0
   const stopFrom = (sent: Date) => new Date(sent.getTime() + GRACE_DAYS * DAY_MS)
   const inTime = (stop: Date) => isoDay(stop) < usage.resetsOn
@@ -170,6 +173,14 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   const told = sent ? now : await sentAt(supabase, id, 'used-up', usedUp)
   if (told && inTime(stopFrom(told))) await setStop(supabase, settled, stopFrom(told))
   return sent
+}
+
+/** When this account last heard that its year is used up, since the last top-up, move or renewal. */
+async function lastReminder(supabase: Db, account_id: string, period: string): Promise<Date | null> {
+  const { data, error } = await supabase.from('plan_notices').select('period, sent_at').eq('account_id', account_id).eq('kind', 'used-up').not('sent_at', 'is', null)
+  if (error) throw new Error(error.message)
+  const sent = (data || []).filter((n) => String(n.period).startsWith(`${period}/`)).map((n) => String(n.sent_at)).sort()
+  return parseTime(sent[sent.length - 1])
 }
 
 /** Only while it is still used up, and never moves a day that was already set. */

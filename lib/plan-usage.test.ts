@@ -45,7 +45,7 @@ it("uses top-ups only for views past the year's own", async () => {
   tables.banner_stats.push(day('owner', 'b1', '2027-03-17', 124_460))
   const usage = await loadUsage(db(tables), 'owner', now)
   expect(usage.used).toBe(125_000)
-  expect(usage.limit!.topupLeft).toBe(20_000)
+  expect(usage.limit).toMatchObject({ topupLeft: 20_000, topupUsed: 5_000 })
   // The job already moved 3,000 of them: the same views must not be taken twice.
   tables.view_accounts[0].topup_balance = 22_000
   tables.view_periods.push({ account_id: 'owner', kind: 'year', starts_on: '2027-03-01', allowance: 120_000, topup_used: 3_000, waived: 0, stops_at: null })
@@ -126,12 +126,27 @@ it('keeps finished days once and adds a year up from them', async () => {
   } } as any
   const load = (at: Date) => loadViews(watching, 'owner', ['owner', 'editor'], 'starter', at)
   const first = await load(now)
-  expect(tables.view_days).toEqual([['2027-02-20', 70], ['2027-03-15', 300], ['2027-03-16', 240]].map(([date, views]) => ({ account_id: 'owner', day: date, views })))
+  // Quiet days are kept too, up to the day before yesterday.
+  expect(tables.view_days).toHaveLength(27)
+  expect(tables.view_days.at(-1)).toEqual({ account_id: 'owner', day: '2027-03-18', views: 0 })
+  expect(tables.view_days.filter((d) => d.views).map((d) => [d.day, d.views])).toEqual([['2027-02-20', 70], ['2027-03-15', 300], ['2027-03-16', 240]])
   // A late count for a kept day changes nothing, and neither does the banner's history going away.
   tables.banner_stats = [day('owner', 'b1', '2027-02-20', 999), day('owner', 'b1', '2027-03-19', 10)]
   const later = await load(new Date('2027-04-20T12:00:00Z'))
-  expect(later.days).toEqual([...first.days, { date: '2027-03-19', views: 10 }])
+  expect(later.days.filter((d) => d.views)).toEqual([...first.days, { date: '2027-03-19', views: 10 }])
   // The first time it reads 13 months of daily totals, after that only what is new.
   expect(asked[0] < '2026-02-01').toBe(true)
   expect(asked[1] > '2027-01-01').toBe(true)
+})
+
+it('views someone had elsewhere do not land on the account they join later', async () => {
+  const tables = world()
+  const load = (makers: string[], at: string) => loadViews(db(tables), 'owner', makers, 'starter', new Date(at))
+  // Working for someone else: nothing counts here, and that is written down.
+  tables.banner_stats = [day('owner', 'b1', '2027-04-10', 40_000), day('owner', 'b1', '2027-05-10', 40_000)]
+  await load([], '2027-04-01T12:00:00Z')
+  await load([], '2027-05-20T12:00:00Z')
+  tables.banner_stats.push(day('owner', 'b1', '2027-05-21', 7))
+  const { days } = await load(['owner'], '2027-05-21T12:00:00Z')
+  expect(days.reduce((sum, d) => sum + d.views, 0)).toBe(7)
 })

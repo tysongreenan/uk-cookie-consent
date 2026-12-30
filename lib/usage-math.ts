@@ -102,7 +102,7 @@ export const ownsLifetimePro = (account: { planTier: string; stripePaymentIntent
  * limit on someone.
  */
 export function limitFor(
-  account: { planTier: string; createdAt?: string | null; upgradedAt?: string | null; limitsApplyFrom?: string | null; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null },
+  account: { planTier: string; createdAt?: string | null; upgradedAt?: string | null; limitsApplyFrom?: string | null; starterFrom?: string | null; stripePaymentIntentId?: string | null; loyaltyUpgradeEligible?: boolean | null },
   now: Date = new Date(),
 ): Limit {
   const start = newPricingFrom(now)
@@ -113,7 +113,8 @@ export function limitFor(
   const { limitsApplyFrom: from } = account
   if (from && from <= isoDay(now)) return { applies: true, since: from }
   // Only sold since the new pricing. Bigger plans too, but moving up must not cost anyone the time without a limit they had left.
-  if (account.planTier === 'starter' || (isBusiness(account.planTier) && !joined)) return { applies: true }
+  if (account.planTier === 'starter') return account.starterFrom ? { applies: true, since: account.starterFrom } : { applies: true }
+  if (isBusiness(account.planTier) && !joined) return { applies: true }
   return from ? { applies: false, from } : { applies: false }
 }
 
@@ -140,7 +141,8 @@ export function dailyPace(totals: { date: string; views: number }[], now: Date, 
   const from = addDays(today, -PACE_DAYS[kind].back)
   const recent = totals.filter((d) => d.date >= from && d.date < today)
   if (!recent.length) return null
-  const first = recent.reduce((a, d) => (d.date < a ? d.date : a), today)
+  // Quiet days before the first view are from before the banner was live.
+  const first = recent.reduce((a, d) => (d.views > 0 && d.date < a ? d.date : a), today)
   const span = daysBetween(first, today)
   return span < PACE_DAYS[kind].atLeast ? null : recent.reduce((sum, d) => sum + d.views, 0) / span
 }
