@@ -138,5 +138,5 @@ export const COMPARE_ROWS: CompareRow[] = [
   feature('Your logo on the banner', 'hasImageUpload'),
   feature('Pop-up and slide-in layouts', 'hasCustomLayouts'),
   feature('Team members', 'hasTeamCollaboration'),
-  { label: 'Support', cells: { free: 'Help pages', starter: 'Email', pro_annual: 'Priority email', business: 'Priority email, or a person on the larger size' } },
+  { label: 'Support', cells: { free: 'Setup help by email', starter: 'Email', pro_annual: 'Priority email', business: 'Priority email, or a person on the larger size' } },
 ]
