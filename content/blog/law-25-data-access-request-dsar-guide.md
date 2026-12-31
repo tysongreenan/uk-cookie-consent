@@ -1,11 +1,11 @@
 ---
 title: "Law 25 Data Access Requests: How to Respond in 30 Days"
-description: "Law 25 data access requests (DSARs) have a 30-day CAI deadline. Verify identity, generate the report, and respond before Quebec penalties apply."
+description: "Law 25 data access requests (DSARs) have a 30-day CAI deadline. Log the request, verify identity, search every system you use, and answer on time."
 date: "2026-03-23"
-updatedDate: "2026-09-15"
+updatedDate: "2026-12-31"
 heroCta:
   primary:
-    label: "See DSAR tools"
+    label: "See plans"
     href: "/upgrade"
   secondary:
     label: "Canada cookie guide"
@@ -48,7 +48,7 @@ schema:
       name: "What data must I include in a Law 25 access report?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "You must include all personal information held about the individual, the purposes for which it was collected, the categories of persons who have access to it, and the retention period. For cookie consent platforms, this includes consent records, IP addresses, device information, and analytics data."
+        text: "You must include all personal information held about the individual, the purposes for which it was collected, the categories of persons who have access to it, and the retention period. Look in every system you use, such as your CRM, email tool, online shop, and analytics. A cookie banner record is only a small part of it. In cookie-banner.ca, a saved cookie choice holds no name, email, or IP address."
     - "@type": "Question"
       name: "Does Law 25 apply to my business outside Quebec?"
       acceptedAnswer:
@@ -62,14 +62,14 @@ schema:
 ---
 
 <div class="direct-answer">
-A Law 25 data access request (DSAR) is a formal request from a Quebec resident to see all personal information your organization holds about them. You have exactly **30 calendar days** to respond. Failure to comply can trigger penalties of up to **$25 million CAD** or 4% of worldwide turnover. This guide walks you through the complete process: receiving the request, verifying identity, generating the report, and delivering it on time.
+A Law 25 data access request (DSAR) is a formal request from a Quebec resident to see all personal information your organization holds about them. You have exactly **30 calendar days** to respond. Failure to comply can trigger penalties of up to **$25 million CAD** or 4% of worldwide turnover. This guide walks you through the complete process: receiving the request, verifying identity, gathering the data, and sending your answer on time.
 
-[Handle DSARs automatically with cookie-banner.ca Pro &rarr;](/upgrade)
+[Track requests and deadlines with cookie-banner.ca Pro &rarr;](/upgrade)
 </div>
 
 <div class="article-cta">
-<span class="article-cta-note">Track the 30-day deadline, verify identity, and generate the report in one place.</span>
-<a class="article-cta-primary" href="/upgrade">Handle DSARs with Pro</a>
+<span class="article-cta-note">Log each request, see its deadline, and make a report about your cookie banner records.</span>
+<a class="article-cta-primary" href="/upgrade">Track requests with Pro</a>
 <a class="article-cta-secondary" href="/blog/cookie-consent-canada-guide-2026">Canada cookie guide</a>
 </div>
 
@@ -83,7 +83,7 @@ A Law 25 data access request (DSAR) is a formal request from a Quebec resident t
 - [Step-by-Step: How to Respond to a DSAR](#step-by-step-how-to-respond-to-a-dsar)
 - [What Data Must Be Included in the Report?](#what-data-must-be-included-in-the-report)
 - [When Can You Refuse a Request?](#when-can-you-refuse-a-request)
-- [How cookie-banner.ca Handles DSARs for You](#how-cookie-bannercanada-handles-dsars-for-you)
+- [How cookie-banner.ca Helps With DSARs](#how-cookie-bannerca-helps-with-dsars)
 - [DSAR Response Checklist](#dsar-response-checklist)
 - [Frequently Asked Questions](#frequently-asked-questions)
 
@@ -101,7 +101,7 @@ This right of access (droit d'acces) covers:
 - **How long you keep it** (retention periods)
 - **Where it came from** (the source, if applicable)
 
-For organizations running cookie consent banners, this typically includes consent records, IP addresses, device fingerprints, browsing behavior, and analytics data collected through your website.
+For most businesses, that means customer accounts, orders, emails, and support messages. It can also include data collected by the tools on your website, such as analytics and advertising scripts.
 
 > **Key difference from GDPR:** While the GDPR's right of access (Article 15) is well-known, Law 25's version carries significantly higher penalties relative to the Canadian market. The $25 million CAD maximum is comparable to the GDPR's fines but applies specifically to Quebec operations that many Canadian businesses overlook.
 
@@ -156,7 +156,7 @@ These penalties came into force in **September 2023** when the majority of Law 2
 When you receive a data access request (by email, letter, or web form), immediately:
 
 1. **Record the date of receipt** — this starts the 30-day clock
-2. **Note the requester's identifier** — their name, email, or IP address
+2. **Note the requester's identifier** — their name and an email or postal address for your answer
 3. **Assign an internal tracking ID** — you'll need this for your audit trail
 4. **Calculate the deadline** — exactly 30 calendar days from receipt
 
@@ -177,15 +177,17 @@ Accepted verification methods include:
 
 ### Step 3: Gather All Personal Data
 
-Search every system where you store personal information about the requester. For cookie consent platforms, this typically includes:
+Search every system where you store personal information about the requester. Your cookie banner is only one of them, and usually the smallest. Look in:
 
-- Consent records (accept, reject, dismiss events)
-- IP addresses collected during banner interactions
-- User agent strings and device information
-- Geographic location (country, region)
-- Page paths where the banner was displayed
-- Analytics data (decision times, returning visitor flags)
-- GPC (Global Privacy Control) signal status
+- **Your CRM or customer database**: contact details, notes, and history
+- **Your email inbox and email marketing tool**: messages, subscriptions, and campaign activity
+- **Your online shop and payment provider**: orders, addresses, and invoices
+- **Your help desk, booking, and form tools**: tickets, appointments, and form entries
+- **Your analytics and advertising tools**: what they hold depends on the tool and how you set it up
+- **Your website host**: server logs can hold IP addresses
+- **Your cookie banner**: saved choices, if your tool keeps them and you can link one to the requester
+
+Search by the details the person gave you, such as their name, email address, phone number, or order number. Write down where you looked, even when you found nothing.
 
 ### Step 4: Prepare the Report
 
@@ -209,21 +211,21 @@ Send the report to the requester within the 30-day deadline. Keep proof of deliv
 
 ## What Data Must Be Included in the Report?
 
-For organizations using cookie consent management platforms, here is what Law 25 requires you to disclose:
+Start from what you hold, not from a fixed list. This table shows where personal information often sits. Your own systems may hold more, or less:
 
-| Data Category | Example Data | Must Include? |
-|--------------|-------------|--------------|
-| Consent records | Accept/reject decisions, timestamps | Yes |
-| Technical identifiers | IP addresses, user agents | Yes |
-| Device information | Device type, browser, OS | Yes |
-| Location data | Country, region derived from IP | Yes |
-| Behavioral data | Pages visited, decision time | Yes |
-| Analytics aggregates | Daily statistics, visit counts | Yes |
-| Processing purposes | Why each data type is collected | Yes |
-| Retention schedule | How long data is kept | Yes |
-| Third-party sharing | Google Analytics, ad networks | Yes |
+| Where to look | What it may hold |
+|--------------|-------------|
+| CRM or customer database | Name, contact details, notes, history |
+| Email and email marketing | Messages, subscriptions, opens and clicks |
+| Online shop and payments | Orders, addresses, invoices |
+| Help desk, bookings, and forms | Tickets, appointments, form entries |
+| Analytics and advertising tools | Online identifiers, pages visited, device details |
+| Website host | Server logs, which can include IP addresses |
+| Cookie banner | Saved choices, times, and categories |
 
-**Important:** You must include data from **all systems**, not just your cookie consent platform. If you also store the person's data in a CRM, email marketing tool, or customer database, that data is also subject to the access request.
+Add the purpose, who has access, and how long you keep each type of data, as described in Step 4.
+
+**Important:** You must include data from **all systems**, not just your cookie consent platform. A report from your cookie banner is not a full answer to an access request.
 
 ---
 
@@ -249,39 +251,39 @@ You don't have to refuse the entire request. Under Law 25, you can provide **par
 
 ---
 
-## How cookie-banner.ca Handles DSARs for You
+## How cookie-banner.ca Helps With DSARs
 
-Most cookie consent tools stop at the banner. They help you collect consent but leave you on your own when someone asks to see their data.
+The Data Requests page in cookie-banner.ca helps you keep track of requests and report on your cookie banner records. It is included in Pro and Business. It does not search your other systems, and it does not answer the request for you.
 
-**cookie-banner.ca Pro includes a built-in DSAR workflow** that handles the entire process:
+### What you can do
 
-### Automatic Deadline Tracking
+- **Log the request.** Enter who asked and where to send your answer. The name and email are only there to show who asked. Nothing is searched by them.
+- **Track the deadline.** The page counts 30 days from the day you log the request, so log it the day it arrives. In the last week, we email a daily reminder to the person who logged it while the request is open.
+- **Record the identity check.** You check who the person is, then note how you did it. You can't make a report before that.
+- **Make a report.** You get a PDF in English about your cookie banner records. Read it, then send it yourself. We don't email it to the requester.
 
-Create a DSAR request in your dashboard and the system calculates the 30-day deadline based on your organization's timezone. Color-coded indicators show green (>15 days), yellow (7-15 days), and red (<7 days remaining). Daily monitoring alerts you before deadlines expire.
+### What a saved cookie choice contains
 
-### Identity Verification Gate
+Pro and Business save each cookie choice in the consent logs. The older one-time Pro plan does not, so its report has no saved choices to find. A saved choice holds:
 
-No report is generated until you confirm the requester's identity. Choose your verification method (government ID, email confirmation, in-person, or other), add notes, and the system records who verified, when, and how — creating an audit trail for compliance evidence.
+- A random consent ID, and a code worked out from that ID or from an earlier cookie
+- The time and the choice
+- The cookie categories allowed or not allowed
+- The country, the page, and the banner
 
-### One-Click Report Generation
+It holds **no name, email address, or IP address**.
 
-Once identity is verified, generate a complete data access report with one click. The report pulls all personal data held about the individual across your consent records, banner analytics, and technical data — scoped strictly to your organization's data.
+### What it can't find
 
-Reports are available in **JSON** or **CSV** format, with bilingual section headers in **English and French**.
+A saved choice can only be found by its **consent ID**. You can't look one up by name, email, or IP address. Visitors have no easy way to see their consent ID today, so most people who ask won't have one.
 
-### Secure Download with Signed URLs
+You can still make a report without an ID. It explains what the banner saves and why that person's choice can't be found.
 
-Reports are stored in encrypted private storage. Download links are **time-limited (15 minutes)** and cannot be shared or reused. Every download is logged in your audit trail.
+### What you still need to do
 
-### Partial Refusal Support
+Look up the person in your CRM, email, online shop, and every other tool you use. Add what you find to your answer, along with the purposes, who has access, and how long you keep it.
 
-Need to refuse part of a request? Select which report sections to exclude, provide a reason for each, and the system generates a report clearly marking which sections were refused and why — exactly what the CAI expects to see.
-
-### Full Audit Trail
-
-Every action — request creation, identity verification, report generation, downloads — is logged with timestamps, user IDs, and IP addresses. This is your evidence of compliance if the CAI ever investigates.
-
-[Start handling DSARs today &rarr;](/upgrade)
+[See what each plan includes &rarr;](/upgrade)
 
 ---
 
@@ -321,7 +323,7 @@ Yes. Law 25 requires organizations to take **reasonable measures** to verify the
 
 ### What data must I include in a Law 25 access report?
 
-You must include all personal information held about the individual, the purposes for which it was collected, the categories of persons who have access to it, and the retention period. For cookie consent platforms, this includes consent records, IP addresses, device information, and analytics data.
+You must include all personal information held about the individual, the purposes for which it was collected, the categories of persons who have access to it, and the retention period. Look in every system you use, such as your CRM, email tool, online shop, and analytics. A cookie banner record is only a small part of it. In cookie-banner.ca, a saved cookie choice holds no name, email, or IP address.
 
 ### Does Law 25 apply to my business outside Quebec?
 
@@ -337,7 +339,7 @@ The core concept is the same. Both have a 30-day baseline deadline, though Law 2
 
 ### Do I need to provide the report in French?
 
-If the requester communicates in French, best practice is to provide the report in French. Quebec's Charter of the French Language encourages French-language communications. [cookie-banner.ca's DSAR reports include bilingual labels](/upgrade) in both English and French.
+If the requester communicates in French, best practice is to provide the report in French. Quebec's Charter of the French Language encourages French-language communications. The report from cookie-banner.ca's Data Requests page is in English, so plan to translate it if the person needs French.
 
 ---
 
@@ -345,6 +347,6 @@ If the requester communicates in French, best practice is to provide the report 
 
 The average organization receives its first Law 25 data access request without warning. When it arrives, the 30-day clock starts immediately — and scrambling to build a manual process under deadline pressure is how organizations miss deadlines and face CAI complaints.
 
-**cookie-banner.ca Pro** gives you the complete DSAR workflow: deadline tracking, identity verification, automated report generation, secure delivery, and a full audit trail. It's the only [cookie consent platform](/features/what-you-get) built specifically for Canadian privacy law compliance, including Law 25.
+Decide now who handles requests, and list every system that holds personal information. **cookie-banner.ca Pro** can log the request, track the deadline, and report on your cookie banner records. The search through your other systems is yours to do.
 
 [Get started with Pro &rarr;](/upgrade) | [See all features &rarr;](/features/what-you-get) | [Read the Canada compliance guide &rarr;](/blog/cookie-consent-canada-guide-2026)
