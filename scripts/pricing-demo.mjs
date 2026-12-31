@@ -6,7 +6,12 @@
  * Nothing real is behind it: the database is a list in this file's memory, there is
  * no email key (the monthly report is caught and shown here), and paying goes to a pretend page (pricing-demo-stripe.mjs). It refuses to start next to an env
  * file, so it can't pick up live settings by accident.
+ *
+ * With STRIPE_TEST=1 paying goes to Stripe's real TEST mode instead, still with the made-up
+ * database: start scripts/stripe-test/proxy.mjs first. STRIPE_TEST=manual leaves handing
+ * over Stripe's events to scripts/stripe-test/run.mjs.
  */
+import './stripe-test/clock.mjs'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -15,6 +20,7 @@ import { createRequire } from 'node:module'
 import { SWITCHED_ON_DAYS_AGO, accounts, tables, waiting } from './pricing-demo-data.mjs'
 import { planFunctions } from './pricing-demo-functions.mjs'
 import { fakeStripe } from './pricing-demo-stripe.mjs'
+import { NOT_A_KEY, PROXY_PORT, deliver, eventReader, testIds, testStripe } from './stripe-test/settings.mjs'
 
 const APP = Number(process.env.PORT || 4047)
 const DB = APP + 1
@@ -26,6 +32,30 @@ const envFile = ['.env', '.env.local', '.env.development', '.env.development.loc
 if (envFile) {
   console.error(`Stopped: ${envFile} is in this folder, and the demo must not read real settings.`)
   process.exit(1)
+}
+
+// ── Stripe's real test mode, when asked for ─────────────────────────
+const TEST = process.env.STRIPE_TEST
+const ids = TEST && await testIds().catch(() => {
+  console.error('Stopped: start scripts/stripe-test/proxy.mjs first.')
+  process.exit(1)
+})
+if (TEST) {
+  // The paid accounts have subscriptions in the pretend Stripe only.
+  const real = tables.User.filter((u) => !u.stripeCustomerId && !u.stripePaymentIntentId)
+  tables.User = real
+  accounts.splice(0, accounts.length, ...accounts.filter((a) => real.some((u) => u.id === a.id)))
+}
+if (TEST === '1') {
+  const read = eventReader(testStripe())
+  const pass = async () => {
+    for (const event of await read()) {
+      const { status } = await deliver(event, { app: APP, secret: WEBHOOK_SECRET })
+      if (status !== 200) console.error(`Stripe event ${event.type} answered ${status}`)
+    }
+  }
+  const loop = () => pass().catch((error) => console.error('Reading Stripe events:', error.message)).finally(() => setTimeout(loop, 2000))
+  loop()
 }
 
 // ── A small stand-in for Supabase's REST interface ──────────────────
@@ -81,6 +111,8 @@ async function rest(request, response, url, text) {
     const same = url.searchParams.get('on_conflict')?.split(',')
     const ignore = request.headers.prefer?.includes('ignore-duplicates')
     rows = [body].flat().map((row) => ({ id: crypto.randomUUID(), ...row }))
+    // The one rule of the real table that matters here: a bill Stripe tells about twice is noted once.
+    if (name === 'Payment' && rows.some((row) => table.some((r) => r.stripeSessionId === row.stripeSessionId))) return send(409, { code: '23505', message: 'duplicate key value' })
     for (const row of rows) {
       const old = same && table.find((r) => same.every((column) => r[column] === row[column]))
       if (!old) table.push(row)
@@ -105,7 +137,7 @@ async function rest(request, response, url, text) {
 // ── Pick an account ─────────────────────────────────────────────────
 const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
-<h1>Pricing demo</h1><p>Everything here is made up. Paying is pretend: no card, no money. Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
+<h1>Pricing demo</h1><p>Everything here is made up. ${TEST ? "Paying is Stripe's test mode: use the card 4242 4242 4242 4242, no money moves." : 'Paying is pretend: no card, no money.'} Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
 <h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/dashboard/billing">billing</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a>${tables.User.find((u) => u.id === a.id).planTier.startsWith('business') ? ` · <a href="/report/${a.id}">monthly report email</a>` : ''}</li>`).join('')}</ul>
 <p><a href="/as/nobody?to=/pricing">Sign out</a></p>
@@ -128,7 +160,7 @@ const showReport = async (id, response) => {
 ${mail ? mail.html.replaceAll('https://www.cookie-banner.ca', `http://localhost:${APP}`) : ''}</body></html>`)
 }
 
-const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables, waiting })
+const stripe = TEST ? null : fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables, waiting })
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
@@ -140,7 +172,11 @@ createServer(async (request, response) => {
   }
   if (url.pathname.startsWith('/report/')) return showReport(url.pathname.slice(8), response)
   if (url.pathname.startsWith('/rest/v1/')) return rest(request, response, url, await readBody(request))
-  if (/^\/(v1|pay|bill|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
+  if (TEST && url.pathname === '/emails') {
+    response.writeHead(200, { 'Content-Type': 'application/json' })
+    return response.end(JSON.stringify(caught))
+  }
+  if (stripe && /^\/(v1|pay|bill|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
   if (url.pathname.startsWith('/as/')) {
     const user = tables.User.find((row) => row.id === url.pathname.slice(4))
     const passwordMark = createHash('sha256').update(user?.password || '').digest('hex')
@@ -164,8 +200,10 @@ const appEnv = {
   NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - SWITCHED_ON_DAYS_AGO * 86400_000).toISOString().slice(0, 10),
   NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
   NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
-  STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
-  STRIPE_PRICE_ANNUAL: 'price_pro_annual', STRIPE_COUPON_LOYALTY: 'loyalty',
+  STRIPE_SECRET_KEY: NOT_A_KEY, STRIPE_DEMO_PORT: String(TEST ? PROXY_PORT : DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+  STRIPE_PRICE_ANNUAL: ids ? ids.prices.pro_annual.year : 'price_pro_annual', STRIPE_COUPON_LOYALTY: ids ? ids.coupon : 'loyalty', ADMIN_EMAILS: 'admin@example.com',
+  // Stripe's test clocks run ahead. scripts/stripe-test/run.mjs moves the site along with them.
+  ...(TEST && process.env.STRIPE_TEST_CLOCK_FILE ? { STRIPE_TEST_CLOCK_FILE: process.env.STRIPE_TEST_CLOCK_FILE, NODE_OPTIONS: `--import=${new URL('./stripe-test/clock.mjs', import.meta.url).href}` } : {}),
   RESEND_API_KEY: 're_demo', RESEND_BASE_URL: `http://localhost:${DB}`,
 }
 const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], {
