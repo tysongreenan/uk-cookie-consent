@@ -11,12 +11,23 @@ const link = 'text-blue-600 hover:underline'
 const support = <a href="mailto:support@cookie-banner.ca" className={link}>support@cookie-banner.ca</a>
 const pack = formatUsd(TOPUP_USD)
 
-/** What happens to a bill that isn't paid. On its own, because this may change before launch. */
-const UNPAID = <>If a payment fails, pay the bill or change your card in Billing. While a bill is open, you can't change or cancel your plan there. To cancel without paying it, email {support}. If the bill stays unpaid, we may end your plan.</>
+/** Emailed before a price goes up for someone who already pays. A promise of its own, apart from NOTICE_DAYS for view limits. */
+const PRICE_NOTICE_DAYS = 30
+
+/** What happens to a bill that isn't paid. True whether Stripe ends the plan after its last try or leaves it for us to end. */
+const UNPAID: ReactNode[] = [
+  <>If a payment fails, we may try your card again. You keep your plan and your banner keeps running in the meantime. You can pay the bill or change your card in Billing. While a bill is open, you can't change or cancel your plan there. To cancel without paying it, email {support}.</>,
+  'If the bill for a renewal stays unpaid, we may end your plan. You then have what you would have if you had cancelled. For most people that is Free. If you would keep Pro after cancelling (see "Customers from before these plans" below), you keep it here too.',
+  "We don't delete your banners when a plan ends. If you go to Free, they keep running with the Free view limit and a \"Powered by\" link, and paid features, such as rules by location, stop working.",
+]
 
 const termsFor = (launch: string): [string, ReactNode[]][] => [
   ['Plans and prices', [
     <>Free costs nothing. Starter, Pro and Business are paid by the month or by the year, in US dollars, before tax. They renew, and we charge your card, every month or every year until you cancel. Current prices and views are on our <a href="/pricing" className={link}>pricing page</a>.</>,
+  ]],
+  ['If a price goes up', [
+    `If we raise the price of a plan you already pay for, we email you at least ${PRICE_NOTICE_DAYS} days before the new price applies to you. The email says the old price, the new price and the date.`,
+    'The new price never applies to a month or year you have already paid for. It starts at a renewal, never in between. You can cancel before that at no cost, and you keep your plan until the time you paid for ends.',
   ]],
   ['Banner views', [
     `${VIEW_EXPLAINED} All banners in the workspaces you own share one total. On busy sites we count a sample, so the number is close but not exact.`,
@@ -37,7 +48,7 @@ const termsFor = (launch: string): [string, ReactNode[]][] => [
   ]],
   ['Cancelling and failed payments', [
     'You can cancel any time in Billing, in your account. You keep your plan until the month or year you paid for ends, and then your account goes to Free. If a change to your plan is waiting to start, call that off first.',
-    UNPAID,
+    ...UNPAID,
     'If you delete your account, your plan ends right away and the rest of it isn\'t refunded. If you want a refund you can get under the rules below, email us before you delete it.',
   ]],
   ['Refunds', [
