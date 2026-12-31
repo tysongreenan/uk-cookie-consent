@@ -57,7 +57,7 @@ export default function CanadaCompliancePage() {
                   Get My Canadian Banner
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <Link href="/blog/pipeda-compliance-checklist">
                   <FileText className="mr-2 h-5 w-5" />
                   PIPEDA Compliance Checklist
@@ -977,7 +977,7 @@ export default function CanadaCompliancePage() {
                   Get My Canadian Banner
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <Link href="/blog/pipeda-compliance-checklist">
                   <FileText className="mr-2 h-5 w-5" />
                   PIPEDA Compliance Checklist

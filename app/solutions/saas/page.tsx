@@ -43,7 +43,7 @@ export default function SaaSSolutionPage() {
               <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50" asChild>
                 <Link href="/builder">Open the builder</Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10" asChild>
                 <Link href="/pricing">See pricing</Link>
               </Button>
             </div>
@@ -190,7 +190,7 @@ export default function SaaSSolutionPage() {
               <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50" asChild>
                 <Link href="/builder">Open the builder</Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10" asChild>
                 <Link href="/pricing">See pricing</Link>
               </Button>
             </div>

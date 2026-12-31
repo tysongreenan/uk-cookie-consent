@@ -43,7 +43,7 @@ export default function EducationSolutionPage() {
                 <GraduationCap className="mr-2 h-5 w-5" />
                 Get Education Solution
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <BookOpen className="mr-2 h-5 w-5" />
                 Download FERPA Guide
               </Button>
@@ -729,7 +729,7 @@ export default function EducationSolutionPage() {
                 <GraduationCap className="mr-2 h-5 w-5" />
                 Get Education Solution
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <BookOpen className="mr-2 h-5 w-5" />
                 Download FERPA Guide
               </Button>
