@@ -493,7 +493,7 @@ Yes. Under the CPRA's implementing regulations, businesses must treat Global Pri
 
 ---
 
-**Ready to make your website CCPA-compliant?** [Cookie Banner](https://www.cookie-banner.ca) makes it simple with a free plan that includes CCPA and CPRA compliance, GPC signal detection, and automatic cookie blocking. Set up your compliant cookie banner in minutes.
+**Ready to add a CCPA banner?** [Cookie Banner](https://www.cookie-banner.ca) has a free plan with a CCPA mode. Scripts you add in the builder can stay off when a visitor opts out. A banner does not make a site compliant by itself.
 
 [Create your free cookie banner →](/free-cookie-banner)
 

@@ -132,7 +132,7 @@ The simplest path is our own **free cookie banner generator**. It's GDPR, PECR, 
 3. **Paste it into your site's header.** Add the snippet to the `<head>` section of your site (platform-specific steps are below). The banner appears immediately and starts blocking non-essential cookies until visitors consent.
 4. **Scan and confirm.** Run a cookie scan so every tracker is categorised correctly, then publish.
 
-> **Ready to get compliant?** Build the banner first, then create a free account when you're ready to get the install code — no credit card required. [Start Building Your Banner →](/builder)
+> **Ready to start?** Build the banner first, then create a free account when you're ready to get the install code — no credit card required. [Start Building Your Banner →](/builder)
 
 ---
 

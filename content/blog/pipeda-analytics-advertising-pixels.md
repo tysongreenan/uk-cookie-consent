@@ -308,22 +308,21 @@ Learn more about [Facebook Pixel and privacy](https://www.facebook.com/business/
 
 ## Ready to Implement PIPEDA-Compliant Analytics?
 
-Looking for a simple solution to make your analytics and advertising PIPEDA-compliant? Cookie Banner Generator offers:
+Looking for a simple solution to ask for consent before analytics and advertising run? Cookie Banner Generator offers:
 
 - **Automatic script blocking** for Google Analytics, Facebook Pixel, and other tracking tools
-- **PIPEDA-compliant consent management** with granular controls
+- **Consent by category**, so visitors choose what runs
 - **Easy customization** to match your brand
-- **Comprehensive privacy policy templates**
-- **Ongoing compliance updates** as laws change
+- **A privacy policy generator** to start from
 
 **Key Features:**
-- Blocks all tracking until explicit consent
+- Keeps the scripts you add to it off until the visitor agrees
 - Provides clear accept/reject/customize options
-- Maintains detailed consent records
+- Keeps consent records (Pro and Business)
 - Offers easy opt-out mechanisms
 - Works with any website platform
 
-[Create your PIPEDA-compliant analytics setup →](https://www.cookie-banner.ca/auth/signup)
+[Set up your consent banner →](https://www.cookie-banner.ca/auth/signup)
 
 ---
 
@@ -401,4 +400,4 @@ While both require consent for analytics, GDPR is more prescriptive about implem
 
 ---
 
-**Ready to make your analytics and advertising PIPEDA-compliant?** [Get started with our free cookie banner →](https://www.cookie-banner.ca/auth/signup)
+**Ready to ask for consent first?** [Get started with our free cookie banner →](https://www.cookie-banner.ca/auth/signup)

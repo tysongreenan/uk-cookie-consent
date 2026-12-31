@@ -60,7 +60,7 @@ schema:
 <div class="direct-answer">
 <strong>Direct Answer:</strong> Yes, you absolutely still need a cookie consent banner. Chrome's Tracking Protection blocks third-party cookies at the browser level, but privacy laws like GDPR, PECR, and the ePrivacy Directive still require you to get informed consent before setting any non-essential cookies — including first-party analytics and marketing cookies that Chrome does not block.
 
-[Get a compliant cookie banner in minutes →](https://cookie-banner.ca/signup)
+[Make a cookie banner in minutes →](https://cookie-banner.ca/signup)
 </div>
 
 ---
@@ -73,7 +73,7 @@ schema:
 - [First-Party vs Third-Party Cookies: What's the Difference?](#first-party-vs-third-party-cookies-whats-the-difference)
 - [How Google Consent Mode v2 Works With Tracking Protection](#how-google-consent-mode-v2-works-with-tracking-protection)
 - [What This Means for the Future of Cookie Banners](#what-this-means-for-the-future-of-cookie-banners)
-- [How Cookie Banner Generator Keeps You Compliant](#how-cookie-banner-generator-keeps-you-compliant)
+- [What Cookie Banner Generator Does](#what-cookie-banner-generator-does)
 - [Frequently Asked Questions](#frequently-asked-questions)
 
 ---
@@ -295,7 +295,7 @@ The future of cookie consent is not fewer banners — it is better banners. Expe
 
 ---
 
-## How Cookie Banner Generator Keeps You Compliant
+## What Cookie Banner Generator Does
 
 [Cookie Banner Generator](https://cookie-banner.ca) is built to handle exactly this situation — where browser technology and privacy law intersect.
 
@@ -314,26 +314,26 @@ Whether your visitors use Chrome with Tracking Protection, Safari with ITP, Fire
 
 ### Covers All Major Privacy Regulations
 
-Cookie Banner Generator helps you comply with:
+Cookie Banner Generator has modes and wording for:
 
 - **GDPR** — Full opt-in consent with granular cookie categories
 - **PECR** — Clear cookie information and prior consent
 - **ePrivacy Directive** — EU-wide cookie consent requirements
-- **PIPEDA / Law 25** — Canadian privacy compliance
+- **PIPEDA / Law 25** — Canadian consent rules
 - **CCPA / CPRA** — California consumer privacy rights
 
 ### Easy Setup, No Developer Required
 
-You can generate a fully compliant cookie banner in minutes:
+You can make a cookie banner in minutes. A banner is one part of following the law; it does not make a site compliant by itself.
 
 1. **Sign up** at [cookie-banner.ca](https://cookie-banner.ca/signup)
 2. **Configure** your cookie categories and consent preferences
 3. **Copy the script tag** and add it to your website
-4. **Done** — Your banner handles consent, Consent Mode v2 signals, and compliance automatically
+4. **Done** — Your banner asks for consent and sends the Consent Mode v2 signals
 
 ---
 
-**Ready to make your website compliant?** Chrome blocking third-party cookies does not change your legal obligations — but it does make having the right cookie consent solution more important than ever. [Get started with Cookie Banner Generator today →](https://cookie-banner.ca/signup)
+**Ready to add a banner?** Chrome blocking third-party cookies does not change your legal obligations — but it does make having the right cookie consent solution more important than ever. [Get started with Cookie Banner Generator today →](https://cookie-banner.ca/signup)
 
 ---
 

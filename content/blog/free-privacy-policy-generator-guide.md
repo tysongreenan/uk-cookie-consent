@@ -136,7 +136,7 @@ Depending on your location and audience, the generator adds:
 
 | Factor | Generator | Lawyer |
 |--------|-----------|--------|
-| **Cost** | Free (or $99 for hosted version) | $500 — $2,000+ |
+| **Cost** | Free (or $99 USD a year for the hosted version) | $500 — $2,000+ |
 | **Time** | 5 minutes | 1-4 weeks |
 | **Customization** | Template-based with your inputs | Fully custom to your business |
 | **Updates** | Regenerate anytime for free | Pay per revision |

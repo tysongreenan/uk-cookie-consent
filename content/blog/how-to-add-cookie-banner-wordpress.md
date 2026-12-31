@@ -78,7 +78,7 @@ There are three main methods to add a cookie banner to WordPress:
 
 **Pros:**
 - No WordPress plugin required
-- Free plan: one banner. Pro: unlimited banners and branding removal
+- Free plan: one banner and 1,000 banner views a month. Pro: unlimited banners, 250,000 banner views a month and branding removal
 - Works with any WordPress theme
 - Scripts you add can stay off until a choice. The banner cannot block cookies other code sets
 - About 28 KB gzipped. That is not a Core Web Vitals promise
@@ -372,7 +372,7 @@ Use this checklist to ensure your setup is complete:
 3. Copy the code and paste it into WordPress
 4. You're done!
 
-The free plan is one banner. Pro is $99 once or $99 a year.
+The free plan is one banner and 1,000 banner views a month. Paid plans start at $49 USD a year.
 
 ### Option 2: WordPress Plugin
 
@@ -394,7 +394,7 @@ The free plan is one banner. Pro is $99 once or $99 a year.
 
 **Key Takeaways:**
 - **Paste one async script.** You do not need a WordPress cookie plugin.
-- **Free plan is one banner.** Pro is $99 once or $99 a year.
+- **Free plan is one banner** and 1,000 banner views a month. Paid plans start at $49 USD a year.
 - **Scripts you add can stay off until a choice.** The banner cannot block cookies other code sets.
 - **About 28 KB gzipped** is not a Core Web Vitals promise.
 - **A banner does not make the site compliant.**
@@ -422,7 +422,7 @@ Yes, but free plugins often have limitations:
 - Branding/ads included
 - May not fully block cookies
 
-For a truly unlimited, customizable solution, use [Cookie Banner Generator](https://www.cookie-banner.ca).
+For a customizable banner with no monthly bill, use [Cookie Banner Generator](https://www.cookie-banner.ca).
 
 ### Do I need to edit my WordPress theme files?
 
