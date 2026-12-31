@@ -5,6 +5,8 @@ import { renewal } from './pricing-demo-stripe.mjs'
 export const accounts = []
 /** Accounts that joined longer ago than this are from before the new pricing. */
 export const SWITCHED_ON_DAYS_AGO = 320
+/** Moves to a smaller plan, or to paying by the month, that wait for the end of the year. */
+export const waiting = []
 export const tables = { User: [], Team: [], TeamMember: [], SimpleBanners: [], banner_stats: [], free_view_counts: [], view_accounts: [], view_periods: [], view_days: [], view_topups: [], Payment: [], consent_records: [] }
 
 const DAY = 86_400_000
@@ -100,7 +102,7 @@ add(2, 'Free, plenty left', 'free', { used: 310 })
 add(3, 'Free, nearly used up', 'free', { used: 870 })
 add(4, 'Free, used up, banner about to stop', 'free', { used: 1340, row: { ran_out_at: at(-3), stops_at: at(4) < monthEnd ? at(4) : monthEnd } })
 add(5, 'Free, banner stopped', 'free', { used: 2150, row: { ran_out_at: at(-9), stops_at: at(-2) } })
-add(6, 'Free, used up but has added views', 'free', { used: 3400, topup: 7600, row: { topup_used: 2400 }, topups: [[12, 10_000]] })
+add(6, 'Free, used up but has added views', 'free', { used: 3400, stripeCustomerId: 'cus_demo6', topup: 7600, row: { topup_used: 2400 }, topups: [[12, 10_000]] })
 add(7, 'Free, from before the new pricing, notice sent', 'free', { used: 4200, joinedAgo: 400, limitsFrom: at(33).slice(0, 7) + '-01' })
 add(8, 'Starter', 'starter', { used: 6100 })
 add(9, 'Starter, used up its year, Pro would be cheaper', 'starter', { daily: 1250, joinedAgo: 118, topups: [[80, 25_000, 25_000], [40, 25_000]], row: { plan_views: 120_000, allowance: 120_000, topup_used: 25_000, ran_out_at: at(-2) } })
@@ -116,7 +118,7 @@ add(27, 'Yearly Pro from before, notice sent, limit starts when it renews', 'pro
 add(15, 'Lifetime customer', 'pro_lifetime', { used: 73_000, joinedAgo: 400 })
 add(19, 'Lifetime customer who added yearly Pro', 'pro_annual', { used: 310_000, stripePaymentIntentId: 'pi_demo19' })
 add(20, 'Pro, cancelled, runs until the end of its year', 'pro_annual', { used: 6100, subscriptionStatus: 'ending', subscriptionEndsAt: at(325) })
-add(21, 'Free, a cancelled Pro plan ended this month', 'free', { used: 3900, subscriptionStatus: 'canceled', freeFrom: day(Math.min(6, dayOfMonth - 1)) })
+add(21, 'Free, a cancelled Pro plan ended this month', 'free', { used: 3900, stripeCustomerId: 'cus_demo21', subscriptionStatus: 'canceled', freeFrom: day(Math.min(6, dayOfMonth - 1)) })
 add(22, 'Lifetime customer who moved up to Business', 'business', { used: 1_310_000, stripePaymentIntentId: 'pi_demo22' })
 add(37, 'Pro, paid by the month', 'pro_annual', { daily: 5200, joinedAgo: 75, monthly: true })
 add(38, 'Starter, paid by the month, used up this month', 'starter', { daily: 1900, joinedAgo: 75, monthly: true, row: { plan_views: 10_000, allowance: 10_000, ran_out_at: at(-2) } })
@@ -126,6 +128,14 @@ add(40, `Pro, the same: demo40@example.com, ${DEMO_PASSWORD}`, 'pro_annual', { u
 add(34, 'Business, seven banners, a year in', 'business', { daily: 21_000, joinedAgo: 300, busy: [0, 75, 1.15], banners: [['Main store', 0.45], ['Outlet', 0.2], ['A very long banner name that somebody typed for the holiday campaign landing page 2026', 0.12], ['Blog', 0.1], ['Help center', 0.08], ['Careers', 0.03], ['Press', 0.02]] })
 add(35, 'Business, banner not shown last month', 'business_max', { daily: 9000, joinedAgo: 200, busy: [0, dayOfMonth + 31, 0] })
 add(36, 'Business, first month, nothing to compare yet', 'business', { daily: 14_000, joinedAgo: dayOfMonth + 17 })
+// Billing: a payment that failed, a move that waits, and plans nobody bills through Stripe.
+add(41, 'Pro, renewal failed because the card ran out', 'pro_annual', { daily: 3000, joinedAgo: 368, subscriptionStatus: 'past_due' })
+add(42, 'Pro by the month, payment failed', 'pro_annual', { daily: 2000, joinedAgo: 62, monthly: true, subscriptionStatus: 'past_due' })
+waiting.push({ id: add(43, 'Business, moves down to Pro when its year ends', 'business', { daily: 7000, joinedAgo: 200 }), price: 'price_pro_annual' })
+waiting.push({ id: add(44, 'Pro, pays by the month when its year ends', 'pro_annual', { daily: 2500, joinedAgo: 250 }), price: 'price_pro_annual_monthly' })
+add(45, 'Custom plan, set up by hand', 'enterprise', { daily: 4000, joinedAgo: 300, stripeCustomerId: null, stripeSubscriptionId: null })
+add(46, 'Pro, set up by hand', 'pro_annual', { daily: 1500, joinedAgo: 180, stripeSubscriptionId: null })
+add(47, 'Business 6 million, paid by the month', 'business_max', { daily: 120_000, joinedAgo: 130, monthly: true })
 const boss = add(16, 'Workspace owner on Pro', 'pro_annual', { used: 141_000, name: 'Alex Demo' })
 const admin = add(17, 'Workspace admin (not the owner)', 'free', { banners: [] })
 const editor = add(18, 'Workspace editor (not the owner)', 'free', { banners: [] })

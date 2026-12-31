@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
-import { SWITCHED_ON_DAYS_AGO, accounts, tables } from './pricing-demo-data.mjs'
+import { SWITCHED_ON_DAYS_AGO, accounts, tables, waiting } from './pricing-demo-data.mjs'
 import { planFunctions } from './pricing-demo-functions.mjs'
 import { fakeStripe } from './pricing-demo-stripe.mjs'
 
@@ -107,8 +107,9 @@ const picker = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta
 <title>Pricing demo</title><style>body{font:16px/1.5 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem}a{color:#0e768c}li{margin:.6rem 0}</style>
 <h1>Pricing demo</h1><p>Everything here is made up. Paying is pretend: no card, no money. Emails and the live database are not connected. Restarting the demo undoes everything you bought.</p>
 <h2>Without an account</h2><ul><li><a href="http://localhost:${APP}/pricing">Pricing page</a></li><li><a href="http://localhost:${APP}/#pricing">Homepage pricing</a></li></ul>
-<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a>${tables.User.find((u) => u.id === a.id).planTier.startsWith('business') ? ` · <a href="/report/${a.id}">monthly report email</a>` : ''}</li>`).join('')}</ul>
-<p><a href="/as/nobody?to=/pricing">Sign out</a></p></html>`
+<h2>Signed in as</h2><ul>${accounts.map((a) => `<li>${a.label}: <a href="/as/${a.id}">usage</a> · <a href="/as/${a.id}?to=/dashboard/billing">billing</a> · <a href="/as/${a.id}?to=/upgrade">upgrade page</a> · <a href="/as/${a.id}?to=/dashboard/analytics">analytics</a> · <a href="/as/${a.id}?to=/dashboard/consent-logs">consent logs</a> · <a href="/as/${a.id}?to=/dashboard">dashboard</a>${tables.User.find((u) => u.id === a.id).planTier.startsWith('business') ? ` · <a href="/report/${a.id}">monthly report email</a>` : ''}</li>`).join('')}</ul>
+<p><a href="/as/nobody?to=/pricing">Sign out</a></p>
+<h2>Stripe</h2><p>To see the billing page when Stripe can't be reached: <a href="/portal/reach?stripe=down">break it</a> · <a href="/portal/reach?stripe=up">fix it</a></p></html>`
 
 /** Runs the real job for one account, as on the 1st of this month, and shows the email it would have sent. */
 const caught = []
@@ -127,7 +128,7 @@ const showReport = async (id, response) => {
 ${mail ? mail.html.replaceAll('https://www.cookie-banner.ca', `http://localhost:${APP}`) : ''}</body></html>`)
 }
 
-const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables })
+const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables, waiting })
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
