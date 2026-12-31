@@ -58,7 +58,7 @@ schema:
       name: "What is the penalty for not responding to a data access request?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the Commission d'acces a l'information (CAI). The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies."
+        text: "No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the Commission d'acces a l'information (CAI). The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies. For a person in business in their own name, the caps are $50,000 and $100,000."
 ---
 
 <div class="direct-answer">
@@ -143,7 +143,9 @@ The act also ties large fines to named breaches, and an ignored request can over
 - **Monetary administrative penalties**: up to **$10 million CAD** or 2% of worldwide turnover, whichever is greater. One example is not giving people the information section 8 requires (sections 90.1 and 90.12)
 - **Penal fines**: up to **$25 million CAD** or 4% of worldwide turnover, whichever is greater. One example is not complying with a CAI order (section 91)
 
-Since **September 22, 2024**, people can also ask for computerized information you collected from them in a structured, commonly used format (section 27).
+For a person in business in their own name, the caps are $50,000 and $100,000.
+
+Since **September 22, 2024**, people can also ask for computerized information you collected from them in a structured, commonly used format, unless that raises serious practical difficulties (section 27).
 
 ---
 
@@ -194,13 +196,14 @@ Compile the data into a structured, readable format. If the person asks, compute
 Your report should include:
 
 1. **Personal data held** — organized by category
-2. **Processing purposes** — why each category was collected
+2. **Processing purposes** — why and how each category was collected
 3. **Who has access** — the categories of people in your business
 4. **Retention periods** — how long each data type is kept
 5. **Third parties** — who you share it with, if anyone
-6. **Contact details** — how to reach your person in charge of personal information
+6. **Source** — where it came from, if you got it from another business
+7. **Contact details** — how to reach your person in charge of personal information
 
-If you do business in Quebec, reply in French when the person wants French. Quebec's [Charter of the French Language](https://www.legisquebec.gouv.qc.ca/en/document/cs/C-11) gives everyone the right to have businesses operating in Quebec communicate with them in French (section 2).
+If you do business in Quebec, reply in French when the person wants French. Quebec's [Charter of the French Language](https://www.legisquebec.gouv.qc.ca/en/document/cs/C-11) gives everyone the right to have businesses that do business in Quebec communicate with them in French (section 2).
 
 ### Step 5: Deliver the Response
 
@@ -232,12 +235,12 @@ Add the purpose, who has access, and how long you keep each type of data, as des
 
 The act lists when you must or may refuse a request:
 
-- **Harm to another person (section 40)**: You must refuse if the information would likely reveal something about another person and could seriously harm them. The exceptions are that person's consent, or an emergency that threatens the requester's life, health, or safety
+- **Harm to another person (section 40)**: You must refuse if the information would likely reveal something about another person and could seriously harm them. The exceptions are that person's consent, or an emergency that threatens the life, health, or safety of the person the request is about
 - **Investigations (section 39)**: You may refuse if it would likely hinder an investigation into crime or statutory offences, done by your own security service or by an outside one working for you
 - **Judicial proceedings (section 39)**: You may refuse if it would likely affect judicial proceedings in which you or the person has an interest
 - **Serious harm to health (section 37)**: You may refuse only if seeing the information would seriously harm the person's health. You must offer to send it to a health care professional they choose. Health care businesses have their own rule
 - **Children under 14 (section 38)**: A child under 14 can't ask for their own medical or social information, except through a lawyer in judicial proceedings. The person with parental authority still can
-- **Estates, heirs, and beneficiaries (section 41)**: You must refuse unless the information affects their interests or rights in that role. There is an exception for a grieving spouse or close relative (section 40.1)
+- **Estates, heirs, and beneficiaries (section 41)**: You must refuse unless the information affects their interests or rights in that role. You may share it with a spouse or close relative if it could help them grieve and the person who died did not refuse in writing (section 40.1)
 
 ### How to refuse
 
@@ -331,15 +334,15 @@ It depends. The act covers personal information handled in the course of carryin
 
 ### What is the penalty for not responding to a data access request?
 
-No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the CAI. The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies.
+No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the CAI. The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies. For a person in business in their own name, the caps are $50,000 and $100,000.
 
 ### How is a Law 25 DSAR different from a GDPR subject access request?
 
-The core concept is the same. The GDPR gives you one month, and you can extend that yourself by two more months for complex or numerous requests. Law 25 gives you 30 days, and you have to ask the CAI for more time. Under Law 25, no reply within 30 days counts as a refusal, and the person can take it to the CAI.
+The core concept is the same. The GDPR gives you one month, and you can extend that yourself by two more months for complex or numerous requests, if you tell the person within the first month. Law 25 gives you 30 days, and you have to ask the CAI for more time. Under Law 25, no reply within 30 days counts as a refusal, and the person can take it to the CAI.
 
 ### Do I need to provide the report in French?
 
-If you do business in Quebec and the person wants French, yes. Section 2 of the [Charter of the French Language](https://www.legisquebec.gouv.qc.ca/en/document/cs/C-11) gives everyone the right to have businesses operating in Quebec communicate with them in French. The privacy act itself does not set a language. The report from cookie-banner.ca's Data Requests page is in English, so you would need to translate it.
+If you do business in Quebec and the person wants French, yes. Section 2 of the [Charter of the French Language](https://www.legisquebec.gouv.qc.ca/en/document/cs/C-11) gives everyone the right to have businesses that do business in Quebec communicate with them in French. The privacy act itself does not set a language. The report from cookie-banner.ca's Data Requests page is in English, so you would need to translate it.
 
 ---
 
