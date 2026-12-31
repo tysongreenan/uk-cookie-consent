@@ -1,9 +1,9 @@
 'use client'
 
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Pill } from '@/components/integrations/pill'
-import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, formatViewsTiny, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
-import { CARD_PLANS, PLAN_FOR, VIEW_IN_SHORT, cardFor, pointsFor, viewsInfo, type CardPlan } from '@/lib/plan-copy'
+import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, formatViewsTiny, planLabelFor, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
+import { CARD_PLANS, PLAN_FOR, VIEW_IN_SHORT, cardFor, pointsFor, topupLine, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
 import { PointIcon } from './point-icon'
@@ -30,28 +30,37 @@ interface PlanCardsProps {
 
 /** Name, price with its views, button, a thin line, then what the plan does. Rows line up across cards. */
 export function PlanCards({ size, onSize, highlight, current, ownsLifetime, action, note }: PlanCardsProps) {
+  const [spoken, setSpoken] = useState('')
+  function pickSize(next: BusinessSize) {
+    onSize(next)
+    setSpoken(`${planLabelFor(next)} a month, ${formatUsd(yearlyPriceFor(next, ownsLifetime))} a year.${ownsLifetime ? '' : ` ${topupLine(next)}.`}`)
+  }
   return (
-    <div className="-mb-4 grid grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-4">
-      {CARD_PLANS.map((card) => {
-        const plan: MeteredPlan = card === 'business' ? (size ?? 'business') : card
-        const highlighted = highlight ? cardFor(highlight.plan) === card : false
-        const isCurrent = current ? cardFor(current) === card : false
-        return (
-          <PlanCard
-            key={card}
-            card={card}
-            plan={plan}
-            yearlyUsd={yearlyPriceFor(plan, ownsLifetime)}
-            label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
-            highlighted={highlighted}
-            noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
-            sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={onSize} current={current} /> : null}
-            action={action(plan)}
-            note={note?.(plan) ?? null}
-          />
-        )
-      })}
-    </div>
+    <>
+      <div className="-mb-4 grid grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-4">
+        {CARD_PLANS.map((card) => {
+          const plan: MeteredPlan = card === 'business' ? (size ?? 'business') : card
+          const highlighted = highlight ? cardFor(highlight.plan) === card : false
+          const isCurrent = current ? cardFor(current) === card : false
+          return (
+            <PlanCard
+              key={card}
+              card={card}
+              plan={plan}
+              yearlyUsd={yearlyPriceFor(plan, ownsLifetime)}
+              label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
+              highlighted={highlighted}
+              noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
+              sizes={card === 'business' ? <SizeChoice size={plan as BusinessSize} onSize={pickSize} current={current} /> : null}
+              action={action(plan)}
+              note={note?.(plan) ?? null}
+            />
+          )
+        })}
+      </div>
+      {/* The price above the size buttons changes with them. */}
+      <p className="sr-only" aria-live="polite">{spoken}</p>
+    </>
   )
 }
 
@@ -129,12 +138,12 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
   )
 }
 
-/** Both sizes and both prices, always visible. Real radio buttons: arrow keys and screen readers just work. */
+/** Both sizes, always visible. The card's price follows the one picked. Real radio buttons: arrow keys and screen readers just work. */
 function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (size: BusinessSize) => void; current?: MeteredPlan | null }) {
   const name = useId()
   return (
     <fieldset className="relative z-10 min-w-0 flex-1">
-      <legend className="sr-only">Size: views a month and yearly price</legend>
+      <legend className="sr-only">Size: views a month</legend>
       <div className="grid grid-cols-2 rounded-md border border-border bg-muted/60 p-0.5">
         {BUSINESS_SIZES.map((option) => (
           <label
@@ -146,7 +155,7 @@ function SizeChoice({ size, onSize, current }: { size: BusinessSize; onSize: (si
           >
             <input type="radio" name={name} value={option} checked={option === size} onChange={() => onSize(option)} className="sr-only" />
             <span className="font-medium">{formatViewsTiny(PLAN_SETTINGS[option].monthlyViews)} views/mo</span>
-            <span className="tabular-nums text-muted-foreground">{formatUsd(PLAN_SETTINGS[option].yearlyUsd)}{current === option ? ', yours' : '/yr'}</span>
+            {current === option ? <span className="text-muted-foreground">Yours</span> : null}
           </label>
         ))}
       </div>

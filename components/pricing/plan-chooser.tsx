@@ -3,8 +3,8 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { PLAN_SETTINGS, formatUsd, isBusiness, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
-import { RUN_OUT_LINE, cardFor, topupLine } from '@/lib/plan-copy'
+import { PLAN_SETTINGS, isBusiness, type MeteredPlan } from '@/lib/plan-settings'
+import { RUN_OUT_LINE, cardFor } from '@/lib/plan-copy'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { TrafficBox } from './traffic-box'
 
@@ -19,12 +19,6 @@ export function buyLink(plan: MeteredPlan): { href: string; label: string } {
 export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBox?: boolean; heading?: ReactNode }) {
   const [size, setSize] = useState<BusinessSize | null>(null)
   const [fits, setFits] = useState<{ plan: MeteredPlan; label: string } | null>(null)
-  const [spoken, setSpoken] = useState('')
-
-  function pickSize(next: BusinessSize) {
-    setSize(next)
-    setSpoken(`${planLabelFor(next)} a month, ${formatUsd(PLAN_SETTINGS[next].yearlyUsd)} a year. ${topupLine(next)}.`)
-  }
 
   function point(plan: MeteredPlan | null, label = '') {
     setFits(plan && { plan, label })
@@ -38,7 +32,7 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
       <div>
         <PlanCards
           size={size}
-          onSize={pickSize}
+          onSize={setSize}
           highlight={fits}
           action={(plan) => {
             const { href, label } = buyLink(plan)
@@ -49,10 +43,12 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
             )
           }}
         />
-        <p className="sr-only" aria-live="polite">{spoken}</p>
-        <p className="mx-auto mt-6 max-w-3xl text-pretty text-center text-sm text-muted-foreground">
-          {RUN_OUT_LINE}
-        </p>
+        {/* The pricing page has this in its questions. */}
+        {withTrafficBox ? null : (
+          <p className="mx-auto mt-6 max-w-3xl text-pretty text-center text-sm text-muted-foreground">
+            {RUN_OUT_LINE}
+          </p>
+        )}
       </div>
     </>
   )

@@ -10,6 +10,7 @@ import {
 } from '@/lib/plan-settings'
 import { CompareTable } from './compare-table'
 import { PlanChooser } from './plan-chooser'
+import { SupportForm } from './support-form'
 
 const topup = formatUsd(TOPUP_USD)
 const link = 'text-primary underline underline-offset-4'
@@ -71,7 +72,6 @@ export function NewPricingPage() {
             <PlanChooser withTrafficBox heading={(
               <div className="text-center">
                 <h1 className="text-4xl font-medium sm:text-5xl">Pricing</h1>
-                <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">Start free, cancel any time. Paid plans are billed once a year, from {formatUsd(PLAN_SETTINGS.starter.yearlyUsd)}.</p>
               </div>
             )} />
             <aside aria-label="Help with setup" className="mt-8 flex items-start justify-center gap-3 rounded-lg border border-border px-5 py-4 text-sm md:items-center">
@@ -101,10 +101,8 @@ export function NewPricingPage() {
               </div>
             ))}
           </dl>
+          <SupportForm />
           <p className="mt-6 text-sm text-muted-foreground">
-            Need something else, or more views than this? <a href="mailto:support@cookie-banner.ca" className={link}>support@cookie-banner.ca</a>
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
             The traffic check uses the <a href="https://developer.chrome.com/docs/crux" className={link}>Chrome UX Report</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/" className={link}>CC BY 4.0</a>.
           </p>
         </section>

@@ -29,6 +29,8 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 
 - One word everywhere for what $5 buys: "extra views". The code still says top-up. The features are called consent logs and analytics.
 
+- "Still have a question?" under the questions on `/pricing` (`components/pricing/support-form.tsx`) posts to `/api/support`, which mails our support address and nobody else, with the visitor as reply-to. Five an hour per visitor. Nothing is stored or logged, and it never says "sent" unless the mail went. Off with the switch. The rules are in `lib/support-message.ts`.
+
 ## How a user gets there
 - Signed out: Pricing in the header, the homepage pricing section, links from compare and integration pages.
 - Signed in: Usage in the dashboard menu, the dashboard notice, Settings then Billing, and the upgrade prompts on features a plan doesn't have.
@@ -43,7 +45,8 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 7. Download: as "Business, 1 million views" open Consent Logs and press Download CSV (about half a minute, stops at 250,000 and says so). Then with two days picked, as "brand new" (no records, no file), as the workspace admin (works), the editor (no button) and as Pro (a link to Business).
 8. Monthly report: on http://localhost:4048 press "monthly report email" next to a Business account. It runs the real job as on the 1st of this month and shows the email. Press "Turn it off" in it, then the button, and look at Settings: the switch is off, and the email no longer comes. Try the seven-banner, not-shown, first-month and lifetime ones, and an address with a changed `s=`.
 9. By the month: the two "paid by the month" accounts show the month, its price and when it renews. The upgrade page has no monthly button yet, so buy from the browser console while signed in: `fetch('/api/upgrade/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: 'pro_annual', period: 'month' }) }).then((r) => r.json()).then((j) => (location.href = j.url))`. Then the same with `period: 'year'` to go yearly, also with the card that fails: the monthly plan stays until the bill is paid.
-10. Tests: `npx vitest run lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
+10. The support form: send it empty (both fields complain, the first one has focus), then filled in ("Message sent"). The demo's sender is pretend.
+11. Tests: `npx vitest run app/api/support lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
 - After a payment in the demo, "Checking your payment" can stay for 20 seconds the first time. That is the demo building the page; the second time takes under a second.

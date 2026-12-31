@@ -129,7 +129,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
         <div className="flex items-baseline justify-between gap-x-4 md:flex-col md:justify-start">
           <h2 id={`${id}-title`} className="text-base font-medium">Analyze your web traffic</h2>
           <button type="button" onClick={switchMode} className="relative min-h-6 shrink-0 text-sm text-primary underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-1">
-            {mode === 'domain' ? 'I know my views' : 'Use my domain'}
+            {mode === 'domain' ? 'View Calculator' : 'Use my domain'}
           </button>
         </div>
         <div className="flex gap-2">

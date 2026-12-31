@@ -61,6 +61,8 @@ const functions = {
   ...planFunctions(() => tables),
   get_consent_logs: (a) => consentLogs(a).sort((x, y) => (x.recorded_at < y.recorded_at ? 1 : -1)).slice(a.p_offset, a.p_offset + a.p_limit),
   get_banners_simple: (a) => tables.SimpleBanners.filter((b) => b.userId === a.user_id),
+  // Never full, so the support form can be tried as often as you like.
+  check_rate_limit: (a) => [{ allowed: true, remaining: a.p_max_requests, reset_at: new Date(Date.now() + a.p_window_seconds * 1000).toISOString() }],
   count_consent_logs: (a) => consentLogs(a).length,
 }
 
@@ -115,7 +117,7 @@ const showReport = async (id, response) => {
   tables.plan_notices = (tables.plan_notices || []).filter((n) => n.account_id !== id)
   caught.length = 0
   const failed = await new Promise((done) => execFile('npx', ['vite-node', '--config', 'vitest.config.ts', 'scripts/pricing-demo-report.ts', id, at], {
-    env: { ...process.env, ...appEnv, RESEND_API_KEY: 're_demo', RESEND_BASE_URL: `http://localhost:${DB}` },
+    env: { ...process.env, ...appEnv },
   }, (error, out, err) => done(error ? String(err || error) : '')))
   const text = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const [mail] = caught
@@ -129,7 +131,7 @@ const stripe = fakeStripe({ app: APP, port: DB, secret: WEBHOOK_SECRET, tables }
 
 createServer(async (request, response) => {
   const url = new URL(request.url, `http://localhost:${DB}`)
-  // Where the email package sends to, in the report script only.
+  // Where the email package sends to. Nothing leaves this Mac.
   if (url.pathname === '/emails' && request.method === 'POST') {
     caught.push(JSON.parse(await readBody(request)))
     response.writeHead(200, { 'Content-Type': 'application/json' })
@@ -163,6 +165,7 @@ const appEnv = {
   NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
   STRIPE_SECRET_KEY: 'sk_test_not_a_key', STRIPE_DEMO_PORT: String(DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
   STRIPE_PRICE_ANNUAL: 'price_pro_annual', STRIPE_COUPON_LOYALTY: 'loyalty',
+  RESEND_API_KEY: 're_demo', RESEND_BASE_URL: `http://localhost:${DB}`,
 }
 const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], {
   stdio: 'inherit',
