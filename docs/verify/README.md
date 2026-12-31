@@ -6,7 +6,7 @@ How to prove a change works in the running app. One feature file per area; the m
 - `PORT=3047 npx next dev -p 3047` from the checkout you changed. Check the terminal path, so you are not looking at another worktree's server.
 - URL: http://localhost:3047
 - `.env.local` must exist (symlinked in agent worktrees).
-- Every page loads cookie-banner.ca's own live banner and Google's tag, on localhost too. In an automated browser, block every host except localhost, so tests never add to live numbers. It also gets rid of the banner that covers the lower buttons.
+- Every page loads cookie-banner.ca's own live banner, on localhost too. In an automated browser, block every host except localhost, so tests never add to live numbers. It also gets rid of the banner that covers the lower buttons.
 
 ## Sign in locally
 - Real account: /auth/signin with email and password, or Google.
@@ -25,4 +25,5 @@ How to prove a change works in the running app. One feature file per area; the m
 - [team-roles.md](team-roles.md): what owners, admins, editors and viewers can do with a workspace's banners and policies.
 - [hosted-policies.md](hosted-policies.md): the privacy policy pages we host for customers, and which HTML they may contain.
 - [plans-and-usage.md](plans-and-usage.md): the new plans, view limits, top-ups, the usage page and the switch that turns them on.
+- [consent-and-trackers.md](consent-and-trackers.md): our own site's analytics, which wait for the visitor to accept.
 - [error-reports.md](error-reports.md): what an error report holds, and how to look at one locally.

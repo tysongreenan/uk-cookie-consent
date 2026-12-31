@@ -1,6 +1,7 @@
 'use client'
 
-import posthog from 'posthog-js'
+import type { PostHog } from 'posthog-js'
+import { readSiteConsent } from '@/lib/site-consent'
 import {
   isAnonymousDistinctId,
   POSTHOG_DISTINCT_COOKIE,
@@ -9,16 +10,97 @@ import {
 
 /**
  * Consent-aware client analytics helpers.
- * Matches the PostHogProvider pattern: only capture after analytics opt-in.
+ * PostHog is not downloaded or contacted until the visitor accepts analytics.
  */
 
-function canCapture(): boolean {
-  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return false
+let client: PostHog | null = null
+let loading = false
+/** Calls made between the yes and the download finishing. Never filled without a yes. */
+let waiting: Array<(posthog: PostHog) => void> = []
+
+function allowed(): boolean {
+  return !!process.env.NEXT_PUBLIC_POSTHOG_KEY && !!readSiteConsent()?.analytics
+}
+
+function run(task: (posthog: PostHog) => void, posthog: PostHog): void {
   try {
-    return posthog.has_opted_in_capturing()
-  } catch {
-    return false
+    task(posthog)
+  } catch (error) {
+    console.error('PostHog call failed:', error)
   }
+}
+
+function whenReady(task: (posthog: PostHog) => void): void {
+  if (!allowed()) return
+  if (client) return run(task, client)
+  waiting.push(task)
+  startPostHog()
+}
+
+/** Downloads and starts PostHog, or turns it back on. Does nothing without a yes. */
+export function startPostHog(): void {
+  if (typeof window === 'undefined' || !allowed()) return
+  // A page opened from a reset link keeps the full link in the browser's own load timing until the next load. PostHog reads
+  // that for recordings and page speed, so it doesn't start here. After a refresh the address is clean and it does.
+  if (window.__resetLink !== undefined) {
+    waiting = []
+    return
+  }
+  if (client) {
+    if (!client.has_opted_in_capturing()) turnOn(client)
+    return
+  }
+  if (loading) return
+  loading = true
+  import('posthog-js')
+    .then(({ default: posthog }) => {
+      loading = false
+      // The answer can change while it downloads.
+      if (!allowed()) {
+        waiting = []
+        return
+      }
+      posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
+        api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
+        capture_pageview: false,
+        capture_pageleave: true,
+        capture_heatmaps: true,
+        capture_dead_clicks: true,
+        persistence: 'localStorage+cookie',
+      })
+      if (process.env.NODE_ENV === 'development') posthog.debug()
+      client = posthog
+      turnOn(posthog)
+      posthog.capture('$pageview', { $current_url: window.location.href })
+      waiting.splice(0).forEach((task) => run(task, posthog))
+    })
+    .catch((error) => {
+      loading = false
+      waiting = []
+      console.error('PostHog failed to load:', error)
+    })
+}
+
+function turnOn(posthog: PostHog): void {
+  posthog.opt_in_capturing()
+  posthog.set_config({ persistence: 'localStorage+cookie' })
+}
+
+/** The visitor took the yes back. */
+export function stopPostHog(): void {
+  waiting = []
+  if (!client) return
+  try {
+    client.opt_out_capturing()
+    client.set_config({ persistence: 'memory' })
+  } catch (error) {
+    console.error('PostHog opt-out failed:', error)
+  }
+}
+
+export function capturePageview(url: string): void {
+  // Not queued: the first page view is sent when PostHog starts.
+  if (client && allowed()) run((posthog) => posthog.capture('$pageview', { $current_url: url }), client)
 }
 
 export function captureEvent(
@@ -26,35 +108,14 @@ export function captureEvent(
   properties?: Record<string, unknown>,
   options?: { sendInstantly?: boolean }
 ): void {
-  if (!canCapture()) return
-  try {
+  whenReady((posthog) => {
     // Skip the 3s batch so signup_started is in flight before the Google redirect.
     posthog.capture(
       event,
       properties,
       options?.sendInstantly ? { send_instantly: true } : undefined
     )
-  } catch (error) {
-    console.error('PostHog capture failed:', error)
-  }
-}
-
-/**
- * posthog.reset() clears PostHog's own consent flag. If our banner still says
- * analytics is allowed, opt back in so later events are not dropped.
- */
-function restoreAnalyticsConsent(): void {
-  if (typeof document === 'undefined') return
-  const match = document.cookie.match(/(?:^|; )cookie_consent=([^;]+)/)
-  if (!match?.[1]) return
-  try {
-    const consent = JSON.parse(decodeURIComponent(match[1])) as { analytics?: boolean }
-    if (!consent.analytics) return
-    posthog.opt_in_capturing()
-    posthog.set_config({ persistence: 'localStorage+cookie' })
-  } catch {
-    // malformed consent cookie — leave PostHog opted out
-  }
+  })
 }
 
 /** Drop the identified browser id on sign-out so the next person starts anonymous. */
@@ -63,31 +124,28 @@ export function resetPostHogIdentity(): void {
     writeIdentityCookie(POSTHOG_DISTINCT_COOKIE, undefined)
     writeIdentityCookie(POSTHOG_SESSION_COOKIE, undefined)
   }
-  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return
-  try {
-    if (!posthog.has_opted_in_capturing()) return
+  whenReady((posthog) => {
     posthog.reset()
-    restoreAnalyticsConsent()
-  } catch (error) {
-    console.error('PostHog reset failed:', error)
-  }
+    // reset() clears PostHog's own consent flag.
+    turnOn(posthog)
+  })
 }
 
+/** False until PostHog is loaded, so callers that care can try again. */
 export function identifyUser(
   userId: string,
   traits?: Record<string, unknown>
 ): boolean {
-  if (!canCapture() || !userId) return false
+  if (!client || !allowed() || !userId) return false
   try {
-    const current = posthog.get_distinct_id?.()
+    const current = client.get_distinct_id?.()
     // A leftover database id belongs to whoever was logged in before. Reset
     // so identify() merges this browser's anonymous id, not that other person.
     if (current && current !== userId && !isAnonymousDistinctId(current)) {
-      posthog.reset()
-      restoreAnalyticsConsent()
+      client.reset()
+      turnOn(client)
     }
-    if (!posthog.has_opted_in_capturing()) return false
-    posthog.identify(userId, traits)
+    client.identify(userId, traits)
     return true
   } catch (error) {
     console.error('PostHog identify failed:', error)
@@ -99,9 +157,8 @@ export function captureException(
   error: unknown,
   properties?: Record<string, unknown>
 ): void {
-  if (!canCapture()) return
-  try {
-    const err = error instanceof Error ? error : new Error(String(error))
+  const err = error instanceof Error ? error : new Error(String(error))
+  whenReady((posthog) => {
     if (typeof (posthog as any).captureException === 'function') {
       ;(posthog as any).captureException(err, properties)
     } else {
@@ -112,9 +169,7 @@ export function captureException(
         ...properties,
       })
     }
-  } catch (captureError) {
-    console.error('PostHog exception capture failed:', captureError)
-  }
+  })
 }
 
 function writeIdentityCookie(name: string, value: string | undefined): void {
@@ -133,14 +188,14 @@ function writeIdentityCookie(name: string, value: string | undefined): void {
  */
 export function stashPostHogIdentity(): void {
   if (typeof document === 'undefined') return
-  if (!canCapture()) {
+  if (!client || !allowed()) {
     writeIdentityCookie(POSTHOG_DISTINCT_COOKIE, undefined)
     writeIdentityCookie(POSTHOG_SESSION_COOKIE, undefined)
     return
   }
   try {
-    writeIdentityCookie(POSTHOG_DISTINCT_COOKIE, posthog.get_distinct_id?.())
-    writeIdentityCookie(POSTHOG_SESSION_COOKIE, posthog.get_session_id?.())
+    writeIdentityCookie(POSTHOG_DISTINCT_COOKIE, client.get_distinct_id?.())
+    writeIdentityCookie(POSTHOG_SESSION_COOKIE, client.get_session_id?.())
   } catch {
     writeIdentityCookie(POSTHOG_DISTINCT_COOKIE, undefined)
     writeIdentityCookie(POSTHOG_SESSION_COOKIE, undefined)
@@ -149,10 +204,10 @@ export function stashPostHogIdentity(): void {
 
 /** Headers so server-side captures can merge this browser. Empty until analytics opt-in. */
 export function getPostHogRequestHeaders(): Record<string, string> {
-  if (!canCapture()) return {}
+  if (!client || !allowed()) return {}
   try {
-    const distinctId = posthog.get_distinct_id?.()
-    const sessionId = posthog.get_session_id?.()
+    const distinctId = client.get_distinct_id?.()
+    const sessionId = client.get_session_id?.()
     const headers: Record<string, string> = {}
     if (distinctId) headers['X-POSTHOG-DISTINCT-ID'] = distinctId
     if (sessionId) headers['X-POSTHOG-SESSION-ID'] = sessionId

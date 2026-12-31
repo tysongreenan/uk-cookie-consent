@@ -27,7 +27,7 @@ export function readResetLink() {
 }
 
 export function forgetResetLink() {
-  // Empty, not gone: this page load still counts as one opened from a link (posthog-provider.tsx).
+  // Empty, not gone: this page load still counts as one opened from a link (lib/analytics.ts).
   window.__resetLink = ''
   try {
     sessionStorage.removeItem(KEY)
