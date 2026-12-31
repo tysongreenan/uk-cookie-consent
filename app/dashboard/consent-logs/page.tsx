@@ -204,6 +204,9 @@ export default function ConsentLogsPage() {
 
   // Upgrade prompt for users without access
   if (sessionStatus === 'authenticated' && !hasAccess) {
+    // Someone who bought Pro for life can only add the yearly one. Everyone else can pay by the month too.
+    const ownsLifetime = planTier === 'pro_lifetime' || planTier === 'pro'
+    const proName = ownsLifetime ? 'yearly Pro' : 'Pro'
     return (
       <DashboardLayout>
         <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
@@ -220,12 +223,12 @@ export default function ConsentLogsPage() {
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Shield className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h2 className="mb-2 text-xl font-medium">{newPricingOn() ? 'Consent logs come with yearly Pro' : 'Consent logs are on Pro Annual'}</h2>
+              <h2 className="mb-2 text-xl font-medium">{newPricingOn() ? `Consent logs come with ${proName}` : 'Consent logs are on Pro Annual'}</h2>
               <p className="mb-6 max-w-md text-sm text-muted-foreground">
-                {newPricingOn() ? 'Yearly Pro' : 'Pro Annual'} keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
+                {newPricingOn() ? (ownsLifetime ? 'Yearly Pro' : 'Pro') : 'Pro Annual'} keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
               <Button asChild>
-                <a href={newPricingOn() ? '/upgrade?plan=pro_annual' : '/upgrade?billing=annual'}>{newPricingOn() ? 'See yearly Pro' : 'Upgrade to Pro Annual'}</a>
+                <a href={newPricingOn() ? '/upgrade?plan=pro_annual' : '/upgrade?billing=annual'}>{newPricingOn() ? `See ${proName}` : 'Upgrade to Pro Annual'}</a>
               </Button>
             </CardContent>
           </Card>

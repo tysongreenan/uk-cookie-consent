@@ -73,7 +73,7 @@ const faqData = [
   },
   {
     question: "CookieYes vs Cookiebot: which is cheaper?",
-    answer: `CookieYes starts at $10/month vs Cookiebot's $9/month, making them very similar in pricing. CookieYes offers slightly more generous pageview limits on lower tiers. ${byPricing("However, both are subscription-based -- you pay every month, forever. Cookie-Banner.ca's Pro plan is $99 one-time, saving you over $120/year compared to CookieYes Essential.", `Both add up to more than $100 a year. Cookie-Banner.ca is billed once a year: Starter is ${NOW.starter} and Pro is ${NOW.pro}.`)}`
+    answer: `CookieYes starts at $10/month vs Cookiebot's $9/month, making them very similar in pricing. CookieYes offers slightly more generous pageview limits on lower tiers. ${byPricing("However, both are subscription-based -- you pay every month, forever. Cookie-Banner.ca's Pro plan is $99 one-time, saving you over $120/year compared to CookieYes Essential.", `Both add up to more than $100 a year. Cookie-Banner.ca is paid by the month or the year: by the year, Starter is ${NOW.starter} and Pro is ${NOW.pro}.`)}`
   },
   {
     question: "Does CookieYes support Google Consent Mode v2?",
@@ -333,8 +333,8 @@ export default function CookieYesAlternativePage() {
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', NOW.proMo)}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', `${NOW.proUsd} by the year`)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
                       <td className="py-4 px-4 text-foreground font-semibold">{byPricing('Unlimited', NOW.proViews)}</td>
                     </tr>
@@ -535,9 +535,9 @@ export default function CookieYesAlternativePage() {
                 <div className="flex items-start gap-4">
                   <DollarSign className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-heading font-semibold text-foreground text-lg mb-2">Save $261+ Over 3 Years</h3>
+                    <h3 className="font-heading font-semibold text-foreground text-lg mb-2">{byPricing('Save $261+ Over 3 Years', `${NOW.proFor(3)} vs $360 Over 3 Years`)}</h3>
                     <p className="text-muted-foreground">
-                      Switching from CookieYes Essential to Cookie-Banner.ca Pro saves you at least $261 over 3 years -- and the savings only grow over time. With CookieYes, you are renting your cookie banner. With Cookie-Banner.ca, you own it.
+                      {byPricing('Switching from CookieYes Essential to Cookie-Banner.ca Pro saves you at least $261 over 3 years -- and the savings only grow over time. With CookieYes, you are renting your cookie banner. With Cookie-Banner.ca, you own it.', `By the year, Cookie-Banner.ca Pro costs ${NOW.proFor(3)} over 3 years. CookieYes Essential costs $360.`)}
                     </p>
                   </div>
                 </div>

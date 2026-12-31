@@ -33,6 +33,10 @@ const OUTDATED = [
   /\bunlimited (pages|sites|websites|domains|views|traffic)\b/i,
   /\bper-pageview charges\b/i,
   /\bno (monthly )?subscriptions?\b/i,
+  // Plans are sold by the month too.
+  /\b(no|without) monthly (\w+ )?(fees?|bills?|subscriptions?)\b/i,
+  /\bbilled (once a year|yearly)\b/i,
+  /\bown it\b|\bcost you once\b/i,
 ]
 
 /** A banner is one part of it: no page says the product makes a site compliant. */

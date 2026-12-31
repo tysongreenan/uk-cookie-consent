@@ -141,8 +141,8 @@ export default function WixIntegrationPage() {
         <InnerHero
           eyebrow="Wix Integration"
           logo={<BrandTile brand="wix" size="lg" />}
-          title={<>Wix Cookie Banner<br />Skip the App Market. Own It.</>}
-          sub={`Wix App Market cookie apps charge monthly. Add a GDPR-mode cookie banner with one script tag instead. About 28 KB gzipped, ${byPricing('Pro is $99 one-time, and it works', `paid plans from ${NOW.starter}, and it works`)} with any Wix template.`}
+          title={<>Wix Cookie Banner<br />Skip the App Market.{byPricing(' Own It.', '')}</>}
+          sub={`${byPricing('Wix App Market cookie apps charge monthly. Add a GDPR-mode cookie banner with one script tag instead.', 'Add a GDPR-mode cookie banner to Wix with one script tag, no app needed.')} About 28 KB gzipped, ${byPricing('Pro is $99 one-time, and it works', `paid plans from ${NOW.starter}, and it works`)} with any Wix template.`}
           primary={{ label: "Build Your Wix Banner", href: "/builder" }}
           secondary={{ label: "See the Installation Guide", href: "#how-to-add" }}
         />

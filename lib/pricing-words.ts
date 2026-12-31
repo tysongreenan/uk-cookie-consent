@@ -18,6 +18,7 @@ export const NOW = {
   maxUsd: formatUsd(PLAN_SETTINGS.business_max.yearlyUsd),
   starter: `${formatUsd(starter.yearlyUsd)} a year`,
   pro: `${formatUsd(pro.yearlyUsd)} a year`,
+  proMo: `${formatUsd(pro.monthlyUsd)}/mo`,
   freeViews: views('free'),
   starterViews: views('starter'),
   proViews: views('pro_annual'),

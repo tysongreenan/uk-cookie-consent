@@ -422,7 +422,7 @@ Yes, but free plugins often have limitations:
 - Branding/ads included
 - May not fully block cookies
 
-For a customizable banner with no monthly bill, use [Cookie Banner Generator](https://www.cookie-banner.ca).
+For a customizable banner that is free to start, with optional paid plans, use [Cookie Banner Generator](https://www.cookie-banner.ca).
 
 ### Do I need to edit my WordPress theme files?
 
