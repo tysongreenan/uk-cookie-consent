@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { LifeBuoy } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { CARD_PLANS, VIEW_EXPLAINED } from '@/lib/plan-copy'
@@ -73,6 +74,15 @@ export function NewPricingPage() {
                 <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">Start free, cancel any time. Paid plans are billed once a year, from {formatUsd(PLAN_SETTINGS.starter.yearlyUsd)}.</p>
               </div>
             )} />
+            <aside aria-label="Help with setup" className="mt-8 flex items-start justify-center gap-3 rounded-lg border border-border px-5 py-4 text-sm md:items-center">
+              <LifeBuoy className="mt-0.5 h-4 w-4 shrink-0 text-primary md:mt-0" aria-hidden="true" />
+              <div className="flex min-w-0 flex-col gap-x-2 gap-y-1 md:flex-row">
+                <p className="font-medium">Need help setting up your banner?</p>
+                <p className="text-pretty text-muted-foreground">
+                  Our support team can help on any plan. Email <a href="mailto:support@cookie-banner.ca" className={`${link} whitespace-nowrap`}>support@cookie-banner.ca</a>.
+                </p>
+              </div>
+            </aside>
           </div>
         </section>
 
