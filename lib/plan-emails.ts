@@ -2,12 +2,14 @@
  * The emails about views and limits. Only words here; lib/usage-job.ts decides who gets
  * which one. Every number comes from the settings or the account's own usage.
  */
-import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, includedViews, type MeteredPlan } from '@/lib/plan-settings'
+import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, includedViews, isBusiness, planLabelFor, priceWords, yearlyCost, type MeteredPlan } from '@/lib/plan-settings'
 import type { MonthReport } from '@/lib/monthly-report'
 import { footerHtml, footerLines } from '@/lib/email-footer'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
-import { reportOffLinks } from '@/lib/report-link'
+import { offersOffLinks, reportOffLinks } from '@/lib/report-link'
+import { FULL_COUNT_UNTIL } from '@/lib/free-views'
 import type { UsageSummary } from '@/lib/plan-usage'
+import type { TrafficResult } from '@/lib/traffic-check'
 import { nextMonthStart } from '@/lib/usage-math'
 import { OFF_MEANS, dayAndYear, endLine, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
 
@@ -25,7 +27,7 @@ const UNSUBSCRIBE_HEADERS = { 'List-Unsubscribe': '<mailto:support@cookie-banner
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** `off`: the monthly report's own way to stop. The others are stopped by replying. */
+/** `off`: the link that stops the monthly report or an offer. The others are stopped by replying. */
 function email(subject: string, name: string | null | undefined, paragraphs: (string | null | undefined)[], button: { label: string; url: string }, off?: { line: string; label: string; url: string }): PlanEmail {
   const lines = [`Hi ${name?.trim().split(/\s+/)[0] || 'there'},`, ...paragraphs.filter((p): p is string => Boolean(p))]
   const p = (text: string) => `<p style="color:#374151;font-size:15px;line-height:1.6;margin:0 0 16px">${escape(text)}</p>`
@@ -202,6 +204,50 @@ export function monthReportEmail(usage: UsageSummary, report: MonthReport, accou
       { line: "Don't want this each month?", label: 'Turn it off', url: off.page },
     ),
     // Lets Gmail and others show their own "Unsubscribe" button. They send a POST, a link scanner only opens addresses.
+    headers: { 'List-Unsubscribe': `<${off.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  }
+}
+
+/** "March 6", "March 6 and March 7", "March 5, March 6 and March 7". */
+const listDays = (days: string[]): string => days.map(longDay).join(', ').replace(/, ([^,]*)$/, ' and $1')
+
+/** What the week says about plans. Free when Free fits, and the cheaper way when there is one. */
+function planWords({ monthly, plan, cheaper }: TrafficResult): string[] {
+  const { monthlyViews } = PLAN_SETTINGS[plan]
+  if (monthly === null) return ["Please don't pick a bigger plan because of this number. Free is fine for now."]
+  if (plan === 'free') return [`The Free plan fits. It includes ${formatViews(monthlyViews)} views a month, so there's nothing to buy. If you ever get close, we email you first.`]
+  const costs = `costs ${priceWords(plan, 'month')}, or ${priceWords(plan, 'year')}`
+  const fits = monthly > monthlyViews
+    ? `That's more than our biggest plan includes. ${planLabelFor(plan)} a month, ${costs}. Reply and we'll work out the rest with you.`
+    : `The ${PLAN_SETTINGS[plan].name} plan fits. It includes ${formatViewsShort(monthlyViews)} views a month and ${costs}. Your Free plan includes ${formatViews(PLAN_SETTINGS.free.monthlyViews)}.`
+  if (!cheaper) return [fits]
+  const how = cheaper === 'free' ? 'stay on Free' : `pick ${PLAN_SETTINGS[cheaper].name}${isBusiness(cheaper) ? ` with ${formatViewsShort(PLAN_SETTINGS[cheaper].monthlyViews)} views` : ''}`
+  return [fits, `There's a cheaper way: ${how} and add views when you run low. ${formatUsd(TOPUP_USD)} adds ${formatViews(PLAN_SETTINGS[cheaper].topupViews)}. At this pace that's about ${formatUsd(yearlyCost(cheaper, monthly))} for a year.`]
+}
+
+/** The free 7-day traffic check. It suggests a plan, so it is an offer: it has a real unsubscribe link. */
+export function trafficCheckEmail(result: TrafficResult, accountId: string, name?: string | null): PlanEmail {
+  const { views, bots, botDays, monthly, plan, cheaper } = result
+  const off = offersOffLinks(accountId)
+  // Above this a free banner counts 1 view in 20.
+  const about = views >= FULL_COUNT_UNTIL
+  const count = (n: number) => `${about ? 'about ' : ''}${formatCount(n, about)}`
+  const free = formatViews(PLAN_SETTINGS.free.monthlyViews)
+  return {
+    ...email(
+      monthly === null ? 'Your 7-day traffic check: mostly bots' : `Your 7-day traffic check: about ${formatViews(monthly)} views a month`, name,
+      [
+        `Your cookie banner was shown ${count(views)} times from ${longDay(result.from)} to ${longDay(result.to)}. Each time is one view.`,
+        monthly === null
+          ? "Almost nobody accepted, declined or closed it, and real visitors do. So most of these views are probably bots, and we can't give you a real number yet."
+          : bots ? `${botDays.length > 1 ? 'Some' : 'One'} of those days ${botDays.length > 1 ? "don't" : "doesn't"} look real. On ${listDays(botDays)} the views jumped, but accepts and declines didn't. About ${formatCount(bots, true)} views were probably bots, so we left them out.` : null,
+        bots ? `Bot views may still count toward your ${free} free views this month. If they use them up, reply and we'll look at it.` : null,
+        monthly === null ? null : `That makes about ${formatViews(monthly)} views a month. It's an estimate from one week, so a busy season can change it.`,
+        ...planWords(result),
+      ],
+      plan === 'free' ? { label: 'See your usage', url: usageUrl } : { label: cheaper ? 'See your options' : 'See the plans', url: `${SITE}/upgrade` },
+      { line: "Don't want emails like this?", label: 'Unsubscribe', url: off.page },
+    ),
     headers: { 'List-Unsubscribe': `<${off.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   }
 }

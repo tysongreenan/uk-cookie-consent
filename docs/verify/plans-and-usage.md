@@ -42,6 +42,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 
 - "Still have a question?" under the questions on `/pricing` (`components/pricing/support-form.tsx`) posts to `/api/support`, which mails our support address and nobody else, with the visitor as reply-to. Five an hour per visitor, 100 a day in all. Nothing is stored or logged, and the error tracker is told to skip it (`sentry.server.config.ts`), and it never says "sent" unless the mail went. Off with the switch. The rules are in `lib/support-message.ts`.
 - Every customer email ends with our name, `BUSINESS_ADDRESS` and the site (`lib/email-footer.ts`). The view and limit emails can be stopped by replying "unsubscribe" (a person does it, there is no list); the monthly report only by its own link.
+- The free 7-day traffic check has its own page: `traffic-check.md`.
 
 ## How a user gets there
 - Signed out: Pricing in the header, the homepage pricing section, links from compare and integration pages.

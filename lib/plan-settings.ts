@@ -115,9 +115,12 @@ export const isBusiness = (plan: string | null | undefined): boolean => plan ===
  * Set it to the day it is turned on: accounts from before that date count as
  * existing customers and get notice first. Needs a new deployment to take effect.
  */
-export function newPricingFrom(now: Date = new Date()): Date | null {
+export const newPricingFrom = (now: Date = new Date()): Date | null =>
   // next.config.mjs also hands this one value to the browser code.
-  const raw = process.env.NEW_PRICING_FROM
+  startDay(process.env.NEW_PRICING_FROM, now)
+
+/** YYYY-MM-DD as the start of that day, or null when it is missing, not a date, or still to come. */
+export function startDay(raw: string | undefined, now: Date): Date | null {
   if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
   const from = new Date(`${raw}T00:00:00Z`)
   if (Number.isNaN(from.getTime()) || from.toISOString().slice(0, 10) !== raw || from > now) return null
@@ -127,6 +130,10 @@ export function newPricingFrom(now: Date = new Date()): Date | null {
 export function newPricingOn(now: Date = new Date()): boolean {
   return newPricingFrom(now) !== null
 }
+
+/** The day the free 7-day traffic check started (lib/traffic-check.ts), or null while it is off. Server only: the browser never sees the value. */
+export const trafficCheckFrom = (now: Date = new Date()): Date | null =>
+  newPricingOn(now) ? startDay(process.env.TRAFFIC_CHECK_FROM, now) : null
 
 // ── The cheapest plan at a given pace ───────────────────────────────
 

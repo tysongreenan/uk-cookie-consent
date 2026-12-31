@@ -4,6 +4,7 @@
  * Free is looked at every hour, because it can stop. Paid plans don't stop, so once a day is
  * enough, and it keeps the database quiet. At the start
  * of a month it also sends Business its report (lib/monthly-report.ts), after everything else.
+ * Very last comes the traffic check for new free accounts (lib/traffic-check.ts), off by its own switch.
  *
  * It errs on the side of keeping banners on. A stop day is written only after the email
  * about it was sent, so a job that fails, or an email that doesn't leave, stops nothing.
@@ -17,6 +18,7 @@ import { viewMonth } from '@/lib/free-views'
 import { limitsStartEmail, nearEmail, stoppedEmail, usedUpEmail, yearUsedUpEmail, type PlanEmail } from '@/lib/plan-emails'
 import { reportsDue, sendMonthReport } from '@/lib/monthly-report'
 import { once, sentAt } from '@/lib/plan-notices'
+import { checkedLately, sendTrafficCheck, trafficChecksDue } from '@/lib/traffic-check'
 import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, WARN_AT, YEARLY_PLANS, formatViews, isBusiness, newPricingOn, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import { allRows, loadUsage, refreshBanners, settleAccount, type SettledPeriod, type UsageSummary } from '@/lib/plan-usage'
 import { ENDING, isoDay, limitFor, nextMonthStart, parseTime } from '@/lib/usage-math'
@@ -28,6 +30,8 @@ const STOP_STARTING_MS = 40_000
 const AT_ONCE = 5
 /** So that turning the new pricing on doesn't send hundreds of emails in one go. */
 export const MAX_LIMIT_NOTICES = 40
+/** The rest comes next hour: our email plan has a daily maximum, and the notices above matter more. */
+export const MAX_TRAFFIC_CHECKS = 5
 /** How long before a renewal existing yearly customers hear about their limit. */
 const RENEWAL_NOTICE_DAYS = 45
 /** While a paid plan stays over, it hears about it again after this many days. */
@@ -104,7 +108,15 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
     const last = new Date(Date.parse(month) - 1)
     for (const row of await accounts(viewMonth(last))) if (closeOnFree(row)) jobs.push(async () => void (await settleAccount(supabase, row.account_id, now, last)))
   }
-  for (const row of await accounts(month)) {
+  const rows = await accounts(month)
+  // Nobody gets two emails about views in a day. A notice that waits only keeps a banner on longer.
+  const waits = await checkedLately(supabase, now).catch((error) => {
+    result.failed++
+    console.error('[PLAN USAGE] traffic checks:', error instanceof Error ? error.message : error)
+    return null
+  })
+  for (const row of rows) {
+    if (waits?.has(row.account_id)) continue
     const start = ending.has(row.account_id) ? null : limitStartFor(row, now)
     if (start && limitNotices < MAX_LIMIT_NOTICES) {
       limitNotices++
@@ -135,7 +147,29 @@ export async function runUsageJob(supabase: Db, now: Date = new Date()): Promise
       })
     }
   }
-  await Promise.all(Array.from({ length: AT_ONCE }, work))
+  const workAll = () => Promise.all(Array.from({ length: AT_ONCE }, work))
+  await workAll()
+
+  // After all notices have left, so that this one can see who heard from us today.
+  const checks = !waits || result.left ? [] : await trafficChecksDue(supabase, rows, now).catch((error) => {
+    result.failed++
+    console.error('[PLAN USAGE] traffic checks:', error instanceof Error ? error.message : error)
+    return []
+  })
+  let trafficChecks = 0
+  for (const row of checks) jobs.push(async () => {
+    if (trafficChecks >= MAX_TRAFFIC_CHECKS) return
+    trafficChecks++
+    let sent = 0
+    try {
+      sent = await sendTrafficCheck(supabase, row, now)
+    } finally {
+      // One that can't be delivered must not keep the others waiting.
+      if (!sent) trafficChecks--
+    }
+    result.sent += sent
+  })
+  await workAll()
   return result
 }
 
