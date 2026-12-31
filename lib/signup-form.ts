@@ -1,3 +1,4 @@
+import { safeReturnPath } from '@/lib/safe-return-path'
 import { validatePassword } from '@/lib/sanitize'
 
 export type SignupFormInput = {
@@ -57,6 +58,5 @@ export const DEFAULT_SIGNUP_CALLBACK = '/dashboard/builder'
 
 /** Relative-path callback only. Cookie-banner signups land in the builder. */
 export function resolveSignupCallbackUrl(raw: string | null | undefined): string {
-  if (raw && raw.startsWith('/') && !raw.startsWith('//')) return raw
-  return DEFAULT_SIGNUP_CALLBACK
+  return safeReturnPath(raw, DEFAULT_SIGNUP_CALLBACK)
 }

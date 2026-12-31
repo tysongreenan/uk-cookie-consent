@@ -13,6 +13,7 @@ import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { captureException, identifyUser, stashPostHogIdentity } from '@/lib/analytics'
+import { safeReturnPath } from '@/lib/safe-return-path'
 
 function SignInContent() {
   const [email, setEmail] = useState('')
@@ -33,8 +34,7 @@ function SignInContent() {
           ? 'Sign in was denied. If this keeps happening, contact support@cookie-banner.ca.'
           : 'We couldn\'t sign you in. Please try again, or contact support@cookie-banner.ca if it keeps happening.'
   )
-  const rawCallbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-  const callbackUrl = rawCallbackUrl.startsWith('/') && !rawCallbackUrl.startsWith('//') ? rawCallbackUrl : '/dashboard'
+  const callbackUrl = safeReturnPath(searchParams.get('callbackUrl'), '/dashboard')
   const signupUrl = `/auth/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`
 
   useEffect(() => {
