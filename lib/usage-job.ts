@@ -58,7 +58,8 @@ export function limitStartFor(row: AccountRow, now: Date): string | null {
   // Without an address there is no telling them, and so no limit.
   if (!row.email || row.limits_apply_from || (row.owns_lifetime && tier !== 'free')) return null
   if (limited(row, now)) return null
-  const earliest = isoDay(new Date(now.getTime() + NOTICE_DAYS * DAY_MS))
+  // A limit starts at midnight, so today only counts as a day of notice when it is a whole one.
+  const earliest = isoDay(new Date(Math.ceil(now.getTime() / DAY_MS + NOTICE_DAYS) * DAY_MS))
   if (tier === 'free') {
     // Small sites never reach a limit, so there is nothing to tell them.
     if (row.views < PLAN_SETTINGS.free.monthlyViews * WARN_AT) return null

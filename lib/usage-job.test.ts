@@ -253,6 +253,25 @@ describe('accounts from before the new pricing', () => {
     expect(tables.view_periods.every((m) => !m.stops_at)).toBe(true)
   })
 
+  it.each([
+    // Counted by the date alone, these two were 29 days.
+    ['2027-01-02T00:00:01Z', '2027-03-01'],
+    ['2027-04-01T23:41:00Z', '2027-06-01'],
+    ['2027-01-02T00:00:00Z', '2027-02-01'],
+    ['2027-01-01T23:41:00Z', '2027-02-01'],
+  ])('told at %s: the limit starts on %s, 30 whole days later or more', (at, starts) => {
+    account('a', 'free', free * 5, old)
+    const day = limitStartFor(tables.list[0], new Date(at))
+    expect(day).toBe(starts)
+    expect(Date.parse(day!) - Date.parse(at)).toBeGreaterThanOrEqual(30 * 86_400_000)
+  })
+
+  it('yearly: a renewal less than 30 whole days away waits for the next one', () => {
+    account('a', 'pro_annual', 5, { ...old, subscription_ends_at: '2027-04-09T18:00:00', has_subscription: true })
+    expect(limitStartFor(tables.list[0], new Date('2027-03-10T00:00:00Z'))).toBe('2027-04-09')
+    expect(limitStartFor(tables.list[0], new Date('2027-03-10T12:00:00Z'))).toBeNull()
+  })
+
   it('are not told when the email fails, so the limit does not start either', async () => {
     account('a', 'free', free * 5, old)
     mail.works = false

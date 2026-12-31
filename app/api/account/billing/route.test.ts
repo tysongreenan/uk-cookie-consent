@@ -175,6 +175,8 @@ describe('the steps', () => {
     // And refused by ours, also when the default ones would allow it.
     ours.features.subscription_cancel.enabled = false
     expect((await post('cancel')).status).toBe(502)
+    // Turned off in Stripe is not in use: only active settings are asked for.
+    expect(world.stripe.billingPortal.configurations.list).toHaveBeenCalledWith(expect.objectContaining({ active: true }))
   })
   it('a new card is used for the plan, and for a move that waits', async () => {
     subscription.customer.invoice_settings.default_payment_method = method('pm_new', '5556')
