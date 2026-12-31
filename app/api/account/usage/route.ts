@@ -17,7 +17,9 @@ export async function GET() {
   try {
     const viewer = await usageViewer(supabase, session.user.id)
     if (viewer.access === 'none') return NextResponse.json({ access: 'none', ownerName: viewer.ownerName })
-    return NextResponse.json({ access: viewer.access, ownerName: viewer.ownerName, usage: await loadUsage(supabase, viewer.accountId) })
+    const usage = await loadUsage(supabase, viewer.accountId)
+    // What was paid, and what wasn't, is between us and the owner.
+    return NextResponse.json({ access: viewer.access, ownerName: viewer.ownerName, usage: viewer.access === 'owner' ? usage : { ...usage, topups: [], paymentDue: false, renewsOn: null } })
   } catch (error) {
     console.error('[USAGE] could not load:', error instanceof Error ? error.message : error)
     return NextResponse.json({ error: "We couldn't load your views." }, { status: 500 })

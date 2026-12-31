@@ -10,7 +10,9 @@ let prices: Record<string, any>
 let subscription: any
 let coupon: any
 let invoices: any[]
-let proration_behavior: string
+let portalUpdates: any
+let schedule: any
+let released: string[]
 let opened: { checkout: any[]; portal: any[] }
 const stripe: any = {
   prices: {
@@ -20,8 +22,9 @@ const stripe: any = {
   invoices: { list: async () => ({ data: invoices }) },
   coupons: { retrieve: async () => coupon },
   subscriptions: { retrieve: async () => subscription },
+  subscriptionSchedules: { retrieve: async () => schedule, release: async (id: string) => released.push(id) },
   checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
-  billingPortal: { configurations: { list: async () => ({ data: [{ features: { subscription_update: { proration_behavior } } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
+  billingPortal: { configurations: { list: async () => ({ data: [{ features: { subscription_update: portalUpdates } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
 }
 beforeEach(() => {
   vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_pro')
@@ -38,7 +41,8 @@ beforeEach(() => {
   subscription = { status: 'active', cancel_at_period_end: false, cancel_at: null, items: { data: [{ id: 'si_1' }] } }
   opened = { checkout: [], portal: [] }
   invoices = []
-  proration_behavior = 'always_invoice'
+  released = []
+  portalUpdates = { enabled: true, proration_behavior: 'always_invoice', schedule_at_period_end: { conditions: [{ type: 'decreasing_item_amount' }, { type: 'shortening_interval' }] } }
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -107,14 +111,13 @@ describe('a plan', () => {
   })
 
   it('moving up is not sold while Stripe would not bill it right away', async () => {
-    proration_behavior = 'create_prorations'
-    await expect(buy({ plan: 'business' }, subscribed('starter'))).rejects.toThrow('Not selling')
+    portalUpdates.proration_behavior = 'create_prorations'
+    await expect(buy({ plan: 'business' }, subscribed('starter'))).rejects.toThrow('Not opening it')
     expect(opened.portal).toEqual([])
   })
 
   it('never opens a second subscription', async () => {
     expect(await buy({ plan: 'pro_annual' }, subscribed('pro_annual'))).toHaveProperty('error')
-    expect(await buy({ plan: 'starter' }, subscribed('pro_annual'))).toHaveProperty('error')
     expect(await buy({ plan: 'business' }, { planTier: 'pro_annual' })).toHaveProperty('error')
     expect(await buy({ plan: 'starter' }, { stripeSubscriptionId: 'sub_1' })).toHaveProperty('error')
     subscription.cancel_at_period_end = true
@@ -232,11 +235,51 @@ describe('paying by the month', () => {
     expect(opened.checkout).toEqual([])
   })
 
-  it('from yearly to monthly, to a smaller plan, or to what they have is not sold here', async () => {
-    const answers = [await buy({ plan: 'starter', period: 'month' }, subscribed('starter')), await buy({ plan: 'business', period: 'month' }, subscribed('starter'))]
-    for (const answer of answers) expect(answer).toMatchObject({ error: expect.stringContaining('when the year you paid for ends') })
+  it('a smaller plan, or paying by the month, goes through the portal and comes back to Billing', async () => {
+    for (const [wants, user, id] of [
+      [{ plan: 'starter' }, subscribed('pro_annual'), 'price_starter'],
+      [{ plan: 'starter', period: 'month' }, byMonth('pro_annual'), 'price_starter_m'],
+      [{ plan: 'starter', period: 'month' }, subscribed('starter'), 'price_starter_m'],
+    ] as const) {
+      opened.portal = []
+      expect(await buy(wants, user)).toEqual({ url: 'https://portal' })
+      expect(opened.portal[0]).toMatchObject({
+        return_url: 'https://site/upgrade',
+        flow_data: { subscription_update_confirm: { items: [{ price: id }] }, after_completion: { redirect: { return_url: 'https://site/dashboard/billing?done=change' } } },
+      })
+    }
+    expect(opened.checkout).toEqual([])
+  })
+
+  it('a move that has to wait is not opened while Stripe would do it at once', async () => {
+    portalUpdates.schedule_at_period_end.conditions = [{ type: 'shortening_interval' }]
+    await expect(buy({ plan: 'starter' }, subscribed('pro_annual'))).rejects.toThrow('Not opening it')
+    portalUpdates.schedule_at_period_end.conditions = [{ type: 'decreasing_item_amount' }]
+    await expect(buy({ plan: 'starter', period: 'month' }, subscribed('starter'))).rejects.toThrow('Not opening it')
+    expect(opened.portal).toEqual([])
+  })
+
+  it('a discounted year never turns into a discounted month', async () => {
+    subscription.discounts = ['di_1']
+    expect(await buy({ plan: 'business', period: 'month' }, subscribed('business'))).toMatchObject({ error: expect.stringContaining('discount') })
+    expect(opened.portal).toEqual([])
+  })
+
+  it('a move that was already made does not block the next one', async () => {
+    subscription.schedule = 'sub_sched_1'
+    schedule = { phases: [{ start_date: Date.now() / 1000 - 9e5 }] }
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
+    expect(released).toEqual(['sub_sched_1'])
+  })
+
+  it('no two changes at once, nothing they already have, and nothing while a change waits', async () => {
+    expect(await buy({ plan: 'business', period: 'month' }, subscribed('starter'))).toHaveProperty('error')
     expect(await buy({ plan: 'starter' }, byMonth('pro_annual'))).toHaveProperty('error')
     expect(await buy({ plan: 'starter', period: 'month' }, byMonth('starter'))).toHaveProperty('error')
+    subscription.schedule = 'sub_sched_1'
+    schedule = { phases: [{ start_date: Date.now() / 1000 + 9e5 }] }
+    expect(await buy({ plan: 'starter' }, subscribed('pro_annual'))).toHaveProperty('error')
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toHaveProperty('error')
     expect(opened).toEqual({ checkout: [], portal: [] })
   })
 

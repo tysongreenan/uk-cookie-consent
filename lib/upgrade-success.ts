@@ -47,7 +47,7 @@ export function invoiceLinks(invoice: {
 export function safePortalReturnPath(value: unknown): string {
   if (typeof value !== 'string') return '/dashboard/settings'
   if (!value.startsWith('/') || value.startsWith('//')) return '/dashboard/settings'
-  if (value.startsWith('/upgrade/success') || value.startsWith('/dashboard/settings')) {
+  if (value.startsWith('/upgrade/success') || value.startsWith('/dashboard/settings') || value === '/dashboard/billing') {
     return value
   }
   return '/dashboard/settings'

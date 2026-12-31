@@ -55,6 +55,10 @@ export interface OpenBill {
   same: boolean
 }
 
+/** The newest bill of a plan that still has to be paid, or null. */
+export const owedBill = async (stripe: Asks, subscriptionId: string): Promise<Stripe.Invoice | null> =>
+  owedOf(await planInvoices(stripe, subscriptionId)).find((invoice) => invoice.status !== 'draft') ?? null
+
 /** The newest bill for the plan that still has to be paid, or null. */
 export async function openBill(stripe: Asks, subscriptionId: string, priceId: string): Promise<OpenBill | null> {
   const invoices = await planInvoices(stripe, subscriptionId)
