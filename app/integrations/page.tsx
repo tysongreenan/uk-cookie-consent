@@ -229,7 +229,7 @@ export default function IntegrationsPage() {
             {[
               { icon: Clock, title: 'Quick Setup', desc: 'Copy and paste a single script tag' },
               { icon: Shield, title: 'GDPR, CCPA & PIPEDA', desc: 'Consent choices for major privacy laws' },
-              { icon: Zap, title: `About ${BANNER_KB} KB gzipped`, desc: 'No impact on page load speed' },
+              { icon: Zap, title: `About ${BANNER_KB} KB gzipped`, desc: 'Loads async, so it does not block the page' },
             ].map((item) => {
               const ItemIcon = item.icon
               return (

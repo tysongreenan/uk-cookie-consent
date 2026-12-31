@@ -212,8 +212,8 @@ export default function FreeCookieBannerGeneratorPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Zero Performance Impact</h3>
-                        <p className="text-muted-foreground text-sm">About {BANNER_KB} KB gzipped script. Loads asynchronously with does not block HTML parsing.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Loads Async</h3>
+                        <p className="text-muted-foreground text-sm">About {BANNER_KB} KB gzipped script. Loads asynchronously, so it does not block HTML parsing.</p>
                       </div>
                     </div>
                   </CardContent>

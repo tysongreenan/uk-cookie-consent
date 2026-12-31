@@ -582,7 +582,7 @@ export default function OneTrustAlternativePage() {
                   },
                   {
                     icon: Zap,
-                    title: 'Less Than Half the Size',
+                    title: 'One Async Script',
                     desc: `Our script is about ${BANNER_KB} KB gzipped and loads async. That is not a Core Web Vitals or ranking promise. We have not published a measurement of OneTrust's script.`,
                   },
                   {
