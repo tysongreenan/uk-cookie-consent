@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD } from './plan-settings'
 import { MAX_TOPUPS } from './usage-math'
 import { openCheckout, readPurchase, type Purchase } from './plan-checkout'
-import { PRICE_KEYS, TOPUP_PRICE_KEY } from './stripe-plans'
+import { MONTHLY_PRICE_KEYS, PRICE_KEYS, TOPUP_PRICE_KEY, offerOfPrice } from './stripe-plans'
 import { fakeSupabase } from './test-support/fake-supabase'
 
 const yearly = (id: string, usd: number, plan: string) => ({ id, active: true, currency: 'usd', unit_amount: usd * 100, recurring: { interval: 'year', interval_count: 1 }, metadata: { plan } })
@@ -50,9 +50,9 @@ const buy = (purchase: Purchase, user: Record<string, any> = {}, team: Record<st
 const subscribed = (planTier: string) => ({ planTier, stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
 
 it('reads only what is for sale', () => {
-  expect(readPurchase({ plan: 'business_max' })).toEqual({ plan: 'business_max' })
+  expect(readPurchase({ plan: 'business_max' })).toEqual({ plan: 'business_max', period: 'year' })
   expect(readPurchase({ topups: 2 })).toEqual({ topups: 2 })
-  expect(readPurchase({ userId: 'u1', billingCycle: 'annual' })).toEqual({ plan: 'pro_annual' })
+  expect(readPurchase({ userId: 'u1', billingCycle: 'annual' })).toEqual({ plan: 'pro_annual', period: 'year' })
   for (const bad of [null, {}, { plan: 'free' }, { plan: 'pro_lifetime' }, { billingCycle: 'one_time' }, { topups: 0 }, { topups: 1.5 }, { topups: -3 }, { topups: '2' }, { topups: MAX_TOPUPS + 1 }]) {
     expect(readPurchase(bad)).toBeNull()
   }
@@ -165,4 +165,77 @@ it('no top-ups for an account that has no limit yet', async () => {
   expect(await buy({ topups: 1 }, old)).toMatchObject({ status: 400 })
   expect(await buy({ topups: 1 }, old, { view_accounts: [{ account_id: 'u1', limits_apply_from: '2026-07-01' }] })).toEqual({ url: 'https://pay' })
   expect(await buy({ topups: 1 }, { ...subscribed('pro_annual'), upgradedAt: '2026-07-01', stripePaymentIntentId: 'pi_lifetime' })).toMatchObject({ status: 400 })
+})
+
+describe('paying by the month', () => {
+  const MONTHLY = ['starter', 'pro_annual', 'business', 'business_max'] as const
+  const monthly = (plan: (typeof MONTHLY)[number]) => ({ ...yearly(`price_${plan}_m`, PLAN_SETTINGS[plan].monthlyUsd, ''), lookup_key: MONTHLY_PRICE_KEYS[plan], recurring: { interval: 'month', interval_count: 1 } })
+  const byMonth = (planTier: string) => ({ ...subscribed(planTier), billingCycle: 'monthly' })
+  beforeEach(() => { for (const plan of MONTHLY) prices[MONTHLY_PRICE_KEYS[plan]!] = monthly(plan) })
+
+  it('an old page, or one that says nothing, means yearly; a word we do not know sells nothing', () => {
+    expect(readPurchase({ plan: 'starter', period: 'month' })).toEqual({ plan: 'starter', period: 'month' })
+    for (const period of [undefined, 'year', 'annual']) expect(readPurchase({ plan: 'starter', period })).toEqual({ plan: 'starter', period: 'year' })
+    for (const period of ['week', 'MONTH', 1, null]) expect(readPurchase({ plan: 'starter', period })).toBeNull()
+  })
+
+  it.each(MONTHLY)('%s opens checkout with its monthly price', async (plan) => {
+    expect(await buy({ plan, period: 'month' })).toEqual({ url: 'https://pay' })
+    expect(opened.checkout[0]).toMatchObject({
+      line_items: [{ price: `price_${plan}_m` }], metadata: { planTier: plan, billingCycle: 'monthly' }, subscription_data: { metadata: { billingCycle: 'monthly' }, billing_mode: { type: 'classic' } },
+    })
+  })
+
+  it('is not sold when Stripe has another amount or another interval, or no such price', async () => {
+    for (const wrong of [{ unit_amount: 1300 }, { currency: 'cad' }, { active: false }, { recurring: { interval: 'year', interval_count: 1 } }, { recurring: { interval: 'month', interval_count: 3 } }, { recurring: null }]) {
+      prices[MONTHLY_PRICE_KEYS.pro_annual!] = { ...monthly('pro_annual'), ...wrong }
+      await expect(buy({ plan: 'pro_annual', period: 'month' })).rejects.toThrow('Not selling')
+    }
+    delete prices[MONTHLY_PRICE_KEYS.pro_annual!]
+    await expect(buy({ plan: 'pro_annual', period: 'month' })).rejects.toThrow()
+    expect(opened.checkout).toEqual([])
+  })
+
+  it('the lifetime price is a yearly one', async () => {
+    expect(await buy({ plan: 'pro_annual', period: 'month' }, { planTier: 'pro_lifetime' })).toMatchObject({ status: 400 })
+    expect(opened.checkout).toEqual([])
+    await buy({ plan: 'business', period: 'month' }, { planTier: 'pro_lifetime' })
+    expect(opened.checkout[0]).not.toHaveProperty('discounts')
+  })
+
+  it('a bigger plan by the month, or the same or a bigger one by the year, goes through the portal', async () => {
+    for (const [wants, id, back] of [
+      [{ plan: 'business', period: 'month' }, 'price_business_m', '?plan=business&period=month'],
+      [{ plan: 'starter', period: 'year' }, 'price_starter', '?plan=starter'],
+      [{ plan: 'business' }, 'price_business', '?plan=business'],
+    ] as const) {
+      opened.portal = []
+      expect(await buy(wants, byMonth('starter'))).toEqual({ url: 'https://portal' })
+      expect(opened.portal[0].flow_data).toMatchObject({ subscription_update_confirm: { items: [{ price: id }] }, after_completion: { redirect: { return_url: `https://site/upgrade/success${back}` } } })
+    }
+    expect(opened.checkout).toEqual([])
+  })
+
+  it('from yearly to monthly, to a smaller plan, or to what they have is not sold here', async () => {
+    const answers = [await buy({ plan: 'starter', period: 'month' }, subscribed('starter')), await buy({ plan: 'business', period: 'month' }, subscribed('starter'))]
+    for (const answer of answers) expect(answer).toMatchObject({ error: expect.stringContaining('when the year you paid for ends') })
+    expect(await buy({ plan: 'starter' }, byMonth('pro_annual'))).toHaveProperty('error')
+    expect(await buy({ plan: 'starter', period: 'month' }, byMonth('starter'))).toHaveProperty('error')
+    expect(opened).toEqual({ checkout: [], portal: [] })
+  })
+
+  it('a year they picked before and have not paid for opens that bill, not a second one', async () => {
+    invoices = [{ status: 'open', billing_reason: 'subscription_update', hosted_invoice_url: 'https://bill', attempted: true, lines: { data: [{ amount: 4900, pricing: { price_details: { price: 'price_starter' } } }] } }]
+    expect(await buy({ plan: 'starter' }, byMonth('starter'))).toEqual({ url: 'https://bill' })
+    expect(await buy({ plan: 'business', period: 'month' }, byMonth('starter'))).toHaveProperty('error')
+  })
+
+  it('a price says its plan and its period, whatever it costs', () => {
+    for (const plan of MONTHLY) expect(offerOfPrice(monthly(plan) as any)).toEqual({ plan, period: 'month' })
+    expect(offerOfPrice(prices.price_pro)).toEqual({ plan: 'pro_annual', period: 'year' })
+    expect(offerOfPrice({ ...monthly('starter'), unit_amount: 32500, metadata: { plan: 'starter' } } as any)).toEqual({ plan: 'starter', period: 'month' })
+    expect(offerOfPrice({ ...monthly('starter'), recurring: { interval: 'week', interval_count: 1 } } as any)).toBeNull()
+    expect(offerOfPrice({ ...monthly('starter'), recurring: { interval: 'month', interval_count: 3 } } as any)).toBeNull()
+    expect(offerOfPrice({ ...monthly('starter'), lookup_key: 'something_else' } as any)).toBeNull()
+  })
 })

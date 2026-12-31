@@ -1,14 +1,15 @@
-/** Opens the Stripe page for one purchase of the new pricing: a yearly plan, a bigger plan, or a view top-up. */
+/** Opens the Stripe page for one purchase of the new pricing: a plan by the year or the month, a bigger plan, or a view top-up. */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
-import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { BILLING_CYCLE, LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, billedBy, isMeteredPlan, planLabelFor, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { usageViewer } from '@/lib/plan-usage'
 import { MAX_TOPUPS, limitFor } from '@/lib/usage-math'
 import { openBill } from '@/lib/plan-payment'
-import { fallbackFor, planPrice, topupPrice } from '@/lib/stripe-plans'
+import { fallbackFor, planPrice, topupPrice, type Offer } from '@/lib/stripe-plans'
 import { TOPUP_KIND } from '@/lib/topups'
 
-export type Purchase = { plan: MeteredPlan } | { topups: number }
+/** Without a period, a plan is bought by the year. */
+export type Purchase = { plan: MeteredPlan; period?: BillingPeriod } | { topups: number }
 type Answer = { url: string } | { error: string; status: number }
 
 const BY_HAND = 'Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.'
@@ -16,10 +17,14 @@ const refuse = (error: string, status = 400): Answer => ({ error, status })
 
 /** What was asked for, or null. `billingCycle: 'annual'` is a page that was open since before the new pricing. */
 export function readPurchase(body: unknown): Purchase | null {
-  const { plan, topups, billingCycle } = (body ?? {}) as Record<string, unknown>
-  if (YEARLY_PLANS.includes(plan as MeteredPlan)) return { plan: plan as MeteredPlan }
+  const { plan, topups, billingCycle, period = 'year' } = (body ?? {}) as Record<string, unknown>
+  if (YEARLY_PLANS.includes(plan as MeteredPlan)) {
+    // 'annual' is what the pages before this one said. A word we don't know is no reason to pick a price for them.
+    if (period === 'year' || period === 'annual') return { plan: plan as MeteredPlan, period: 'year' }
+    return period === 'month' ? { plan: plan as MeteredPlan, period } : null
+  }
   if (plan === undefined && Number.isInteger(topups) && (topups as number) >= 1 && (topups as number) <= MAX_TOPUPS) return { topups: topups as number }
-  return plan === undefined && topups === undefined && billingCycle === 'annual' ? { plan: 'pro_annual' } : null
+  return plan === undefined && topups === undefined && billingCycle === 'annual' ? { plan: 'pro_annual', period: 'year' } : null
 }
 
 export async function openCheckout({ supabase, stripe, userId, email, purchase, baseUrl }: {
@@ -35,7 +40,7 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     return refuse(`This workspace runs on ${viewer.ownerName || 'its owner'}'s plan, so only they can buy for it. Switch to your own workspace to buy for yourself.`, 403)
   }
   const { data: user, error } = await supabase
-    .from('User').select('planTier, stripeCustomerId, stripeSubscriptionId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', userId).single()
+    .from('User').select('planTier, billingCycle, stripeCustomerId, stripeSubscriptionId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', userId).single()
   if (error || !user) throw new Error(error?.message || 'account not found')
   const current: string = user.planTier || 'free'
 
@@ -67,11 +72,11 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     return { url: session.url! }
   }
 
-  const { plan } = purchase
+  const { plan, period = 'year' } = purchase
   const ownsPro = fallbackFor(current) === 'pro_lifetime'
   if (current !== 'free' && !ownsPro) {
     if (!isMeteredPlan(current) || !user.stripeSubscriptionId || !user.stripeCustomerId) return refuse(BY_HAND)
-    return changePlan({ stripe, current, plan, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl })
+    return changePlan({ stripe, has: { plan: current, period: billedBy(user) }, wants: { plan, period }, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl })
   }
   if (user.stripeSubscriptionId) {
     // Refunded, but the yearly plan was left running: buying now would bill them for two.
@@ -83,19 +88,25 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     if (old && !['canceled', 'incomplete_expired'].includes(old.status)) return refuse(BY_HAND)
   }
   if (ownsPro && plan === 'starter') return refuse('You already own Pro, which includes everything in Starter.')
+  if (ownsPro && plan === 'pro_annual' && period === 'month') return refuse(`You already own Pro. Your price for the features we add, $${LOYALTY_YEARLY_USD}, is a yearly one.`)
 
-  const price = await planPrice(stripe, plan)
+  const price = await planPrice(stripe, plan, period)
   const coupon = ownsPro && plan === 'pro_annual' ? await loyaltyCoupon(stripe) : null
-  const metadata = { userId, userEmail: email || '', planTier: plan, billingCycle: 'annual', cancelTo: fallbackFor(current) }
+  const metadata = { userId, userEmail: email || '', planTier: plan, billingCycle: BILLING_CYCLE[period], cancelTo: fallbackFor(current) }
   const session = await stripe.checkout.sessions.create({
     ...common, ...customer,
     mode: 'subscription',
     line_items: [{ price: price.id, quantity: 1 }],
-    cancel_url: `${baseUrl}/upgrade?plan=${plan}`,
+    cancel_url: `${baseUrl}/upgrade?plan=${plan}${period === 'month' ? '&period=month' : ''}`,
     // Stripe takes a discount or a promo code field, not both.
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
     metadata,
-    subscription_data: { metadata },
+    subscription_data: {
+      metadata,
+      // Moving to yearly later then starts a new year that day and bills it at once. Stripe's
+      // newer way keeps the old billing date and doesn't say what it does with the year.
+      ...(period === 'month' ? { billing_mode: { type: 'classic' as const } } : {}),
+    },
   })
   return { url: session.url! }
 }
@@ -114,16 +125,19 @@ async function loyaltyCoupon(stripe: Stripe): Promise<string> {
 }
 
 /**
- * Moving up while subscribed. Stripe's own page shows the difference for the rest of the
- * year and takes the payment; the webhook changes the plan once that is paid.
+ * Moving up while subscribed, or from paying by the month to paying by the year. Stripe's own
+ * page shows what it costs today, less what they already paid for, and takes the payment; the
+ * webhook changes the plan once that is paid. From yearly to monthly is left to Stripe's
+ * billing page, which does it when the paid year ends, like a move to a smaller plan.
  */
-async function changePlan({ stripe, current, plan, subscriptionId, customer, baseUrl }: {
-  stripe: Stripe; current: MeteredPlan; plan: MeteredPlan; subscriptionId: string; customer: string; baseUrl: string
+async function changePlan({ stripe, has, wants: { plan, period }, subscriptionId, customer, baseUrl }: {
+  stripe: Stripe; has: Offer; wants: Offer; subscriptionId: string; customer: string; baseUrl: string
 }): Promise<Answer> {
-  if (plan === current) return refuse(`You are already on ${planLabelFor(plan)}.`)
-  if (YEARLY_PLANS.indexOf(plan) < YEARLY_PLANS.indexOf(current)) return refuse('To move to a smaller plan, go to Settings, then Billing.')
+  if (plan === has.plan && period === has.period) return refuse(`You are already on ${planLabelFor(plan)}.`)
+  if (has.period === 'year' && period === 'month') return refuse('To pay by the month, go to Settings, then Billing. It starts when the year you paid for ends.')
+  if (YEARLY_PLANS.indexOf(plan) < YEARLY_PLANS.indexOf(has.plan)) return refuse('To move to a smaller plan, go to Settings, then Billing.')
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)
-  const price = await planPrice(stripe, plan)
+  const price = await planPrice(stripe, plan, period)
   // They picked this one before and it isn't paid yet: that bill, not a second one.
   const bill = await openBill(stripe, subscriptionId, price.id)
   if (bill?.same) return { url: bill.url }
@@ -133,7 +147,7 @@ async function changePlan({ stripe, current, plan, subscriptionId, customer, bas
   // The bigger plan waits for its bill, so without a bill right away they would wait until the renewal.
   const { data: [portal] } = await stripe.billingPortal.configurations.list({ is_default: true, limit: 1 })
   if (portal?.features.subscription_update.proration_behavior !== 'always_invoice') throw new Error("Stripe's portal does not charge for a bigger plan right away. Not selling.")
-  const done = `${baseUrl}/upgrade/success?plan=${plan}`
+  const done = `${baseUrl}/upgrade/success?plan=${plan}${period === 'month' ? '&period=month' : ''}`
   const session = await stripe.billingPortal.sessions.create({
     customer,
     return_url: `${baseUrl}/upgrade`,

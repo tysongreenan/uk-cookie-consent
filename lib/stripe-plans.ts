@@ -1,6 +1,6 @@
 /** How the plans in lib/plan-settings.ts and the prices in Stripe belong together. */
 import type Stripe from 'stripe'
-import { PLAN_SETTINGS, TOPUP_USD, YEARLY_PLANS, type MeteredPlan } from '@/lib/plan-settings'
+import { TOPUP_USD, YEARLY_PLANS, priceOf, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 
 /** A price is found by its lookup key, so test and live mode need no settings of their own. */
 export const PRICE_KEYS: Partial<Record<MeteredPlan, string>> = {
@@ -8,7 +8,16 @@ export const PRICE_KEYS: Partial<Record<MeteredPlan, string>> = {
   business: 'business_yearly_usd',
   business_max: 'business_max_yearly_usd',
 }
+/** The same plans, paid by the month. */
+export const MONTHLY_PRICE_KEYS: Partial<Record<MeteredPlan, string>> = {
+  starter: 'starter_monthly_usd',
+  pro_annual: 'pro_monthly_usd',
+  business: 'business_monthly_usd',
+  business_max: 'business_max_monthly_usd',
+}
 export const TOPUP_PRICE_KEY = 'views_topup_usd'
+
+const keyOf = (plan: MeteredPlan, period: BillingPeriod): string | undefined => (period === 'month' ? MONTHLY_PRICE_KEYS : PRICE_KEYS)[plan]
 
 /** The yearly Pro price is older than the others and has no lookup key. */
 const proPriceId = () => process.env.STRIPE_PRICE_ANNUAL
@@ -22,8 +31,8 @@ async function byKey(stripe: Prices, key: string): Promise<Stripe.Price> {
 }
 
 /** The price a plan is sold at now, or null when there is none. For recognising it, not for selling. */
-export async function priceIdOf(stripe: Prices, plan: MeteredPlan): Promise<string | null> {
-  const key = PRICE_KEYS[plan]
+export async function priceIdOf(stripe: Prices, plan: MeteredPlan, period: BillingPeriod = 'year'): Promise<string | null> {
+  const key = keyOf(plan, period)
   if (!key) return (plan === 'pro_annual' && proPriceId()) || null
   return (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 })).data[0]?.id ?? null
 }
@@ -35,13 +44,13 @@ function mustCost(price: Stripe.Price, usd: number, name: string): Stripe.Price 
   return price
 }
 
-/** The yearly price of a plan. Throws when Stripe would charge something else than the site shows. */
-export async function planPrice(stripe: Prices, plan: MeteredPlan): Promise<Stripe.Price> {
-  const key = PRICE_KEYS[plan]
+/** The price of a plan. Throws when Stripe would charge something else, or at other times, than the site shows. */
+export async function planPrice(stripe: Prices, plan: MeteredPlan, period: BillingPeriod = 'year'): Promise<Stripe.Price> {
+  const key = keyOf(plan, period)
   const proId = proPriceId()
   if (!key && !(plan === 'pro_annual' && proId)) throw new Error(`No Stripe price set for ${plan}`)
-  const price = mustCost(key ? await byKey(stripe, key) : await stripe.prices.retrieve(proId!), PLAN_SETTINGS[plan].yearlyUsd, plan)
-  if (price.recurring?.interval !== 'year' || price.recurring.interval_count !== 1) throw new Error(`The Stripe price for ${plan} is not yearly. Not selling.`)
+  const price = mustCost(key ? await byKey(stripe, key) : await stripe.prices.retrieve(proId!), priceOf(plan, period), plan)
+  if (price.recurring?.interval !== period || price.recurring.interval_count !== 1) throw new Error(`The Stripe price for ${plan} is not billed once a ${period}. Not selling.`)
   return price
 }
 
@@ -51,16 +60,25 @@ export async function topupPrice(stripe: Prices): Promise<Stripe.Price> {
   return price
 }
 
-/** The plan a subscription is for, or null when its price isn't one we know. */
-export function planOfPrice(price: Pick<Stripe.Price, 'id' | 'lookup_key' | 'metadata'> | null | undefined): MeteredPlan | null {
+type KnownPrice = Pick<Stripe.Price, 'id' | 'lookup_key' | 'metadata'> & { recurring?: Pick<Stripe.Price.Recurring, 'interval' | 'interval_count'> | null }
+export interface Offer { plan: MeteredPlan; period: BillingPeriod }
+
+/**
+ * The plan a subscription is for and how it is billed, or null when its price isn't one we
+ * know. The period is the interval Stripe has on the price, never worked out from the amount.
+ */
+export function offerOfPrice(price: KnownPrice | null | undefined): Offer | null {
   if (!price) return null
-  if (price.id === proPriceId()) return 'pro_annual'
+  const { interval = 'year', interval_count = 1 } = price.recurring ?? {}
+  if ((interval !== 'month' && interval !== 'year') || interval_count !== 1) return null
   const named = price.metadata?.plan
-  return YEARLY_PLANS.find((plan) => plan === named || (PRICE_KEYS[plan] && PRICE_KEYS[plan] === price.lookup_key)) ?? null
+  const plan = price.id === proPriceId() ? 'pro_annual'
+    : YEARLY_PLANS.find((p) => p === named || Boolean(price.lookup_key && [PRICE_KEYS[p], MONTHLY_PRICE_KEYS[p]].includes(price.lookup_key)))
+  return plan ? { plan, period: interval } : null
 }
 
 /** Highest total to accept for a plan: its price and about 30% tax. */
-export const maxPlanCents = (plan: MeteredPlan): number => Math.ceil(PLAN_SETTINGS[plan].yearlyUsd * 130)
+export const maxPlanCents = (plan: MeteredPlan, period: BillingPeriod = 'year'): number => Math.ceil(priceOf(plan, period) * 130)
 
 // ── What a plan falls back to when it ends ──────────────────────────
 
@@ -80,3 +98,6 @@ export function tierAfterCancel(metadata: Stripe.Metadata | null | undefined, pl
   if (noted === 'free' || noted === 'pro_lifetime') return noted
   return plan === 'starter' ? 'free' : 'pro_lifetime'
 }
+
+/** Only the plan, for the webhook until it knows about months. */
+export const planOfPrice = (price: KnownPrice | null | undefined): MeteredPlan | null => offerOfPrice(price)?.plan ?? null

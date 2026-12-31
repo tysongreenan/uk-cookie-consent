@@ -335,7 +335,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
     let seed = 7
     const pick = <T,>(list: T[]): T => list[(seed = (seed * 48271) % 2147483647) % list.length]
     const YEAR = ['2027-03-05', '2028-03-05']
-    const plans = YEARLY_PLANS.map(includedViews)
+    const plans = YEARLY_PLANS.map((plan) => includedViews(plan))
     const quote = (v: unknown) => (typeof v === 'string' ? `'${v}'` : String(v))
     const steps: [string, Record<string, unknown>][] = Array.from({ length: 120 }, (_, i) => {
       const who = { p_account_id: 'ann' }
