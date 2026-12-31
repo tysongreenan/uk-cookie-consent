@@ -158,12 +158,12 @@ export function validateInvitationToken(token: string): { valid: boolean; error?
  * Validate payment amount (in cents)
  * Pro plan is $99.00 (9900 cents). With promotion codes we allow discounts
  * down to $1.00 (100 cents). Tax is added on top (exclusive), so the max
- * accounts for the highest possible tax rate (~30% buffer).
+ * accounts for the highest possible tax rate (~30% buffer). Other plans pass their own max.
  */
 export const PAYMENT_AMOUNT_MIN_CENTS = 100    // $1.00 — deepest allowed discount
 export const PAYMENT_AMOUNT_MAX_CENTS = 13000  // $130.00 — $99 + up to ~30% tax
 
-export function validatePaymentAmount(amount: number): { valid: boolean; error?: string } {
+export function validatePaymentAmount(amount: number, maxCents: number = PAYMENT_AMOUNT_MAX_CENTS): { valid: boolean; error?: string } {
   if (!Number.isFinite(amount) || !Number.isInteger(amount)) {
     return {
       valid: false,
@@ -178,10 +178,10 @@ export function validatePaymentAmount(amount: number): { valid: boolean; error?:
     }
   }
 
-  if (amount > PAYMENT_AMOUNT_MAX_CENTS) {
+  if (amount > maxCents) {
     return {
       valid: false,
-      error: `Payment amount too high. Maximum is ${PAYMENT_AMOUNT_MAX_CENTS} cents ($${(PAYMENT_AMOUNT_MAX_CENTS / 100).toFixed(2)}), got ${amount}`
+      error: `Payment amount too high. Maximum is ${maxCents} cents ($${(maxCents / 100).toFixed(2)}), got ${amount}`
     }
   }
 

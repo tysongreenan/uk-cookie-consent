@@ -16,6 +16,7 @@ import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -233,7 +234,7 @@ export default function GDPRCompliancePage() {
               >
                 <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
                   <Link href="/builder">
-                    Build a GDPR-Compliant Banner
+                    {byPricing('Build a GDPR-Compliant Banner', 'Build a GDPR Banner')}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -402,7 +403,7 @@ export default function GDPRCompliancePage() {
               className="text-center mb-12"
             >
               <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
-                How Our Banner Handles GDPR Compliance
+                {byPricing('How Our Banner Handles GDPR Compliance', 'What Our Banner Does for GDPR Consent')}
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Our cookie banner covers the consent part of these requirements. You still set the mode and add your scripts in the builder.
@@ -434,7 +435,7 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'Consent logging',
                   description:
-                    'Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on Pro Annual and Enterprise.',
+                    `Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on ${FULL_PRO}.`,
                 },
                 {
                   title: 'Script control',
@@ -501,11 +502,11 @@ export default function GDPRCompliancePage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
                 <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>GDPR-compliant out of the box</span>
+                <span>{byPricing('GDPR-compliant out of the box', 'GDPR mode for EU visitors')}</span>
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Get GDPR Cookie Compliance Today
+                {byPricing('Get GDPR Cookie Compliance Today', 'Add a GDPR Cookie Banner Today')}
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">

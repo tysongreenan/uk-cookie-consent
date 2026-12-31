@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { CookieScanner } from './cookie-scanner'
 import { CheckCircle, Shield, Zap, BarChart, Lock, FileText, ArrowRight } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Cookie Scanner & Checker: Free, No Signup, Results in 30s',
@@ -686,7 +687,7 @@ export default function CookieScannerPage() {
                   Cookie Compliance Resources
                 </h2>
                 <p className="text-xl text-muted-foreground">
-                  Guides and tools to help you achieve full cookie compliance after your scan
+                  {byPricing('Guides and tools to help you achieve full cookie compliance after your scan', 'Guides and tools to use after your scan')}
                 </p>
               </div>
 

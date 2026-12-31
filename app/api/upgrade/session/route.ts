@@ -2,21 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe-client'
+import { TOPUP_KIND } from '@/lib/topups'
 import {
   invoiceLinks,
   isCheckoutSessionId,
   isPaidPlan,
 } from '@/lib/upgrade-success'
-
-function getStripe() {
-  if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error('Stripe secret key not configured')
-  }
-  return new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: '2025-09-30.clover',
-  })
-}
 
 function getSupabase() {
   return createClient(
@@ -90,6 +83,15 @@ export async function GET(request: NextRequest) {
       .single()
 
     const paid = checkout.payment_status === 'paid'
+    // The webhook does the work, usually within seconds. This says whether it has.
+    const kind = checkout.metadata?.kind === TOPUP_KIND ? 'topup' : 'plan'
+    let activated = isPaidPlan(user?.planTier)
+    if (kind === 'topup') {
+      const { data: credited } = await supabase.from('view_topups').select('views').eq('stripe_session_id', checkout.id).maybeSingle()
+      activated = Boolean(credited)
+    } else if (checkout.metadata?.cancelTo) {
+      activated = user?.planTier === checkout.metadata.planTier
+    }
     const planTier = checkout.metadata?.planTier || null
     const billingCycle = checkout.metadata?.billingCycle || null
     const checkoutCustomer =
@@ -99,6 +101,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       paid,
+      kind,
+      views: Number(checkout.metadata?.views) || null,
       paymentStatus: checkout.payment_status,
       planTier,
       billingCycle,
@@ -109,7 +113,7 @@ export async function GET(request: NextRequest) {
       invoicePdf: links.pdfUrl,
       invoiceNumber: links.number,
       hasBillingPortal: Boolean(user?.stripeCustomerId || checkoutCustomer),
-      activated: isPaidPlan(user?.planTier),
+      activated,
       accountPlanTier: user?.planTier || 'free',
     })
   } catch (error: unknown) {

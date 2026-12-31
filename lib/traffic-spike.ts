@@ -51,14 +51,14 @@ export function normalDay(days: Day[], date: string): { views: number; choices: 
 }
 
 /** `fraction` is how much of `date` has passed: 1 for a finished day. */
-function checkDay(days: Day[], date: string, fraction: number): Omit<Spike, 'isToday' | 'since'> & { normalDayViews: number } | null {
+export function checkDay(days: Day[], date: string, fraction: number, minExtraViews = MIN_EXTRA_VIEWS): Omit<Spike, 'isToday' | 'since'> & { normalDayViews: number } | null {
   const normal = normalDay(days, date)
   const day = days.find((d) => d.date === date)
   if (!normal || !day) return null
   const normalViews = normal.views * fraction
   const normalChoices = normal.choices * fraction
   const viewsRatio = day.views / normalViews
-  if (viewsRatio < SPIKE_RATIO || day.views - normalViews < MIN_EXTRA_VIEWS) return null
+  if (viewsRatio < SPIKE_RATIO || day.views - normalViews < minExtraViews) return null
   // Choices rose at least half as much as views did: people are really there. The second test
   // stops a banner with hardly any choices being cleared by a handful of them.
   const rose = day.choices / Math.max(normalChoices, 1) >= viewsRatio / 2

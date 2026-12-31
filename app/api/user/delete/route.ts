@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { createClient } from '@supabase/supabase-js'
-import Stripe from 'stripe'
+import { getStripe as createStripe } from '@/lib/stripe-client'
 import { authOptions } from '@/lib/auth'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { deleteAccount } from '@/lib/delete-account'
@@ -17,18 +17,9 @@ const supabase = createClient(
   (process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder-key")
 )
 
-const getStripe = () => {
-  if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error('Stripe secret key not configured')
-  }
-  return new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: '2025-09-30.clover',
-    // Two calls with one retry each, plus the deletes, have to fit in this route's time
-    // limit. Otherwise the person gets a timeout and can't tell what was deleted.
-    timeout: 5000,
-    maxNetworkRetries: 1,
-  })
-}
+// Two calls with one retry each, plus the deletes, have to fit in this route's time
+// limit. Otherwise the person gets a timeout and can't tell what was deleted.
+const getStripe = () => createStripe({ timeout: 5000, maxNetworkRetries: 1 })
 
 export async function DELETE(request: NextRequest) {
   try {

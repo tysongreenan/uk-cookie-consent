@@ -4,6 +4,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Will This Cookie Banner Keep Me Compliant?',
@@ -31,7 +32,7 @@ const faqData = [
   },
   {
     question: "How do I verify my cookie banner is compliant?",
-    answer: "Open the site and use the browser storage panel. Before a choice, scripts you added in the builder should not have run. Consent logs exist on Pro Annual and Enterprise. The dashboard does not grade the banner against a statute."
+    answer: `Open the site and use the browser storage panel. Before a choice, scripts you added in the builder should not have run. Consent logs exist on ${FULL_PRO}. The dashboard does not grade the banner against a statute.`
   },
   {
     question: "What happens if privacy laws change?",
@@ -174,7 +175,7 @@ export default function WillThisKeepMeCompliantPage() {
 
         <h3>Consent logs are not on every plan</h3>
         <p>
-          Pro Annual and Enterprise can store a consent log. The free plan and one-time Pro do not.
+          {FULL_PRO} can store a consent log. {byPricing('The free plan and one-time Pro do not.', 'Free and Starter do not.')}{' '}
           A log is a record of the choice. It is not a filing with a regulator, and it does not prove
           the rest of the site is compliant.
         </p>
@@ -211,14 +212,14 @@ export default function WillThisKeepMeCompliantPage() {
           <li>Reject, and confirm they stay off.</li>
         </ol>
         <p>
-          On Pro Annual or Enterprise, the consent log shows the choice that was stored. It does not grade your banner text.
+          {byPricing('On Pro Annual or Enterprise,', 'On Pro or Business,')} the consent log shows the choice that was stored. It does not grade your banner text.
           See <Link href="/features/how-it-works" className="text-foreground underline">how the banner works</Link>.
         </p>
 
         <h2 id="what-happens-if-privacy-laws-change">If the law changes</h2>
         <p>
-          The hosted script can change when we ship a product update. That is not a legal update.
-          One-time Pro does not include features shipped later. Annual does. Neither plan rewrites
+          The hosted script can change when we ship a product update. That is not a legal update.{' '}
+          {byPricing('One-time Pro does not include features shipped later. Annual does. Neither plan rewrites', 'Pro and Business include features we ship later. No plan rewrites')}{' '}
           the banner when a statute changes. Review the mode and the words on the banner yourself.
           The Terms say the tool does not guarantee full legal compliance.
         </p>
@@ -236,7 +237,7 @@ export default function WillThisKeepMeCompliantPage() {
         <ul>
           <li>Block the scripts you added until opt-in, where you chose an opt-in mode</li>
           <li>EU and a Quebec geo rule wait for opt-in. California is an opt-out. PIPEDA is a notice, not CASL</li>
-          <li>Consent logs are on Pro Annual and Enterprise</li>
+          <li>Consent logs are on {FULL_PRO}</li>
           <li>English and French, plus 14 other languages</li>
           <li>You still write the privacy notice and review the setup when the law changes</li>
         </ul>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DollarSign, Shield, Lock, Users, Globe, CheckCircle, AlertTriangle, ExternalLink, Download, CreditCard, TrendingUp } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   alternates: {
@@ -32,10 +33,10 @@ export default function FinanceSolutionPage() {
             <Badge className="mb-4 bg-slate-600 text-white">Financial Solution</Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Financial Cookie Consent
-              <span className="block text-slate-200">Security-First Compliance</span>
+              <span className="block text-slate-200">{byPricing('Security-First Compliance', 'For Banks, Fintech and Investing')}</span>
             </h1>
             <p className="text-xl md:text-2xl text-slate-100 mb-8">
-              Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance with fraud prevention and security-focused cookie management.
+              {byPricing('Complete financial cookie consent solution for banks, fintech, and investment platforms. GLBA, PCI-DSS + cookie law compliance with fraud prevention and security-focused cookie management.', 'A cookie banner for banks, fintech, and investment platforms, with GDPR, PIPEDA and CCPA modes. GLBA and PCI-DSS are separate duties and sit with you.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-slate-700 hover:bg-slate-50">
@@ -474,7 +475,7 @@ export default function FinanceSolutionPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <span>Consent logs on Pro Annual and Enterprise</span>
+                      <span>Consent logs on {FULL_PRO}</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -607,7 +608,7 @@ export default function FinanceSolutionPage() {
                   <ul className="list-disc list-inside space-y-2 text-gray-600">
                     <li>Enable end-to-end encryption for consent data</li>
                     <li>Configure role-based access controls</li>
-                    <li>Turn on consent logs (Pro Annual and Enterprise)</li>
+                    <li>Turn on consent logs ({FULL_PRO})</li>
                     <li>Implement fraud detection cookie categories</li>
                     <li>Configure data retention and deletion policies</li>
                   </ul>
@@ -689,7 +690,7 @@ export default function FinanceSolutionPage() {
               Ready for Financial-Grade Cookie Consent?
             </h2>
             <p className="text-xl text-slate-100 mb-8">
-              Join leading financial institutions using our security-first cookie consent solution. Enterprise-grade compliance with fraud prevention and customer trust.
+              {byPricing('Join leading financial institutions using our security-first cookie consent solution. Enterprise-grade compliance with fraud prevention and customer trust.', 'Use our cookie banner on your financial site. It holds back the scripts you add until visitors opt in. GLBA and PCI-DSS duties are separate and sit with you.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-slate-700 hover:bg-slate-50">

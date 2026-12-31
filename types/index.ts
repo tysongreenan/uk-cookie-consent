@@ -578,7 +578,7 @@ export function hasTeamPermission(
 }
 
 // Plan Management Types
-export type PlanTier = 'free' | 'pro' | 'pro_lifetime' | 'pro_annual' | 'enterprise'
+export type PlanTier = 'free' | 'starter' | 'pro' | 'pro_lifetime' | 'pro_annual' | 'business' | 'business_max' | 'enterprise'
 export type BillingCycle = 'one_time' | 'annual' | null
 export type SubscriptionStatus = 'active' | 'past_due' | 'canceled' | null
 
@@ -598,6 +598,12 @@ export interface PlanFeatures {
   hasGpcAnalytics: boolean
   hasDataAccessRequests: boolean
   hasConsentLogs: boolean
+  /** How many visitors accepted and declined, per month. The full statistics page is hasInternalAnalytics. */
+  hasChoiceTotals: boolean
+  /** Download the consent records as a CSV file. Business and up. */
+  hasConsentExport: boolean
+  /** An email at the start of each month about the month before. Business only. */
+  hasMonthlyReport: boolean
   hasPrivacyPolicyGenerator: boolean
   hasPrivacyPolicyVersioning: boolean
   hasTcfSupport: boolean
@@ -608,7 +614,7 @@ export interface PlanFeatures {
   hasAccessibilityCustomization: boolean
   includesNewFeatures: boolean
   maxTeamMembers: number | 'unlimited'
-  supportLevel: 'community' | 'priority' | 'priority_plus' | 'dedicated'
+  supportLevel: 'community' | 'email' | 'priority' | 'priority_plus' | 'dedicated'
 }
 
 // Consumer Platform Types

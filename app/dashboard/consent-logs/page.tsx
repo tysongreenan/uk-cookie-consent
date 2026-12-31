@@ -17,9 +17,11 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { PageHeader } from '@/components/dashboard/page-header'
+import { DownloadRecords, type DownloadAccess } from '@/components/consent-logs/download-records'
 import { Skeleton } from '@/components/ui/skeleton'
 import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
 import type { PlanTier } from '@/types'
@@ -67,6 +69,7 @@ export default function ConsentLogsPage() {
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [banners, setBanners] = useState<Banner[]>([])
+  const [download, setDownload] = useState<DownloadAccess | null>(null)
 
   // Filters
   const [bannerId, setBannerId] = useState('')
@@ -136,6 +139,7 @@ export default function ConsentLogsPage() {
         const json = await res.json()
         setLogs(json.data || [])
         setTotal(typeof json.total === 'number' ? json.total : null)
+        if (json.download) setDownload(json.download)
         setFetchError(false)
       } else if (res.status === 403) {
         // Plan access denied by server
@@ -216,12 +220,12 @@ export default function ConsentLogsPage() {
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Shield className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h2 className="mb-2 text-xl font-medium">Consent logs are on Pro Annual</h2>
+              <h2 className="mb-2 text-xl font-medium">{newPricingOn() ? 'Consent logs come with yearly Pro' : 'Consent logs are on Pro Annual'}</h2>
               <p className="mb-6 max-w-md text-sm text-muted-foreground">
-                Pro Annual keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
+                {newPricingOn() ? 'Yearly Pro' : 'Pro Annual'} keeps a record of each visitor’s consent choice, so you can show proof of consent or answer an access request.
               </p>
               <Button asChild>
-                <a href="/upgrade?billing=annual">Upgrade to Pro Annual</a>
+                <a href={newPricingOn() ? '/upgrade?plan=pro_annual' : '/upgrade?billing=annual'}>{newPricingOn() ? 'See yearly Pro' : 'Upgrade to Pro Annual'}</a>
               </Button>
             </CardContent>
           </Card>
@@ -328,6 +332,8 @@ export default function ConsentLogsPage() {
           </CardContent>
         </Card>
 
+        {download ? <DownloadRecords access={download} from={dateFrom} to={dateTo} banner={banners.find((b) => b.id === bannerId)} /> : null}
+
         {/* Data table */}
         <Card className="shadow-sm">
           <CardContent className="p-0">
@@ -354,6 +360,11 @@ export default function ConsentLogsPage() {
                 <Button variant="outline" size="sm" className="mt-4" onClick={() => fetchLogs()}>
                   Retry
                 </Button>
+              </div>
+            ) : logs.length === 0 && download && (bannerId || dateFrom || dateTo || consentIdSearch || decision !== 'all') ? (
+              <div className="px-4 py-16 text-center">
+                <h3 className="text-lg font-medium">No records match these filters</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Try other days, or another banner.</p>
               </div>
             ) : logs.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-16 text-center">

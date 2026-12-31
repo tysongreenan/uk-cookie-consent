@@ -7,13 +7,19 @@ import { Footer } from '@/components/landing/footer'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { captureEvent } from '@/lib/analytics'
 import { markJustPaid } from '@/lib/just-paid'
 import { postPayBuilderHref } from '@/lib/builder-draft'
 import { readLastSiteUrl } from '@/lib/scan-url'
+import { newPricingOn } from '@/lib/plan-settings'
+import { NewSuccessPage } from '@/components/pricing/new-success-page'
 
 export default function UpgradeSuccessPage() {
+  return newPricingOn() ? <Suspense><NewSuccessPage /></Suspense> : <OldSuccessPage />
+}
+
+function OldSuccessPage() {
   const { data: session, update } = useSession()
   const router = useRouter()
   const planTier = session?.user?.planTier || 'pro_lifetime'

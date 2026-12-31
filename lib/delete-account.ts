@@ -1,3 +1,4 @@
+import { YEARLY_PLANS, billedBy } from '@/lib/plan-settings'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { deleteAccountOwnedRows } from '@/lib/delete-account-data'
@@ -13,8 +14,8 @@ const TRY_AGAIN = 'Please try again, or email support@cookie-banner.ca.'
 const NOTHING_DELETED = `Something went wrong on our side, so nothing was deleted this time. ${TRY_AGAIN}`
 const TEAMMATES_LEFT =
   'Other people are still in your workspace and would lose it. Remove them in Team Settings first, then delete your account.'
-const PLAN_NOT_FOUND =
-  "We couldn't find your yearly plan to cancel it, so nothing was deleted. Please email support@cookie-banner.ca."
+const planNotFound = (period: 'month' | 'year') =>
+  `We couldn't find your ${period}ly plan to cancel it, so nothing was deleted. Please email support@cookie-banner.ca.`
 // Not "we couldn't cancel": the cancel may have worked while its answer got lost.
 const PLAN_NOT_CANCELLED = `We couldn't confirm that your plan is cancelled, so nothing was deleted this time. ${TRY_AGAIN}`
 
@@ -102,17 +103,17 @@ export async function deleteAccount(
 
   // Lifetime plans and plans we set up by hand have no subscription, so nothing to cancel.
   const subscriptionId: string | null | undefined = person.data?.stripeSubscriptionId
-  const yearly = person.data?.planTier === 'pro_annual' || person.data?.billingCycle === 'annual'
+  const yearly = YEARLY_PLANS.includes(person.data?.planTier) || person.data?.billingCycle === 'annual'
   if (yearly && !subscriptionId) {
     // A yearly payment means it wasn't set up by hand: Stripe has a plan we don't know the id of.
     const payments = await supabase
       .from('Payment')
       .select('id')
       .eq('userId', userId)
-      .eq('planTier', 'pro_annual')
+      .in('planTier', YEARLY_PLANS)
       .limit(1)
     if (payments.error) return nothingDeleted(payments.error)
-    if (payments.data.length > 0) return { error: PLAN_NOT_FOUND, status: 409 }
+    if (payments.data.length > 0) return { error: planNotFound(billedBy(person.data ?? {})), status: 409 }
   }
 
   // Deleting the account blanks "invited by" on the people they invited to someone else's

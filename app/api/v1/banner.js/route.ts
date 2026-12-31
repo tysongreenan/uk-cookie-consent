@@ -6,10 +6,12 @@ import { generateBannerHTML, generateBannerCSS, generateBannerJS, generateConsen
 import { hardenBannerConfig } from '@/lib/banner-config-security'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { SECURITY_HEADERS } from '@/lib/security-validation'
-import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
+import { canAccessFeatureWithFreeze, hasProFeatures } from '@/lib/plan-restrictions'
 import { generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import { PlanTier } from '@/types'
-import { buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewMonth, viewWeightFor } from '@/lib/free-views'
+import { newPricingOn } from '@/lib/plan-settings'
+import { STOPPED_BROWSER_CACHE, STOPPED_MESSAGE, isBannerStopped, stoppedCdnCache } from '@/lib/plan-stop'
+import { bannerViewsThisMonth, buildFreeViewCounterJs, paidSampleWeightFor, paidViewsLast30Days, viewMonth, viewWeightFor } from '@/lib/free-views'
 // NOTE: In-memory banner cache removed intentionally.
 // On Vercel serverless, each instance has its own memory — invalidating cache
 // on one instance doesn't clear others, causing stale banners after updates.
@@ -222,6 +224,8 @@ export async function GET(request: NextRequest) {
     // browser keep that degraded script. A missing row (PGRST116) is a real answer, not a failure:
     // caching it keeps an orphaned banner from hitting the database on every page view.
     let planLookupFailed = false
+    // Whose views this banner uses, and every plan that could cover it.
+    const account = { id: banner.userId || '', tiers: [] as string[] }
     const bannerUserId = banner.userId || null
     if (bannerUserId) {
       const { data: bannerOwner, error: ownerError } = await supabase
@@ -235,6 +239,7 @@ export async function GET(request: NextRequest) {
         console.error('[BANNER.JS] Failed to load banner owner plan:', ownerError)
       } else if (bannerOwner) {
         ownerPlanTier = bannerOwner.planTier || 'free'
+        account.tiers.push(ownerPlanTier)
         ownerFeatureFreezeDate = bannerOwner.featureFreezeDate || null
 
         if (bannerOwner.currentTeamId) {
@@ -254,6 +259,8 @@ export async function GET(request: NextRequest) {
             if (lookupFailed(teamOwnerError)) planLookupFailed = true
             if (teamOwner?.planTier) {
               ownerPlanTier = teamOwner.planTier
+              account.id = team.owner_id
+              account.tiers.push(ownerPlanTier)
               ownerFeatureFreezeDate = teamOwner.featureFreezeDate || null
             }
           }
@@ -267,8 +274,11 @@ export async function GET(request: NextRequest) {
     // from the old default; ignore that flag for paid owners.
     const showBranding = ownerPlanTier === 'free'
 
-    // Strip GA4 integration for free users (server-side enforcement)
-    if (ownerPlanTier === 'free' && config.integrations?.googleAnalytics) {
+    // Statistics, GA4 and geo rules come with Pro. Starter is paid, but doesn't include them.
+    const ownerIsPro = hasProFeatures(ownerPlanTier)
+
+    // Strip GA4 integration for other plans (server-side enforcement)
+    if (!ownerIsPro && config.integrations?.googleAnalytics) {
       config.integrations.googleAnalytics.enabled = false
     }
 
@@ -283,10 +293,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Geo-targeting: read Vercel geo headers and apply matching rule overrides
-    // Only apply geo rules for paid plans (server-side enforcement)
+    // Only apply geo rules for Pro plans (server-side enforcement)
     const visitorCountry = request.headers.get('x-vercel-ip-country') || ''
     const visitorRegion = request.headers.get('x-vercel-ip-country-region') || ''
-    const geoRules = ownerPlanTier !== 'free' ? (config.geoRules || []) : []
+    const geoRules = ownerIsPro ? (config.geoRules || []) : []
     applyGeoRule(config, geoRules, visitorCountry, visitorRegion)
     // From the saved rules, whatever the plan: then Vary only changes on a save, which clears the CDN.
     const vary = ['sec-gpc', ...geoVaryHeaders(config.geoRules)].join(', ')
@@ -310,6 +320,25 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // A free banner whose views are used up. The Accessibility Menu keeps working:
+    // visitors' needs never depend on the owner's plan.
+    if (!planLookupFailed && account.tiers.length > 0 && (await isBannerStopped(supabase, account))) {
+      const stoppedScript = `${STOPPED_MESSAGE}${a11yLoaderJs ? `\n(function(){${a11yLoaderJs}})();\n` : ''}`
+      return new NextResponse(stoppedScript, {
+        headers: {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': noCache ? NO_STORE_CACHE_CONTROL : STOPPED_BROWSER_CACHE,
+          'Vercel-CDN-Cache-Control': noCache ? 'no-store' : stoppedCdnCache(),
+          // A top-up or a plan change clears this copy (lib/banner-cache.ts).
+          'Vercel-Cache-Tag': `banner-${bannerId}`,
+          'Vary': vary,
+          'ETag': etagFor(stoppedScript),
+          'X-Cache': 'MISS',
+          ...SECURITY_HEADERS,
+        },
+      })
+    }
+
     // Generate all components
     const html = generateBannerHTML(config, { showBranding })
     const css = generateBannerCSS(config)
@@ -323,38 +352,27 @@ export async function GET(request: NextRequest) {
       .trim()
 
     // Build internal analytics tracking code (only when analytics is enabled)
-    // Analytics is automatically enabled for pro/enterprise plans
-    const analyticsUserId = (ownerPlanTier !== 'free') ? (bannerUserId || '') : ''
+    // Analytics is automatically enabled for Pro plans
+    const analyticsUserId = ownerIsPro ? (bannerUserId || '') : ''
     // Server-side GPC detection via Sec-GPC header (W3C spec Section 3.3)
     const secGpc = request.headers.get('sec-gpc') === '1'
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'
 
-    // Free owners: count banner views against the monthly allowance. Busy sites
+    // Owners without statistics (Free, Starter): count banner views against the monthly allowance. Busy sites
     // that are already far past it are sampled, so they cost fewer requests.
     // A failed lookup is not an error for the visitor: count every view.
     let freeViewCounterJs = ''
-    if (ownerPlanTier === 'free' && bannerUserId && !planLookupFailed) {
+    if (!ownerIsPro && bannerUserId && !planLookupFailed) {
       const freeViewMonth = viewMonth()
-      let viewsThisMonth = 0
-      try {
-        const { data: viewRow } = await supabase
-          .from('free_view_counts')
-          .select('views')
-          .eq('user_id', bannerUserId)
-          .eq('banner_id', bannerId)
-          .eq('month', freeViewMonth)
-          .maybeSingle()
-        viewsThisMonth = Number(viewRow?.views) || 0
-      } catch {
-        viewsThisMonth = 0
-      }
+      const viewsThisMonth = await bannerViewsThisMonth(supabase, bannerUserId, bannerId)
       freeViewCounterJs = buildFreeViewCounterJs({
         userId: bannerUserId,
         bannerId,
         weight: viewWeightFor(viewsThisMonth),
         trackUrl: baseUrl + '/api/v1/track',
         month: freeViewMonth,
+        withChoices: newPricingOn(),
       })
     }
 
@@ -635,7 +653,7 @@ export async function GET(request: NextRequest) {
         if (!chosen.functionality && !chosen.analytics && !chosen.marketing) statsAction = 'reject';
       }
       _cbQueueEvent(statsAction, { decisionTime: decisionTime });
-
+${freeViewCounterJs && newPricingOn() ? "      if (action !== 'dismiss') _cbCountFreeView(statsAction === 'reject' ? 'reject' : 'accept');\n" : ''}
       // Consent logging (only for accept/reject/custom, not dismiss)
       if (action !== 'dismiss' && typeof _cbSendConsentLog === 'function') {
         var cats = consentCategories || {};

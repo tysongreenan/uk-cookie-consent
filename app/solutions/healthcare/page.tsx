@@ -23,6 +23,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { FULL_PRO } from '@/lib/pricing-words'
 
 // Metadata must be in a separate file or handled differently for client components
 // We'll use a head component approach
@@ -714,7 +715,7 @@ export default function HealthcareSolutionPage() {
                     step: 2,
                     title: 'Configure Healthcare-Specific Settings',
                     items: [
-                      'Turn on consent logs (Pro Annual and Enterprise)',
+                      `Turn on consent logs (${FULL_PRO})`,
                       'Put health-page pixels and analytics in categories that wait for consent',
                       'Keep tracking off patient portal and login pages',
                       'Confirm which vendors will sign a BAA before adding their tags',

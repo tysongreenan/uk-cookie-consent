@@ -4,17 +4,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
-import Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe-client'
+import { newPricingOn } from '@/lib/plan-settings'
+import { BILLING_PATH } from '@/lib/stripe-portal'
 import { isCheckoutSessionId, safePortalReturnPath } from '@/lib/upgrade-success'
-
-const getStripe = () => {
-  if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error('Stripe secret key not configured')
-  }
-  return new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: '2025-09-30.clover',
-  })
-}
 
 function getSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -35,6 +28,9 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       )
     }
+
+    // With the new pricing on, every step has its own button on the billing page. The whole portal would also allow changes we refuse there.
+    if (newPricingOn()) return NextResponse.json({ url: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cookie-banner.ca'}${BILLING_PATH}` })
 
     const supabase = getSupabase()
     const { data: user, error: userError } = await supabase

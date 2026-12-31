@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Calculator, DollarSign, TrendingUp, AlertTriangle, CheckCircle } from 'lucide-react'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 interface ROICalculatorProps {
   industry?: 'ecommerce' | 'healthcare' | 'saas' | 'finance' | 'education'
@@ -113,7 +114,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
           ROI Calculator — See Your Savings
         </h3>
         <p className="text-gray-600">
-          Calculate how much you could save by avoiding compliance fines and legal costs
+          {byPricing('Calculate how much you could save by avoiding compliance fines and legal costs', 'A rough estimate of what fines and legal help can cost')}
         </p>
       </div>
 
@@ -238,7 +239,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
                 Net Annual Savings vs. Risk
               </p>
               <p className="text-sm text-blue-500 mt-2">
-                Our solution costs $99 USD one-time vs. ${results.totalRisk.toLocaleString()}/year in risk
+                {byPricing('Our solution costs $99 USD one-time vs. $', `Our solution costs from ${NOW.starterUsd} USD a year vs. $`)}{results.totalRisk.toLocaleString()}/year in risk
               </p>
             </div>
           </div>
@@ -264,7 +265,7 @@ export function ROICalculator({ industry = 'ecommerce' }: ROICalculatorProps) {
             <ul className="mt-1 space-y-1">
               <li>• Saves {data.setupTime} hours of setup time</li>
               <li>• Eliminates ${data.legalCost.toLocaleString()} legal consultation</li>
-              <li>• Automatic compliance updates</li>
+              <li>{byPricing('• Automatic compliance updates', '• The script updates itself')}</li>
             </ul>
           </div>
         </div>

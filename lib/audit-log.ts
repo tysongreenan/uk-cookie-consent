@@ -23,6 +23,7 @@ export const AuditAction = {
   DATA_REQUEST_DOWNLOAD: 'data_request.download',
   DATA_REQUEST_REFUSE: 'data_request.refuse',
   DATA_REQUEST_VERIFY: 'data_request.verify',
+  CONSENT_RECORDS_DOWNLOAD: 'consent_records.download',
 } as const
 
 export type AuditActionType = (typeof AuditAction)[keyof typeof AuditAction]

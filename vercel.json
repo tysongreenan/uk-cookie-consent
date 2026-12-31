@@ -27,6 +27,9 @@
     "app/api/cron/traffic-spike/route.ts": {
       "maxDuration": 60
     },
+    "app/api/cron/plan-usage/route.ts": {
+      "maxDuration": 60
+    },
     "app/api/**/*.ts": {
       "maxDuration": 30
     }
@@ -55,6 +58,10 @@
     {
       "path": "/api/cron/traffic-spike",
       "schedule": "23 * * * *"
+    },
+    {
+      "path": "/api/cron/plan-usage",
+      "schedule": "41 * * * *"
     }
   ]
 }

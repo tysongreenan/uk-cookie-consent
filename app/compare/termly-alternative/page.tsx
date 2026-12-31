@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -52,15 +53,15 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best Termly alternative in 2026?",
-    answer: "Cookie-Banner.ca is a strong Termly alternative if your primary need is cookie consent. Termly bundles cookie consent with legal document generators, but if you only need a cookie banner, you are paying for features you do not use. Cookie-Banner.ca offers a free plan with 1 banner, 7 layouts, and unlimited pages, or a $99 one-time Pro plan with unlimited banners, 14 layouts, 16 languages, and analytics."
+    answer: `Cookie-Banner.ca is a strong Termly alternative if your primary need is cookie consent. Termly bundles cookie consent with legal document generators, but if you only need a cookie banner, you are paying for features you do not use. Cookie-Banner.ca offers a free plan with 1 banner, ${byPricing('7 layouts, and unlimited pages, or a $99 one-time Pro plan with unlimited', `7 layouts, and ${NOW.freeViews}, or a Pro plan at ${NOW.pro} with unlimited`)} banners, 14 layouts, 16 languages, and analytics.`
   },
   {
     question: "How much does Termly cost per year?",
-    answer: "Termly pricing starts at $10/month ($120/year) for the Basic plan, $25/month ($300/year) for the Standard plan, and $35/month ($420/year) for the Premium plan. All plans include their legal document generators (privacy policy, terms of service) along with cookie consent. Cookie-Banner.ca Pro is a one-time $99 payment focused solely on cookie consent."
+    answer: `Termly pricing starts at $10/month ($120/year) for the Basic plan, $25/month ($300/year) for the Standard plan, and $35/month ($420/year) for the Premium plan. All plans include their legal document generators (privacy policy, terms of service) along with cookie consent. ${byPricing('Cookie-Banner.ca Pro is a one-time $99 payment focused solely on cookie consent.', `Cookie-Banner.ca focuses solely on cookie consent: Starter is ${NOW.starter} and Pro is ${NOW.pro}.`)}`
   },
   {
     question: "Is Termly really free?",
-    answer: "Termly offers a limited free tier that includes basic cookie consent and a simple privacy policy generator. The free plan is heavily restricted -- limited customization, no consent logging, and Termly branding. Cookie-Banner.ca offers a free plan with 1 banner, unlimited pages, GDPR compliance, and Google Consent Mode v2 support, with \"Powered by\" branding."
+    answer: `Termly offers a limited free tier that includes basic cookie consent and a simple privacy policy generator. The free plan is heavily restricted -- limited customization, no consent logging, and Termly branding. Cookie-Banner.ca offers a free plan ${byPricing('with 1 banner, unlimited pages, GDPR compliance,', `with 1 banner, ${NOW.freeViews}, a GDPR mode,`)} and Google Consent Mode v2 support, with "Powered by" branding.`
   },
   {
     question: "How do I migrate from Termly to Cookie-Banner.ca?",
@@ -68,7 +69,7 @@ const faqData = [
   },
   {
     question: "Termly vs Cookiebot: which is better for cookie consent?",
-    answer: "Termly and Cookiebot take different approaches. Cookiebot focuses exclusively on cookie consent ($9-199/month), while Termly bundles cookie consent with legal document generators ($10-35/month). If you only need cookie consent, both are overpriced compared to Cookie-Banner.ca's $99 one-time Pro plan. If you need legal documents, Termly offers more bundled value but at a recurring cost."
+    answer: `Termly and Cookiebot take different approaches. Cookiebot focuses exclusively on cookie consent ($9-199/month), while Termly bundles cookie consent with legal document generators ($10-35/month). If you only need cookie consent, ${byPricing("both are overpriced compared to Cookie-Banner.ca's $99 one-time Pro plan.", `both cost more than Cookie-Banner.ca, which starts at ${NOW.starter}.`)} If you need legal documents, Termly offers more bundled value ${byPricing('but at a recurring cost.', 'but at a higher cost.')}`
   },
   {
     question: "Does Termly support Google Consent Mode v2?",
@@ -98,8 +99,8 @@ export default function TermlyAlternativePage() {
       <StructuredData
         type="article"
         data={{
-          title: "Best Termly Alternatives 2026: Cookie Consent for $99",
-          description: "Compare Termly vs Cookie-Banner.ca. Termly bundles legal docs with cookie consent for $10-35/month. Cookie-Banner.ca focuses on cookie consent at $99 one-time.",
+          title: `Best Termly Alternatives 2026: ${byPricing('Cookie Consent for $99', `Cookie Consent From ${NOW.starterUsd} a Year`)}`,
+          description: `Compare Termly vs Cookie-Banner.ca. Termly bundles legal docs with cookie consent for $10-35/month. Cookie-Banner.ca focuses on cookie consent ${byPricing('at $99 one-time.', `from ${NOW.starter}.`)}`,
           datePublished: "2025-01-01",
           dateModified: "2026-05-20",
         }}
@@ -153,12 +154,12 @@ export default function TermlyAlternativePage() {
                   </span>
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground/90 via-foreground to-foreground/90">
-                    Cookie Consent for $99
+                    {byPricing('Cookie Consent for $99', `Cookie Consent From ${NOW.starterUsd} a Year`)}
                   </span>
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages, a lighter script, and a one-time $99 Pro plan.
+                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages, {byPricing('a lighter script, and a one-time $99 Pro plan.', `a lighter script, and plans from ${NOW.starter}.`)}
                 </p>
               </motion.div>
 
@@ -252,7 +253,7 @@ export default function TermlyAlternativePage() {
               </div>
 
               <p className="text-muted-foreground text-center">
-                If your primary need is <strong className="text-foreground">cookie consent, not legal document generation</strong>, a focused tool like Cookie-Banner.ca delivers better performance, more customization, and a one-time price that saves you hundreds over Termly&apos;s subscriptions.
+                If your primary need is <strong className="text-foreground">cookie consent, not legal document generation</strong>, a focused tool like Cookie-Banner.ca delivers better performance, more customization, {byPricing("and a one-time price that saves you hundreds over Termly's subscriptions.", `and a lower price: from ${NOW.starter}, next to at least $120 a year for Termly.`)}
               </p>
             </div>
           </div>
@@ -322,13 +323,13 @@ export default function TermlyAlternativePage() {
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Free</td>
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
-                      <td className="py-4 px-4 text-muted-foreground text-sm">1 banner, unlimited pages, GDPR + GCM v2</td>
+                      <td className="py-4 px-4 text-muted-foreground text-sm">{byPricing('1 banner, unlimited pages, GDPR + GCM v2', `1 banner, ${NOW.freeViews}, GDPR + GCM v2`)}</td>
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 once</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 total</td>
-                      <td className="py-4 px-4 text-foreground font-semibold text-sm">Unlimited banners, 14 layouts, 16 languages, analytics</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
+                      <td className="py-4 px-4 text-foreground font-semibold text-sm">{byPricing('Unlimited banners, 14 layouts, 16 languages, analytics', `Unlimited banners, ${NOW.proViews}, 14 layouts, analytics`)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -338,7 +339,7 @@ export default function TermlyAlternativePage() {
                 {[
                   { value: '$120/yr', label: 'Termly Basic -- cookie consent + legal docs bundle' },
                   { value: '$420/yr', label: 'Termly Premium for advanced consent features' },
-                  { value: '$99 once', label: 'Cookie-Banner.ca Pro -- cookie consent, forever', highlight: true },
+                  { value: byPricing('$99 once', NOW.pro), label: byPricing('Cookie-Banner.ca Pro -- cookie consent, forever', `Cookie-Banner.ca Pro -- cookie consent, ${NOW.proViews}`), highlight: true },
                 ].map((item, i) => (
                   <motion.div
                     key={item.value}
@@ -398,15 +399,15 @@ export default function TermlyAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", termly: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), termly: true, ours: true },
                     { feature: "CCPA / CPRA Support", termly: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", termly: false, ours: true },
                     { feature: "Quebec Law 25 Support", termly: false, ours: true },
                     { feature: "Google Consent Mode v2", termly: "Paid only", ours: "Free + Pro" },
                     { feature: "IAB TCF 2.2 Support", termly: "Premium only", ours: true },
                     { feature: "Automatic Cookie Scanning", termly: "Standard+", ours: true },
-                    { feature: "Free Plan Pages", termly: "Limited", ours: "Unlimited" },
-                    { feature: "No Monthly Subscription", termly: false, ours: "$99 one-time Pro" },
+                    { feature: "Free Plan Pages", termly: "Limited", ours: byPricing('Unlimited', `No page limit, ${NOW.freeViews}`) },
+                    { feature: byPricing('No Monthly Subscription', 'Paid plans from'), termly: false, ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Banner Layouts", termly: "2-3 options", ours: "4 free / 11 Pro" },
                     { feature: "Visual Banner Builder", termly: "Basic", ours: "Full builder + live preview" },
                     { feature: "Script Size", termly: "~45KB+", ours: "About 28 KB gzipped" },
@@ -441,7 +442,7 @@ export default function TermlyAlternativePage() {
             </motion.div>
 
             <p className="text-sm text-muted-foreground text-center max-w-4xl mx-auto">
-              Feature data as of April 2026. Cookie-Banner.ca does not include legal document generators -- it focuses exclusively on cookie consent. &quot;Pro&quot; features require the $99 one-time plan. Check each provider&apos;s website for the latest pricing.
+              Feature data as of April 2026. Cookie-Banner.ca does not include legal document generators -- it focuses exclusively on cookie consent. &quot;Pro&quot; features {byPricing('require the $99 one-time plan.', `require the Pro plan at ${NOW.pro}.`)} Check each provider&apos;s website for the latest pricing.
             </p>
           </div>
         </section>
@@ -478,12 +479,12 @@ export default function TermlyAlternativePage() {
 
                 <h3 className="font-heading text-foreground">The Bundle Tax</h3>
                 <p>
-                  Even Termly&apos;s cheapest paid plan ($10/month) includes their privacy policy generator, terms generator, and cookie consent. If you already have legal documents or use a lawyer, you are paying for features you do not need. Cookie-Banner.ca charges <strong className="text-foreground">$99 one-time for cookie consent only</strong> -- no bundle tax.
+                  Even Termly&apos;s cheapest paid plan ($10/month) includes their privacy policy generator, terms generator, and cookie consent. If you already have legal documents or use a lawyer, you are paying for features you do not need. {byPricing(<>Cookie-Banner.ca charges <strong className="text-foreground">$99 one-time for cookie consent only</strong> -- no bundle tax.</>, <>Cookie-Banner.ca charges <strong className="text-foreground">from {NOW.starter} for cookie consent only</strong> -- no bundle tax.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Limited Cookie Banner Customization</h3>
                 <p>
-                  Because Termly spreads its development resources across legal docs and consent, the cookie banner offers fewer layout options and less design flexibility than dedicated tools. Cookie-Banner.ca offers <strong className="text-foreground">11 banner layouts on Pro</strong> with a full visual builder, live preview, and real-time customization.
+                  Because Termly spreads its development resources across legal docs and consent, the cookie banner offers fewer layout options and less design flexibility than dedicated tools. Cookie-Banner.ca offers <strong className="text-foreground">{byPricing('11', '14')} banner layouts on Pro</strong> with a full visual builder, live preview, and real-time customization.
                 </p>
 
                 <h3 className="font-heading text-foreground">No Auto-Translation</h3>
@@ -536,11 +537,11 @@ export default function TermlyAlternativePage() {
                     <h3 className="font-heading font-semibold text-primary text-lg mb-4">Cookie-Banner.ca</h3>
                     <ul className="space-y-3">
                       {[
-                        'Free forever, or $99 one-time Pro',
+                        byPricing('Free forever, or $99 one-time Pro', `Free plan, or from ${NOW.starter}`),
                         'Focused exclusively on cookie consent',
                         'Cookie consent is the only product',
                         '14 layouts with visual builder (Pro)',
-                        '16 languages (Pro)',
+                        byPricing('16 languages (Pro)', '16 languages'),
                         'About 28 KB gzipped, async loading',
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -565,7 +566,7 @@ export default function TermlyAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: Termly vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      If you need a bundled solution for privacy policies, terms of service, and cookie consent, Termly provides that convenience. But if your primary need is cookie consent, Cookie-Banner.ca is the better choice -- focused, lightweight, more customizable, with 16 languages and a one-time $99 price that saves you hundreds over Termly&apos;s subscriptions.
+                      If you need a bundled solution for privacy policies, terms of service, and cookie consent, Termly provides that convenience. But if your primary need is cookie consent, Cookie-Banner.ca is the better choice -- focused, lightweight, more customizable, {byPricing("with 16 languages and a one-time $99 price that saves you hundreds over Termly's subscriptions.", `with 16 languages and yearly plans from ${NOW.starter}.`)}
                     </p>
                   </div>
                 </div>
@@ -597,8 +598,8 @@ export default function TermlyAlternativePage() {
                 {[
                   {
                     icon: DollarSign,
-                    title: 'Free Plan + $99 Pro',
-                    desc: 'No subscription. The free plan includes 1 banner, 7 layouts, GDPR/CCPA compliance, and unlimited pages with "Powered by" branding. Pro ($99 one-time) adds unlimited banners, 14 layouts, analytics, and more.',
+                    title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
+                    desc: `${byPricing('No subscription. The free plan', 'The free plan')} includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR and CCPA modes, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} adds unlimited banners, 14 layouts, analytics, and more.`,
                   },
                   {
                     icon: Zap,
@@ -612,7 +613,7 @@ export default function TermlyAlternativePage() {
                   },
                   {
                     icon: Shield,
-                    title: 'Complete Compliance',
+                    title: byPricing('Complete Compliance', 'Consent Modes'),
                     desc: 'Modes for GDPR, CCPA, PIPEDA, and a Pro geo rule for Quebec Law 25. Google Consent Mode v2 can start denied. An IAB TCF v2.2 toggle exists on Pro, not on the free plan. Not a Google-certified CMP.',
                   },
                   {
@@ -623,7 +624,7 @@ export default function TermlyAlternativePage() {
                   {
                     icon: Users,
                     title: 'Analytics & Team (Pro)',
-                    desc: 'Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on Pro Annual and Enterprise.',
+                    desc: `Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on ${FULL_PRO}.`,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon

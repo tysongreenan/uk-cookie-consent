@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { getEffectivePlanTier } from '@/lib/effective-plan'
+import { hasProFeatures } from '@/lib/plan-restrictions'
 
 const supabase = createClient(
   (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"),
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     // Query planTier fresh from DB so upgrades take effect immediately
     // Team members use the team owner's plan (same rule as banner.js / track)
     const planTier = await getEffectivePlanTier(supabase, userId)
-    const analyticsEnabled = planTier !== 'free'
+    const analyticsEnabled = hasProFeatures(planTier)
 
     if (!analyticsEnabled) {
       return NextResponse.json({ stats: [], banners: [], analyticsEnabled: false })

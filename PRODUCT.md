@@ -21,7 +21,7 @@ Cookie-Banner.ca builds a cookie consent banner, then serves it with one script 
 
 ## Positioning
 
-Built in Canada for PIPEDA and Quebec Law 25 first, with geo rules (French banners for Quebec visitors, implied consent where allowed), at a one-time $99 price instead of an enterprise subscription.
+Built in Canada for PIPEDA and Quebec Law 25 first, with geo rules (French banners for Quebec visitors, implied consent where allowed), at a small yearly price that follows how often the banner is shown, instead of an enterprise subscription.
 
 ## Operating Context
 
@@ -31,7 +31,9 @@ Built in Canada for PIPEDA and Quebec Law 25 first, with geo rules (French banne
 
 ## Capabilities and Constraints
 
-- Plans: Free; Pro at $99 one-time or $99/year (USD).
+- Plans until the new pricing is switched on: Free; Pro at $99 one-time or $99/year (USD).
+- Plans once `NEW_PRICING_FROM` is set: Free, Starter, Pro and Business, billed once a year in USD, each with a number of banner views. Free gets them each month. Paid plans are shown by the month but get twelve times that as one total for their billing year. Prices and limits live only in `lib/plan-settings.ts`. A free banner stops when it stays over its limit; a paid one does not.
+- Any page that names a price, a plan or a limit holds both versions, with `byPricing(today, new)` from `lib/pricing-words.ts`. `lib/pricing-words.test.ts` fails on old wording.
 - Modes for GDPR, PIPEDA, Quebec Law 25, CCPA; Google Consent Mode v2; IAB TCF v2.2 toggle on Pro; not a Google-certified CMP.
 - A banner does not make a site legally compliant. Never claim compliance, guarantees, or "processed in Canada".
 - Rankings are recovering from a 2026 drop: keep URLs, H1s, titles and page copy stable during visual work.

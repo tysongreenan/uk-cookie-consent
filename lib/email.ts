@@ -26,6 +26,9 @@ interface SendEmailOptions {
   subject: string
   html: string
   text?: string
+  headers?: Record<string, string>
+  /** Who an answer goes to. Support, unless given. */
+  replyTo?: string
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
@@ -36,10 +39,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
     const { error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: options.to,
-      replyTo: REPLY_TO_EMAIL,
+      replyTo: options.replyTo ?? REPLY_TO_EMAIL,
       subject: options.subject,
       html: options.html,
       text: options.text,
+      ...(options.headers ? { headers: options.headers } : {}),
     })
 
     if (error) {

@@ -16,6 +16,7 @@ import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { byPricing } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -225,7 +226,7 @@ export default function PIPEDACompliancePage() {
               >
                 <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
                   <Link href="/builder">
-                    Build a PIPEDA-Compliant Banner
+                    {byPricing('Build a PIPEDA-Compliant Banner', 'Build a PIPEDA Banner')}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -401,7 +402,7 @@ export default function PIPEDACompliancePage() {
               className="text-center mb-12"
             >
               <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
-                How Our Banner Handles PIPEDA Compliance
+                {byPricing('How Our Banner Handles PIPEDA Compliance', 'What Our Banner Does for PIPEDA Consent')}
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Our banner has a PIPEDA mode, and Pro geo rules can set a Quebec Law 25 opt-in mode for Quebec visitors.
@@ -436,9 +437,9 @@ export default function PIPEDACompliancePage() {
                     'A persistent settings link lets users change their cookie preferences at any time. Withdrawal is as simple as the original consent.',
                 },
                 {
-                  title: 'Privacy Commissioner audit ready',
+                  title: byPricing('Privacy Commissioner audit ready', 'Consent records'),
                   description:
-                    'Consent records include timestamps, categories accepted, and banner versions. Ready for OPC inquiries or Law 25 compliance audits.',
+                    byPricing('Consent records include timestamps, categories accepted, and banner versions. Ready for OPC inquiries or Law 25 compliance audits.', 'Consent records include timestamps, categories accepted, and banner versions. On Pro and Business.'),
                 },
               ].map((feature, i) => (
                 <motion.div
@@ -567,11 +568,11 @@ export default function PIPEDACompliancePage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
                 <Leaf className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>PIPEDA + Quebec Law 25 compliant</span>
+                <span>{byPricing('PIPEDA + Quebec Law 25 compliant', 'PIPEDA and Quebec Law 25 modes')}</span>
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Get Canadian Cookie Compliance Today
+                {byPricing('Get Canadian Cookie Compliance Today', 'Add a Canadian Cookie Banner Today')}
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">

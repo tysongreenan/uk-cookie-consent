@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Check,
 } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 
 const steps = [
@@ -56,8 +57,8 @@ const steps = [
   },
   {
     id: 4,
-    title: 'Ensure Compliance',
-    description: 'Make sure your banner meets GDPR and PIPEDA requirements',
+    title: byPricing('Ensure Compliance', 'Check Your Banner'),
+    description: byPricing('Make sure your banner meets GDPR and PIPEDA requirements', 'See what your visitors see before you rely on it'),
     icon: Shield,
     content: [
       'Review your privacy policy and cookie policy',
@@ -91,7 +92,7 @@ const tocItems = [
   { id: 'step-1', label: 'Create Your First Banner', nested: true },
   { id: 'step-2', label: 'Add Tracking Scripts', nested: true },
   { id: 'step-3', label: 'Integrate Into Your Website', nested: true },
-  { id: 'step-4', label: 'Ensure Compliance', nested: true },
+  { id: 'step-4', label: byPricing('Ensure Compliance', 'Check Your Banner'), nested: true },
   { id: 'integration-example', label: 'Integration Example' },
   { id: 'resources', label: 'Additional Resources' },
 ]

@@ -22,10 +22,11 @@ import {
 } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
-  title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
-  description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. Avoid $25M fines — no coding required.',
+  title: byPricing('Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)', 'Quebec Law 25 Cookie Banner: Free and Bilingual (2027)'),
+  description: byPricing('Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. Avoid $25M fines — no coding required.', 'Need a Law 25 cookie banner? Set up free bilingual French/English consent in 5 minutes. Blocks cookies until opt-in. No coding required.'),
   keywords: [
     'law 25 cookie banner',
     'quebec cookie banner',
@@ -41,8 +42,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     images: DEFAULT_OG_IMAGES,
-    title: 'Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)',
-    description: 'Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.',
+    title: byPricing('Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)', 'Quebec Law 25 Cookie Banner: Free and Bilingual (2027)'),
+    description: byPricing('Need a Law 25 cookie banner? Get compliant in 5 minutes with free bilingual French/English consent. Blocks cookies until opt-in. No coding required.', 'Need a Law 25 cookie banner? Set up free bilingual French/English consent in 5 minutes. Blocks cookies until opt-in. No coding required.'),
     type: 'website',
     url: 'https://www.cookie-banner.ca/law-25-cookie-banner',
   },
@@ -103,7 +104,7 @@ export default function Law25CookieBannerPage() {
             text: "Free plan, French and English",
           }}
           title="Law 25 Cookie Banner"
-          title2="Quebec Privacy Compliance Made Easy"
+          title2={byPricing("Quebec Privacy Compliance Made Easy", "For Your Quebec Visitors")}
           description="French and English cookie consent for Loi 25. Start on the free plan. Setup takes about 5 minutes."
           emailCapture={true}
           useGeometricBackground={true}
@@ -175,7 +176,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Organizations must designate a person responsible for privacy protection. Consent logs (Pro Annual and Enterprise) give your privacy officer a record of what visitors chose.
+                      Organizations must designate a person responsible for privacy protection. Consent logs ({FULL_PRO}) give your privacy officer a record of what visitors chose.
                     </p>
                   </CardContent>
                 </Card>
@@ -553,7 +554,7 @@ export default function Law25CookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Pick Law 25 mode and the builder turns on explicit opt-in consent, sets up cookie categories and adds French and English text. Consent logs are available on Pro Annual and Enterprise.
+                      Pick Law 25 mode and the builder turns on explicit opt-in consent, sets up cookie categories and adds French and English text. Consent logs are available on {FULL_PRO}.
                     </p>
                   </CardContent>
                 </Card>
@@ -737,7 +738,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Consent Transaction Logging</h3>
-                        <p className="text-muted-foreground text-sm">Each consent choice is logged with a timestamp. Available on Pro Annual and Enterprise.</p>
+                        <p className="text-muted-foreground text-sm">Each consent choice is logged with a timestamp. Available on {FULL_PRO}.</p>
                       </div>
                     </div>
                   </CardContent>

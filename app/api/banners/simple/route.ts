@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canCreateBanner, getBannerLimit, canUseLayout } from '@/lib/plan-restrictions'
+import { PLAN_SETTINGS, isMeteredPlan } from '@/lib/plan-settings'
 import { PlanTier } from '@/types'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { getBannerAccessScope } from '@/lib/banner-access'
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
     if (!canCreateBanner(userTier, currentCount)) {
       const limit = getBannerLimit(userTier)
       return NextResponse.json({
-        error: `You've reached the ${limit} banner limit on the Free plan. Upgrade to Pro for unlimited banners.`,
+        error: `You've reached the ${limit} banner limit on the ${isMeteredPlan(userTier) ? PLAN_SETTINGS[userTier].name : 'Free'} plan. Upgrade to Pro for unlimited banners.`,
         upgradeRequired: true
       }, { status: 403 })
     }

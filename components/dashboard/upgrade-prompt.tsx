@@ -5,20 +5,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Crown, Zap, Users, Palette, Upload, BarChart3 } from 'lucide-react'
 import Link from 'next/link'
+import { newPricingOn, type MeteredPlan } from '@/lib/plan-settings'
+import { NewUpgradePrompt } from './new-upgrade-prompt'
 
 interface UpgradePromptProps {
   feature: string
   description?: string
   variant?: 'banner' | 'card' | 'inline'
   className?: string
+  /** The cheapest plan with this feature. */
+  plan?: MeteredPlan
 }
 
 export function UpgradePrompt({ 
   feature, 
   description, 
   variant = 'banner',
-  className = '' 
+  className = '',
+  plan = 'pro_annual',
 }: UpgradePromptProps) {
+  if (newPricingOn()) return <NewUpgradePrompt feature={feature} description={description} variant={variant} plan={plan} className={className} />
+
   const proFeatures = [
     { icon: <Crown className="h-4 w-4" />, text: 'Unlimited Banners' },
     { icon: <BarChart3 className="h-4 w-4" />, text: 'GA4 Analytics Integration' },

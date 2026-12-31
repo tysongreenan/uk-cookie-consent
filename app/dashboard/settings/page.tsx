@@ -19,6 +19,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { User, Mail, Trash2, AlertTriangle, CreditCard, ExternalLink, Crown, FileText, Download, Key, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { MonthlyReportSetting } from '@/components/usage/monthly-report-setting'
+import { isBusiness, newPricingOn } from '@/lib/plan-settings'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -32,8 +35,9 @@ const DELETED_WITH_ACCOUNT = [
   'Your banner stats and secret keys',
   'Your own workspace, if you have one, and your login',
 ]
-const PLAN_ENDS_WITH_ACCOUNT =
-  "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
+const PLAN_ENDS_WITH_ACCOUNT = newPricingOn()
+  ? "If you pay for a plan, it's cancelled right away and the rest of the year or month isn't refunded. If you paid for a year in the last 30 days, email support@cookie-banner.ca for a refund first."
+  : "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
 
 type DeveloperKey = {
   id: string
@@ -47,6 +51,7 @@ type DeveloperKey = {
 
 export default function SettingsPage() {
   const { data: session } = useSession()
+  const router = useRouter()
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState('')
   const [isLoadingPortal, setIsLoadingPortal] = useState(false)
@@ -84,7 +89,8 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
-    if (userId) {
+    // With the new pricing on, receipts are on the billing page.
+    if (userId && !newPricingOn()) {
       setIsLoadingInvoices(true)
       setInvoiceError(false)
       fetch('/api/stripe/invoices')
@@ -98,11 +104,18 @@ export default function SettingsPage() {
     }
   }, [userId])
 
+  // Billing was a card on this page. Old links to it, in emails too, go to its own page.
   useEffect(() => {
+    if (newPricingOn()) {
+      const moved = () => { if (window.location.hash === '#billing') router.replace('/dashboard/billing') }
+      moved()
+      window.addEventListener('hashchange', moved)
+      return () => window.removeEventListener('hashchange', moved)
+    }
     if (userId && window.location.hash === '#billing') {
       document.getElementById('billing')?.scrollIntoView()
     }
-  }, [userId])
+  }, [userId, router])
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -228,7 +241,7 @@ export default function SettingsPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
-        <PageHeader title="Account Settings" description="Your account, billing and secret keys." />
+        <PageHeader title="Account Settings" description={newPricingOn() ? 'Your account and secret keys.' : 'Your account, billing and secret keys.'} />
 
         <div className="space-y-6">
           {/* Account Information */}
@@ -244,7 +257,7 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <Button variant="outline" asChild>
-                <Link href="#billing">
+                <Link href={newPricingOn() ? '/dashboard/billing' : '#billing'}>
                   <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
                   Billing & receipts
                 </Link>
@@ -270,8 +283,8 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Plan & Billing */}
-          <Card id="billing" className="scroll-mt-6 shadow-sm">
+          {/* Plan & Billing. With the new pricing on it has a page of its own. */}
+          {newPricingOn() ? null : <Card id="billing" className="scroll-mt-6 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center text-lg">
                 <CreditCard className="mr-2 h-5 w-5" />
@@ -389,7 +402,9 @@ export default function SettingsPage() {
                 )}
               </div>
             </CardContent>
-          </Card>
+          </Card>}
+
+          {newPricingOn() && isBusiness(planTier) ? <MonthlyReportSetting /> : null}
 
           {/* Secret keys */}
           <Card id="developer" className="scroll-mt-24 shadow-sm">

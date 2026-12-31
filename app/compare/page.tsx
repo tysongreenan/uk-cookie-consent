@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { StructuredData } from '@/components/seo/structured-data'
 import { ArrowRight } from 'lucide-react'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Cookie Consent Tool Comparison 2026 | Cookie-Banner.ca vs Cookiebot, OneTrust, CookieYes, Termly',
@@ -22,28 +23,28 @@ const competitors = [
     name: 'Cookiebot',
     slug: 'cookiebot-alternative',
     price: '$9 -- $199/mo',
-    tagline: 'Pay once instead of $108--$2,388/year in subscription fees',
+    tagline: byPricing('Pay once instead of $108--$2,388/year in subscription fees', `From ${NOW.starter} instead of $108--$2,388/year`),
     badge: 'Most Popular',
   },
   {
     name: 'OneTrust',
     slug: 'onetrust-alternative',
     price: '$10,000+/yr',
-    tagline: 'Enterprise-grade compliance for 1% of the price -- no sales demos required',
+    tagline: byPricing('Enterprise-grade compliance for 1% of the price -- no sales demos required', 'Cookie consent for 1% of the price -- no sales demos required'),
     badge: 'Enterprise',
   },
   {
     name: 'CookieYes',
     slug: 'cookieyes-alternative',
     price: '$10 -- $149/mo',
-    tagline: 'Same compliance features without monthly subscriptions eating into margins',
+    tagline: byPricing('Same compliance features without monthly subscriptions eating into margins', `From ${NOW.starterUsd} a year, with no charge per domain`),
     badge: 'Mid-Market',
   },
   {
     name: 'Termly',
     slug: 'termly-alternative',
     price: '$10 -- $35/mo',
-    tagline: 'Faster script, more layouts, and a one-time payment that never renews',
+    tagline: byPricing('Faster script, more layouts, and a one-time payment that never renews', `Just the cookie banner, from ${NOW.starter}`),
     badge: 'SMB',
   },
 ]
@@ -216,10 +217,10 @@ export default function ComparePage() {
                   </tr>
                   <tr className="border-2 border-primary bg-primary/5">
                     <td className="py-3 px-4 font-semibold text-primary">Cookie-Banner.ca</td>
-                    <td className="py-3 px-4 text-primary font-bold">Free / $99 once</td>
-                    <td className="py-3 px-4 text-primary font-bold">$0 -- $99 total</td>
+                    <td className="py-3 px-4 text-primary font-bold">{byPricing('Free / $99 once', `Free, or from ${NOW.starter}`)}</td>
+                    <td className="py-3 px-4 text-primary font-bold">{byPricing('$0 -- $99 total', `$0 -- ${NOW.maxUsd}`)}</td>
                     <td className="py-3 px-4 text-foreground font-semibold">About 28 KB gzipped</td>
-                    <td className="py-3 px-4 text-foreground font-semibold">1 banner, unlimited pages</td>
+                    <td className="py-3 px-4 text-foreground font-semibold">{byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -241,7 +242,7 @@ export default function ComparePage() {
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Build your cookie banner for free with the visual builder. No credit card required. Upgrade to Pro for $99 one-time when you need unlimited banners, analytics, and team features.
+                Build your cookie banner for free with the visual builder. No credit card required. {byPricing('Upgrade to Pro for $99 one-time when', `Upgrade to Pro for ${NOW.pro} when`)} you need unlimited banners, analytics, and team features.
               </p>
 
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold">

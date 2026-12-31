@@ -7,6 +7,7 @@ import { Sidebar } from './sidebar'
 import { WorkspaceMenuContainerContext } from './workspace-switcher'
 import { DashboardHeader } from './header'
 import { FirstSignInNotice } from './first-sign-in-notice'
+import { DashboardUsageNotice } from '@/components/usage/usage-notice'
 import { cn } from '@/lib/utils'
 
 interface DashboardLayoutProps {
@@ -87,6 +88,7 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
         <DashboardHeader onOpenMenu={openMenu} />
         <main className={cn('flex-1', className)}>
           <FirstSignInNotice />
+          <DashboardUsageNotice />
           {children}
         </main>
       </div>

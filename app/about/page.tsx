@@ -5,10 +5,11 @@ import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'About Cookie-Banner.ca — The Rebellious Cookie Banner Tool Built in Canada',
-  description: 'Discover why Cookie-Banner.ca was built. A no-BS, unlimited, branded cookie banner generator from a Canadian founder who believes compliance should empower creativity — not kill it.',
+  description: `Discover why Cookie-Banner.ca was built. A ${byPricing('no-BS, unlimited, branded cookie', 'no-BS, branded cookie')} banner generator from a Canadian founder who believes compliance should empower creativity — not kill it.`,
   alternates: { canonical: 'https://www.cookie-banner.ca/about' },
   keywords: [
     'about cookie banner tool',
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     images: DEFAULT_OG_IMAGES,
     title: 'About Cookie-Banner.ca — Built in Canada',
-    description: 'A no-BS, unlimited, branded cookie banner generator from a Canadian founder who believes compliance should empower creativity.',
+    description: `A ${byPricing('no-BS, unlimited, branded cookie', 'no-BS, branded cookie')} banner generator from a Canadian founder who believes compliance should empower creativity.`,
     type: 'website',
     locale: 'en_CA',
   },
@@ -193,7 +194,7 @@ export default function AboutPage() {
               <p className="font-semibold">We do it differently.</p>
 
               <p>
-                Start free, no credit card. The free plan is one banner. Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.
+                Start free, no credit card. The free plan is one banner. {byPricing('Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.', `Paid plans start at ${NOW.starterUsd} a year. Pro is ${NOW.pro} and includes consent logs and the features we ship later.`)}
               </p>
 
               <p className="text-xl font-semibold">Why?</p>
@@ -277,7 +278,7 @@ export default function AboutPage() {
           <section className="text-center">
             <div className="inline-block rounded-xl border-2 border-brand-teal bg-brand-teal/5 p-8">
               <p className="mb-4 text-xl font-bold">
-                Start free. Pro is $99 one-time or $99 a year.
+                Start free. {byPricing('Pro is $99 one-time or $99 a year.', `Paid plans start at ${NOW.starter}.`)}
               </p>
               <Button asChild size="lg" className="text-base bg-brand-red hover:bg-brand-red/90 text-white">
                 <Link href="/builder">

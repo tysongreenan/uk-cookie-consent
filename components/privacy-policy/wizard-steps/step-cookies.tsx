@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Loader2, Plus, Trash2, ScanLine } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { byPricing } from '@/lib/pricing-words'
 
 interface StepProps {
   inputs: PrivacyPolicyInputs
@@ -190,7 +191,7 @@ export function StepCookies({ inputs, onChange }: StepProps) {
       <div>
         <h2 className="text-lg font-semibold">Cookies &amp; Third-Party Services</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          List the cookies your site sets, then pick the third-party services you use. We&apos;ll generate a compliant cookie table.
+          {byPricing("List the cookies your site sets, then pick the third-party services you use. We'll generate a compliant cookie table.", "List the cookies your site sets, then pick the third-party services you use. We'll generate a cookie table.")}
         </p>
       </div>
 

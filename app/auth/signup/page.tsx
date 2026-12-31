@@ -19,6 +19,9 @@ import {
   getPostHogRequestHeaders,
   stashPostHogIdentity,
 } from '@/lib/analytics'
+import { readBuyPath } from '@/lib/buy-flow'
+import { pointsFor } from '@/lib/plan-copy'
+import { newPricingOn, planLabelFor, priceWords } from '@/lib/plan-settings'
 import { getPasswordRuleStates, getSignupFieldErrors, resolveSignupCallbackUrl } from '@/lib/signup-form'
 
 function SignUpContent() {
@@ -37,7 +40,9 @@ function SignUpContent() {
   const rawCallbackUrl = searchParams.get('callbackUrl')
   // Prevent open redirect — only allow relative paths. Cookie-banner signups land in the builder.
   const callbackUrl = resolveSignupCallbackUrl(rawCallbackUrl)
-  const isUpgradeFlow = callbackUrl.startsWith('/upgrade')
+  // With the new pricing: the plan they are buying. Without it, the one Pro there was.
+  const buying = newPricingOn() ? readBuyPath(callbackUrl) : null
+  const isUpgradeFlow = !newPricingOn() && callbackUrl.startsWith('/upgrade')
   // Attribute funnel correctly when returning to free tools after signup
   const product =
     callbackUrl.includes('/tools/privacy-policy') || callbackUrl.includes('/dashboard/privacy')
@@ -174,9 +179,11 @@ function SignUpContent() {
 
   return (
     <AuthShell
-      heading={isUpgradeFlow ? 'Create your account to complete your Pro upgrade' : 'A cookie banner on your site in minutes'}
+      heading={buying ? `Create your account to get ${planLabelFor(buying.plan)}` : isUpgradeFlow ? 'Create your account to complete your Pro upgrade' : 'A cookie banner on your site in minutes'}
       points={
-        isUpgradeFlow
+        buying
+          ? pointsFor(buying.plan).points.map(({ text }) => text)
+          : isUpgradeFlow
           ? [
               'All Pro features unlocked immediately',
               'Every new feature we ship, automatically',
@@ -197,7 +204,9 @@ function SignUpContent() {
           <div className="">
             <h1 className="text-2xl sm:text-[32px] font-medium leading-tight tracking-[-0.015em] text-foreground">Create an account</h1>
             <p className="mt-2 text-muted-foreground">
-              {product === 'privacy'
+              {buying
+                ? `${planLabelFor(buying.plan)}, ${priceWords(buying.plan, buying.period)}. You pay in the next step.`
+                : product === 'privacy'
                 ? 'You\'ll return to your privacy policy so you can copy it, then create a cookie banner.'
                 : 'Get started with your free account'}
             </p>
@@ -398,7 +407,7 @@ function SignUpContent() {
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
                   <div className="flex items-center gap-2">
-                    <span>Create account</span>
+                    <span>{buying ? 'Continue to payment' : 'Create account'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </div>
                 )}
