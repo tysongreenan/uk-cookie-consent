@@ -12,6 +12,7 @@ import { motion } from "framer-motion"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 interface HeroAction {
   text: string
@@ -510,7 +511,7 @@ export function HeroSection({
                       <Link href="/pricing" className="text-foreground underline underline-offset-2 hover:text-primary transition-colors">
                         Pro plan
                       </Link>
-                      {' '}adds GA4 analytics, unlimited banners & more for $99 one-time.
+                      {' '}{byPricing('adds GA4 analytics, unlimited banners & more for $99 one-time.', `adds GA4 analytics, unlimited banners & more for ${NOW.pro}.`)}
                     </p>
                   </div>
                 </div>

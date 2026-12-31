@@ -8,6 +8,7 @@ import { ROICalculator } from '@/components/landing/visuals/solution/ROICalculat
 import { EcommerceBannerDemo } from '@/components/landing/visuals/solution/EcommerceBannerDemo'
 import { SetupSpeedometer } from '@/components/landing/visuals/core/SetupSpeedometer'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   alternates: {
@@ -34,7 +35,7 @@ export default function EcommerceSolutionPage() {
           <div className="max-w-4xl mx-auto text-center">
             <Badge className="mb-4 bg-purple-500 text-white">E-commerce Solution</Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              E-commerce Cookie Consent — Protect Revenue, Stay Compliant
+              {byPricing('E-commerce Cookie Consent — Protect Revenue, Stay Compliant', 'Cookie Consent for Online Stores')}
             </h1>
             <div className="text-xl md:text-2xl text-purple-100 mb-8 space-y-2">
               <div>✓ Opt-in only for the scripts you add</div>
@@ -82,7 +83,7 @@ export default function EcommerceSolutionPage() {
                 Calculate Your E-commerce ROI
               </h2>
               <p className="text-xl text-gray-600">
-                See how much you could save by avoiding compliance fines
+                {byPricing('See how much you could save by avoiding compliance fines', 'A rough estimate of what fines and setup time can cost')}
               </p>
             </div>
             
@@ -366,7 +367,7 @@ export default function EcommerceSolutionPage() {
                 Conversion Rate Optimization
               </h2>
               <p className="text-xl text-gray-600">
-                Maintain high conversion rates while ensuring compliance
+                {byPricing('Maintain high conversion rates while ensuring compliance', 'Ask for consent without getting in the way of a sale')}
               </p>
             </div>
 
@@ -429,7 +430,7 @@ export default function EcommerceSolutionPage() {
                       <div className="flex items-center gap-3">
                         <CheckCircle className="h-5 w-5 text-green-500" />
                         <div>
-                          <h4 className="font-semibold text-gray-900">Full Compliance</h4>
+                          <h4 className="font-semibold text-gray-900">{byPricing('Full Compliance', 'Consent Modes')}</h4>
                           <p className="text-sm text-gray-600">Modes for GDPR, PIPEDA and CCPA</p>
                         </div>
                       </div>
@@ -803,12 +804,12 @@ export default function EcommerceSolutionPage() {
                       </div>
                       <div className="flex justify-between">
                         <span>Consent records</span>
-                        <span className="font-bold text-green-600">Included</span>
+                        <span className="font-bold text-green-600">{byPricing('Included', 'Pro and Business')}</span>
                       </div>
                     </div>
                     <div className="mt-4 p-3 bg-green-50 rounded-lg">
                       <div className="text-sm text-green-600">Annual cost:</div>
-                      <div className="text-lg font-bold text-green-600">$0</div>
+                      <div className="text-lg font-bold text-green-600">{byPricing('$0', `$0 on Free, ${NOW.proUsd} on Pro`)}</div>
                     </div>
                   </div>
                 </div>

@@ -28,6 +28,7 @@ import {
   Circle,
   Clock,
 } from 'lucide-react'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -1012,7 +1013,7 @@ export default function DashboardLayout({
 
         {/* Final CTA */}
         <IntegrationFinalCta
-          note="2-minute setup &middot; $99 one-time &middot; No npm install"
+          note={`2-minute setup · ${byPricing('$99 one-time', `Free, or from ${NOW.starter}`)} · No npm install`}
           title="Ready to Add React Cookie Consent?"
           body="Build your cookie banner in the visual builder, copy one script tag, and your React app has a cookie banner. About 28 KB gzipped, async loading, nothing added to your bundle."
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}

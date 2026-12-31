@@ -17,6 +17,9 @@ const PRO_FEATURES_BASE: Omit<PlanFeatures, 'tier' | 'includesNewFeatures' | 'su
   hasGpcAnalytics: true,
   hasDataAccessRequests: true,
   hasConsentLogs: true,
+  hasChoiceTotals: true,
+  hasConsentExport: false,
+  hasMonthlyReport: false,
   hasPrivacyPolicyGenerator: true,
   hasPrivacyPolicyVersioning: false,
   hasTcfSupport: true,
@@ -27,33 +30,46 @@ const PRO_FEATURES_BASE: Omit<PlanFeatures, 'tier' | 'includesNewFeatures' | 'su
   maxTeamMembers: 'unlimited',
 }
 
+const FREE_FEATURES: PlanFeatures = {
+  tier: 'free',
+  maxWebsites: 'unlimited',
+  maxBanners: 1,
+  hasInternalAnalytics: false,
+  hasGA4Integration: false,
+  hasTeamCollaboration: false,
+  hasCustomLayouts: false,
+  hasImageUpload: false,
+  hasBrandingRemoval: false,
+  hasBenchmarkInsights: false,
+  hasGeoTargeting: false,
+  hasGpcConfig: false,
+  hasGpcAnalytics: false,
+  hasDataAccessRequests: false,
+  hasConsentLogs: false,
+  hasChoiceTotals: false,
+  hasConsentExport: false,
+  hasMonthlyReport: false,
+  hasPrivacyPolicyGenerator: false,
+  hasPrivacyPolicyVersioning: false,
+  hasTcfSupport: false,
+  // Visitors' accessibility needs are never gated by the site owner's plan:
+  // Free gets the full menu with the default look and "Powered by" branding.
+  hasAccessibilityMenu: true,
+  hasAccessibilityCustomization: false,
+  includesNewFeatures: false,
+  maxTeamMembers: 1,
+  supportLevel: 'community'
+}
+
 export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
-  free: {
-    tier: 'free',
-    maxWebsites: 'unlimited',
-    maxBanners: 1,
-    hasInternalAnalytics: false,
-    hasGA4Integration: false,
-    hasTeamCollaboration: false,
-    hasCustomLayouts: false,
-    hasImageUpload: false,
-    hasBrandingRemoval: false,
-    hasBenchmarkInsights: false,
-    hasGeoTargeting: false,
-    hasGpcConfig: false,
-    hasGpcAnalytics: false,
-    hasDataAccessRequests: false,
-    hasConsentLogs: false,
-    hasPrivacyPolicyGenerator: false,
-    hasPrivacyPolicyVersioning: false,
-    hasTcfSupport: false,
-    // Visitors' accessibility needs are never gated by the site owner's plan:
-    // Free gets the full menu with the default look and "Powered by" branding.
-    hasAccessibilityMenu: true,
-    hasAccessibilityCustomization: false,
-    includesNewFeatures: false,
-    maxTeamMembers: 1,
-    supportLevel: 'community'
+  free: FREE_FEATURES,
+  // One banner without "Powered by", with monthly accept and decline totals. Change what Starter includes here.
+  starter: {
+    ...FREE_FEATURES,
+    tier: 'starter',
+    hasBrandingRemoval: true,
+    hasChoiceTotals: true,
+    supportLevel: 'email'
   },
   // Legacy: maps to pro_lifetime for backward compat
   pro: {
@@ -75,9 +91,29 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
     includesNewFeatures: true,
     supportLevel: 'priority_plus'
   },
+  // Pro for busier sites, plus the consent records as a file and a monthly report. Two sizes; only the larger has support from a person.
+  business: {
+    tier: 'business',
+    ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
+    hasMonthlyReport: true,
+    hasPrivacyPolicyVersioning: true,
+    includesNewFeatures: true,
+    supportLevel: 'priority_plus'
+  },
+  business_max: {
+    tier: 'business_max',
+    ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
+    hasMonthlyReport: true,
+    hasPrivacyPolicyVersioning: true,
+    includesNewFeatures: true,
+    supportLevel: 'dedicated'
+  },
   enterprise: {
     tier: 'enterprise',
     ...PRO_FEATURES_BASE,
+    hasConsentExport: true,
     hasPrivacyPolicyVersioning: true,
     includesNewFeatures: true,
     supportLevel: 'dedicated'
@@ -86,14 +122,24 @@ export const PLAN_FEATURES: Record<PlanTier, PlanFeatures> = {
 
 // ── Tier helpers ────────────────────────────────────────────────────
 
-/** Returns true for any Pro-level tier (lifetime, annual, or legacy 'pro') */
+/** Pro and up, paid yearly: every Pro feature, including ones released later. */
+export function includesEverything(tier: string | null | undefined): boolean {
+  return tier === 'pro_annual' || tier === 'business' || tier === 'business_max' || tier === 'enterprise'
+}
+
+/** Returns true for any Pro-level tier (lifetime, yearly, or legacy 'pro') */
 export function isProTier(tier: PlanTier): boolean {
-  return tier === 'pro' || tier === 'pro_lifetime' || tier === 'pro_annual' || tier === 'enterprise'
+  return tier === 'pro' || tier === 'pro_lifetime' || includesEverything(tier)
 }
 
 /** Returns true if the tier is a paid tier (not free) */
 export function isPaidTier(tier: PlanTier): boolean {
   return tier !== 'free'
+}
+
+/** Same question for a tier read from the database or a session. Starter is paid but not Pro. */
+export function hasProFeatures(tier: string | null | undefined): boolean {
+  return isProTier((tier || 'free') as PlanTier)
 }
 
 // ── Feature access ──────────────────────────────────────────────────
@@ -126,6 +172,12 @@ export function canAccessFeature(userTier: PlanTier, feature: keyof PlanFeatures
       return features.hasDataAccessRequests
     case 'hasConsentLogs':
       return features.hasConsentLogs
+    case 'hasChoiceTotals':
+      return features.hasChoiceTotals
+    case 'hasConsentExport':
+      return features.hasConsentExport
+    case 'hasMonthlyReport':
+      return features.hasMonthlyReport
     case 'hasPrivacyPolicyGenerator':
       return features.hasPrivacyPolicyGenerator
     case 'hasPrivacyPolicyVersioning':
@@ -174,8 +226,8 @@ export function canAccessFeatureWithFreeze(
   feature: keyof PlanFeatures,
   featureFreezeDate?: Date | string | null
 ): boolean {
-  // Annual and enterprise always get everything
-  if (userTier === 'pro_annual' || userTier === 'enterprise') {
+  // Yearly Pro, Business and enterprise always get everything
+  if (includesEverything(userTier)) {
     return canAccessFeature(userTier, feature)
   }
 

@@ -1,3 +1,5 @@
+import { byPricing, NOW } from '@/lib/pricing-words'
+
 export type BannerPreview = {
   law: string
   title: string
@@ -438,7 +440,7 @@ export const FAQ_US = [
   {
     question: 'Is the US cookie banner free?',
     answer:
-      'Yes. The free plan includes CCPA copy, cookie categories, consent logging, and a “Do Not Sell” control. No credit card. Pro is $99 one-time for unlimited banners, geo-targeting, hosted policies, and no “powered by” badge.',
+      `Yes. The free plan includes CCPA copy, ${byPricing('cookie categories, consent logging, and a “Do Not Sell” control. No credit card. Pro is $99 one-time for', `cookie categories, and a “Do Not Sell” control. No credit card. Pro is ${NOW.pro} for`)} unlimited banners, geo-targeting, hosted policies, and no “powered by” badge.`,
   },
   {
     question: 'What about COPPA, HIPAA, or GLBA?',

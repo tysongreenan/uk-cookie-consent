@@ -51,6 +51,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { UpgradePrompt } from '@/components/dashboard/upgrade-prompt'
+import { ChoiceTotals } from '@/components/usage/choice-totals'
+import { canAccessFeature } from '@/lib/plan-restrictions'
+import { PLAN_SETTINGS, formatUsd, newPricingOn } from '@/lib/plan-settings'
+import type { PlanTier } from '@/types'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import Link from 'next/link'
 import { formatStatDate, countryLabel } from '@/lib/analytics'
@@ -209,6 +213,9 @@ export default function AnalyticsPage() {
   const chartColors = useChartColors()
 
   const bannersWithoutGa4 = useMemo(() => banners.filter(b => !b.hasGa4), [banners])
+  // The workspace's plan decides, and only the server knows that one. Their own says what to expect.
+  const showTotals = newPricingOn()
+  const expectTotals = canAccessFeature((session?.user?.planTier || 'free') as PlanTier, 'hasChoiceTotals')
   const showGa4Notice = analyticsEnabled && selectedBanner === 'all' && bannersWithoutGa4.length > 0 && !ga4NoticeDismissed
 
   useEffect(() => {
@@ -498,7 +505,14 @@ export default function AnalyticsPage() {
           }
         />
 
-        {!analyticsEnabled ? (
+        {!analyticsEnabled && showTotals ? (
+          <>
+            {expectTotals || session?.user?.currentTeamId ? <ChoiceTotals expected={expectTotals} /> : null}
+            {expectTotals
+              ? <UpgradePrompt feature="Full analytics" description="Every day, by country, device and page, for each banner." variant="banner" />
+              : <UpgradePrompt feature="Full analytics" description={`Every day, by country, device and page, for each banner. Only want to know how many accept and decline? Starter has that, for ${formatUsd(PLAN_SETTINGS.starter.yearlyUsd)} a year.`} variant="banner" />}
+          </>
+        ) : !analyticsEnabled ? (
           <UpgradePrompt
             feature="Analytics Dashboard"
             description="Upgrade to Pro to track impressions, acceptance rates, decision time, and traffic estimation with detailed analytics."
@@ -1317,6 +1331,7 @@ export default function AnalyticsPage() {
                 </div>
               </CardContent>
             </Card>
+            {showTotals && selectedBanner === 'all' ? <ChoiceTotals expected={expectTotals} /> : null}
           </>
         )}
       </div>

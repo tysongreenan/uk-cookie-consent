@@ -72,6 +72,7 @@ import {
   persistWithSharedCreateLock,
   resetDefaultBannerMintLock,
 } from '@/lib/ensure-default-banner'
+import { byPricing } from '@/lib/pricing-words'
 
 // Helper function to generate inline footer link HTML
 function generateInlineFooterLinkHTML(footerLink: any): string {
@@ -1778,7 +1779,7 @@ function BannerBuilderContent() {
                     <Alert>
                       <Info className="h-4 w-4" />
                       <AlertDescription>
-                        GDPR requires an easy way to reject cookies. Consider using "Standard" layout for full compliance.
+                        {byPricing('GDPR requires an easy way to reject cookies. Consider using "Standard" layout for full compliance.', 'GDPR requires an easy way to reject cookies. The "Standard" layout has a reject button.')}
                       </AlertDescription>
                     </Alert>
                   )}
@@ -1861,9 +1862,9 @@ function BannerBuilderContent() {
                           (config.behavior.gpc?.mode || 'auto') === 'off'
                             ? 'border-primary ring-1 ring-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/40'
-                        } ${session?.user?.planTier === 'free' ? 'opacity-60 cursor-pointer' : 'cursor-pointer'}`}
+                        } ${!canAccessFeature(userPlan, 'hasGpcConfig') ? 'opacity-60 cursor-pointer' : 'cursor-pointer'}`}
                         onClick={() => {
-                          if (session?.user?.planTier === 'free') {
+                          if (!canAccessFeature(userPlan, 'hasGpcConfig')) {
                             router.push('/upgrade')
                             return
                           }
@@ -1881,7 +1882,7 @@ function BannerBuilderContent() {
                           Ignore GPC browser signals. Not recommended — may violate CCPA requirements.
                         </div>
                         <Badge variant="outline" className="text-xs">Pro</Badge>
-                        {session?.user?.planTier === 'free' && (
+                        {!canAccessFeature(userPlan, 'hasGpcConfig') && (
                           <div className="mt-3">
                             <UpgradePrompt feature="GPC Configuration" description="Configure GPC behavior. Auto-detect is free and recommended for compliance." />
                           </div>
@@ -2912,12 +2913,13 @@ function BannerBuilderContent() {
                             &quot;Powered by&quot; branding removed
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Included with your Pro plan — the cookie-banner.ca attribution is hidden on your live banner.
+                            Included with your {byPricing('Pro ', '')}plan — the cookie-banner.ca attribution is hidden on your live banner.
                           </p>
                         </div>
                       ) : (
                         <UpgradePrompt
                           feature="Remove Branding"
+                          plan="starter"
                           description="Hide the 'Powered by cookie-banner.ca' attribution"
                           variant="inline"
                         />
@@ -4206,7 +4208,7 @@ function BannerBuilderContent() {
               {/* Geo-Targeting Tab */}
               <TabsContent value="geo-targeting" className="space-y-10" id="geo-targeting-panel" role="tabpanel" aria-labelledby="geo-targeting-tab">
                 {!canAccessFeature(userPlan, 'hasGeoTargeting') ? (
-                  <UpgradePrompt feature="Geo-Targeting" description="Show different consent behavior based on visitor location. Perfect for Quebec Law 25 compliance." />
+                  <UpgradePrompt feature="Geo-Targeting" description={byPricing("Show different consent behavior based on visitor location. Perfect for Quebec Law 25 compliance.", "Show different consent behavior based on visitor location. For example, ask visitors from Quebec to opt in.")} />
                 ) : (
                   <>
                     <Card className="relative">

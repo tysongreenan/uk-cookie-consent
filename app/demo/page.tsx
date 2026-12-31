@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Cookie Banner Generator - Demo',
@@ -18,7 +19,7 @@ export default function DemoPage() {
               Cookie Banner Generator - Demo
             </h1>
             <p className="text-lg text-gray-600">
-              Watch how easy it is to create GDPR and PIPEDA compliant cookie banners for any website
+              {byPricing('Watch how easy it is to create GDPR and PIPEDA compliant cookie banners for any website', 'Watch how easy it is to create cookie banners with GDPR and PIPEDA modes for any website')}
             </p>
           </div>
 
@@ -30,7 +31,7 @@ export default function DemoPage() {
                   <div className="text-6xl mb-4">▶️</div>
                   <h3 className="text-2xl font-bold mb-2">Watch the Demo Video</h3>
                   <p className="text-red-100 mb-6">
-                    See how easy it is to create GDPR and PIPEDA compliant cookie banners for any website
+                    {byPricing('See how easy it is to create GDPR and PIPEDA compliant cookie banners for any website', 'See how easy it is to create cookie banners with GDPR and PIPEDA modes for any website')}
                   </p>
                   <a
                     href="https://www.youtube.com/watch?v=6wZ947TgoUE"

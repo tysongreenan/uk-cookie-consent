@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Shield, AlertTriangle, CheckCircle } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function ExpressConsentDemo() {
   const [consentGiven, setConsentGiven] = useState(false)
@@ -103,7 +104,7 @@ export function ExpressConsentDemo() {
         {/* Compliance info */}
         <div className="pt-3 border-t">
           <div className="text-xs text-muted-foreground">
-            <strong>PIPEDA Compliant:</strong> Express opt-in required for non-essential cookies
+            <strong>{byPricing('PIPEDA Compliant:', 'PIPEDA:')}</strong> Express opt-in required for non-essential cookies
           </div>
         </div>
       </CardContent>

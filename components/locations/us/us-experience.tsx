@@ -14,6 +14,7 @@ import {
   US_DEFAULT_BANNER,
   type BannerPreview,
 } from './data'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export function UsExperience() {
   const [selected, setSelected] = useState<string>('CA')
@@ -105,7 +106,7 @@ function UsHero({ onChoose }: { onChoose: (code: string) => void }) {
             plus the <span className="text-primary">state patchwork.</span>
           </>
         }
-        description="One banner for CCPA, CPRA, VCDPA, CPA, CTDPA and the rest of the US map. “Do Not Sell” built in. GPC honored. Geo-detects the visitor. Free plan — Pro from $99 once."
+        description={`One banner for CCPA, CPRA, VCDPA, CPA, CTDPA and the rest of the US map. “Do Not Sell” built in. GPC honored. Geo-detects the visitor. Free plan — ${byPricing('Pro from $99 once.', `paid plans from ${NOW.starter}.`)}`}
         showEmail
         emailLabel="Your website"
         emailPlaceholder="yourdomain.com"

@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -52,15 +53,15 @@ const cardVariants = {
 const faqData = [
   {
     question: "What is the best free CookieYes alternative in 2026?",
-    answer: "Cookie-Banner.ca is a strong free CookieYes alternative. The free plan includes 1 cookie banner, 7 layouts, GDPR and CCPA compliance, Google Consent Mode v2 support, and unlimited pages. The free plan includes \"Powered by\" branding. For unlimited banners, 14 layouts, analytics, and branding removal, the Pro plan is a one-time $99 payment."
+    answer: `Cookie-Banner.ca is a strong free CookieYes alternative. The free plan includes 1 cookie banner, 7 layouts, ${byPricing('GDPR and CCPA compliance', 'GDPR and CCPA modes')}, ${byPricing('Google Consent Mode v2 support, and unlimited pages.', `Google Consent Mode v2 support, and ${NOW.freeViews}.`)} The free plan includes "Powered by" branding. For unlimited banners, 14 layouts, analytics, and branding removal, ${byPricing('the Pro plan is a one-time $99 payment.', `the Pro plan is ${NOW.pro}.`)}`
   },
   {
     question: "How much does CookieYes cost per year?",
-    answer: "CookieYes pricing starts at $10/month ($120/year) for the Essential plan with 1 domain and up to 100,000 pageviews. The Pro plan is $29/month ($348/year) and the Ultimate plan is $49/month ($588/year). All plans are subscriptions that renew every year. Cookie-Banner.ca Pro is a one-time $99 payment with no renewals."
+    answer: `CookieYes pricing starts at $10/month ($120/year) for the Essential plan with 1 domain and up to 100,000 pageviews. The Pro plan is $29/month ($348/year) and the Ultimate plan is $49/month ($588/year). All plans are subscriptions that renew every year. ${byPricing('Cookie-Banner.ca Pro is a one-time $99 payment with no renewals.', `Cookie-Banner.ca is a subscription too: Starter is ${NOW.starter} with ${NOW.starterViews}, and Pro is ${NOW.pro} with ${NOW.proViews}.`)}`
   },
   {
     question: "Is CookieYes really free?",
-    answer: "CookieYes offers a limited free tier for websites with fewer than 100 pages and a single domain. It includes basic banner customization and limited compliance features. For any growing website, you will need a paid plan. Cookie-Banner.ca offers a free plan with unlimited pages -- though it includes \"Powered by\" branding. The Pro plan ($99 one-time) removes branding and adds unlimited banners, 14 layouts, analytics, and team features."
+    answer: `CookieYes offers a limited free tier for websites with fewer than 100 pages and a single domain. It includes basic banner customization and limited compliance features. For any growing website, you will need a paid plan. Cookie-Banner.ca offers ${byPricing('a free plan with unlimited pages -- though it includes', `a free plan with ${NOW.freeViews} -- though it includes`)} "Powered by" branding. ${byPricing('The Pro plan ($99 one-time)', `The Pro plan (${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`
   },
   {
     question: "How do I migrate from CookieYes to Cookie-Banner.ca?",
@@ -72,7 +73,7 @@ const faqData = [
   },
   {
     question: "CookieYes vs Cookiebot: which is cheaper?",
-    answer: "CookieYes starts at $10/month vs Cookiebot's $9/month, making them very similar in pricing. CookieYes offers slightly more generous pageview limits on lower tiers. However, both are subscription-based -- you pay every month, forever. Cookie-Banner.ca's Pro plan is $99 one-time, saving you over $120/year compared to CookieYes Essential."
+    answer: `CookieYes starts at $10/month vs Cookiebot's $9/month, making them very similar in pricing. CookieYes offers slightly more generous pageview limits on lower tiers. ${byPricing("However, both are subscription-based -- you pay every month, forever. Cookie-Banner.ca's Pro plan is $99 one-time, saving you over $120/year compared to CookieYes Essential.", `Both add up to more than $100 a year. Cookie-Banner.ca is billed once a year: Starter is ${NOW.starter} and Pro is ${NOW.pro}.`)}`
   },
   {
     question: "Does CookieYes support Google Consent Mode v2?",
@@ -99,7 +100,7 @@ export default function CookieYesAlternativePage() {
         type="article"
         data={{
           title: "Best CookieYes Alternatives 2026 vs Cookiebot (Free Options)",
-          description: "Compare CookieYes alternatives: CookieYes vs Cookiebot pricing, features, and free options. Cookie-Banner.ca is free or $99 one-time.",
+          description: `Compare CookieYes alternatives: CookieYes vs Cookiebot pricing, features, and free options. Cookie-Banner.ca is ${byPricing('free or $99 one-time.', `free, or from ${NOW.starter}.`)}`,
           datePublished: "2025-01-01",
           dateModified: "2026-05-20",
         }}
@@ -158,7 +159,7 @@ export default function CookieYesAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Stop paying $10/month for CookieYes. Cookie-Banner.ca offers a free plan with unlimited pages and GDPR compliance, or go Pro for a one-time $99 payment. Lightweight script about 28 KB gzipped. Pro is $99 once, or $99 per year.
+                  Stop paying $10/month for CookieYes. Cookie-Banner.ca offers {byPricing('a free plan with unlimited pages and GDPR compliance, or go Pro for a one-time $99 payment.', `a free plan with a GDPR mode and ${NOW.freeViews}, or yearly plans from ${NOW.starter}.`)} Lightweight script about 28 KB gzipped. {byPricing('Pro is $99 once, or $99 per year.', `Pro is ${NOW.pro}.`)}
                 </p>
               </motion.div>
 
@@ -200,7 +201,7 @@ export default function CookieYesAlternativePage() {
                 Why Are Businesses Switching from CookieYes?
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                CookieYes (formerly Cookie Law Info) is popular, but its subscription model and limitations are pushing businesses to look for alternatives.
+                CookieYes (formerly Cookie Law Info) is popular, {byPricing('but its subscription model and limitations are', 'but its price and limitations are')} pushing businesses to look for alternatives.
               </p>
             </motion.div>
 
@@ -214,8 +215,8 @@ export default function CookieYesAlternativePage() {
               <div className="grid md:grid-cols-2 gap-4 mb-12">
                 {[
                   {
-                    title: 'Subscription That Never Ends',
-                    desc: 'CookieYes charges $10-49/month, every month, forever. After 1 year on the Essential plan you have paid $120 with nothing to show for it if you cancel.',
+                    title: byPricing('Subscription That Never Ends', 'A Monthly Price That Adds Up'),
+                    desc: byPricing('CookieYes charges $10-49/month, every month, forever. After 1 year on the Essential plan you have paid $120 with nothing to show for it if you cancel.', 'CookieYes charges $10-49/month. A year on the Essential plan costs $120.'),
                   },
                   {
                     title: 'Free Tier Limited to 100 Pages',
@@ -328,14 +329,14 @@ export default function CookieYesAlternativePage() {
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
                       <td className="py-4 px-4 text-primary font-semibold">$0</td>
                       <td className="py-4 px-4 text-muted-foreground">Unlimited</td>
-                      <td className="py-4 px-4 text-muted-foreground">Unlimited</td>
+                      <td className="py-4 px-4 text-muted-foreground">{byPricing('Unlimited', NOW.freeViews)}</td>
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 once</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">$99 total</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
-                      <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
+                      <td className="py-4 px-4 text-foreground font-semibold">{byPricing('Unlimited', NOW.proViews)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -345,7 +346,7 @@ export default function CookieYesAlternativePage() {
                 {[
                   { value: '$120/yr', label: 'CookieYes Essential -- the minimum paid plan for 1 domain' },
                   { value: '$588/yr', label: 'CookieYes Ultimate for unlimited domains' },
-                  { value: '$99 once', label: 'Cookie-Banner.ca Pro -- one-time, lifetime access', highlight: true },
+                  { value: byPricing('$99 once', NOW.pro), label: byPricing('Cookie-Banner.ca Pro -- one-time, lifetime access', `Cookie-Banner.ca Pro -- any number of domains, ${NOW.proViews}`), highlight: true },
                 ].map((item, i) => (
                   <motion.div
                     key={item.value}
@@ -405,16 +406,16 @@ export default function CookieYesAlternativePage() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: "GDPR Compliance", cookieyes: true, ours: true },
+                    { feature: byPricing("GDPR Compliance", "GDPR mode"), cookieyes: true, ours: true },
                     { feature: "CCPA / CPRA Support", cookieyes: true, ours: true },
                     { feature: "PIPEDA (Canada) Support", cookieyes: false, ours: true },
                     { feature: "Quebec Law 25 Support", cookieyes: false, ours: true },
                     { feature: "Google Consent Mode v2", cookieyes: "Paid only", ours: "Free + Pro" },
                     { feature: "IAB TCF 2.2 Support", cookieyes: "Paid only", ours: true },
                     { feature: "Automatic Cookie Scanning", cookieyes: true, ours: true },
-                    { feature: "Free Plan Pages", cookieyes: "100 pages", ours: "Unlimited" },
+                    { feature: "Free Plan Pages", cookieyes: "100 pages", ours: byPricing('Unlimited', `No page limit, ${NOW.freeViews}`) },
                     { feature: "Free Plan Domains", cookieyes: "1 domain", ours: "Unlimited" },
-                    { feature: "No Monthly Subscription", cookieyes: false, ours: "$99 one-time Pro" },
+                    { feature: byPricing('No Monthly Subscription', 'Paid plans from'), cookieyes: false, ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Banner Layouts", cookieyes: "3-4 options", ours: "4 free / 11 Pro" },
                     { feature: "Visual Banner Builder", cookieyes: "Basic", ours: "Full builder + live preview" },
                     { feature: "Script Size", cookieyes: "~40KB+", ours: "About 28 KB gzipped" },
@@ -447,7 +448,7 @@ export default function CookieYesAlternativePage() {
             </motion.div>
 
             <p className="text-sm text-muted-foreground text-center max-w-4xl mx-auto">
-              Feature data as of April 2026. &quot;Pro&quot; features require the $99 one-time Cookie-Banner.ca Pro plan. Free plan includes 1 banner, 7 layouts, and &quot;Powered by&quot; branding. Check each provider&apos;s website for the latest pricing.
+              Feature data as of April 2026. &quot;Pro&quot; features {byPricing('require the $99 one-time Cookie-Banner.ca Pro plan. Free plan includes 1 banner, 7 layouts,', `require the Cookie-Banner.ca Pro plan at ${NOW.pro}. Free plan includes 1 banner, 7 layouts, ${NOW.freeViews},`)} and &quot;Powered by&quot; branding. Check each provider&apos;s website for the latest pricing.
             </p>
           </div>
         </section>
@@ -464,10 +465,10 @@ export default function CookieYesAlternativePage() {
                 className="text-center mb-12"
               >
                 <h2 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-3">
-                  The CookieYes Subscription Trap: You Pay Forever
+                  {byPricing('The CookieYes Subscription Trap: You Pay Forever', 'What CookieYes Costs Over 1, 3 and 5 Years')}
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Why subscription-based cookie consent does not make sense for most businesses
+                  {byPricing('Why subscription-based cookie consent does not make sense for most businesses', 'A monthly price looks small. Here is the total, next to ours.')}
                 </p>
               </motion.div>
 
@@ -479,12 +480,12 @@ export default function CookieYesAlternativePage() {
                 className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground"
               >
                 <p>
-                  CookieYes, like most legacy cookie consent platforms, uses a <strong className="text-foreground">subscription model that charges you every single month</strong>. At $10/month for the Essential plan, that is $120 in the first year. After 3 years, you have spent $360. After 5 years, $600. And if you cancel? Your cookie banner stops working.
+                  {byPricing(<>CookieYes, like most legacy cookie consent platforms, uses a <strong className="text-foreground">subscription model that charges you every single month</strong>. At $10/month for the Essential plan, that is $120 in the first year. After 3 years, you have spent $360. After 5 years, $600. And if you cancel? Your cookie banner stops working.</>, <>CookieYes prices its plans <strong className="text-foreground">by the month</strong>. At $10/month for the Essential plan, that is $120 in the first year. After 3 years, you have spent $360. After 5 years, $600.</>)}
                 </p>
 
-                <h3 className="font-heading text-foreground">The Math Does Not Add Up</h3>
+                <h3 className="font-heading text-foreground">{byPricing('The Math Does Not Add Up', 'How Our Price Compares')}</h3>
                 <p>
-                  Cookie consent is infrastructure -- it should work like a one-time purchase, not a recurring subscription. Your website needs a cookie banner as long as it exists, so a subscription model means you are locked into paying indefinitely. Cookie-Banner.ca&apos;s Pro plan costs <strong className="text-foreground">$99 one-time</strong> -- less than one year of CookieYes Essential. After that, it is yours. No renewals. No price increases. No cancellation anxiety.
+                  {byPricing(<>Cookie consent is infrastructure -- it should work like a one-time purchase, not a recurring subscription. Your website needs a cookie banner as long as it exists, so a subscription model means you are locked into paying indefinitely. Cookie-Banner.ca&apos;s Pro plan costs <strong className="text-foreground">$99 one-time</strong> -- less than one year of CookieYes Essential. After that, it is yours. No renewals. No price increases. No cancellation anxiety.</>, <>Cookie-Banner.ca is a subscription too. Starter is <strong className="text-foreground">{NOW.starter}</strong> for 1 banner and {NOW.starterViews}. Pro is <strong className="text-foreground">{NOW.pro}</strong> for unlimited banners and {NOW.proViews}. If you cancel, you keep the plan for the time you paid for and then go back to the free plan.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">3-Year Cost Comparison</h3>
@@ -508,10 +509,10 @@ export default function CookieYesAlternativePage() {
                   </thead>
                   <tbody>
                     {[
-                      { period: "Year 1", essential: "$120", pro: "$348", ours: "$99" },
-                      { period: "Year 2", essential: "$240", pro: "$696", ours: "$99" },
-                      { period: "Year 3", essential: "$360", pro: "$1,044", ours: "$99" },
-                      { period: "Year 5", essential: "$600", pro: "$1,740", ours: "$99" },
+                      { period: "Year 1", essential: "$120", pro: "$348", ours: byPricing('$99', NOW.proUsd) },
+                      { period: "Year 2", essential: "$240", pro: "$696", ours: byPricing('$99', NOW.proFor(2)) },
+                      { period: "Year 3", essential: "$360", pro: "$1,044", ours: byPricing('$99', NOW.proFor(3)) },
+                      { period: "Year 5", essential: "$600", pro: "$1,740", ours: byPricing('$99', NOW.proFor(5)) },
                     ].map((row, i) => (
                       <tr key={i} className={`border-b border-border ${i % 2 === 1 ? 'bg-muted/30' : ''}`}>
                         <td className="py-3 px-4 font-medium text-foreground">{row.period}</td>
@@ -572,12 +573,12 @@ export default function CookieYesAlternativePage() {
                 className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground"
               >
                 <p>
-                  <strong className="text-foreground">Cookie-Banner.ca</strong> was built as a modern, lightweight alternative to subscription-based consent platforms like CookieYes. While CookieYes started as a WordPress plugin and expanded into a broader platform, Cookie-Banner.ca was designed from day one to be fast, affordable, and developer-friendly.
+                  <strong className="text-foreground">Cookie-Banner.ca</strong> was built as a modern, lightweight {byPricing('alternative to subscription-based consent platforms like', 'alternative to consent platforms like')} CookieYes. While CookieYes started as a WordPress plugin and expanded into a broader platform, Cookie-Banner.ca was designed from day one to be fast, affordable, and developer-friendly.
                 </p>
 
                 <h3 className="font-heading text-foreground">Pricing Model</h3>
                 <p>
-                  CookieYes uses <strong className="text-foreground">monthly subscription pricing</strong> that scales with pageviews and domains. A single site costs $10/month ($120/year). Multi-site businesses pay $29-$49/month. Cookie-Banner.ca offers a <strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade. Over 3 years, a CookieYes Essential subscription costs $360 versus $99 total for Cookie-Banner.ca Pro.
+                  CookieYes uses <strong className="text-foreground">monthly subscription pricing</strong> that scales with pageviews and domains. A single site costs $10/month ($120/year). Multi-site businesses pay $29-$49/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade. Over 3 years, a CookieYes Essential subscription costs $360 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans are yearly or monthly. By the year, Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a CookieYes Essential subscription costs $360 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
@@ -592,7 +593,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Auto-Translation</h3>
                 <p>
-                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong> on Pro, and the banner can show in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
+                  Cookie-Banner.ca includes <strong className="text-foreground">16 languages</strong>{byPricing(' on Pro', '')}, and the banner can show in your visitor&apos;s language. CookieYes supports multiple languages but requires manual translation setup on most plans.
                 </p>
               </motion.div>
 
@@ -635,12 +636,12 @@ export default function CookieYesAlternativePage() {
                     <h3 className="font-heading font-semibold text-primary text-lg mb-4">Cookie-Banner.ca</h3>
                     <ul className="space-y-3">
                       {[
-                        'Free forever, or $99 one-time Pro',
-                        'Unlimited pages on every plan',
+                        byPricing('Free forever, or $99 one-time Pro', `Free plan, or from ${NOW.starter}`),
+                        byPricing('Unlimited pages on every plan', 'No page limit, plans go by banner views'),
                         'About 28 KB gzipped, async loading',
-                        'Native PIPEDA + Law 25 compliance',
+                        byPricing('Native PIPEDA + Law 25 compliance', 'PIPEDA and Law 25 modes'),
                         '14 layouts with visual builder (Pro)',
-                        '16 languages (Pro)',
+                        byPricing('16 languages (Pro)', '16 languages'),
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
@@ -664,7 +665,7 @@ export default function CookieYesAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: CookieYes vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      CookieYes is a solid platform with good GDPR features, but its subscription model means you are paying indefinitely. Cookie-Banner.ca delivers the same core compliance features with a lighter script, better Canadian compliance, and a pricing model that respects your budget -- free for basic needs, or $99 once for the full Pro experience.
+                      CookieYes is a solid platform with good GDPR features, {byPricing('but its subscription model means you are paying indefinitely.', 'but it costs at least $120 a year.')}{byPricing(' Cookie-Banner.ca delivers the same core compliance features with a lighter script, better Canadian compliance, and a pricing model that respects your budget -- ', ' Cookie-Banner.ca covers the same consent basics with a lighter script, Canadian modes, and a pricing model that respects your budget -- ')}{byPricing('free for basic needs, or $99 once for the full Pro experience.', `free for basic needs, ${NOW.starter} for a busier site, or ${NOW.pro} for everything in Pro.`)}
                     </p>
                   </div>
                 </div>
@@ -696,8 +697,8 @@ export default function CookieYesAlternativePage() {
                 {[
                   {
                     icon: DollarSign,
-                    title: 'Free Plan + $99 Pro',
-                    desc: 'The free plan includes 1 banner, 7 layouts, GDPR/CCPA compliance, and unlimited pages with "Powered by" branding. Pro ($99 one-time) removes branding and adds unlimited banners, 14 layouts, analytics, and team features.',
+                    title: byPricing('Free Plan + $99 Pro', `Free Plan, or From ${NOW.starterUsd} a Year`),
+                    desc: `The free plan includes 1 banner, 7 layouts, ${byPricing('GDPR/CCPA compliance, and unlimited pages with', `GDPR and CCPA modes, and ${NOW.freeViews} with`)} "Powered by" branding. Pro ${byPricing('($99 one-time)', `(${NOW.pro})`)} removes branding and adds unlimited banners, 14 layouts, analytics, and team features.`,
                   },
                   {
                     icon: Zap,
@@ -706,7 +707,7 @@ export default function CookieYesAlternativePage() {
                   },
                   {
                     icon: Shield,
-                    title: 'Complete Compliance',
+                    title: byPricing('Complete Compliance', 'Consent Modes'),
                     desc: 'Modes for GDPR, CCPA, PIPEDA, and a Pro geo rule for Quebec Law 25. Google Consent Mode v2 can start denied. An IAB TCF v2.2 toggle exists on Pro, not on the free plan. Not a Google-certified CMP.',
                   },
                   {
@@ -722,7 +723,7 @@ export default function CookieYesAlternativePage() {
                   {
                     icon: Users,
                     title: 'Analytics & Team (Pro)',
-                    desc: 'Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on Pro Annual and Enterprise.',
+                    desc: `Pro includes consent analytics and team roles (owner, admin, editor, viewer). There is no banner A/B test. Consent logs are on ${FULL_PRO}.`,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon

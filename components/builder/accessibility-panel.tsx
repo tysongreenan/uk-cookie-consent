@@ -22,6 +22,7 @@ import {
   triggerCollidesWithCookieFloater,
   withA11yDefaults,
 } from '@/lib/accessibility'
+import { byPricing } from '@/lib/pricing-words'
 
 interface AccessibilityPanelProps {
   config: BannerConfig
@@ -137,7 +138,7 @@ export function AccessibilityPanel({ config, onChange, canCustomize, onGoToInsta
             </div>
             <div className="rounded-lg border p-3 text-sm">
               <p className="font-medium mb-1 flex items-center gap-1.5">
-                Pro Annual adds <Badge variant="secondary">Customize</Badge>
+                {byPricing('Pro Annual adds', 'Pro adds')} <Badge variant="secondary">Customize</Badge>
               </p>
               <ul className="text-muted-foreground space-y-0.5 list-disc pl-4">
                 <li>Position, size, shape, icon, label, colours</li>

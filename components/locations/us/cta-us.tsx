@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export function CtaUs() {
   return (
@@ -15,8 +16,8 @@ export function CtaUs() {
             the other 49 in <span className="text-[#6FCDDC]">5 minutes</span>.
           </h2>
           <p className="relative mx-auto mt-5 max-w-xl text-lg text-background/70">
-            No signup, no credit card. Free plan includes CCPA “Do Not Sell,” GPC, and
-            consent logs. Pro is $99 once.
+            No signup, no credit card. {byPricing('Free plan includes CCPA “Do Not Sell,” GPC, and', 'Free plan includes CCPA “Do Not Sell” and GPC.')}{' '}
+            {byPricing('consent logs. Pro is $99 once.', `Paid plans start at ${NOW.starter}.`)}
           </p>
           <div className="relative mt-8 inline-flex flex-col gap-3 sm:flex-row">
             <Link

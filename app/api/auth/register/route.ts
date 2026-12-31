@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { createClient } from '@supabase/supabase-js'
 import { registrationRateLimit } from '@/lib/rate-limit'
+import { EMAIL_TAKEN } from '@/lib/signup-form'
 import { sanitizeEmail, sanitizeUserName, validatePassword } from '@/lib/sanitize'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import { sendWelcomeEmail } from '@/lib/email'
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
       // Never change an existing account here: nobody has proved they own this email. Someone who signed up with Google
       // can add a password through "Forgot password", which goes to their inbox.
       return NextResponse.json(
-        { error: 'User with this email already exists. Try signing in instead.' },
+        { error: EMAIL_TAKEN },
         { status: 400 }
       )
     }

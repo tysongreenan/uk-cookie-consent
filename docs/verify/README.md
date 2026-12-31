@@ -24,3 +24,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [scheduled-jobs.md](scheduled-jobs.md): the jobs Vercel runs on a schedule, such as the daily clean-up of the rate limit counters.
 - [team-roles.md](team-roles.md): what owners, admins, editors and viewers can do with a workspace's banners and policies.
 - [hosted-policies.md](hosted-policies.md): the privacy policy pages we host for customers, and which HTML they may contain.
+- [plans-and-usage.md](plans-and-usage.md): the new plans, view limits, top-ups, the usage page and the switch that turns them on.

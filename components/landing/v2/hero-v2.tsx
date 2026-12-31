@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, Code2, Palette, ScrollText, SlidersHorizontal } from 'lucide-react'
 import { PLATFORMS } from './platform-strip'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 /*
  * Homepage hero, after ToDesktop (Mobbin): sky gradient, centered headline,
@@ -51,7 +52,7 @@ export function HeroV2() {
           consent choices. Match your brand, then paste one script on{' '}
           <Link href="/integrations/wordpress" className="text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">WordPress</Link>,{' '}
           <Link href="/integrations/shopify" className="text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">Shopify</Link>
-          , or any site. Free for one banner. Pro is $99 once, or $99/year.
+          , or any site. Free for one banner. {byPricing('Pro is $99 once, or $99/year.', `Paid plans from ${NOW.starter}.`)}
         </p>
 
         <form

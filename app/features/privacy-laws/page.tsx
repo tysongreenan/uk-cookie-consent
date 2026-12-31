@@ -4,6 +4,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Privacy Laws Covered: GDPR, CCPA, PIPEDA & More',
@@ -31,7 +32,7 @@ const faqData = [
   },
   {
     question: "Is this GDPR compliant?",
-    answer: "EU mode can wait for opt-in and offer category choices. Consent logs are on Pro Annual, not on the free plan. The banner does not make a site GDPR compliant."
+    answer: `EU mode can wait for opt-in and offer category choices. ${byPricing('Consent logs are on Pro Annual, not', 'Consent logs are on Pro, not')} on the free plan. The banner does not make a site GDPR compliant.`
   },
   {
     question: "How does one banner cover multiple privacy laws?",
@@ -39,7 +40,7 @@ const faqData = [
   },
   {
     question: "What about future privacy laws?",
-    answer: "The banner does not update itself when a statute changes. Annual subscribers get features we ship later. One-time Pro keeps the feature set from the day you bought it, plus security patches."
+    answer: `The banner does not update itself when a statute changes. ${byPricing('Annual subscribers get features we ship later. One-time Pro keeps the feature set from the day you bought it, plus security patches.', 'Pro and Business include the features we ship later.')}`
   },
   {
     question: "How do I know which laws apply to my website?",
@@ -157,7 +158,7 @@ export default function PrivacyLawsPage() {
 
         <h3>PIPEDA (Personal Information Protection and Electronic Documents Act)</h3>
         <p>
-          PIPEDA is Canada's federal privacy law that applies to private-sector organizations. Our banner meets PIPEDA requirements by:
+          {byPricing("PIPEDA is Canada's federal privacy law that applies to private-sector organizations. Our banner meets PIPEDA requirements by:", "PIPEDA is Canada's federal privacy law that applies to private-sector organizations. For PIPEDA, our banner helps by:")}
         </p>
         <ul>
           <li>Obtaining meaningful consent before collecting personal information through cookies</li>
@@ -222,7 +223,7 @@ export default function PrivacyLawsPage() {
         <ul>
           <li>Offering an opt-in mode for scripts you add in the builder</li>
           <li>Providing granular control over cookie categories</li>
-          <li>Logging consent choices (Pro Annual and Enterprise)</li>
+          <li>Logging consent choices ({FULL_PRO})</li>
           <li>Letting visitors change their choice later</li>
           <li>Splitting consent by purpose, such as analytics and marketing</li>
         </ul>

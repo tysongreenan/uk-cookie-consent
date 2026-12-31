@@ -8,6 +8,7 @@ import { CheckCircle, Shield, Globe, Scale, FileText, Lock, Users, ArrowRight } 
 import { Button } from '@/components/ui/button'
 import { PrivacyPolicyGenerator } from './privacy-policy-generator'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   title: 'Free Privacy Policy Generator for GDPR, PIPEDA, CCPA & Law 25',
@@ -48,10 +49,10 @@ export default function PrivacyPolicyPage() {
     },
     "description": "Free privacy policy generator that drafts a privacy policy covering GDPR, PIPEDA, CCPA, and Quebec Law 25. Customize it for your business, then have a lawyer review it.",
     "featureList": [
-      "GDPR compliant privacy policies",
-      "PIPEDA compliant privacy policies",
-      "CCPA/CPRA compliant privacy policies",
-      "Quebec Law 25 compliant privacy policies",
+      byPricing("GDPR compliant privacy policies", "Privacy policies that cover GDPR"),
+      byPricing("PIPEDA compliant privacy policies", "Privacy policies that cover PIPEDA"),
+      byPricing("CCPA/CPRA compliant privacy policies", "Privacy policies that cover CCPA/CPRA"),
+      byPricing("Quebec Law 25 compliant privacy policies", "Privacy policies that cover Quebec Law 25"),
       "English and French generation",
       "Customizable for any business type",
       "Free to generate, copy, and download",
@@ -475,7 +476,7 @@ export default function PrivacyPolicyPage() {
                         <ArrowRight className="h-4 w-4 ml-auto text-muted-foreground group-hover:text-primary transition-colors" />
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        Scan your website for cookies and tracking scripts. Pair with your privacy policy for full compliance.
+                        {byPricing('Scan your website for cookies and tracking scripts. Pair with your privacy policy for full compliance.', 'Scan your website for cookies and tracking scripts. Use the list in your privacy policy.')}
                       </p>
                     </CardContent>
                   </Card>
@@ -490,7 +491,7 @@ export default function PrivacyPolicyPage() {
                         <ArrowRight className="h-4 w-4 ml-auto text-muted-foreground group-hover:text-primary transition-colors" />
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        Understand GDPR requirements and how to achieve full compliance for your website.
+                        {byPricing('Understand GDPR requirements and how to achieve full compliance for your website.', 'Understand GDPR requirements and what they mean for your website.')}
                       </p>
                     </CardContent>
                   </Card>

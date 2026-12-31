@@ -11,6 +11,8 @@ const nextConfig = {
     minimumCacheTTL: 60,
   },
   env: {
+    // The off switch for the new pricing (lib/plan-settings.ts), for browser code too.
+    NEW_PRICING_FROM: process.env.NEW_PRICING_FROM || '',
     NEXTAUTH_URL: process.env.NEXTAUTH_URL || 'http://localhost:3000',
     NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'fallback-secret-for-build',
   },

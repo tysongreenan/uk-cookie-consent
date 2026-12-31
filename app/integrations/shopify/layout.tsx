@@ -1,10 +1,11 @@
 import { Metadata } from 'next'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
-  title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
+  title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
   description:
-    'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, no monthly fees — just $99 one-time. Faster & cheaper than Cookiebot.',
+    `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, ${byPricing('no monthly fees — just $99 one-time.', `free to start, paid plans from ${NOW.starter}.`)} Faster & cheaper than Cookiebot.`,
   keywords: [
     'shopify cookie banner',
     'shopify cookie consent',
@@ -23,15 +24,15 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: DEFAULT_OG_IMAGES,
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
+    title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
     description:
-      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped, $99 one-time. Faster than Cookiebot.',
+      `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, ${byPricing('about 28 KB gzipped, $99 one-time.', `about 28 KB gzipped, paid plans from ${NOW.starter}.`)} Faster than Cookiebot.`,
     type: 'article',
     url: '/integrations/shopify',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shopify Cookie Banner — No App, $99 One-Time (2027)',
+    title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
     description:
       'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. No monthly fees.',
   },

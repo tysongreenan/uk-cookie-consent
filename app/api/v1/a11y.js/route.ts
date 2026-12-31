@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { hardenBannerConfig } from '@/lib/banner-config-security'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { SECURITY_HEADERS } from '@/lib/security-validation'
-import { canAccessFeatureWithFreeze } from '@/lib/plan-restrictions'
+import { canAccessFeatureWithFreeze, hasProFeatures } from '@/lib/plan-restrictions'
 import { A11Y_WIDGET_BUILD, generateA11yLoaderScript, resolveA11yRuntimeConfig } from '@/lib/accessibility'
 import type { PlanTier } from '@/types'
 
@@ -150,7 +150,7 @@ export async function GET(request: NextRequest) {
     if (!runtime) return js('/* Accessibility Menu not enabled */', { cache, cdn, etag, tag })
 
     const analytics =
-      ownerPlanTier !== 'free' && banner.userId
+      hasProFeatures(ownerPlanTier) && banner.userId
         ? { userId: banner.userId, bannerId }
         : undefined
     const body = `/* cookie-banner.ca Accessibility Menu loader */\n(function(){${generateA11yLoaderScript(runtime, { baseUrl, analytics })}})();\n`

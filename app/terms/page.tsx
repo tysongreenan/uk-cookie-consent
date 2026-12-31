@@ -1,4 +1,11 @@
 import { Metadata } from 'next'
+import { newPricingFrom } from '@/lib/plan-settings'
+import { dayAndYear } from '@/lib/usage-copy'
+import { isoDay } from '@/lib/usage-math'
+import { PlanTerms } from './plan-terms'
+
+/** The last day someone changed the words below. The part about plans came in on the day the new pricing started. */
+const EDITED = '2026-09-21'
 
 export const metadata: Metadata = {
   title: 'Terms of Service - Cookie Banner Generator',
@@ -7,6 +14,8 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
+  const from = newPricingFrom()
+  const launch = from && isoDay(from)
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="container mx-auto px-4">
@@ -17,7 +26,7 @@ export default function TermsPage() {
               Terms of Service
             </h1>
             <p className="text-lg text-gray-600">
-              Last updated: September 21, 2026
+              {`Last updated: ${dayAndYear(launch && launch > EDITED ? launch : EDITED)}`}
             </p>
           </div>
 
@@ -129,8 +138,10 @@ export default function TermsPage() {
                   By using our services, you agree to the collection and use of information in accordance with that policy.
                 </p>
                 <p className="text-gray-600">
-                  We are committed to helping you set a consent banner, but you are responsible for your own legal compliance.
-                  Pro plans include a 30-day money-back guarantee: email support@cookie-banner.ca within 30 days of the charge for a refund of that charge.
+                  We are committed to helping you set a consent banner, but you are responsible for your own legal compliance.{' '}
+                  {launch
+                    ? <>Plans, view limits and refunds are in <a href="#plans" className="text-blue-600 hover:underline">section 14</a>.</>
+                    : 'Pro plans include a 30-day money-back guarantee: email support@cookie-banner.ca within 30 days of the charge for a refund of that charge.'}
                 </p>
               </section>
 
@@ -216,9 +227,11 @@ export default function TermsPage() {
                 </p>
               </section>
 
+              {launch ? <PlanTerms launch={dayAndYear(launch)} /> : null}
+
               {/* Contact Information */}
               <section className="mb-8">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-4">14. Contact Information</h2>
+                <h2 className="text-2xl font-semibold text-gray-900 mb-4">{`${launch ? 15 : 14}. Contact Information`}</h2>
                 <p className="text-gray-600 mb-4">
                   If you have any questions about these Terms, please contact us at:
                 </p>

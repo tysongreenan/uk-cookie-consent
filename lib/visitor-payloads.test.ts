@@ -3,7 +3,7 @@
  */
 import { Blob } from 'buffer'
 import { webcrypto } from 'crypto'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 // What real banner scripts send, posted to the real endpoints against a fake
@@ -156,6 +156,27 @@ describe('what today\'s banner script sends', () => {
     const results = await visit('https://shop.example/', click('#cookie-accept-btn'))
     expect(results.map((r) => r.body)).toEqual([{ success: true }])
     expect(rpcs.map((r) => r.fn)).toEqual(['increment_free_view'])
+  })
+
+  describe('with the new pricing on', () => {
+    beforeEach(() => { vi.stubEnv('NEW_PRICING_FROM', '2026-01-01') })
+    afterEach(() => { vi.unstubAllEnvs() })
+
+    it.each(['free', 'starter'])('a %s banner counts one view and one choice in the daily totals, and nothing else', async (planTier) => {
+      tables.User[0].planTier = planTier
+      await visit('https://shop.example/', click('#cookie-accept-btn'))
+      expect(rpcs.map((r) => [r.fn, r.args.p_event_type, r.args.p_weight])).toEqual([
+        ['record_banner_stat', 'impression', 1], ['record_banner_stat', 'accept', 1],
+      ])
+    })
+
+    it.each(['pro_annual', 'business', 'pro_lifetime'])('a %s banner saves both once, in one call', async (planTier) => {
+      tables.User[0].planTier = planTier
+      await visit('https://shop.example/', click('#cookie-accept-btn'))
+      expect(rpcs.map((r) => [r.fn, r.args.p_events.map((e: any) => e.type)])).toEqual([
+        ['record_banner_events', ['impression', 'accept']],
+      ])
+    })
   })
 })
 

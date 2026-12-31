@@ -21,12 +21,13 @@ import {
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   // Intent: free alternative to paid CMP tools (Cookiebot / OneTrust), not the primary home SERP
   title: 'Free Cookiebot & OneTrust Alternative (2027) — 1 Banner Free',
   description:
-    'Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. Pro unlocks unlimited banners for $99 once.',
+    byPricing(`Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with full compliance features. One free banner, no credit card. ${byPricing('Pro unlocks unlimited banners for $99 once.', `Paid plans from ${NOW.starter}.`)}`, `Skip $50–200/month tools. Get a free GDPR, PIPEDA & CCPA cookie banner with a mode for each. One free banner, no credit card. ${byPricing('Pro unlocks unlimited banners for $99 once.', `Paid plans from ${NOW.starter}.`)}`),
   keywords: [
     'free cookie banner',
     'cookiebot alternative free',
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
-      'Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.',
+      byPricing('Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.', 'Free cookie banner without monthly CMP fees. One free banner; Pro for unlimited.'),
     type: 'website',
   },
   alternates: {
@@ -101,7 +102,7 @@ export default function FreeCookieBannerPage() {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-lg font-semibold">
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
-                    <span>$0 Forever</span>
+                    <span>{byPricing('$0 Forever', '$0')}</span>
                   </div>
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
@@ -109,7 +110,7 @@ export default function FreeCookieBannerPage() {
                   </div>
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
-                    <span>Same Compliance</span>
+                    <span>{byPricing('Same Compliance', 'GDPR, PIPEDA and CCPA Modes')}</span>
                   </div>
                   <div className="flex items-center justify-center gap-2 text-green-700">
                     <CheckCircle className="h-5 w-5" />
@@ -181,14 +182,14 @@ export default function FreeCookieBannerPage() {
                     <tr className="border-t">
                       <td className="p-4 font-medium">Monthly Cost</td>
                       <td className="p-4 text-center bg-green-50">
-                        <Badge className="bg-green-100 text-green-800">$0 Forever</Badge>
+                        <Badge className="bg-green-100 text-green-800">{byPricing('$0 Forever', '$0')}</Badge>
                       </td>
                       <td className="p-4 text-center text-red-600 font-semibold">$9-200/month</td>
                       <td className="p-4 text-center text-red-600 font-semibold">$200+/month</td>
                       <td className="p-4 text-center text-red-600 font-semibold">$10-150/month</td>
                     </tr>
                     <tr className="border-t bg-gray-50">
-                      <td className="p-4 font-medium">GDPR Compliance</td>
+                      <td className="p-4 font-medium">{byPricing('GDPR Compliance', 'GDPR mode')}</td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>
                       <td className="p-4 text-center"><CheckCircle className="h-5 w-5 text-green-500 mx-auto" /></td>
@@ -303,7 +304,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      Modes for GDPR, PIPEDA and CCPA, with consent options by category. Consent logs are on Pro Annual and Enterprise.
+                      Modes for GDPR, PIPEDA and CCPA, with consent options by category. Consent logs are on {FULL_PRO}.
                     </p>
                   </CardContent>
                 </Card>
@@ -317,7 +318,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      One script tag, no monthly subscription and no contract.
+                      One script tag, {byPricing('no monthly subscription and no contract.', 'no monthly bill and no contract.')}
                     </p>
                   </CardContent>
                 </Card>
@@ -417,7 +418,7 @@ export default function FreeCookieBannerPage() {
                   <CardContent>
                     <p className="text-gray-600">
                       For one banner, close. The free plan has opt-in consent by category and cookie categories. 
-                      Paid tools add things like consent logs and audits, which are on our Pro Annual plan. 
+                      Paid tools add things like consent logs and audits, {byPricing('which are on our Pro Annual plan.', 'which are on our Pro plan.')}{' '}
                       We don't charge for the basic banner.
                     </p>
                   </CardContent>
@@ -429,7 +430,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      There's no catch. We offer a free banner so you can try the product. 
+                      {byPricing("There's no catch. We offer a free banner so you can try the product.", `Free covers one banner and ${NOW.freeViews}. Go over, and the banner stops after ${NOW.graceDays} days until next month, unless you add views or move to a paid plan.`)}{' '}
                       Analytics, team collaboration and extra layouts are on Pro,
                       and the basic banner is free.
                     </p>
@@ -455,7 +456,7 @@ export default function FreeCookieBannerPage() {
                   <CardContent>
                     <p className="text-gray-600">
                       We plan to keep the free plan free. We may add paid features for agencies, 
-                      but the basic GDPR-mode banner stays on the free plan. Pro is $99 one-time or $99 a year.
+                      but the basic GDPR-mode banner stays on the free plan. {byPricing('Pro is $99 one-time or $99 a year.', `Paid plans start at ${NOW.starter}.`)}
                     </p>
                   </CardContent>
                 </Card>
@@ -502,7 +503,7 @@ export default function FreeCookieBannerPage() {
                 </Button>
               </div>
               <p className="text-sm text-green-200">
-                ✓ Free plan available ✓ No credit card ✓ 5-minute setup ✓ Pro for $99 one-time
+                ✓ Free plan available ✓ No credit card ✓ 5-minute setup {byPricing('✓ Pro for $99 one-time', `✓ Paid plans from ${NOW.starter}`)}
               </p>
             </div>
           </div>

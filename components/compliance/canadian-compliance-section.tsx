@@ -5,15 +5,16 @@ import { GranularControlsDemo } from './granular-controls-demo'
 import { ConsentWithdrawalDemo } from './consent-withdrawal-demo'
 import { BilingualDemo } from './bilingual-demo'
 import { ExpressConsentDemo } from './express-consent-demo'
+import { byPricing } from '@/lib/pricing-words'
 
 const complianceFeatures = [
   {
     id: 'express-consent',
     title: 'Express Consent & Opt-in Behavior',
-    description: 'Our cookie banner blocks all non-essential cookies until users explicitly consent. This meets PIPEDA requirements and Quebec Law 25 standards where implied consent is not sufficient for tracking cookies.',
+    description: byPricing('Our cookie banner blocks all non-essential cookies until users explicitly consent. This meets PIPEDA requirements and Quebec Law 25 standards where implied consent is not sufficient for tracking cookies.', 'Our cookie banner can keep the scripts you add off until visitors explicitly agree. That suits places like Quebec, where implied consent is not enough for tracking cookies.'),
     icon: Shield,
     demo: ExpressConsentDemo,
-    badge: 'PIPEDA Compliant'
+    badge: byPricing('PIPEDA Compliant', 'PIPEDA mode')
   },
   {
     id: 'granular-controls',
@@ -26,7 +27,7 @@ const complianceFeatures = [
   {
     id: 'consent-withdrawal',
     title: 'Easy Consent Withdrawal',
-    description: 'Users can change their cookie preferences at any time through a persistent "Cookie Settings" link. This meets PIPEDA requirements for consent withdrawal and gives users ongoing control.',
+    description: byPricing('Users can change their cookie preferences at any time through a persistent "Cookie Settings" link. This meets PIPEDA requirements for consent withdrawal and gives users ongoing control.', 'Users can change their cookie preferences at any time through a persistent "Cookie Settings" link. PIPEDA asks for a way to withdraw consent, and this is one.'),
     icon: CheckCircle,
     demo: ConsentWithdrawalDemo,
     badge: 'Always Available'
@@ -34,7 +35,7 @@ const complianceFeatures = [
   {
     id: 'bilingual-support',
     title: 'Bilingual Support (EN/FR)',
-    description: 'Full French language support for Quebec Law 25 compliance. Cookie banners, privacy policies, and consent mechanisms are available in both English and French to meet Quebec\'s language requirements.',
+    description: byPricing('Full French language support for Quebec Law 25 compliance. Cookie banners, privacy policies, and consent mechanisms are available in both English and French to meet Quebec\'s language requirements.', 'Full French language support for Quebec Law 25. Cookie banners, privacy policies, and consent mechanisms are available in both English and French.'),
     icon: Globe,
     demo: BilingualDemo,
     badge: 'Quebec Law 25'
@@ -52,7 +53,7 @@ export function CanadianComplianceSection() {
               How We Handle Canadian Privacy Requirements
             </h2>
             <p className="text-xl text-gray-600">
-              Our cookie consent solution meets PIPEDA, Quebec Law 25, and provincial privacy law requirements
+              {byPricing('Our cookie consent solution meets PIPEDA, Quebec Law 25, and provincial privacy law requirements', 'What our banner does for PIPEDA, Quebec Law 25, and provincial privacy laws')}
             </p>
           </div>
 

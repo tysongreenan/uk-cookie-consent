@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ShoppingCart, Package, TrendingUp, Shield, Eye, EyeOff } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function EcommerceBannerDemo() {
   const [showBanner, setShowBanner] = useState(false)
@@ -138,7 +139,7 @@ export function EcommerceBannerDemo() {
                 </div>
               </div>
               <p className="text-xs text-gray-500 mt-3">
-                All tracking is GDPR compliant with user consent
+                {byPricing('All tracking is GDPR compliant with user consent', "Tracking waits for the visitor's consent")}
               </p>
             </div>
           </div>
@@ -176,7 +177,7 @@ export function EcommerceBannerDemo() {
       <div className="mt-8 grid md:grid-cols-3 gap-6">
         <div className="text-center p-6 bg-green-50 rounded-xl">
           <Shield className="h-8 w-8 text-green-600 mx-auto mb-3" />
-          <h4 className="font-semibold text-green-800 mb-2">GDPR Compliant</h4>
+          <h4 className="font-semibold text-green-800 mb-2">{byPricing('GDPR Compliant', 'GDPR Mode')}</h4>
           <p className="text-sm text-green-600">
             Automatic consent tracking for all e-commerce analytics
           </p>
@@ -186,7 +187,7 @@ export function EcommerceBannerDemo() {
           <TrendingUp className="h-8 w-8 text-blue-600 mx-auto mb-3" />
           <h4 className="font-semibold text-blue-800 mb-2">Maintain Conversions</h4>
           <p className="text-sm text-blue-600">
-            Keep tracking pixels working while staying compliant
+            {byPricing('Keep tracking pixels working while staying compliant', 'Tracking pixels run for visitors who agree')}
           </p>
         </div>
 

@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Code, Database, Shield, Zap, Users, Globe, BarChart3, CheckCircle, AlertTriangle, ExternalLink, Download, Settings } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
+import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
 
 export const metadata: Metadata = {
   alternates: {
     canonical: '/solutions/saas',
   },
   title: 'Cookie Consent for SaaS | One Script, No SDK',
-  description: 'Paste one async cookie banner on a SaaS site. Consent modes for GDPR, CCPA, and PIPEDA. No SDK and no SSO. Free for one banner. Pro is $99 once or $99 a year.',
+  description: `Paste one async cookie banner on a SaaS site. Consent modes for GDPR, CCPA, and PIPEDA. No SDK and no SSO. Free for one banner. ${byPricing('Pro is $99 once or $99 a year.', `Paid plans start at ${NOW.starter}.`)}`,
   keywords: 'cookie consent for saas, saas cookie banner, b2b cookie banner',
   openGraph: {
     images: DEFAULT_OG_IMAGES,
@@ -35,7 +36,7 @@ export default function SaaSSolutionPage() {
               <span className="block text-blue-200">Built for Developers</span>
             </h1>
             <p className="text-xl md:text-2xl text-blue-100 mb-8">
-              One async script for the marketing site or the app. No SDK and no SSO. An API key can create banners. It does not read a visitor's consent inside your app. Free for one banner. Pro is $99 once or $99 a year.
+              One async script for the marketing site or the app. No SDK and no SSO. An API key can create banners. It does not read a visitor's consent inside your app. Free for one banner. {byPricing('Pro is $99 once or $99 a year.', `Paid plans start at ${NOW.starter}.`)}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50" asChild>
@@ -167,7 +168,7 @@ export default function SaaSSolutionPage() {
               <li>Scripts you add in the builder can stay off until opt-in. The banner cannot block cookies set by other code.</li>
               <li>Modes for Canada, the EU, and California. Pro geo rules apply only to countries you pick.</li>
               <li>Team roles on Pro: owner, admin, editor, viewer. No SSO.</li>
-              <li>Consent logs are on Pro Annual and Enterprise. One-time Pro does not include features shipped later.</li>
+              <li>Consent logs are on {FULL_PRO}. {byPricing('One-time Pro does not include features shipped later.', 'Those plans also get the features we ship later.')}</li>
               <li>A standard banner is about 28 KB gzipped. That is not a Core Web Vitals promise.</li>
               <li>A banner does not make a SaaS product legally compliant.</li>
             </ul>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { MapPin, Shield, AlertTriangle, CheckCircle, Globe } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 interface Province {
   id: string
@@ -225,7 +226,7 @@ export function CanadaMapCompliance() {
             <div className="mt-6 flex flex-wrap justify-center gap-4">
               <div className="flex items-center space-x-2">
                 <div className="w-4 h-4 bg-green-500 rounded-full"></div>
-                <span className="text-sm text-gray-600">PIPEDA Compliant</span>
+                <span className="text-sm text-gray-600">{byPricing('PIPEDA Compliant', 'PIPEDA applies')}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="w-4 h-4 bg-yellow-500 rounded-full"></div>
@@ -287,7 +288,7 @@ export function CanadaMapCompliance() {
             <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <span className="text-sm text-blue-800">Automatic PIPEDA compliance</span>
+                <span className="text-sm text-blue-800">{byPricing('Automatic PIPEDA compliance', 'PIPEDA mode')}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />

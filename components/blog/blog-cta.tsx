@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import type { BlogCtaLink } from '@/lib/blog/blog'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const DEFAULT_PRIMARY: BlogCtaLink = {
   label: 'Start a free banner',
@@ -81,7 +82,7 @@ export function BlogCTA({
         </div>
 
         <p className="text-xs text-muted-foreground mt-4">
-          Free plan: 1 banner on unlimited sites. Pro is $99 one-time.
+          {byPricing('Free plan: 1 banner on unlimited sites. Pro is $99 one-time.', `Free plan: 1 banner and ${NOW.freeViews}. Paid plans start at ${NOW.starter}.`)}
         </p>
       </CardContent>
     </Card>

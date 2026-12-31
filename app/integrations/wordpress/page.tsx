@@ -35,6 +35,7 @@ import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { useState } from 'react'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
+import { byPricing, NOW } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -188,7 +189,7 @@ export default function WordPressIntegrationPage() {
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />About 28 KB gzipped</li>
             <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />GDPR + PIPEDA + CCPA</li>
-            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />$99 one-time</li>
+            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />{byPricing('$99 one-time', `Free, or from ${NOW.starter}`)}</li>
           </ul>
         </InnerHero>
 
@@ -557,7 +558,7 @@ style-src: https://fonts.googleapis.com`} />
                       { label: 'Database tables', ours: '0', a: '3+', b: '5+' },
                       { label: 'Admin UI overhead', ours: 'None', a: 'Full dashboard', b: 'Wizard + settings' },
                       { label: 'GDPR + PIPEDA + CCPA', ours: 'Yes', a: 'Yes', b: 'Yes' },
-                      { label: 'Pricing', ours: '$99 one-time', a: '$99/yr', b: '$45/yr' },
+                      { label: 'Pricing', ours: byPricing('$99 one-time', `Free, or from ${NOW.starter}`), a: '$99/yr', b: '$45/yr' },
                       { label: 'Cache-friendly', ours: 'Always', a: 'Varies', b: 'Varies' },
                     ].map((row, i) => (
                       <tr key={row.label} className={i % 2 === 0 ? 'bg-background' : 'bg-muted/20'}>

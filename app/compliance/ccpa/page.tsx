@@ -23,6 +23,7 @@ import { Footer } from '@/components/landing/footer'
 import { StructuredData } from '@/components/seo/structured-data'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { byPricing, FULL_PRO } from '@/lib/pricing-words'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -375,7 +376,7 @@ export default function CCPACompliancePage() {
               >
                 <Button asChild size="lg" className="h-12 px-8 text-base font-semibold">
                   <Link href="/">
-                    Build a CCPA-Compliant Banner
+                    {byPricing('Build a CCPA-Compliant Banner', 'Build a CCPA Banner')}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -719,7 +720,7 @@ export default function CCPACompliancePage() {
                 How to Implement CCPA Cookie Compliance: Step-by-Step
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Follow these 8 steps to bring your website into full CCPA cookie compliance.
+                {byPricing('Follow these 8 steps to bring your website into full CCPA cookie compliance.', 'Follow these 8 steps to work through the CCPA cookie rules.')}
               </p>
             </motion.div>
 
@@ -843,7 +844,7 @@ export default function CCPACompliancePage() {
               className="text-center mb-12"
             >
               <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-3">
-                How Our Banner Handles CCPA Cookie Compliance
+                {byPricing('How Our Banner Handles CCPA Cookie Compliance', 'What Our Banner Does for CCPA Opt-Outs')}
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Our banner has a CCPA mode for California visitors.
@@ -878,9 +879,9 @@ export default function CCPACompliancePage() {
                     'Opt-out choices are saved and respected across sessions. Users are not re-prompted on every visit.',
                 },
                 {
-                  title: 'Consent records for audits',
+                  title: byPricing('Consent records for audits', 'Consent records'),
                   description:
-                    'All opt-out decisions are logged with timestamps, supporting your compliance documentation if the CPPA or AG requests it.',
+                    byPricing('All opt-out decisions are logged with timestamps, supporting your compliance documentation if the CPPA or AG requests it.', 'All opt-out decisions are logged with timestamps. On Pro and Business.'),
                 },
               ].map((feature, i) => (
                 <motion.div
@@ -946,11 +947,11 @@ export default function CCPACompliancePage() {
               </div>
 
               <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl sm:mb-6">
-                Get CCPA Cookie Compliance Today
+                {byPricing('Get CCPA Cookie Compliance Today', 'Add a CCPA Cookie Banner Today')}
               </h2>
 
               <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs (Pro Annual and Enterprise). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
+                Our banner has a &ldquo;Do Not Sell&rdquo; link, GPC support, geo rules (Pro) and consent logs ({FULL_PRO}). <Link href="/tools/cookie-scanner" className="underline hover:text-foreground">Scan your site for free</Link> to see what cookies you have, then build your banner in about 5 minutes.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { MemoryRateLimit } from '@/lib/memory-rate-limit'
 import { isA11yTrackEvent } from '@/lib/accessibility'
+import { hasProFeatures } from '@/lib/plan-restrictions'
+import { newPricingOn } from '@/lib/plan-settings'
 import {
   FREE_VIEW_EVENT,
   FREE_WEIGHT_ACCEPT_FROM_VIEWS,
+  bannerViewsThisMonth,
+  countableEvents,
+  looksAutomated,
   safeViewWeight,
   sectionPath,
   viewMonth,
@@ -150,23 +155,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, reason: access.status }, { status: 200, headers: CORS_HEADERS })
     }
 
-    // Statistics need a paid plan: the account's own or its workspace owner's.
-    if (access.plans.every((plan) => plan.tier === 'free')) {
+    // Statistics need Pro: the account's own or its workspace owner's.
+    if (!access.plans.some((plan) => hasProFeatures(plan.tier))) {
       // Free accounts get no analytics, but their banner views are counted
       // against the monthly free allowance (one row per banner per month).
-      const view = events.find((e) => e.type === FREE_VIEW_EVENT)
+      const byDay = newPricingOn()
+      if (byDay && looksAutomated(request.headers.get('user-agent'))) {
+        return NextResponse.json({ success: false, reason: 'automated' }, { headers: CORS_HEADERS })
+      }
+      const counts = byDay ? countableEvents(events) : []
+      const view = byDay ? counts[0] : events.find((e) => e.type === FREE_VIEW_EVENT)
       if (view) {
         // Weight 20 is only honoured once this banner is half-way to sampling.
         let freeWeight = 1
         if (safeViewWeight(view.weight) > 1) {
-          const { data: countRow } = await supabase
-            .from('free_view_counts')
-            .select('views')
-            .eq('user_id', userId)
-            .eq('banner_id', bannerId)
-            .eq('month', viewMonth())
-            .maybeSingle()
-          if ((Number(countRow?.views) || 0) >= FREE_WEIGHT_ACCEPT_FROM_VIEWS) freeWeight = safeViewWeight(view.weight)
+          const views = await bannerViewsThisMonth(supabase, userId, bannerId)
+          if (views >= FREE_WEIGHT_ACCEPT_FROM_VIEWS) freeWeight = safeViewWeight(view.weight)
+        }
+        if (byDay) {
+          // New pricing: the same daily totals Pro banners use, choices included.
+          const results = await Promise.all(counts.map(({ type }) => supabase.rpc('record_banner_stat', {
+            p_user_id: userId,
+            p_date: new Date().toISOString().slice(0, 10),
+            p_event_type: type,
+            p_banner_id: bannerId,
+            p_weight: freeWeight,
+          })))
+          const failed = results.find((r) => r.error)?.error
+          if (failed) console.error('[TRACK] view count failed:', { userId, bannerId, error: failed.message })
+          return NextResponse.json({ success: !failed }, { headers: CORS_HEADERS })
         }
         const { error } = await supabase.rpc('increment_free_view', {
           p_user_id: userId,

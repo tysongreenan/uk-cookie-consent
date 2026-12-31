@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Clock, Zap, CheckCircle, XCircle } from 'lucide-react'
+import { byPricing } from '@/lib/pricing-words'
 
 export function SetupSpeedometer() {
   const [isAnimating, setIsAnimating] = useState(false)
@@ -67,7 +68,7 @@ export function SetupSpeedometer() {
           Setup Speed Comparison
         </h3>
         <p className="text-gray-600">
-          See how fast you can get compliant with our tool vs manual setup
+          {byPricing('See how fast you can get compliant with our tool vs manual setup', 'See how long setup takes with our tool and by hand')}
         </p>
       </div>
 

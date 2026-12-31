@@ -31,6 +31,7 @@ import {
 } from '@/lib/dashboard-empty'
 import { markHasEverCreatedBanner, readHasEverCreatedBanner } from '@/lib/banner-lifetime'
 import { copyHostedSnippet, InstallHelpDialog } from '@/components/banner/install-help-dialog'
+import { PLAN_SETTINGS, formatUsd, newPricingOn } from '@/lib/plan-settings'
 import { isJustPaid, shouldShowUpgradeCta } from '@/lib/just-paid'
 import { CREATE_NEW_BANNER_HREF } from '@/lib/banner-persist-request'
 
@@ -397,7 +398,7 @@ export function DashboardClient() {
                   <p className="mt-4 text-sm text-muted-foreground">
                     Need Law 25 geo-targeting, GPC controls, and no branding?{' '}
                     <Link href="/upgrade" className="rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      Upgrade to Pro — $99/year
+                      {newPricingOn() ? `See Pro, ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)} a year` : 'Upgrade to Pro — $99/year'}
                     </Link>
                   </p>
                 )}
