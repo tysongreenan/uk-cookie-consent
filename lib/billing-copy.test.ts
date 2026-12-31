@@ -104,7 +104,8 @@ describe('after a step', () => {
     expect(doneLine('keep', usage(), plan({ ends: '2027-09-30' }))).toBeNull()
     expect(doneLine('stay', usage(), plan({ waiting: { offer: null, on: '2027-09-30' } }))).toBeNull()
     expect(doneLine('pay', usage(), plan({ owed: bill() }))).toBeNull()
-    expect(doneLine('pay', usage(), plan())).toBe('Paid. Thank you.')
+    expect(doneLine('pay', usage(), plan())).toBe('Paid. Thank you. We still charge your Visa ending in 4242 next time.')
+    expect(doneLine('pay', usage(), plan({ card: null }))).toBe('Paid. Thank you.')
   })
   it('a change that waits cost nothing, and one that is still on its way is not called done', () => {
     expect(doneLine('change', usage(), plan({ waiting: { offer: { plan: 'starter', period: 'year' }, on: '2027-09-30' } }))).toContain('Nothing was charged')

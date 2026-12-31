@@ -19,7 +19,7 @@ vi.mock('@/lib/stripe-client', () => ({
   getStripe: () => ({
     webhooks: real.webhooks,
     subscriptions: { retrieve: async () => world.subscription },
-    paymentIntents: { retrieve: async () => ({ metadata: {} }) },
+    paymentIntents: { retrieve: async () => ({ metadata: {}, customer: 'cus_1' }) },
     // Newest first, as Stripe gives them.
     invoices: { list: async () => ({ data: [...world.invoices].reverse() }) },
     invoicePayments: { list: async () => ({ data: [] }) },
@@ -433,7 +433,7 @@ describe('leaving', () => {
 
   it.each([
     ['refund', 'charge.refunded', charge],
-    ['chargeback', 'charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 4900 }],
+    ['chargeback', 'charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 4900 }],
   ])('%s: back on Free from that day, and the messages after it change nothing', async (_, type, object) => {
     await buy('pro_annual', '2027-03-10')
     views('2027-03-14', 200_000)

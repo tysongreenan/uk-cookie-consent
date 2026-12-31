@@ -62,6 +62,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 13. Billing: each account on http://localhost:4048 has a "billing" link. Change a card, cancel and keep, pay by the month and call it off, pay the failed bill (it opens a new tab; go back to the first one), and open the two with a move waiting. As the workspace admin there is only who pays. "break it" at the bottom of the list shows the page while Stripe can't be reached: the plan is still there.
 14. The Terms: open `/terms`. Section 7 links to section 14, Contact is 15, and the date is the day the switch started (the demo pretends that was long ago, so there it still says September 21).
 15. Tests: `npx vitest run app/terms lib/buy lib/billing app/api/support lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
+16. Against Stripe's real TEST mode, still with the made-up database: put a test key (`sk_test_`, anything else is refused) in a file outside the repo, run `STRIPE_TEST_KEY_FILE=<file> node scripts/stripe-test/proxy.mjs`, which also sets up the products, prices and billing page, then `STRIPE_TEST=1 PORT=4077 node scripts/pricing-demo.mjs`. Every case at once, renewals and failed cards included: `scripts/stripe-test/run.mjs` says how (about 15 minutes, or give it words from the names). A case that says Stripe's page didn't send the payment was stopped by their check for robots: run it again.
 
 ## What usually lies
 - Google sign-in can't run in the demo. Check that the button asks for `callbackUrl=/upgrade?plan=X&period=Y&checkout=1`, then open that address signed in: only "Opening the payment page" may show, never the cards.
@@ -81,7 +82,9 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - The Stripe portal has to charge the difference right away and move people down at the end of the period.
 - The last count of a year or month that is over never takes from the balance.
 - The demo's page server sometimes dies with "require is not defined" when several pages load for the first time at once. Start it again.
-- The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
+- The demo's Stripe is pretend. Only a run against Stripe's test mode (16 above) proves prices, portal settings and webhook events.
+- A chargeback message from Stripe names the payment, not the customer. The webhook looks the payment up.
+- Stripe's test card for chargebacks disputes in the same second as it pays, so its message can come before the one about the purchase. Real ones come weeks later.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.
 - The CDN keeps a stopped script for up to 5 minutes and browsers for up to 10. A top-up clears the CDN copy only.
 - `subscriptionStatus` is `ending` from the moment a plan is cancelled until it ends. It is written when Stripe sends an event, so a plan cancelled before this shipped shows it only after its next event.

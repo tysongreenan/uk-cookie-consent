@@ -51,7 +51,7 @@ beforeEach(() => {
   purged.length = 0
   credited = new Set()
   calls = []
-  world.payment = { metadata: {} }
+  world.payment = { metadata: {}, customer: 'cus_1' }
   world.invoice = null
   world.bills = []
   world.subscription = subscription('pro_annual')
@@ -212,7 +212,7 @@ it('a refunded top-up takes views back, never the plan', async () => {
 it('a disputed top-up takes views back, never the plan', async () => {
   setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1' })
   world.payment = { metadata: { kind: 'topup' } }
-  expect(await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_topup', amount: 500 })).toBe(200)
+  expect(await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_topup', amount: 500 })).toBe(200)
   expect(calls).toEqual(['back 1/1'])
   expect(user().planTier).toBe('pro_annual')
 })
@@ -242,7 +242,7 @@ it('refunding a yearly plan and then cancelling it never ends in lifetime Pro', 
   expect(user()).toMatchObject({ planTier: 'free', subscriptionStatus: 'canceled' })
 
   setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
-  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900 })
+  await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 9900 })
   await send('customer.subscription.deleted', old)
   expect(user().planTier).toBe('free')
 })
@@ -270,7 +270,7 @@ it('refunding the difference for a bigger plan leaves the plan and tells us', as
   expect(user().planTier).toBe('business')
   expect(told).toHaveLength(1)
   // A chargeback is not our choice: the plan ends.
-  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_up', amount: 5000 })
+  await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_up', amount: 5000 })
   expect(user().planTier).toBe('free')
   setUser({ planTier: 'business', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1' })
   world.invoice = { id: 'in_2', billing_reason: 'subscription_cycle' }
@@ -282,7 +282,7 @@ it('lifetime Pro survives a refund or chargeback of an older yearly plan', async
   const both = { planTier: 'pro_lifetime', stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1', stripePaymentIntentId: 'pi_lifetime' }
   setUser(both)
   await send('charge.refunded', { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_yearly', amount: 4900, amount_refunded: 4900, refunded: true, metadata: {} })
-  await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_yearly', amount: 4900 })
+  await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_yearly', amount: 4900 })
   expect(user().planTier).toBe('pro_lifetime')
 })
 
@@ -304,12 +304,32 @@ it('someone who owns Pro for life never drops to Starter, whatever they pick at 
   expect(user().planTier).toBe('pro_annual')
 })
 
-it('a chargeback is handled with the new pricing off, even when Stripe cannot be asked what was bought', async () => {
+it('a chargeback is handled with the new pricing off, and comes again when Stripe cannot be asked whose it is', async () => {
   vi.stubEnv('NEW_PRICING_FROM', '')
   world.payment = null
   setUser({ planTier: 'pro_lifetime', stripeCustomerId: 'cus_1', stripePaymentIntentId: 'pi_1' })
-  expect(await send('charge.dispute.created', { id: 'dp_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900 })).toBe(200)
+  expect(await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 9900 })).toBe(500)
+  expect(user().planTier).toBe('pro_lifetime')
+  world.payment = { metadata: {}, customer: 'cus_1' }
+  expect(await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 9900 })).toBe(200)
   expect(user().planTier).toBe('free')
+})
+
+it('a refund or chargeback comes again when the account cannot be looked up', async () => {
+  setUser({ planTier: 'pro_annual', stripeCustomerId: 'cus_1' })
+  world.tables.User.push({ ...user(), id: 'u2' })
+  expect(await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 9900 })).toBe(500)
+  expect(await send('charge.refunded', { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', amount: 9900, amount_refunded: 9900, refunded: true, metadata: {} })).toBe(500)
+  expect(world.tables.User.map((u) => u.planTier)).toEqual(['pro_annual', 'pro_annual'])
+})
+
+it('a chargeback on a purchase without a customer at Stripe finds the account by its payment', async () => {
+  setUser({ planTier: 'pro_lifetime', stripePaymentIntentId: 'pi_1' })
+  world.tables.Payment = [{ userId: 'u1', status: 'succeeded' }]
+  world.payment = { metadata: {}, customer: null }
+  expect(await send('charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 9900 })).toBe(200)
+  expect(user().planTier).toBe('free')
+  expect(world.tables.Payment[0].status).toBe('disputed')
 })
 
 it('still handles the one-time purchase and the old yearly price', async () => {

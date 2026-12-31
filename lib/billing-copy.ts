@@ -113,7 +113,8 @@ export function cancelWords(usage: UsageSummary, { until, then }: Plan): { title
 export function doneLine(step: 'card' | 'cancel' | 'change' | 'keep' | 'stay' | 'pay', usage: UsageSummary, plan: Plan | null): string | null {
   if (step === 'card') return plan?.card ? `Done. From now on we charge your ${cardName(plan.card)}.` : null
   if (step === 'cancel') return plan?.ends ? 'Your plan is cancelled.' : null
-  if (step === 'pay') return plan && !plan.owed ? 'Paid. Thank you.' : null
+  // Paying a bill with another card doesn't save that card for the next one.
+  if (step === 'pay') return plan && !plan.owed ? `Paid. Thank you.${plan.card ? ` We still charge your ${cardName(plan.card)} next time.` : ''}` : null
   if (!plan || plan.owed) return null
   if (step === 'keep') return plan.ends ? null : 'Done. Your plan goes on as before.'
   if (step === 'stay') return plan.waiting ? null : 'Done. Nothing changes.'

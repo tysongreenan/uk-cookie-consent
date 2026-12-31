@@ -374,6 +374,7 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
         () => ['settle_view_usage', { ...who, p_kind: 'year', ...year, p_views: pick([0, 90_000, 121_000, 200_000, 3_100_000, 13_000_000]), p_plan_views: plans[0], p_enforce: pick([true, true, true, false]) }],
         () => ['move_view_plan', { ...who, ...year, p_day: day, p_from_views: plans[0], p_to_views: pick(plans) }],
         () => ['credit_view_topup', { ...who, p_kind: 'year', p_starts_on: YEAR[0], p_session_id: `cs_${pick([i, 1])}`, p_payment_intent_id: `pi_${i}`, p_views: pick([25_000, 750_000]), p_amount_cents: 500, p_currency: 'usd' }],
+        () => ['take_back_view_topup', { p_payment_intent_id: `pi_${pick([0, 1, 2, 3, 5, 8, 13].map((n) => i - n))}`, p_refunded_cents: pick([200, 333, 500]), p_charged_cents: 500 }],
         () => ['note_view_year', { ...who, p_anchor: pick(['2027-03-05', '2026-03-05']), p_starts_on: YEAR[0], p_ends_on: YEAR[1] }],
         () => ['start_view_free', { ...who, p_day: day }],
         ...(i % 10 ? [] : [() => ['start_view_year', { ...who, ...year, p_plan_views: pick(plans) }] as [string, Record<string, unknown>]]),
