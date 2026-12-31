@@ -2,7 +2,7 @@
 import { PLAN_FEATURES } from '@/lib/plan-restrictions'
 import {
   BUSINESS_SIZES, GRACE_DAYS, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD,
-  formatUsd, formatViews, formatViewsShort, formatViewsTiny, includedViews, isBusiness, yearlyPriceFor, type MeteredPlan,
+  formatUsd, formatViews, formatViewsShort, formatViewsTiny, includedViews, isBusiness, shownPrice, type BillingPeriod, type MeteredPlan,
 } from '@/lib/plan-settings'
 import type { PlanFeatures } from '@/types'
 
@@ -90,8 +90,10 @@ export function overLine(plan: MeteredPlan): string {
 }
 
 /** Behind the info icon on a plan card, one short line each. */
-export const viewsInfo = (plan: MeteredPlan): string[] => [
-  PLAN_SETTINGS[plan].yearlyUsd ? `${formatViewsShort(includedViews(plan))} a year. Use them in any month.` : 'Starts again every month.',
+export const viewsInfo = (plan: MeteredPlan, period: BillingPeriod = 'year'): string[] => [
+  !PLAN_SETTINGS[plan].yearlyUsd ? 'Starts again every month.'
+    : period === 'month' ? "Starts again every month. Unused views don't carry over."
+      : `${formatViewsShort(includedViews(plan))} a year. Use them in any month.`,
   `${topupLine(plan)}.`,
   PLAN_SETTINGS[plan].whenOver === 'stop' ? `Run out? The banner stops after ${GRACE_DAYS} days.` : 'Run out? Your banner stays on.',
 ]
@@ -121,18 +123,19 @@ const feature = (label: string, key: keyof PlanFeatures, info?: string): Compare
   ({ label, info, cells: perPlan((plan) => Boolean(PLAN_FEATURES[plan][key])) })
 
 /** Under the plan's name in the table. Both Business sizes share a column, so it has two prices. */
-export const comparePrice = (card: CardPlan, ownsLifetime = false): string =>
-  card === 'business' ? both((p) => formatUsd(yearlyPriceFor(p, ownsLifetime))) : formatUsd(yearlyPriceFor(card, ownsLifetime))
-export const COMPARE_PRICE_LINE: Record<CardPlan, string> = {
-  free: 'No card needed', starter: 'USD a year', pro_annual: 'USD a year', business: 'USD a year, by size',
+export function comparePrice(card: CardPlan, period: BillingPeriod = 'year', ownsLifetime = false): { price: string; line: string } {
+  const show = (plan: MeteredPlan) => formatUsd(shownPrice(plan, period, ownsLifetime).usd)
+  if (card === 'free') return { price: show(card), line: 'No card needed' }
+  const line = `USD a ${shownPrice(card, period, ownsLifetime).period}`
+  return card === 'business' ? { price: both(show), line: `${line}, by size` } : { price: show(card), line }
 }
 
 const VIEWS_A_MONTH = perPlan((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews), both((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews)))
 
-const VIEW_ROWS: CompareRow[] = [
+const viewRows = (period: BillingPeriod): CompareRow[] => [
   { label: 'Views a month', info: VIEW_IN_SHORT, cells: VIEWS_A_MONTH },
-  { label: 'One total for the year', info: 'Twelve months of views at once, to use in any month.', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? formatViewsTiny(includedViews(p)) : false), both((p) => formatViewsTiny(includedViews(p)))) },
-  { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? 'When you renew' : 'Every month')) },
+  { label: 'One total for the year', info: 'Twelve months of views at once, to use in any month.', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd && period === 'year' ? formatViewsTiny(includedViews(p)) : false), period === 'year' ? both((p) => formatViewsTiny(includedViews(p))) : false) },
+  { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd && period === 'year' ? 'When you renew' : 'Every month')) },
   { label: `Extra views for ${formatUsd(TOPUP_USD)}`, info: "One payment, and the views don't expire.", cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
   { label: 'Banner stays on when views run out', info: 'If it shows a number of days, the banner then stops until you add views or your views start again.', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
 ]
@@ -142,8 +145,8 @@ const LIFETIME_VIEW_ROWS: CompareRow[] = [
   { label: 'Views a month', info: VIEW_IN_SHORT, cells: { ...VIEWS_A_MONTH, pro_annual: 'No limit for you', business: 'No limit for you' } },
 ]
 
-export const compareGroups = (ownsLifetime = false): CompareGroup[] => [
-  { title: 'Views', rows: ownsLifetime ? LIFETIME_VIEW_ROWS : VIEW_ROWS },
+export const compareGroups = (period: BillingPeriod = 'year', ownsLifetime = false): CompareGroup[] => [
+  { title: 'Views', rows: ownsLifetime ? LIFETIME_VIEW_ROWS : viewRows(period) },
   { title: 'Banners and policies', rows: [
     { label: 'Banners', cells: perPlan((p) => (PLAN_FEATURES[p].maxBanners === 'unlimited' ? 'Unlimited' : String(PLAN_FEATURES[p].maxBanners))) },
     feature('No "Powered by" link', 'hasBrandingRemoval'),

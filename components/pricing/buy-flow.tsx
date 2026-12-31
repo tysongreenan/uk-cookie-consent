@@ -9,13 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCheckout } from '@/components/usage/use-checkout'
 import type { useUsage } from '@/components/usage/use-usage'
-import { DEFAULT_PERIOD, buyPath, choicePoints, leftNote, noteLeaving, offerFor, planNote, pricingBackPath, yearSaving } from '@/lib/buy-flow'
+import { BOTH_PERIODS, DEFAULT_PERIOD, PERIOD_NAME, buyPath, choicePoints, leftNote, noteLeaving, offerFor, planNote, pricingBackPath, yearSaving } from '@/lib/buy-flow'
 import { formatUsd, planLabelFor, priceOf, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
 import { AccountStep } from './account-step'
-
-const PERIOD_NAME: Record<BillingPeriod, string> = { month: 'Monthly', year: 'Yearly' }
-const BOTH: BillingPeriod[] = ['month', 'year']
 
 interface BuyFlowProps {
   plan: MeteredPlan
@@ -45,7 +42,7 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
 
   const signedIn = status === 'authenticated'
   const offer = signedIn && usage.status === 'ready' ? offerFor(usage.answer, plan) : null
-  const periods = offer?.kind === 'choose' ? offer.periods : BOTH
+  const periods = offer?.kind === 'choose' ? offer.periods : BOTH_PERIODS
   const period = periods.includes(chosen) ? chosen : periods[0]
 
   const left = useRef(false)

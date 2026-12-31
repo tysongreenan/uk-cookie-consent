@@ -80,12 +80,28 @@ describe('comparison table', () => {
   })
 
   it('shows both Business prices, and what a lifetime owner pays', () => {
-    expect(CARD_PLANS.map((card) => comparePrice(card))).toEqual(['$0', '$49', '$99', '$199 or $325'])
-    expect(CARD_PLANS.map((card) => comparePrice(card, true))).toEqual(['$0', '$49', '$49', '$199 or $325'])
+    expect(CARD_PLANS.map((card) => comparePrice(card).price)).toEqual(['$0', '$49', '$99', '$199 or $325'])
+    expect(CARD_PLANS.map((card) => comparePrice(card, 'year', true).price)).toEqual(['$0', '$49', '$49', '$199 or $325'])
+  })
+
+  it('follows the switch: monthly prices, and no year total to hold back for', () => {
+    expect(CARD_PLANS.map((card) => comparePrice(card, 'month'))).toEqual([
+      { price: '$0', line: 'No card needed' }, { price: '$6', line: 'USD a month' }, { price: '$12', line: 'USD a month' }, { price: '$24 or $39', line: 'USD a month, by size' },
+    ])
+    // Their own price is sold by the year only.
+    expect(comparePrice('pro_annual', 'month', true)).toEqual({ price: '$49', line: 'USD a year' })
+    const monthly = compareGroups('month').flatMap((group) => group.rows)
+    // The same rows in the same order, so the table keeps its height.
+    expect(monthly.map((row) => row.label)).toEqual(rows.map((row) => row.label))
+    expect(cells('Views a month', monthly)).toEqual(cells('Views a month'))
+    expect(cells('One total for the year', monthly)).toEqual([false, false, false, false])
+    expect(cells('Views start again', monthly)).toEqual(Array(4).fill('Every month'))
+    expect(viewsInfo('business_max', 'month')[0]).toBe("Starts again every month. Unused views don't carry over.")
+    expect(viewsInfo('free', 'month')).toEqual(viewsInfo('free'))
   })
 
   it('never shows a lifetime owner a view limit they do not have', () => {
-    const own = compareGroups(true).flatMap((group) => group.rows)
+    const own = compareGroups('year', true).flatMap((group) => group.rows)
     expect(cells('Views a month', own)).toEqual(['1,000', '10,000', 'No limit for you', 'No limit for you'])
     expect(own.some((row) => /Extra views|run out|One total/.test(row.label))).toBe(false)
   })

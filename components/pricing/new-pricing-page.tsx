@@ -31,7 +31,7 @@ const QUESTIONS: [string, ReactNode][] = [
       renews. Free and monthly plans are by the month, and unused views don't carry over.
     </>
   )],
-  ['What if I move up partway through the year?', 'You pay the difference between the two plans for the rest of your year, and get the difference in views for the same time. We show both before you pay.'],
+  ['What if I move up partway?', 'You pay the difference between the two plans for the rest of your month or year, and get the difference in views for the same time. We show both before you pay.'],
   [`What does ${topup} get me?`, (
     <>
       It depends on your plan:{' '}
@@ -41,7 +41,7 @@ const QUESTIONS: [string, ReactNode][] = [
     </>
   )],
   ["I don't know my views. What should I pick?", "Type your domain in the box at the top of this page and we'll suggest a plan."],
-  ['Can I pay by the month?', `Yes. You pick monthly or yearly after you press the button. The prices above are for a year, in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
+  ['Can I pay by the month?', `Yes, pick Monthly above the plans. Prices are in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
   ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the month or year you paid for ends, then you go back to Free. Yearly plans have a 30-day refund, and Free never needs a card.</>],
   ['I bought Pro once, for life. What changes?', `Nothing. You keep everything you bought, with no view limit. If you want the features we add later, your yearly price is ${formatUsd(LOYALTY_YEARLY_USD)} instead of ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)}.`],
   ['Does a paid plan make my site compliant?', <>No tool can promise that. A banner is one part of it. <Link href="/features/will-this-keep-me-compliant" className={link}>What a banner does and doesn&apos;t cover</Link>.</>],

@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react'
 import { Pill } from '@/components/integrations/pill'
-import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, formatViewsTiny, planLabelFor, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
+import { BUSINESS_SIZES, PLAN_SETTINGS, formatUsd, formatViewsShort, formatViewsTiny, planLabelFor, shownPrice, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { CARD_PLANS, PLAN_FOR, VIEW_IN_SHORT, cardFor, pointsFor, topupLine, viewsInfo, type CardPlan } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
@@ -14,6 +14,8 @@ export type BusinessSize = (typeof BUSINESS_SIZES)[number]
 const BUTTON_AT = 'top' as 'top' | 'bottom'
 
 interface PlanCardsProps {
+  /** Whose price and views the cards show. */
+  period: BillingPeriod
   /** Chosen size inside the Business card, or null while the visitor hasn't picked one. */
   size: BusinessSize | null
   onSize: (size: BusinessSize) => void
@@ -29,12 +31,16 @@ interface PlanCardsProps {
 }
 
 /** Name, price with its views, button, a thin line, then what the plan does. Rows line up across cards. */
-export function PlanCards({ size, onSize, highlight, current, ownsLifetime, action, note }: PlanCardsProps) {
-  const [spoken, setSpoken] = useState('')
+export function PlanCards({ period, size, onSize, highlight, current, ownsLifetime, action, note }: PlanCardsProps) {
+  const [pressed, setPressed] = useState(false)
   function pickSize(next: BusinessSize) {
     onSize(next)
-    const price = `${formatUsd(yearlyPriceFor(next, ownsLifetime))} a year.`
-    setSpoken(ownsLifetime ? `${price} No view limit for you.` : `${planLabelFor(next)} a month, ${price} ${topupLine(next)}.`)
+    setPressed(true)
+  }
+  const sayPrice = (plan: MeteredPlan) => {
+    const { usd, period: per } = shownPrice(plan, period, ownsLifetime)
+    const price = `${formatUsd(usd)} a ${per}.`
+    return ownsLifetime ? `${price} No view limit for you.` : `${planLabelFor(plan)} a month, ${price} ${topupLine(plan)}.`
   }
   return (
     <>
@@ -48,7 +54,7 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
               key={card}
               card={card}
               plan={plan}
-              yearlyUsd={yearlyPriceFor(plan, ownsLifetime)}
+              price={shownPrice(plan, period, ownsLifetime)}
               label={highlighted ? highlight!.label : isCurrent ? 'Your plan' : null}
               highlighted={highlighted}
               noLimit={Boolean(ownsLifetime) && (card === 'pro_annual' || card === 'business')}
@@ -60,15 +66,15 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
         })}
       </div>
       {/* The price above the size buttons changes with them. */}
-      <p className="sr-only" aria-live="polite">{spoken}</p>
+      <p className="sr-only" aria-live="polite">{pressed && size ? sayPrice(size) : ''}</p>
     </>
   )
 }
 
-function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, action, note }: {
+function PlanCard({ card, plan, price, label, highlighted, noLimit, sizes, action, note }: {
   card: CardPlan
   plan: MeteredPlan
-  yearlyUsd: number
+  price: ReturnType<typeof shownPrice>
   label: string | null
   highlighted: boolean
   noLimit: boolean
@@ -80,7 +86,7 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
   const { heading, points } = pointsFor(plan, noLimit)
   const info = noLimit ? null : (
     <InfoTip label={`About views on ${settings.name}`}>
-      {viewsInfo(plan).map((line) => <p key={line}>{line}</p>)}
+      {viewsInfo(plan, price.period).map((line) => <p key={line}>{line}</p>)}
       <p className="mt-2 text-muted-foreground">{VIEW_IN_SHORT}</p>
     </InfoTip>
   )
@@ -124,8 +130,8 @@ function PlanCard({ card, plan, yearlyUsd, label, highlighted, noLimit, sizes, a
 
       <div className="mt-4">
         <p className="flex items-baseline gap-x-1.5 whitespace-nowrap">
-          <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(yearlyUsd)}</span>
-          <span className="text-sm text-muted-foreground">USD a year</span>
+          <span className="font-heading text-5xl font-medium leading-none tracking-[-0.02em] tabular-nums" data-price>{formatUsd(price.usd)}</span>
+          <span className="text-sm text-muted-foreground">USD a {price.period}</span>
         </p>
         <div className="mt-4 flex min-h-11 items-center gap-1">
           {sizes ?? <p className="font-medium">{noLimit ? 'No view limit for you' : `${formatViewsShort(settings.monthlyViews)} views a month`}</p>}

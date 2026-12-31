@@ -81,6 +81,12 @@ export const LOYALTY_YEARLY_USD = 49
 export const yearlyPriceFor = (plan: MeteredPlan, ownsLifetime = false): number =>
   ownsLifetime && plan === 'pro_annual' ? LOYALTY_YEARLY_USD : PLAN_SETTINGS[plan].yearlyUsd
 
+/** The price to show this account, and what it is for. The lifetime price is by the year only. */
+export function shownPrice(plan: MeteredPlan, period: BillingPeriod, ownsLifetime = false): { usd: number; period: BillingPeriod } {
+  if (period === 'year' || (ownsLifetime && plan === 'pro_annual')) return { usd: yearlyPriceFor(plan, ownsLifetime), period: 'year' }
+  return { usd: priceOf(plan, period), period }
+}
+
 /** Emails and dashboard notices go out at these shares of the views for the month (Free) or the year (paid). */
 export const WARN_AT = 0.8
 

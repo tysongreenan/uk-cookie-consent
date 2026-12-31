@@ -1,15 +1,19 @@
 /** Buying a plan: which plan, by the month or the year, and who may buy it. The pop-up, /upgrade, sign-up and checkout share this. */
 import type { UsageAnswer } from '@/components/usage/use-usage'
 import {
-  PLAN_ORDER, PLAN_SETTINGS, REFUND_LINE, formatViewsShort, formatViewsTiny, includedViews, isBusiness, isMeteredPlan, planLabelFor, priceOf, type BillingPeriod, type MeteredPlan,
+  PLAN_ORDER, PLAN_SETTINGS, REFUND_LINE, YEARLY_PLANS, formatViewsShort, formatViewsTiny, includedViews, isBusiness, isMeteredPlan, planLabelFor, priceOf, type BillingPeriod, type MeteredPlan,
 } from '@/lib/plan-settings'
 import { longDay, moveUpFor, moveUpPrice } from '@/lib/usage-copy'
 import { isoDay, toYearly } from '@/lib/usage-math'
 
 export interface Buy { plan: MeteredPlan; period: BillingPeriod }
 
-/** Picked for you at first: the cards show the yearly price, so that is what someone just pressed a button for. */
+/** Picked at first, on the switch above the cards and in the steps. */
 export const DEFAULT_PERIOD: BillingPeriod = 'year'
+export const BOTH_PERIODS: BillingPeriod[] = ['month', 'year']
+export const PERIOD_NAME: Record<BillingPeriod, string> = { month: 'Monthly', year: 'Yearly' }
+/** Added to a link to the cards, so their switch opens on this one. */
+export const periodQuery = (period: BillingPeriod | null | undefined): string => (period && period !== DEFAULT_PERIOD ? `?period=${period}` : '')
 
 /** The plan someone asked for in a link, or null. Free is nothing to buy. */
 export const askedPlan = (raw: string | null | undefined): MeteredPlan | null => (isMeteredPlan(raw) && raw !== 'free' ? raw : null)
@@ -35,6 +39,8 @@ export function readBuyPath(path: string): Buy | null {
 
 /** What a year costs less than twelve months, in whole percent, never rounded up. */
 export const yearSaving = (plan: MeteredPlan): number => Math.floor((1 - priceOf(plan) / (priceOf(plan, 'month') * 12)) * 100)
+/** The smallest of those savings, so it is true next to every paid plan. */
+export const LEAST_SAVING = Math.min(...YEARLY_PLANS.map(yearSaving))
 
 /** The ticked lines under each way of paying. `today`: what someone who already pays is charged now. */
 export function choicePoints(plan: MeteredPlan, period: BillingPeriod, { noLimit = false, today = null }: { noLimit?: boolean; today?: string | null } = {}): string[] {

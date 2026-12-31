@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
@@ -13,13 +13,14 @@ import { NoticeBox, StepButton } from '@/components/usage/usage-notice'
 import { useCheckout } from '@/components/usage/use-checkout'
 import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
-  BUSINESS_SIZES, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, REFUND_LINE, TOPUP_USD, formatUsd, formatViews, formatViewsShort, isBusiness, type MeteredPlan,
+  BUSINESS_SIZES, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, REFUND_LINE, TOPUP_USD, formatUsd, formatViews, formatViewsShort, isBusiness, type BillingPeriod, type MeteredPlan,
 } from '@/lib/plan-settings'
 import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE, cardFor } from '@/lib/plan-copy'
 import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
-import { DEFAULT_PERIOD, askedPeriod, askedPlan, buyPath, noteLeaving, offerFor } from '@/lib/buy-flow'
+import { DEFAULT_PERIOD, askedPeriod, askedPlan, buyPath, noteLeaving, offerFor, periodQuery } from '@/lib/buy-flow'
 import { BuyFlow } from './buy-flow'
 import { buyLink } from './plan-chooser'
+import { PeriodSwitch, noteInAddress, periodInAddress } from './period-switch'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { CompareTable } from './compare-table'
 
@@ -49,7 +50,7 @@ export function NewUpgradePage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-10 md:px-8 md:pt-14">
         {steps ? (
           <div className="mx-auto max-w-md">
-            <Link href={session ? '/upgrade' : '/pricing'} className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <Link href={`${session ? '/upgrade' : '/pricing'}${periodQuery(period)}`} className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />All plans
             </Link>
             <BuyFlow
@@ -102,16 +103,30 @@ function Title({ children, lede }: { children: string; lede: string }) {
 
 // ── Not signed in ───────────────────────────────────────────────────
 
+/** The switch above the cards, kept in the address like on the pricing page. */
+function usePeriod() {
+  const [period, setPeriod] = useState<BillingPeriod>(DEFAULT_PERIOD)
+  useEffect(() => setPeriod(periodInAddress()), [])
+  const pick = (next: BillingPeriod) => {
+    setPeriod(next)
+    noteInAddress({ period: next })
+  }
+  return [period, pick] as const
+}
+
 function SignedOut() {
+  const [period, setPeriod] = usePeriod()
   const [size, setSize] = useState<BusinessSize | null>(null)
   return (
     <>
       <Title lede="Pay by the month or by the year.">Pick a plan</Title>
+      <PeriodSwitch period={period} onPeriod={setPeriod} className="mb-6" />
       <PlanCards
+        period={period}
         size={size}
         onSize={setSize}
         action={(plan) => {
-          const { href, label } = buyLink(plan)
+          const { href, label } = buyLink(plan, period)
           return <Button asChild size="lg" variant={plan === 'pro_annual' ? 'default' : 'outline'} className="w-full px-3"><Link href={href}>{label}</Link></Button>
         }}
       />
@@ -141,6 +156,9 @@ function SignedIn({ answer, asked }: { answer: UsageAnswer; asked: MeteredPlan |
 function ChangePlan({ answer, current }: { answer: UsageAnswer; current: MeteredPlan }) {
   const usage = answer.usage!
   const { buy, busy, opening, error } = useCheckout()
+  // Someone who pays sees the prices of the way they pay now. Free has nothing to compare with yet, so it can switch.
+  const [picked, setPicked] = usePeriod()
+  const period = usage.billing ?? picked
   const step = stepFor(usage)
   const pick = step?.kind === 'plan' ? step.plan : null
   const above = (plan: MeteredPlan) => PLAN_ORDER.indexOf(plan) > PLAN_ORDER.indexOf(current)
@@ -181,7 +199,7 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
     const verb = current === 'free' ? 'Get' : 'Move up to'
     const variant = plan === pick || (!pick && plan === 'pro_annual') ? 'default' : 'outline'
     // Paying by the year already: the bigger plan is by the year too, so there is nothing to pick.
-    if (usage.billing !== 'year') return <Button size="lg" variant={variant} asChild className="w-full px-3"><Link href={buyPath(plan)}>{`${verb} ${PLAN_SETTINGS[plan].name}`}</Link></Button>
+    if (usage.billing !== 'year') return <Button size="lg" variant={variant} asChild className="w-full px-3"><Link href={buyPath(plan, period === DEFAULT_PERIOD ? null : period)}>{`${verb} ${PLAN_SETTINGS[plan].name}`}</Link></Button>
     const yearly = { plan, period: 'year' as const }
     return (
       <Button size="lg" variant={variant} aria-disabled={opening} onClick={() => buy(yearly, () => noteLeaving(answer))} className="w-full px-3">
@@ -197,7 +215,9 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
       {ending ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{ending} To change plan, turn yours back on first.</p> : null}
       {due ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{due}</p> : null}
       <p role="alert" className="mb-4 font-medium text-destructive empty:hidden">{error}</p>
+      {usage.billing ? null : <PeriodSwitch period={period} onPeriod={setPicked} className="mb-6" />}
       <PlanCards
+        period={period}
         size={size}
         onSize={setSize}
         current={current}
@@ -214,6 +234,7 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
       {usage.limit && !(notice && step?.kind === 'topup') ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
       <CompareTable
         className="mt-16"
+        period={period}
         size={size}
         current={current}
         highlight={pick ? cardFor(pick) : above('pro_annual') && !usage.ends ? 'pro_annual' : null}

@@ -2,13 +2,15 @@
 
 import { useId, useState, type ReactNode } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
-import { PLAN_SETTINGS, formatUsd, formatViewsTiny, yearlyPriceFor, type MeteredPlan } from '@/lib/plan-settings'
-import { CARD_PLANS, COMPARE_PRICE_LINE, cardFor, compareGroups, comparePrice, type CardPlan, type CompareRow } from '@/lib/plan-copy'
+import { PLAN_SETTINGS, formatUsd, formatViewsTiny, shownPrice, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
+import { CARD_PLANS, cardFor, compareGroups, comparePrice, type CardPlan, type CompareRow } from '@/lib/plan-copy'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './info-tip'
 import type { BusinessSize } from './plan-cards'
 
 interface CompareTableProps {
+  /** The same as on the cards. */
+  period: BillingPeriod
   /** The Business size picked on the card, so both buttons buy the same one. */
   size: BusinessSize | null
   /** The column with the tint. */
@@ -29,7 +31,7 @@ const TINT_COLUMN = 'md:bg-[linear-gradient(180deg,hsl(var(--primary)/0.16),tran
 const BAR = "relative isolate before:absolute before:inset-y-0 before:-z-10 before:bg-muted before:content-['']"
 
 /** All plans side by side. Four columns don't fit a phone, so there you pick the plan to look at. */
-export function CompareTable({ size, highlight, current, ownsLifetime, action, note, className }: CompareTableProps) {
+export function CompareTable({ period, size, highlight, current, ownsLifetime, action, note, className }: CompareTableProps) {
   const [picked, setPicked] = useState<CardPlan | null>(null)
   const shown = picked ?? highlight ?? (current ? cardFor(current) : 'pro_annual')
 
@@ -37,9 +39,9 @@ export function CompareTable({ size, highlight, current, ownsLifetime, action, n
     const plan = card === 'business' ? (size ?? 'business') : card
     const line = note?.(plan)
     // Both Business prices, until a size is picked: then the one this button buys.
-    const [price, priceLine] = card === 'business' && size
-      ? [formatUsd(yearlyPriceFor(size, ownsLifetime)), `USD a year, ${formatViewsTiny(PLAN_SETTINGS[size].monthlyViews)} views`]
-      : [comparePrice(card, ownsLifetime), COMPARE_PRICE_LINE[card]]
+    const { price, line: priceLine } = card === 'business' && size
+      ? { price: formatUsd(shownPrice(size, period, ownsLifetime).usd), line: `USD a ${period}, ${formatViewsTiny(PLAN_SETTINGS[size].monthlyViews)} views` }
+      : comparePrice(card, period, ownsLifetime)
     return (
       <>
         <p className="text-lg font-medium leading-6">{PLAN_SETTINGS[plan].name}</p>
@@ -86,7 +88,7 @@ export function CompareTable({ size, highlight, current, ownsLifetime, action, n
               ))}
             </tr>
           </thead>
-          {compareGroups(ownsLifetime).map(({ title, rows }, g) => (
+          {compareGroups(period, ownsLifetime).map(({ title, rows }, g) => (
             <tbody key={title}>
               <tr>
                 <th scope="rowgroup" colSpan={CARD_PLANS.length + 1} className="px-3 pb-3 pt-0 md:px-4">

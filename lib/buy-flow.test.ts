@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { askedPlan, buyPath, choicePoints, offerFor, pricingBackPath, readBuyPath, yearSaving } from './buy-flow'
+import { LEAST_SAVING, askedPlan, buyPath, choicePoints, offerFor, periodQuery, pricingBackPath, readBuyPath, yearSaving } from './buy-flow'
 import { REFUND_LINE, YEARLY_PLANS, priceOf } from './plan-settings'
 import { resolveSignupCallbackUrl } from './signup-form'
 
@@ -16,7 +16,10 @@ describe('the choice', () => {
       const twelve = priceOf(plan, 'month') * 12
       expect(priceOf(plan)).toBeLessThanOrEqual(twelve * (1 - yearSaving(plan) / 100))
       expect(priceOf(plan)).toBeGreaterThan(twelve * (1 - (yearSaving(plan) + 1) / 100))
+      // The one number on the switch stands above every card.
+      expect(yearSaving(plan)).toBeGreaterThanOrEqual(LEAST_SAVING)
     }
+    expect(LEAST_SAVING).toBeGreaterThan(0)
   })
 
   it('says how views and stopping work for each', () => {
@@ -43,6 +46,7 @@ describe('addresses', () => {
   it('name only plans that are for sale, on our own page', () => {
     expect(readBuyPath('/upgrade?plan=starter')).toEqual({ plan: 'starter', period: 'year' })
     for (const path of ['/upgrade', '/upgrade?plan=free', '/upgrade?billing=annual', '/dashboard?plan=starter', 'https://evil.example/upgrade?plan=starter']) expect(readBuyPath(path)).toBeNull()
+    expect([periodQuery('month'), periodQuery('year'), periodQuery(null)]).toEqual(['?period=month', '', ''])
     expect(askedPlan('pro_lifetime')).toBeNull()
   })
 })

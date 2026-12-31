@@ -6,10 +6,10 @@ import { useUsage } from '@/components/usage/use-usage'
 import type { BillingPeriod, MeteredPlan } from '@/lib/plan-settings'
 import { BuyFlow } from './buy-flow'
 
-export interface OpenBuy { plan: MeteredPlan; period: BillingPeriod | null; back: boolean }
+export interface OpenBuy { plan: MeteredPlan; back: boolean }
 
 /** The browser's own dialog: it keeps focus inside and the page behind it out of reach, and closes on Escape or a phone's Back. */
-export function BuyDialog({ plan, period, back, onPeriod, onClose }: OpenBuy & { onPeriod: (period: BillingPeriod) => void; onClose: () => void }) {
+export function BuyDialog({ plan, period, back, onPeriod, onClose }: OpenBuy & { period: BillingPeriod; onPeriod: (period: BillingPeriod) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const usage = useUsage()
 
