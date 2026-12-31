@@ -5,6 +5,7 @@ import { passwordResetRateLimit } from '@/lib/rate-limit'
 import { hashResetToken } from '@/lib/reset-token'
 import { sanitizeEmail } from '@/lib/sanitize'
 import { sendEmail } from '@/lib/email'
+import { footerHtml } from '@/lib/email-footer'
 
 function getSupabase() {
   return createClient(
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
               </p>
             </div>
             <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
-              cookie-banner.ca — Cookie consent made simple
+              ${footerHtml()}
             </p>
           </div>
         `,

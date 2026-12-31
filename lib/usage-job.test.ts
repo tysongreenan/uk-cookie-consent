@@ -249,6 +249,8 @@ describe('accounts from before the new pricing', () => {
     await run()
     await run()
     expect(mail.sent.map((m) => m.subject)).toEqual(['Your Free plan gets a view limit on May 1'])
+    // The job has to hand the header on to the sender.
+    expect((mail.sent[0] as { headers?: object }).headers).toEqual({ 'List-Unsubscribe': '<mailto:support@cookie-banner.ca?subject=unsubscribe>' })
     expect(tables.view_accounts).toMatchObject([{ account_id: 'a', limits_apply_from: '2027-05-01' }])
     expect(tables.view_periods.every((m) => !m.stops_at)).toBe(true)
   })

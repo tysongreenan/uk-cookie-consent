@@ -41,6 +41,15 @@ beforeEach(() => {
 })
 
 describe('password reset links', () => {
+  it('come with our name and address, and no unsubscribe', async () => {
+    vi.stubEnv('BUSINESS_ADDRESS', '1 Example Street, Sampletown')
+    await emailedCode()
+    const [mail] = h.emails as { html: string; headers?: object }[]
+    expect(mail.html).toContain('Cookie Banner, 1 Example Street, Sampletown<br>www.cookie-banner.ca')
+    expect(mail.html).not.toContain('unsubscribe')
+    expect(mail.headers).toBeUndefined()
+  })
+
   it('are not readable in the database, and work once', async () => {
     const code = await emailedCode()
     expect(account().resetToken).not.toContain(code)
