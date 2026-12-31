@@ -704,6 +704,7 @@ export const CONSUMER_PLAN_FEATURES: Record<ConsumerTier, ConsumerPlanFeatures> 
 
 // ── Data Subject Access Request (DSAR) Types ─────────────────────────
 
+/** Who asked. It is not what gets searched: only a consent ID can be. New requests can't use 'ip'. */
 export type DSARIdentifierType = 'email' | 'ip' | 'name'
 
 export type DSARStatus =
@@ -758,15 +759,17 @@ export interface DSARReportSection {
 export interface DSARReport {
   generatedAt: string
   requestId: string
+  /** One line that says what the search came to, in the report's language. */
+  result: string
+  /** The ID that was searched for. Null when none was given. */
+  consentId: string | null
   subjectIdentifier: { type: DSARIdentifierType; value: string }
   organization: { name: string; teamId: string }
   sections: DSARReportSection[]
+  /** What the report does not cover. */
+  scope: string
   language: 'en' | 'fr'
-  metadata: {
-    dataSourcesQueried: string[]
-    recordsFound: number
-    generationDurationMs: number
-  }
+  recordsFound: number
 }
 
 // ── Privacy Policy Generator Types ───────────────────────────────────

@@ -1,13 +1,15 @@
 /**
- * DSAR Report Generation — triggers report creation
+ * Makes the report for a data request.
  *
- * POST: Generate report (admin+ only, identity must be verified)
+ * POST (owner or admin, identity must be verified): { consentId?, reportNothingFound?, language? }
+ *   With a consent ID it searches this workspace's records. Nothing found answers 404 with code "no_record" and
+ *   leaves the request open, unless reportNothingFound asks for a report that says so.
  * maxDuration: 300s (configured in vercel.json)
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { authorizeDSAR, getSupabaseAdmin, rowToDataAccessRequest } from '@/lib/dsar-helpers'
-import { generateDSARReport, formatReportAsCSV, formatReportAsJSON } from '@/lib/data-access-report'
+import { findConsentRecords, formatReportAsCSV, formatReportAsJSON, generateDSARReport, readConsentId, type GenerateReportOptions } from '@/lib/data-access-report'
 import { renderDSARReportPDF } from '@/lib/dsar-pdf-template'
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import type { DataAccessRequest } from '@/types'
@@ -60,13 +62,27 @@ export async function POST(
       )
     }
 
-    // Parse body for language preference (do this before any async work to avoid stream issues)
-    let language: 'en' | 'fr' = 'en'
-    try {
-      const body = await request.json()
-      if (body.language === 'fr') language = 'fr'
-    } catch {
-      // No body or invalid JSON — use default
+    // A finished report can't be made again, so don't guess what was asked.
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+    const language = body.language === 'fr' ? 'fr' : 'en'
+
+    // Search before the request moves on, so a typing mistake or a failed search leaves it as it was.
+    let search: GenerateReportOptions['search'] = null
+    if (body.consentId) {
+      const consentId = readConsentId(body.consentId)
+      if (!consentId) {
+        return NextResponse.json({ error: "That isn't a consent ID. It looks like 1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed." }, { status: 400 })
+      }
+      try {
+        search = { consentId, records: await findConsentRecords(auth, consentId) }
+      } catch (searchError) {
+        console.error('[DSAR] Search failed:', searchError)
+        return NextResponse.json({ error: "The search didn't work. Please try again." }, { status: 500 })
+      }
+      if (search.records.length === 0 && body.reportNothingFound !== true) {
+        return NextResponse.json({ error: 'No record with this ID in this workspace.', code: 'no_record' }, { status: 404 })
+      }
     }
 
     // Atomic compare-and-swap: only transition if still identity_verified (prevents race condition)
@@ -96,9 +112,10 @@ export async function POST(
 
     try {
       // Generate the report
-      const report = await generateDSARReport({
+      const report = generateDSARReport({
         request: dsarRequest,
         organizationName: team?.name || 'Unknown Organization',
+        search,
         language,
       })
 
@@ -140,7 +157,7 @@ export async function POST(
       const finalStatus = hasRefusedSections ? 'partially_refused' : 'completed'
 
       // Update request as completed
-      await supabase
+      const { error: finishError } = await supabase
         .from('data_access_requests')
         .update({
           status: finalStatus,
@@ -150,19 +167,21 @@ export async function POST(
         })
         .eq('id', id)
         .eq('team_id', auth.teamId)
+      // Otherwise it would stay on "processing" for good.
+      if (finishError) throw new Error(finishError.message)
 
       logActivity(auth.userId, AuditAction.DATA_REQUEST_GENERATE, request, {
         requestId: id,
         subjectIdentifierType: dsarRequest.subjectIdentifierType,
-        recordsFound: report.metadata.recordsFound,
-        durationMs: report.metadata.generationDurationMs,
+        searched: Boolean(search),
+        recordsFound: report.recordsFound,
       })
 
       return NextResponse.json({
         data: {
           status: finalStatus,
-          recordsFound: report.metadata.recordsFound,
-          generationDurationMs: report.metadata.generationDurationMs,
+          result: report.result,
+          recordsFound: report.recordsFound,
         },
       })
     } catch (genError) {

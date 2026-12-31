@@ -1,37 +1,35 @@
 import { inflateSync } from 'node:zlib'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DataAccessRequest, DSARReport } from '@/types'
+import type { DataAccessRequest } from '@/types'
 
-// Stand-in for the live database. Only the consent ID search exists; every other call is recorded and fails.
-const calls: { fn: string; args?: Record<string, unknown> }[] = []
-let answer: { data: Record<string, unknown>[] | null; error: { message: string } | null }
-vi.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({
-    rpc: async (fn: string, args: Record<string, unknown>) => {
-      calls.push({ fn, args })
-      return answer
-    },
-    from: (table: string) => {
-      calls.push({ fn: table })
-      throw new Error(`the report should not read ${table}`)
-    },
-  }),
+const calls: { fn: string; args: Record<string, unknown> }[] = []
+let answer: { data: ConsentRecord[] | null; error: { message: string } | null }
+vi.mock('@/lib/dsar-helpers', () => ({
+  getSupabaseAdmin: () => ({ rpc: async (fn: string, args: Record<string, unknown>) => (calls.push({ fn, args }), answer) }),
 }))
 
-const report = async (type: string, value: string, language: 'en' | 'fr' = 'en', refusedSections: DataAccessRequest['refusedSections'] = []) => {
-  const { generateDSARReport } = await import('./data-access-report')
-  return generateDSARReport({
-    request: { id: 'r1', organizationUserId: 'u1', teamId: 't1', subjectIdentifierType: type, subjectIdentifierValue: value, refusedSections } as unknown as DataAccessRequest,
+import { findConsentRecords, formatReportAsCSV, formatReportAsJSON, generateDSARReport, readConsentId, type ConsentRecord } from './data-access-report'
+import { renderDSARReportPDF } from './dsar-pdf-template'
+
+const ID = '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed'
+const record: ConsentRecord = {
+  consent_id: ID, hashed_cookie_id: 'abc123', recorded_at: '2026-12-01T10:00:00+00:00', decision: 'custom',
+  categories: { analytics: true, marketing: false, functionality: true }, country: 'CA', page_path: '/shop', banner_id: 'banner-1',
+}
+const report = (records: ConsentRecord[] | null, language: 'en' | 'fr' = 'en', refusedSections: DataAccessRequest['refusedSections'] = [], value = 'Jean Tremblay') =>
+  generateDSARReport({
+    request: { id: 'r1', teamId: 't1', subjectIdentifierType: 'name', subjectIdentifierValue: value, refusedSections } as unknown as DataAccessRequest,
     organizationName: 'Olive Shop',
+    search: records && { consentId: ID, records },
     language,
   })
-}
-const aboutThePerson = (r: DSARReport) => r.sections.slice(0, 3)
 
 /** The words in a PDF: react-pdf writes them as hex strings inside compressed streams. Spaces and hyphens are dropped, because lines wrap. */
 const squash = (s: string) => s.replace(/[\s\u00a0-]/g, '')
+// The PDF's own font uses Windows' codes for these.
+const plainQuotes = (s: string) => s.replace(/[’\x92]/g, "'").replace(/[“”\x93\x94]/g, '"')
 const pdfWords = (pdf: Buffer) =>
-  squash(
+  plainQuotes(squash(
     // By stated length: a stream's own last byte can look like the line ending after it.
     Array.from(pdf.toString('latin1').matchAll(/\/Length (\d+)[^>]*>>\s*stream\r?\n/g))
       .map((m) => {
@@ -40,77 +38,81 @@ const pdfWords = (pdf: Buffer) =>
       })
       .flatMap((s) => Array.from(s.matchAll(/<([0-9a-f]+)>/gi)).map((h) => Buffer.from(h[1], 'hex').toString('latin1')))
       .join('')
-  )
+  ))
 
-describe('data access report', () => {
-  beforeEach(() => {
-    calls.length = 0
-    answer = { data: [], error: null }
-    Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'https://s', SUPABASE_SERVICE_ROLE_KEY: 'k' })
+beforeEach(() => {
+  calls.length = 0
+  answer = { data: [record], error: null }
+})
+
+describe('the search', () => {
+  it('looks in one workspace: its own records and its owner’s', async () => {
+    expect(await findConsentRecords({ teamId: 't1', ownerId: 'boss' }, ID)).toEqual([record])
+    expect(calls).toEqual([{ fn: 'search_consent_records_for_dsar', args: { p_user_id: 'boss', p_team_id: 't1', p_consent_id: ID } }])
   })
 
-  for (const [type, value] of [['name', 'Jean Tremblay'], ['email', 'jean@example.test'], ['ip', '203.0.113.50']]) {
-    it(`by ${type}: is made for a team, finds nothing, and says why in both languages`, async () => {
-      for (const language of ['en', 'fr'] as const) {
-        const r = await report(type, value, language)
-        expect(aboutThePerson(r).map((s) => s.data)).toEqual([[], [], []])
-        for (const s of aboutThePerson(r)) {
-          expect(s.emptyReason, s.name).toMatch(language === 'fr' ? /totaux|adresse courriel/ : /totals|email address/)
-          // Consent logs save one row per choice, so only the statistics are "just totals".
-          if (/totaux|totals/.test(s.emptyReason!)) expect(s.emptyReason, s.name).toMatch(language === 'fr' ? /^Les statistiques des bannières/ : /^The banner statistics/)
-        }
-        expect(r.metadata.recordsFound).toBe(0)
-        expect(r.metadata.dataSourcesQueried).toEqual([])
-      }
-      expect(calls).toEqual([])
-    })
-  }
+  it('fails instead of finding nothing when the database doesn’t answer', async () => {
+    answer = { data: null, error: { message: 'timeout' } }
+    await expect(findConsentRecords({ teamId: 't1', ownerId: 'boss' }, ID)).rejects.toThrow(/timeout/)
+  })
 
-  it('prints the reasons in every format, in French too', async () => {
-    const { formatReportAsCSV, formatReportAsJSON } = await import('./data-access-report')
-    const { renderDSARReportPDF } = await import('./dsar-pdf-template')
+  it('reads the ID out of what was pasted', () => {
+    expect(readConsentId(`  ${ID.toUpperCase()} `)).toBe(ID)
+    expect(readConsentId(`[CookieBanner] Your consent reference: ${ID}`)).toBe(ID)
+    for (const not of ['jean@example.test', '203.0.113.50', ID.slice(1), '', 7, null]) expect(readConsentId(not)).toBeNull()
+  })
+})
+
+describe('the report', () => {
+  it('says which of the three it is: found, not found, not searched', () => {
+    expect(report([record])).toMatchObject({ result: '1 saved choice found', consentId: ID, recordsFound: 1 })
+    expect(report([])).toMatchObject({ result: 'No record with this ID', consentId: ID, recordsFound: 0 })
+    expect(report([]).sections[0].emptyReason).toMatch(/^No record with this ID/)
+    expect(report(null)).toMatchObject({ result: expect.stringMatching(/^No search was done/), consentId: null, recordsFound: 0 })
+    expect(report(null).sections[0].emptyReason).toMatch(/without a name, email address or IP address/)
+  })
+
+  it('shows a saved choice in plain words, with everything the record holds', () => {
+    expect(report([record]).sections[0].data).toEqual([{
+      'Consent ID': ID, Time: '2026-12-01 10:00:00 UTC', Choice: 'Own selection', Allowed: 'Analytics, Functionality', 'Not allowed': 'Marketing',
+      Country: 'CA', Page: '/shop', Banner: 'banner-1', Fingerprint: 'abc123',
+    }])
+  })
+
+  it('has the same words in every format, in both languages', async () => {
     for (const language of ['en', 'fr'] as const) {
-      const r = await report('name', 'Jean Tremblay', language)
-      const csv = formatReportAsCSV(r), json = formatReportAsJSON(r), pdf = pdfWords(await renderDSARReportPDF(r))
-      for (const s of aboutThePerson(r)) {
-        expect(csv).toContain(`# ${s.emptyReason}\n`)
-        expect(json).toContain(s.emptyReason)
-        expect(pdf).toContain(squash(s.emptyReason!))
+      for (const records of [[record], [], null]) {
+        const r = report(records, language)
+        const csv = formatReportAsCSV(r), json = formatReportAsJSON(r), pdf = pdfWords(await renderDSARReportPDF(r))
+        const words = [r.result, r.scope, ...r.sections.flatMap((s) => [s.name, ...(s.emptyReason ? [s.emptyReason] : []), ...s.data.flatMap((row) => Object.values(row) as string[])])]
+        for (const w of words) {
+          expect(csv.replace(/""/g, '"')).toContain(w)
+          expect(json).toContain(w)
+          expect(pdf).toContain(plainQuotes(squash(w)))
+        }
+        expect(csv + json + pdf).not.toMatch(/\[object|undefined/)
       }
-      expect(csv + json).not.toContain('No data found')
-      expect(pdf).not.toContain('Nodatafound')
     }
   }, 20_000)
 
-  // The abuse counters keep IP addresses until the daily clean-up. Consent records never had them.
-  it('says what really happens to IP addresses', async () => {
+  // Nothing deletes these records, and the report can't speak for the site owner's law.
+  it('promises nothing we don’t do', () => {
     for (const language of ['en', 'fr'] as const) {
-      const row = (await report('ip', '203.0.113.50', language)).sections[3].data[1]
-      expect(row.purpose).toMatch(language === 'fr' ? /compteurs .* la conservent.*pas enregistrée avec les choix/ : /counters .* store it.*not saved with consent records/)
-      expect(row.purpose).not.toMatch(/user agent|agents utilisateurs/)
-      expect(row.retention).toBe(language === 'fr' ? "Jusqu'à 2 jours" : 'Up to 2 days')
+      const text = JSON.stringify([report([record], language), report(null, language)])
+      expect(text).not.toMatch(/\d+ (months|mois|days|jours)|Law 25|Loi 25|GDPR|RGPD|compl(y|ian)|conform/i)
+      expect(text).toMatch(language === 'fr' ? /pas supprimés automatiquement/ : /not deleted automatically/)
     }
   })
 
-  // The form and the table don't offer a consent ID yet, but the library can already search by one.
-  it('by consent ID: searches this organization only and counts only the person’s records', async () => {
-    answer = { data: [{ consent_id: 'c1', recorded_at: '2026-12-01T10:00:00+00:00', decision: 'accept', categories: {}, country: 'CA', page_path: '/shop', banner_id: 'b1', hashed_cookie_id: 'h' }], error: null }
-    const r = await report('consent_id', 'c1')
-    expect(calls).toEqual([{ fn: 'search_consent_records_for_dsar', args: { p_user_id: 'u1', p_team_id: 't1', p_consent_id: 'c1' } }])
-    expect(r.sections[1].data).toHaveLength(1)
-    expect(r.sections[1].emptyReason).toBeUndefined()
-    expect(r.metadata).toMatchObject({ recordsFound: 1, dataSourcesQueried: ['consent_records'] })
+  it('shows a refused section as refused, with the reason given', () => {
+    const r = report([record], 'en', [{ section: 'consent_records', reason: 'Trade secret' }])
+    expect(r.sections[0]).toMatchObject({ refused: true, refusalReason: 'Trade secret', data: [] })
+    expect(formatReportAsCSV(r)).toContain('# Not included. Reason: Trade secret')
+    expect(r.sections[1].refused).toBe(false)
   })
 
-  it('by consent ID: fails instead of saying "nothing found" when the search fails', async () => {
-    answer = { data: null, error: { message: 'timeout' } }
-    await expect(report('consent_id', 'c1')).rejects.toThrow(/timeout/)
-  })
-
-  it('shows a refused section as refused, with the reason given', async () => {
-    const r = await report('name', 'Jean Tremblay', 'en', [{ section: 'analytics_events', reason: 'Trade secret' }])
-    expect(r.sections[2]).toMatchObject({ refused: true, refusalReason: 'Trade secret', data: [] })
-    expect(r.sections[2].emptyReason).toBeUndefined()
-    expect(r.sections[0].refused).toBe(false)
+  it('keeps typed text from starting a line or cell of its own in the CSV', () => {
+    expect(formatReportAsCSV(report(null, 'en', [], 'Jean\n=1+1'))).toContain('\n# Asked by: Jean =1+1\n')
+    expect(formatReportAsCSV(report(null, 'en', [], 'Jean,=1+1 "x"'))).toContain('\n"# Asked by: Jean,=1+1 ""x"""\n')
   })
 })
