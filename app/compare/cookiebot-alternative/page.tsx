@@ -430,7 +430,7 @@ export default function CookiebotAlternativePage() {
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
                       <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', NOW.proMo)}</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', `${NOW.proUsd} by the year`)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
                       <td className="py-4 px-4 text-foreground font-semibold">{byPricing('Unlimited', `No page limit, ${NOW.proViews}`)}</td>
                     </tr>
