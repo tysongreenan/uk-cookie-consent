@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, includedViews, type MeteredPlan } from './plan-settings'
-import { ENDING, billingYear, cheapestFix, countedDays, dailyPace, limitFor, moveUp, nextMonthStart, nextStep, parseTime, periodFor, planEnd, plansAbove, runsOutOn, statusFor } from './usage-math'
+import { ENDING, billingPeriod, billingYear, cheapestFix, countedDays, dailyPace, limitFor, moveUp, nextMonthStart, nextStep, parseTime, periodFor, planEnd, plansAbove, runsOutOn, statusFor, toYearly } from './usage-math'
 import { addDays } from './traffic-spike'
 
 const now = new Date('2027-03-20T12:00:00Z')
@@ -199,7 +199,7 @@ describe('billingYear', () => {
 
 describe('periodFor', () => {
   it('Free: the calendar month, or from the day a paid plan ended', () => {
-    const march = { kind: 'month', start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' }
+    const march = { kind: 'month', paid: false, start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' }
     expect(periodFor({ planTier: 'free' }, now)).toEqual(march)
     expect(periodFor({ planTier: 'free', freeFrom: '2027-03-08' }, now)).toEqual({ ...march, start: '2027-03-08', countFrom: '2027-03-08' })
     expect(periodFor({ planTier: 'free', freeFrom: '2027-02-08' }, now)).toEqual(march)
@@ -208,14 +208,14 @@ describe('periodFor', () => {
   })
 
   it('paid: the billing year by what Stripe said, or else by when they bought', () => {
-    const year = { kind: 'year', start: '2027-03-05', end: '2028-03-05', countFrom: '2027-03-05' }
+    const year = { kind: 'year', paid: true, start: '2027-03-05', end: '2028-03-05', countFrom: '2027-03-05' }
     expect(periodFor({ planTier: 'pro_annual', yearAnchor: '2026-03-05', upgradedAt: '2026-01-01' }, now)).toEqual(year)
     expect(periodFor({ planTier: 'pro_annual', upgradedAt: '2026-03-05T23:10:00' }, now)).toEqual(year)
   })
 
   it('counts only from the day a limit started, and the whole next year', () => {
     const old = { planTier: 'pro_annual', yearAnchor: '2026-09-01' }
-    expect(periodFor(old, now, '2027-03-10')).toEqual({ kind: 'year', start: '2026-09-01', end: '2027-09-01', countFrom: '2027-03-10' })
+    expect(periodFor(old, now, '2027-03-10')).toEqual({ kind: 'year', paid: true, start: '2026-09-01', end: '2027-09-01', countFrom: '2027-03-10' })
     expect(periodFor(old, new Date('2027-09-01T00:00:00Z'), '2027-03-10').countFrom).toBe('2027-09-01')
   })
 })
@@ -292,5 +292,53 @@ describe('nextStep on a yearly total', () => {
         }
       }
     }
+  })
+})
+
+describe('a billing month', () => {
+  it('starts on the same day each month, or the last one of a shorter month', () => {
+    const month = (day: string) => billingPeriod('2027-01-31', day, 'month')
+    expect(month('2027-01-31')).toEqual({ start: '2027-01-31', end: '2027-02-28' })
+    expect(month('2027-02-27')).toEqual({ start: '2027-01-31', end: '2027-02-28' })
+    expect(month('2027-02-28')).toEqual({ start: '2027-02-28', end: '2027-03-31' })
+    expect(month('2027-03-30')).toEqual({ start: '2027-02-28', end: '2027-03-31' })
+    expect(month('2028-02-29')).toEqual({ start: '2028-02-29', end: '2028-03-31' })
+    expect(billingPeriod('2027-12-15', '2028-01-14', 'month')).toEqual({ start: '2027-12-15', end: '2028-01-15' })
+  })
+
+  it('leaves no day out and counts none twice, for three years from any day', () => {
+    for (const anchor of ['2027-01-01', '2027-01-29', '2027-01-30', '2027-08-31', '2028-02-29']) {
+      let month = billingPeriod(anchor, anchor, 'month')
+      expect(month.start).toBe(anchor)
+      for (let i = 0; i < 1100; i++) {
+        const day = new Date(Date.parse(anchor) + i * 86_400_000).toISOString().slice(0, 10)
+        const now = billingPeriod(anchor, day, 'month')
+        expect(now.start <= day && day < now.end).toBe(true)
+        if (now.start !== month.start) expect(now.start).toBe(month.end)
+        month = now
+      }
+    }
+  })
+
+  it('is what a plan paid by the month counts in', () => {
+    const now = new Date('2027-03-15T12:00:00Z')
+    expect(periodFor({ planTier: 'starter', billingCycle: 'monthly', yearAnchor: '2027-01-20' }, now)).toEqual({ kind: 'month', paid: true, start: '2027-02-20', end: '2027-03-20', countFrom: '2027-02-20' })
+    // Left over on an account that is on Free now.
+    expect(periodFor({ planTier: 'free', billingCycle: 'monthly', yearAnchor: '2027-01-20' }, now)).toMatchObject({ paid: false, start: '2027-03-01' })
+  })
+
+  it('moving up: the difference in monthly views and money for the days left', () => {
+    const april = { start: '2027-04-10', end: '2027-05-10' }
+    const { starter, business } = PLAN_SETTINGS
+    expect(moveUp('starter', 'business', april, '2027-04-25', 'month')).toEqual({ views: (business.monthlyViews - starter.monthlyViews) / 2, usd: (business.monthlyUsd - starter.monthlyUsd) / 2 })
+    // To yearly: the whole year, less half a month.
+    expect(toYearly('starter', 'starter', april, '2027-04-25')).toEqual({ views: includedViews('starter'), usd: starter.yearlyUsd - starter.monthlyUsd / 2 })
+  })
+
+  it('suggests a plan by what it costs by the month', () => {
+    const step = (monthly: number, billing: 'month' | 'year') => nextStep({ plan: 'starter', banners: 1, left: 0, perDay: monthly / 30.4, daysLeft: 15, status: 'over', billing })
+    // Pro is $6 a month more, so $72 a year: 14 packs of 25,000. By the year it is $50 more.
+    expect(step(35_000, 'month')).toMatchObject({ kind: 'topup' })
+    expect(step(45_000, 'month')).toEqual({ kind: 'plan', plan: 'pro_annual' })
   })
 })

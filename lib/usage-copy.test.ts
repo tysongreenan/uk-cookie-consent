@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { UsageSummary } from './plan-usage'
 import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, percentUsed, stepCopy, stepFor } from './usage-copy'
 
-const MONTH = { kind: 'month', start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' } as const
+const MONTH = { kind: 'month', paid: false, start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' } as const
 /** Half of this billing year is left on the day the tests look. */
-const YEAR = { kind: 'year', start: '2026-09-30', end: '2027-09-30', countFrom: '2026-09-30' } as const
+const YEAR = { kind: 'year', paid: true, start: '2026-09-30', end: '2027-09-30', countFrom: '2026-09-30' } as const
 const NOW = new Date('2027-03-15T12:00:00Z')
 
 const usage = (limit: Partial<NonNullable<UsageSummary['limit']>> | null, rest: Partial<UsageSummary> = {}): UsageSummary => ({
-  planTier: 'free', plan: 'free', ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, period: MONTH, usedThisMonth: rest.used ?? 1_000, partYear: false, fix: null, ends: null, paymentDue: false, monthlyPace: 1_500,
+  planTier: 'free', plan: 'free', billing: null, renewsOn: null, ownsLifetime: false, used: 1_000, about: false, resetsOn: '2027-04-01', limitFrom: null, period: MONTH, usedThisMonth: rest.used ?? 1_000, partYear: false, fix: null, ends: null, paymentDue: false, monthlyPace: 1_500,
   banners: [], deletedBannerViews: 0, months: [], topups: [],
   limit: limit && { included: 1_000, left: 0, topupLeft: 0, topupUsed: 0, status: 'fine', stopsAt: null, runsOutOn: null, next: { kind: 'none' }, ...limit },
   ...rest,

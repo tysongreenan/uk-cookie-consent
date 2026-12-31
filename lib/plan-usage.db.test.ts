@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { planFunctions } from '../scripts/pricing-demo-functions.mjs'
 import { YEARLY_PLANS, includedViews } from './plan-settings'
 import { addDays } from './traffic-spike'
-import { billingYear, moveUp } from './usage-math'
+import { billingPeriod, billingYear, moveUp } from './usage-math'
 
 // The money rules live in SQL, so they are tested against a real, throwaway Postgres.
 // Skipped on machines without one (brew install postgresql).
@@ -204,6 +204,35 @@ describe.skipIf(!hasPostgres)('top-ups and limits in the database', () => {
       const rows = await sql(`SELECT n, move_view_plan('p' || n, s::date, e::date, d::date, f, t) AS added FROM json_to_recordset('${JSON.stringify(
         cases.map((c, n) => ({ n, s: c.year.start, e: c.year.end, d: c.day, f: includedViews(c.from), t: includedViews(c.to) })))}') AS c(n int, s text, e text, d text, f bigint, t bigint) ORDER BY n`)
       expect(rows.map((r) => Number(r.added))).toEqual(cases.map((c) => moveUp(c.from, c.to, c.year, c.day).views + 0))
+    })
+
+    it('makes the same sum for a plan paid by the month, in short and long months', async () => {
+      const pairs = YEARLY_PLANS.flatMap((from) => YEARLY_PLANS.filter((to) => to !== from).map((to) => [from, to] as const))
+      const months = ['2027-02-27', '2027-02-28', '2027-04-30', '2028-02-29'].map((d) => billingPeriod('2027-01-31', d, 'month'))
+      const cases = months.flatMap((month) => pairs.flatMap(([from, to]) => [0, 1, 13, 27, 28, 30, 31].map((n) => ({ from, to, month, day: addDays(month.start, n) })).filter((c) => c.day <= month.end)))
+      const rows = await sql(`SELECT n, move_view_plan('p' || n, s::date, e::date, d::date, f, t) AS added FROM json_to_recordset('${JSON.stringify(
+        cases.map((c, n) => ({ n, s: c.month.start, e: c.month.end, d: c.day, f: includedViews(c.from, 'month'), t: includedViews(c.to, 'month') })))}') AS c(n int, s text, e text, d text, f bigint, t bigint) ORDER BY n`)
+      expect(rows.map((r) => Number(r.added))).toEqual(cases.map((c) => moveUp(c.from, c.to, c.month, c.day, 'month').views + 0))
+    })
+
+    it('a month after a month: its own row and allowance, nothing carried over, and the balance goes last', async () => {
+      const [march, april] = ['2027-03-05', '2027-04-05'].map((d) => billingPeriod('2027-03-05', d, 'month'))
+      const views = includedViews('starter', 'month')
+      const settle = (m: typeof march, used: number) => sql(`SELECT settle_view_usage(p_account_id => 'ann', p_kind => 'year', p_starts_on => '${m.start}', p_ends_on => '${m.end}', p_views => ${used}, p_plan_views => ${views}, p_enforce => true)::text`)
+      await start(views, march)
+      await sql(`UPDATE view_accounts SET topup_balance = 25000 WHERE account_id = 'ann' RETURNING 1`)
+      const balance = async () => Number((await sql(`SELECT topup_balance FROM view_accounts WHERE account_id = 'ann'`))[0].topup_balance)
+      await settle(march, views - 1)
+      expect(await balance()).toBe(25_000)
+      await settle(march, views + 4_000)
+      expect(await balance()).toBe(21_000)
+      await start(views, april)
+      await settle(april, 10)
+      expect(await balance()).toBe(21_000)
+      expect(Number((await row(april)).allowance)).toBe(views)
+      expect(Number((await row(march)).topup_used)).toBe(4_000)
+      await settle(april, views + 1_000)
+      expect(await balance()).toBe(20_000)
     })
 
     it('up and down again on one day leaves exactly what they had', async () => {

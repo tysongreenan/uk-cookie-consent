@@ -3,10 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { invalidateBannerCache } from '@/lib/banner-cache'
 import { SAMPLE_PAID_ABOVE_VIEWS_30D, FULL_COUNT_UNTIL, viewMonth } from '@/lib/free-views'
 import { hasProFeatures } from '@/lib/plan-restrictions'
-import { PLAN_SETTINGS, WARN_AT, includedViews, isMeteredPlan, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_SETTINGS, WARN_AT, billedBy, includedViews, isMeteredPlan, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { HISTORY_DAYS, addDays, type Day } from '@/lib/traffic-spike'
 import {
-  DAYS_A_MONTH, cheapestFix, countedDays, dailyPace, isoDay, limitFor, nextMonthStart, nextStep, ownsLifetimePro, periodFor, planEnd, runsOutOn, statusFor, yearAnchor,
+  DAYS_A_MONTH, cheapestFix, countedDays, dailyPace, isoDay, limitFor, nextMonthStart, nextStep, ownsLifetimePro, parseTime, periodFor, planEnd, runsOutOn, statusFor, yearAnchor,
   type Fix, type Limit, type NextStep, type Period, type PlanEnd, type UsageStatus,
 } from '@/lib/usage-math'
 
@@ -133,19 +133,26 @@ export async function loadViews(supabase: Db, accountId: string, makers: string[
 /** Views that count in a period. Counts from before the new pricing are per month, so they only fit a whole month. */
 export function viewsIn(views: Pick<AccountViews, 'days' | 'monthly'>, period: Period): number {
   const days = views.days.reduce((sum, d) => (d.date >= period.countFrom && d.date < period.end ? sum + d.views : sum), 0)
-  return days + (period.kind === 'month' ? views.monthly.get(period.countFrom) || 0 : 0)
+  return days + (period.paid ? 0 : views.monthly.get(period.countFrom) || 0)
 }
+
+/** The database calls every billing period of a paid plan a 'year', also when it is a month long: ends_on says how long it is. */
+export const keptAs = (period: Period): 'month' | 'year' => (period.paid ? 'year' : 'month')
 
 export interface UsageSummary {
   planTier: string
   /** Set on every plan except lifetime and enterprise. */
   plan: MeteredPlan | null
+  /** How they pay for it. Null on Free, lifetime and enterprise. */
+  billing: BillingPeriod | null
+  /** The day a plan paid by the month is billed again. Null when it isn't, or isn't sure to be. */
+  renewsOn: string | null
   /** Bought Pro once for life, also while a yearly plan runs on top. */
   ownsLifetime: boolean
   /** Views in `period`. */
   used: number
   about: boolean
-  /** The billing year where a yearly total applies, the calendar month everywhere else. */
+  /** The billing year or month where a paid plan has a limit, the calendar month everywhere else. */
   period: Period
   /** The day views start again. */
   resetsOn: string
@@ -154,13 +161,13 @@ export interface UsageSummary {
   limit: { included: number; /** Until they run out, added views too. */ left: number; topupLeft: number; /** Added views this period has used. */ topupUsed: number; status: UsageStatus; stopsAt: string | null; runsOutOn: string | null; next: NextStep } | null
   /** Notice was given: a limit starts on this day. */
   limitFrom: string | null
-  /** They moved to another plan partway, or bought views when they were already over, so this year's total is not the plan's own. */
+  /** They moved to another plan partway, or bought views when they were already over, so this period's total is not the plan's own. */
   partYear: boolean
   /** A limit is coming and this pace goes past it: the cheapest way on. */
   fix: Fix | null
   /** Cancelled, and running until this day. */
   ends: PlanEnd | null
-  /** A payment for the yearly plan failed: the renewal, or the difference for a bigger one. */
+  /** A payment for the plan failed: the renewal, or the difference for a bigger one. */
   paymentDue: boolean
   /** Views a month at the pace of the last two weeks (90 days for a yearly total); null when it's too early to say. */
   monthlyPace: number | null
@@ -174,7 +181,7 @@ export interface UsageSummary {
 
 export async function loadUsage(supabase: Db, accountId: string, now: Date = new Date()): Promise<UsageSummary> {
   const { data: account, error } = await supabase
-    .from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible, subscriptionStatus, subscriptionEndsAt').eq('id', accountId).single()
+    .from('User').select('id, planTier, billingCycle, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible, subscriptionStatus, subscriptionEndsAt').eq('id', accountId).single()
   if (error || !account) throw new Error(error?.message || 'account not found')
   const planTier: string = account.planTier || 'free'
   const month = viewMonth(now)
@@ -191,7 +198,7 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
       ? allRows<{ id: string; name: string | null }>((a, b) => supabase.from('SimpleBanners').select('id, name').in('userId', makers).order('id').range(a, b))
       : [],
     loadViews(supabase, accountId, makers, planTier, now),
-    supabase.from('view_periods').select('allowance, topup_used, waived, stops_at').eq('account_id', accountId).eq('kind', period.kind).eq('starts_on', period.start).maybeSingle(),
+    supabase.from('view_periods').select('allowance, topup_used, waived, stops_at').eq('account_id', accountId).eq('kind', keptAs(period)).eq('starts_on', period.start).maybeSingle(),
     supabase.from('view_topups').select('created_at, amount_cents, currency, views, views_taken_back').eq('account_id', accountId).order('created_at', { ascending: false }).limit(50),
   ])
   const failed = settled.error || topups.error
@@ -204,9 +211,10 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
   const resetsOn = period.end
   const perDay = dailyPace(views.days, now, period.kind)
   const plan = isMeteredPlan(planTier) ? planTier : null
+  const billing = plan && plan !== 'free' ? billedBy(account) : null
 
   const summary: UsageSummary = {
-    planTier, plan, ownsLifetime: ownsLifetimePro({ ...account, planTier }), used, about: views.sampled || (period.kind === 'year' && busyMonthIn(perMonth, period, planTier)),
+    planTier, plan, billing, renewsOn: null, ownsLifetime: ownsLifetimePro({ ...account, planTier }), used, about: views.sampled || (period.paid && busyMonthIn(perMonth, period, planTier)),
     period, resetsOn, usedThisMonth, limit: null,
     limitFrom: 'from' in limit ? limit.from : null, partYear: false, fix: null, ends: planEnd({ ...account, planTier }, now),
     paymentDue: account.subscriptionStatus === 'past_due' && plan !== null && plan !== 'free',
@@ -218,31 +226,33 @@ export async function loadUsage(supabase: Db, accountId: string, now: Date = new
       date: t.created_at, cents: t.amount_cents, currency: t.currency, views: Number(t.views), refunded: Number(t.views_taken_back) || 0,
     })),
   }
+  const renews = parseTime(account.subscriptionEndsAt)
+  if (billing === 'month' && account.subscriptionStatus === 'active' && renews && renews > now) summary.renewsOn = isoDay(renews)
   summary.deletedBannerViews = Math.max(0, usedThisMonth - summary.banners.reduce((sum, b) => sum + b.views, 0))
   if (limit.applies && plan) {
     // The same sum the database makes (settle_view_usage), on this minute's count.
-    const included = settled.data ? Number(settled.data.allowance) || 0 : includedViews(plan)
+    const included = settled.data ? Number(settled.data.allowance) || 0 : includedViews(plan, period.kind)
     const waived = Number(settled.data?.waived) || 0
     const topupViews = (Number(extra?.topup_balance) || 0) + (Number(settled.data?.topup_used) || 0)
     const topupLeft = Math.max(0, topupViews - Math.max(0, used - included - waived))
     const available = included + waived + topupViews
     const left = Math.max(0, available - used)
     const stopsAt = PLAN_SETTINGS[plan].whenOver === 'stop' && left === 0 ? settled.data?.stops_at ?? null : null
-    // On a yearly total, once they use their balance, only the last bit of it is worth a warning.
-    const onBalance = period.kind === 'year' && used >= included + waived && left > PLAN_SETTINGS[plan].topupViews * (1 - WARN_AT)
+    // On a paid plan, once they use their balance, only the last bit of it is worth a warning.
+    const onBalance = period.paid && used >= included + waived && left > PLAN_SETTINGS[plan].topupViews * (1 - WARN_AT)
     const status = onBalance ? 'fine' : statusFor({ used, available, stopsAt }, now)
     const daysLeft = (Date.parse(resetsOn) - now.getTime()) / 86_400_000
     summary.limit = {
-      // On a yearly total, views that were let go when they bought more are part of what the year has.
-      included: period.kind === 'year' ? included + waived : included,
+      // On a paid plan, views that were let go when they bought more are part of what the period has.
+      included: period.paid ? included + waived : included,
       left, topupLeft, topupUsed: topupViews - topupLeft, status, stopsAt,
       runsOutOn: runsOutOn(left, perDay, now, resetsOn),
       next: nextStep({
-        plan, banners: banners.length, left, perDay, daysLeft, status, ending: summary.ends !== null,
+        plan, banners: banners.length, left, perDay, daysLeft, status, ending: summary.ends !== null, billing: billing ?? undefined,
         year: period.kind === 'year' ? { ...period, today: isoDay(now) } : undefined,
       }),
     }
-    summary.partYear = summary.limit.included !== includedViews(plan)
+    summary.partYear = summary.limit.included !== includedViews(plan, period.kind)
   }
   if (plan && !summary.ends && summary.limitFrom) summary.fix = cheapestFix(plan, banners.length, summary.monthlyPace ?? usedThisMonth)
   // Months before the account had a banner would only be zeros.
@@ -254,13 +264,15 @@ const ACCOUNT_EXTRA = 'topup_balance, limits_apply_from, starter_from, year_anch
 type AccountExtra = { limits_apply_from?: string | null; starter_from?: string | null; year_anchor?: string | null; free_from?: string | null } | null
 
 /** The period an account is in, from what the User row and view_accounts say. */
-const periodOf = (account: { planTier: string; upgradedAt?: string | null }, extra: AccountExtra, now: Date, limit: Limit): Period =>
+const periodOf = (account: { planTier: string; billingCycle?: string | null; upgradedAt?: string | null }, extra: AccountExtra, now: Date, limit: Limit): Period =>
   periodFor({ ...account, yearAnchor: extra?.year_anchor, freeFrom: extra?.free_from }, now, 'since' in limit ? limit.since : undefined)
 
 /** A month this busy was counted as one view in 20 on at least some days. */
 function busyMonthIn(perMonth: Map<string, number>, period: Period, planTier: string): boolean {
   const sampledFrom = hasProFeatures(planTier) ? SAMPLE_PAID_ABOVE_VIEWS_30D : FULL_COUNT_UNTIL
-  return Array.from(perMonth).some(([month, count]) => month >= period.countFrom && month < period.end && count >= sampledFrom)
+  // A billing month starts partway through a calendar month, which may have been the busy one.
+  const from = period.kind === 'month' ? `${period.countFrom.slice(0, 7)}-01` : period.countFrom
+  return Array.from(perMonth).some(([month, count]) => month >= from && month < period.end && count >= sampledFrom)
 }
 
 function monthsBetween(first: string, last: string): string[] {
@@ -309,7 +321,8 @@ export async function usageViewer(supabase: Db, userId: string): Promise<UsageVi
 /** One period of one account as the database keeps it. */
 export interface SettledPeriod {
   account_id: string
-  kind: Period['kind']
+  /** 'year' on every paid plan, see keptAs. */
+  kind: 'month' | 'year'
   starts_on: string
   ends_on: string
   views: number
@@ -327,10 +340,11 @@ export interface SettledPeriod {
  *
  * `at` picks an earlier period, to give it its final count: it is judged by the limits of
  * that time, not by one that started since. Null when the account wasn't on this plan then.
+ * `before`: views from this day on count in another period, and don't use up this one.
  */
-export async function settleAccount(supabase: DbWithRpc, accountId: string, now: Date = new Date(), at: Date = now): Promise<SettledPeriod | null> {
+export async function settleAccount(supabase: DbWithRpc, accountId: string, now: Date = new Date(), at: Date = now, before?: string): Promise<SettledPeriod | null> {
   const [{ data: account, error }, { data: extra, error: extraError }] = await Promise.all([
-    supabase.from('User').select('id, planTier, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', accountId).single(),
+    supabase.from('User').select('id, planTier, billingCycle, currentTeamId, createdAt, upgradedAt, stripePaymentIntentId, loyaltyUpgradeEligible').eq('id', accountId).single(),
     supabase.from('view_accounts').select(ACCOUNT_EXTRA).eq('account_id', accountId).maybeSingle(),
   ])
   if (error || !account) throw new Error(error?.message || 'account not found')
@@ -340,17 +354,17 @@ export async function settleAccount(supabase: DbWithRpc, accountId: string, now:
   const limit = limitFor({ ...account, planTier, limitsApplyFrom: extra?.limits_apply_from, starterFrom: extra?.starter_from }, at)
   const period = periodOf({ ...account, planTier }, extra, at, limit)
   if (at < now) {
-    const began = period.kind === 'year' ? yearAnchor({ ...account, yearAnchor: extra?.year_anchor }, now) : extra?.free_from
+    const began = period.paid ? yearAnchor({ ...account, yearAnchor: extra?.year_anchor }, now) : extra?.free_from
     if (began && began > isoDay(at)) return null
   }
   const views = await loadViews(supabase, accountId, await bannerMakers(supabase, account), planTier, now)
   const { data, error: settleError } = await supabase.rpc('settle_view_usage', {
     p_account_id: accountId,
-    p_kind: period.kind,
+    p_kind: keptAs(period),
     p_starts_on: period.start,
     p_ends_on: period.end,
-    p_views: viewsIn(views, period),
-    p_plan_views: includedViews(planTier),
+    p_views: viewsIn(views, before && before < period.end ? { ...period, end: before } : period),
+    p_plan_views: includedViews(planTier, period.kind),
     p_enforce: limit.applies,
   })
   if (settleError) throw new Error(settleError.message)

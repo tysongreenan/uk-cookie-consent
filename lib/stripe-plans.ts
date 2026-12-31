@@ -98,6 +98,3 @@ export function tierAfterCancel(metadata: Stripe.Metadata | null | undefined, pl
   if (noted === 'free' || noted === 'pro_lifetime') return noted
   return plan === 'starter' ? 'free' : 'pro_lifetime'
 }
-
-/** Only the plan, for the webhook until it knows about months. */
-export const planOfPrice = (price: KnownPrice | null | undefined): MeteredPlan | null => offerOfPrice(price)?.plan ?? null

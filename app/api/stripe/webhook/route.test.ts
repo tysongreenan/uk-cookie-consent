@@ -81,6 +81,7 @@ const topup = { id: 'cs_t', mode: 'payment', payment_status: 'paid', customer: '
 // ── Buying a plan ───────────────────────────────────────────────────
 
 it.each(['starter', 'pro_annual', 'business', 'business_max'])('gives the plan that was paid for: %s', async (plan) => {
+  world.subscription = subscription(plan)
   expect(await send('checkout.session.completed', bought(plan))).toBe(200)
   expect(user()).toMatchObject({ planTier: plan, stripeSubscriptionId: 'sub_1', subscriptionStatus: 'active' })
   expect(world.tables.Payment).toMatchObject([{ planTier: plan }])

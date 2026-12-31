@@ -36,7 +36,7 @@ it('adds up everyone in the workspace, deleted banners too, and nobody else', as
   expect(usage.deletedBannerViews).toBe(40)
   expect(usage.banners).toEqual([{ id: 'b1', name: 'Shop', views: 300 }, { id: 'b2', name: 'Unnamed banner', views: 200 }])
   expect(usage.months).toEqual([{ month: '2027-02-01', views: 70 }, { month: '2027-03-01', views: 540 }])
-  expect(usage.period).toEqual({ kind: 'year', start: '2027-03-01', end: '2028-03-01', countFrom: '2027-03-01' })
+  expect(usage.period).toEqual({ kind: 'year', paid: true, start: '2027-03-01', end: '2028-03-01', countFrom: '2027-03-01' })
   expect(usage.limit).toMatchObject({ included: 120_000, left: 144_460, topupLeft: 25_000, status: 'fine' })
 })
 
