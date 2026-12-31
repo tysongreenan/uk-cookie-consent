@@ -43,7 +43,7 @@ export function FinalCTA() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium sm:mb-6 sm:px-4 sm:py-2 sm:text-sm">
             <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span>{byPricing('No subscriptions — one-time pricing', 'Billed once a year, not every month')}</span>
+            <span>{byPricing('No subscriptions — one-time pricing', 'Pay by the month or the year')}</span>
           </div>
 
           <h2 className="mb-5 font-heading text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl lg:text-6xl sm:mb-6">
@@ -51,7 +51,7 @@ export function FinalCTA() {
           </h2>
           
           <p className="mb-8 text-lg text-muted-foreground sm:mb-10">
-            Start free with no credit card required. {byPricing('Upgrade to Pro for a one-time $99 payment — no subscriptions, no hidden fees.', `Paid plans are billed once a year, from ${NOW.starterUsd}.`)}
+            Start free with no credit card required. {byPricing('Upgrade to Pro for a one-time $99 payment — no subscriptions, no hidden fees.', `Paid plans start at ${NOW.starterUsd} a year.`)}
           </p>
 
           <div className="mx-auto max-w-md">

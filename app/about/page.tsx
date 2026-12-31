@@ -194,7 +194,7 @@ export default function AboutPage() {
               <p className="font-semibold">We do it differently.</p>
 
               <p>
-                Start free, no credit card. The free plan is one banner. {byPricing('Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.', `Paid plans are billed once a year, from ${NOW.starterUsd}. Pro is ${NOW.pro} and includes consent logs and the features we ship later.`)}
+                Start free, no credit card. The free plan is one banner. {byPricing('Pro is $99 once, or $99 per year. The one-time plan does not include features we ship later. Annual does, including consent logs.', `Paid plans start at ${NOW.starterUsd} a year. Pro is ${NOW.pro} and includes consent logs and the features we ship later.`)}
               </p>
 
               <p className="text-xl font-semibold">Why?</p>

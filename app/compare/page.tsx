@@ -37,7 +37,7 @@ const competitors = [
     name: 'CookieYes',
     slug: 'cookieyes-alternative',
     price: '$10 -- $149/mo',
-    tagline: byPricing('Same compliance features without monthly subscriptions eating into margins', `Billed once a year from ${NOW.starterUsd}, with no charge per domain`),
+    tagline: byPricing('Same compliance features without monthly subscriptions eating into margins', `From ${NOW.starterUsd} a year, with no charge per domain`),
     badge: 'Mid-Market',
   },
   {

@@ -26,9 +26,9 @@ const QUESTIONS: [string, ReactNode][] = [
   )],
   ['Do I get my views per month or per year?', (
     <>
-      On a paid plan, as one total for the year. {PLAN_SETTINGS.pro_annual.name} is {formatViews(PLAN_SETTINGS.pro_annual.monthlyViews)} a month, so {formatViews(includedViews('pro_annual'))} for
+      Pay by the year and you get one total for the year. {PLAN_SETTINGS.pro_annual.name} is {formatViews(PLAN_SETTINGS.pro_annual.monthlyViews)} a month, so {formatViews(includedViews('pro_annual'))} for
       the year, and you can use them in any month. A busy December is fine if the rest of the year is quieter. The total starts again when your plan
-      renews. Free is by the month.
+      renews. Free and monthly plans are by the month, and unused views don't carry over.
     </>
   )],
   ['What if I move up partway through the year?', 'You pay the difference between the two plans for the rest of your year, and get the difference in views for the same time. We show both before you pay.'],
@@ -41,8 +41,8 @@ const QUESTIONS: [string, ReactNode][] = [
     </>
   )],
   ["I don't know my views. What should I pick?", "Type your domain in the box at the top of this page and we'll suggest a plan."],
-  ['Is that price per year?', `Yes. Paid plans are billed once a year in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
-  ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the year you paid for ends, then you go back to Free. There is a 30-day refund, and Free never needs a card.</>],
+  ['Can I pay by the month?', `Yes. You pick monthly or yearly after you press the button. The prices above are for a year, in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
+  ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the month or year you paid for ends, then you go back to Free. Yearly plans have a 30-day refund, and Free never needs a card.</>],
   ['I bought Pro once, for life. What changes?', `Nothing. You keep everything you bought, with no view limit. If you want the features we add later, your yearly price is ${formatUsd(LOYALTY_YEARLY_USD)} instead of ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)}.`],
   ['Does a paid plan make my site compliant?', <>No tool can promise that. A banner is one part of it. <Link href="/features/will-this-keep-me-compliant" className={link}>What a banner does and doesn&apos;t cover</Link>.</>],
 ]

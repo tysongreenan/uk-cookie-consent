@@ -57,7 +57,7 @@ const faqData = [
   },
   {
     question: "How much does CookieYes cost per year?",
-    answer: `CookieYes pricing starts at $10/month ($120/year) for the Essential plan with 1 domain and up to 100,000 pageviews. The Pro plan is $29/month ($348/year) and the Ultimate plan is $49/month ($588/year). All plans are subscriptions that renew every year. ${byPricing('Cookie-Banner.ca Pro is a one-time $99 payment with no renewals.', `Cookie-Banner.ca is also billed once a year: Starter is ${NOW.starter} with ${NOW.starterViews}, and Pro is ${NOW.pro} with ${NOW.proViews}.`)}`
+    answer: `CookieYes pricing starts at $10/month ($120/year) for the Essential plan with 1 domain and up to 100,000 pageviews. The Pro plan is $29/month ($348/year) and the Ultimate plan is $49/month ($588/year). All plans are subscriptions that renew every year. ${byPricing('Cookie-Banner.ca Pro is a one-time $99 payment with no renewals.', `Cookie-Banner.ca is a subscription too: Starter is ${NOW.starter} with ${NOW.starterViews}, and Pro is ${NOW.pro} with ${NOW.proViews}.`)}`
   },
   {
     question: "Is CookieYes really free?",
@@ -485,7 +485,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">{byPricing('The Math Does Not Add Up', 'How Our Price Compares')}</h3>
                 <p>
-                  {byPricing(<>Cookie consent is infrastructure -- it should work like a one-time purchase, not a recurring subscription. Your website needs a cookie banner as long as it exists, so a subscription model means you are locked into paying indefinitely. Cookie-Banner.ca&apos;s Pro plan costs <strong className="text-foreground">$99 one-time</strong> -- less than one year of CookieYes Essential. After that, it is yours. No renewals. No price increases. No cancellation anxiety.</>, <>Cookie-Banner.ca is a subscription too, billed once a year. Starter is <strong className="text-foreground">{NOW.starter}</strong> for 1 banner and {NOW.starterViews}. Pro is <strong className="text-foreground">{NOW.pro}</strong> for unlimited banners and {NOW.proViews}. If you cancel, you keep the plan until the year ends and then go back to the free plan.</>)}
+                  {byPricing(<>Cookie consent is infrastructure -- it should work like a one-time purchase, not a recurring subscription. Your website needs a cookie banner as long as it exists, so a subscription model means you are locked into paying indefinitely. Cookie-Banner.ca&apos;s Pro plan costs <strong className="text-foreground">$99 one-time</strong> -- less than one year of CookieYes Essential. After that, it is yours. No renewals. No price increases. No cancellation anxiety.</>, <>Cookie-Banner.ca is a subscription too. Starter is <strong className="text-foreground">{NOW.starter}</strong> for 1 banner and {NOW.starterViews}. Pro is <strong className="text-foreground">{NOW.pro}</strong> for unlimited banners and {NOW.proViews}. If you cancel, you keep the plan until the year ends and then go back to the free plan.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">3-Year Cost Comparison</h3>
@@ -578,7 +578,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Pricing Model</h3>
                 <p>
-                  CookieYes uses <strong className="text-foreground">monthly subscription pricing</strong> that scales with pageviews and domains. A single site costs $10/month ($120/year). Multi-site businesses pay $29-$49/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade. Over 3 years, a CookieYes Essential subscription costs $360 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans are billed once a year: Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a CookieYes Essential subscription costs $360 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
+                  CookieYes uses <strong className="text-foreground">monthly subscription pricing</strong> that scales with pageviews and domains. A single site costs $10/month ($120/year). Multi-site businesses pay $29-$49/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade. Over 3 years, a CookieYes Essential subscription costs $360 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans are yearly or monthly. By the year, Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a CookieYes Essential subscription costs $360 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>

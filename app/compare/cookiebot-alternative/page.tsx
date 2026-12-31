@@ -61,7 +61,7 @@ const faqData = [
   },
   {
     question: "Does Cookiebot work with Shopify?",
-    answer: `Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about 28 KB gzipped, ${byPricing('with no monthly fees. Our Shopify', 'and paid plans are billed once a year. Our Shopify')} integration guide walks you through setup in under 5 minutes.`
+    answer: `Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about 28 KB gzipped, ${byPricing('with no monthly fees. Our Shopify', 'and you can pay by the month or the year. Our Shopify')} integration guide walks you through setup in under 5 minutes.`
   },
   {
     question: "Is Cookiebot really free?",
@@ -832,7 +832,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Pricing Model</h3>
                 <p>
-                  Cookiebot uses <strong className="text-foreground">monthly per-domain pricing</strong> that scales with page count. A single site with 500+ subpages costs $9/month ($108/year). Multi-site businesses or agencies pay $49-$199/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade that never renews. Over 3 years, a Cookiebot Essential subscription costs $324 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans are billed once a year and depend on banner views, not domains: Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a Cookiebot Essential subscription costs $324 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
+                  Cookiebot uses <strong className="text-foreground">monthly per-domain pricing</strong> that scales with page count. A single site with 500+ subpages costs $9/month ($108/year). Multi-site businesses or agencies pay $49-$199/month. Cookie-Banner.ca offers a {byPricing(<><strong className="text-foreground">free plan with unlimited pages</strong>, plus a one-time $99 Pro upgrade that never renews. Over 3 years, a Cookiebot Essential subscription costs $324 versus $99 total for Cookie-Banner.ca Pro.</>, <><strong className="text-foreground">free plan with {NOW.freeViews}</strong>. Paid plans depend on banner views, not domains: Starter is {NOW.starter} and Pro is {NOW.pro}. Over 3 years, a Cookiebot Essential subscription costs $324 versus {NOW.starterFor(3)} for Starter or {NOW.proFor(3)} for Pro.</>)}
                 </p>
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
