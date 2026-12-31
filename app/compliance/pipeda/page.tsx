@@ -439,7 +439,7 @@ export default function PIPEDACompliancePage() {
                 {
                   title: byPricing('Privacy Commissioner audit ready', 'Consent records'),
                   description:
-                    byPricing('Consent records include timestamps, categories accepted, and banner versions. Ready for OPC inquiries or Law 25 compliance audits.', 'Consent records include timestamps, categories accepted, and banner versions. On Pro and Business.'),
+                    byPricing('Consent records include timestamps, categories accepted, and which banner it was. Ready for OPC inquiries or Law 25 compliance audits.', 'Consent records include timestamps, categories accepted, and which banner it was. On Pro and Business.'),
                 },
               ].map((feature, i) => (
                 <motion.div
