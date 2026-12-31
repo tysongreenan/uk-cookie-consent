@@ -57,6 +57,7 @@ const accept = async (page) => {
 }
 /** Open the preferences, set the statistics switch, save. */
 const choose = async (page, statistics) => {
+  await page.locator('#cookie-preferences-btn').waitFor({ state: 'attached' })
   await page.evaluate(() => document.getElementById('cookie-preferences-btn').click())
   await page.waitForTimeout(500)
   await page.evaluate((on) => {
@@ -86,7 +87,8 @@ const report = (scenario, path, outside, expect) => {
 for (const path of PAGES) {
   const signedIn = path === '/dashboard'
   // The sign-in pages hide the banner on purpose, so the choice is made on the home page first.
-  const hidden = path.startsWith('/auth/')
+  // Signed out, /dashboard is the sign-in page.
+  const hidden = path.startsWith('/auth/') || (signedIn && !(process.env.NEXTAUTH_SECRET && /localhost/.test(BASE)))
   const choiceAt = hidden ? '/' : path
   // No choice, including scrolling and waiting on the page.
   let v = await visitor({ signedIn })
