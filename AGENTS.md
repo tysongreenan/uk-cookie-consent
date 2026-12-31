@@ -2,6 +2,12 @@
 
 Project conventions, agent team, and workflow live in [`.claude/CLAUDE.md`](.claude/CLAUDE.md). Follow those when coding.
 
+## Shipping
+
+- Only `develop` builds on Vercel (`git.deploymentEnabled` in `vercel.json`). Test locally.
+- Make a preview by hand with `vercel deploy`, only when you really need one.
+- Put small related fixes in one PR: each merge to `develop` is a paid live build.
+
 ---
 
 ## To-Do
