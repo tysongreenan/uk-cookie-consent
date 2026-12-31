@@ -11,6 +11,8 @@ export function readSiteConsent(): SiteConsent | null {
   if (!match) return null
   try {
     const consent = JSON.parse(decodeURIComponent(match[1]))
+    // banner.js throws this choice away, and asks again, once the browser's privacy signal is off.
+    if (consent?.gpc_auto && !(navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl) return null
     return { analytics: consent?.analytics === true, marketing: consent?.marketing === true }
   } catch {
     return null

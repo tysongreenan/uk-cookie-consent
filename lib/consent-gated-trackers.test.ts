@@ -70,6 +70,7 @@ describe('trackers wait for consent', () => {
     ['no choice yet', null],
     ['a declined choice', { essential: true, analytics: false, marketing: false }],
     ['marketing without statistics', { analytics: false, marketing: true }],
+    ['a yes the banner is about to ask again about', { analytics: true, gpc_auto: true }],
   ])('asks nothing of PostHog or Google with %s', async (_, choice) => {
     choose(choice)
     await visit()
