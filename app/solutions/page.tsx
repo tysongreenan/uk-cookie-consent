@@ -17,6 +17,7 @@ import {
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
 import { motion } from 'framer-motion'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -263,7 +264,7 @@ export default function SolutionsPage() {
                 },
                 {
                   icon: Zap,
-                  title: 'About 28 KB gzipped',
+                  title: `About ${BANNER_KB} KB gzipped`,
                   desc: 'No impact on page load speed',
                 },
               ].map((item, i) => {

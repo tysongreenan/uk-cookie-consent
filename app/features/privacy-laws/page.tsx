@@ -5,6 +5,7 @@ import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, ComplianceSkeleton } from '@/components/landing/modern-features-section'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing, FULL_PRO } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: 'Privacy Laws Covered: GDPR, CCPA, PIPEDA & More',
@@ -267,7 +268,7 @@ export default function PrivacyLawsPage() {
           <li>✓ Optional geo rules on Pro, for countries you select</li>
           <li>✓ You pick Canada, the EU, California, or custom</li>
           <li>✓ Not CASL, and not a Google-certified CMP</li>
-          <li>✓ One snippet, about 28 KB gzipped</li>
+          <li>✓ One snippet, about {BANNER_KB} KB gzipped</li>
         </ul>
 
         <h2 id="conclusion">Conclusion / TL;DR</h2>

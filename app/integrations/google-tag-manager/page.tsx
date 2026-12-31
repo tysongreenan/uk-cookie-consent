@@ -30,6 +30,7 @@ import {
   Info,
 } from 'lucide-react'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -134,7 +135,7 @@ export default function GTMIntegrationPage() {
           eyebrow="GTM + Consent Mode V2"
           logo={<BrandTile brand="googletagmanager" size="lg" />}
           title={<>Google Tag Manager<br />Cookie Consent Setup</>}
-          sub={`Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About 28 KB gzipped, ${byPricing('async loading, $99 one-time.', `async loading, paid plans from ${NOW.starter}.`)}`}
+          sub={`Set up GTM cookie consent with Consent Mode V2 in under 5 minutes. Control exactly which tags fire based on user consent. About ${BANNER_KB} KB gzipped, ${byPricing('async loading, $99 one-time.', `async loading, paid plans from ${NOW.starter}.`)}`}
           primary={{ label: "Start the setup", href: "#implementation" }}
         />
 
@@ -390,8 +391,8 @@ export default function GTMIntegrationPage() {
                 },
                 {
                   icon: Globe,
-                  title: 'About 28 KB gzipped, Async',
-                  desc: 'About 28 KB gzipped. One async script tag, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise.',
+                  title: `About ${BANNER_KB} KB gzipped, Async`,
+                  desc: `About ${BANNER_KB} KB gzipped. One async script tag, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise.`,
                 },
               ].map((item, i) => {
                 const ItemIcon = item.icon
@@ -629,7 +630,7 @@ window.dataLayer.push({
         <IntegrationFinalCta
           note={`5-minute setup · ${byPricing('$99 one-time', `Free, or from ${NOW.starter}`)} · Consent Mode V2`}
           title="Ready to Set Up GTM Cookie Consent?"
-          body="Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site sends Consent Mode V2 signals. About 28 KB gzipped, async loading."
+          body={`Build your cookie banner in the visual builder, deploy via GTM or a script tag, and your site sends Consent Mode V2 signals. About ${BANNER_KB} KB gzipped, async loading.`}
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}
           secondary={{ label: "Browse All Integrations", href: "/integrations" }}
         />

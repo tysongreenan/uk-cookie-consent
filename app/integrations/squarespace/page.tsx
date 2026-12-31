@@ -31,6 +31,7 @@ import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -61,7 +62,7 @@ const cardVariants = {
 const sellingPoints = [
   { text: 'Works via Code Injection -- No Plugins' },
   { text: byPricing('$99 One-Time, Not Another Monthly Bill', `Free, or From ${NOW.starter}`) },
-  { text: 'About 28 KB gzipped -- Loaded async' },
+  { text: `About ${BANNER_KB} KB gzipped -- Loaded async` },
 ]
 
 const painPoints = [
@@ -185,7 +186,7 @@ export default function SquarespaceIntegrationPage() {
     {
       question: 'Will this slow down my Squarespace site?',
       answer:
-        'The script is about 28 KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals promise.',
+        `The script is about ${BANNER_KB} KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals promise.`,
     },
     {
       question: 'Does this work with Squarespace Commerce and member areas?',
@@ -414,7 +415,7 @@ export default function SquarespaceIntegrationPage() {
                 },
                 {
                   icon: Zap,
-                  title: 'About 28 KB gzipped',
+                  title: `About ${BANNER_KB} KB gzipped`,
                   desc: 'Lighter than a single Squarespace image',
                 },
               ].map((item, i) => {

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { StructuredData } from '@/components/seo/structured-data'
 import { ArrowRight } from 'lucide-react'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: 'Cookie Consent Tool Comparison 2026 | Cookie-Banner.ca vs Cookiebot, OneTrust, CookieYes, Termly',
@@ -219,7 +220,7 @@ export default function ComparePage() {
                     <td className="py-3 px-4 font-semibold text-primary">Cookie-Banner.ca</td>
                     <td className="py-3 px-4 text-primary font-bold">{byPricing('Free / $99 once', `Free, or from ${NOW.starter}`)}</td>
                     <td className="py-3 px-4 text-primary font-bold">{byPricing('$0 -- $99 total', `$0 -- ${NOW.maxUsd}`)}</td>
-                    <td className="py-3 px-4 text-foreground font-semibold">About 28 KB gzipped</td>
+                    <td className="py-3 px-4 text-foreground font-semibold">About {BANNER_KB} KB gzipped</td>
                     <td className="py-3 px-4 text-foreground font-semibold">{byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`)}</td>
                   </tr>
                 </tbody>

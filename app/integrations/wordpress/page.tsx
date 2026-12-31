@@ -36,6 +36,7 @@ import { StructuredData } from '@/components/seo/structured-data'
 import { useState } from 'react'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -77,7 +78,7 @@ const faqData = [
   {
     question: 'Will this slow down my WordPress site?',
     answer:
-      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. That is not a promise about Core Web Vitals or rankings.',
+      `The install is one async script tag, so it does not block HTML parsing. A standard banner is about ${BANNER_KB} KB gzipped. That is not a promise about Core Web Vitals or rankings.`,
   },
   {
     question: 'Does it work with caching plugins like WP Rocket or W3 Total Cache?',
@@ -182,12 +183,12 @@ export default function WordPressIntegrationPage() {
           eyebrow="WordPress Integration"
           logo={<BrandTile brand="wordpress" size="lg" />}
           title={<>WordPress Cookie Banner<br />No Plugin Required</>}
-          sub="Most WordPress cookie plugins add 200+ KB and slow every page load. Ours is 1 script tag, about 28 KB gzipped, and takes 5 minutes to install."
+          sub={`Most WordPress cookie plugins add 200+ KB and slow every page load. Ours is 1 script tag, about ${BANNER_KB} KB gzipped, and takes 5 minutes to install.`}
           primary={{ label: "Create My WordPress Banner", href: "/builder" }}
           secondary={{ label: "View Installation Guide", href: "#how-to-add" }}
         >
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />About 28 KB gzipped</li>
+            <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />About {BANNER_KB} KB gzipped</li>
             <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />GDPR + PIPEDA + CCPA</li>
             <li className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-primary" aria-hidden="true" />{byPricing('$99 one-time', `Free, or from ${NOW.starter}`)}</li>
           </ul>
@@ -554,7 +555,7 @@ style-src: https://fonts.googleapis.com`} />
                   </thead>
                   <tbody>
                     {[
-                      { label: 'Script size', ours: 'About 28 KB gzipped', a: '~180 KB', b: '~220 KB' },
+                      { label: 'Script size', ours: `About ${BANNER_KB} KB gzipped`, a: '~180 KB', b: '~220 KB' },
                       { label: 'Database tables', ours: '0', a: '3+', b: '5+' },
                       { label: 'Admin UI overhead', ours: 'None', a: 'Full dashboard', b: 'Wizard + settings' },
                       { label: 'GDPR + PIPEDA + CCPA', ours: 'Yes', a: 'Yes', b: 'Yes' },
@@ -606,7 +607,7 @@ style-src: https://fonts.googleapis.com`} />
         <IntegrationFinalCta
           note="5-minute setup, no plugin needed"
           title="Stop Overpaying for a Cookie Banner"
-          body="One script tag. About 28 KB gzipped. Works with every WordPress theme, caching plugin, and CDN. Build your banner in the visual editor and paste it into your site."
+          body={`One script tag. About ${BANNER_KB} KB gzipped. Works with every WordPress theme, caching plugin, and CDN. Build your banner in the visual editor and paste it into your site.`}
           primary={{ label: "Build Your WordPress Banner", href: "/builder" }}
           secondary={{ label: "View Pricing", href: "/pricing" }}
         />

@@ -13,6 +13,7 @@ import {
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   // Intent: tool / “how do I generate” long-tail (distinct from home + alternative page)
@@ -211,8 +212,8 @@ export default function FreeCookieBannerGeneratorPage() {
                     <div className="flex items-start gap-4">
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">Zero Performance Impact</h3>
-                        <p className="text-muted-foreground text-sm">About 28 KB gzipped script. Loads asynchronously with does not block HTML parsing.</p>
+                        <h3 className="font-semibold text-foreground mb-1">Loads Async</h3>
+                        <p className="text-muted-foreground text-sm">About {BANNER_KB} KB gzipped script. Loads asynchronously, so it does not block HTML parsing.</p>
                       </div>
                     </div>
                   </CardContent>
@@ -252,7 +253,7 @@ export default function FreeCookieBannerGeneratorPage() {
                         'Holds back scripts you add',
                         'Google Consent Mode V2',
                         'Bilingual (EN/FR)',
-                        'About 28 KB, loads async',
+                        `About ${BANNER_KB} KB, loads async`,
                       ].map((feature) => (
                         <li key={feature} className="flex items-center gap-3">
                           <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />

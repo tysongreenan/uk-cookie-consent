@@ -1,11 +1,12 @@
 import { Metadata } from 'next'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
   description:
-    byPricing('Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.', 'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA modes. Free to start, paid plans optional.'),
+    byPricing(`Add a free cookie banner to WordPress without a plugin. One script tag in your header, about ${BANNER_KB} KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.`, `Add a free cookie banner to WordPress without a plugin. One script tag in your header, about ${BANNER_KB} KB gzipped, works with every theme. GDPR & CCPA modes. Free to start, paid plans optional.`),
   keywords: [
     'wordpress cookie banner',
     'cookie banner wordpress',
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
     description:
-      byPricing('Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant.', 'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme. GDPR & CCPA modes.'),
+      byPricing(`Add a free cookie banner to WordPress without a plugin. One script tag, about ${BANNER_KB} KB gzipped, works with every theme. GDPR & CCPA compliant.`, `Add a free cookie banner to WordPress without a plugin. One script tag, about ${BANNER_KB} KB gzipped, works with every theme. GDPR & CCPA modes.`),
     type: 'article',
     url: 'https://www.cookie-banner.ca/integrations/wordpress',
   },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Free WordPress Cookie Banner — No Plugin Needed (2027)',
     description:
-      'Add a free cookie banner to WordPress without a plugin. One script tag, about 28 KB gzipped, works with every theme.',
+      `Add a free cookie banner to WordPress without a plugin. One script tag, about ${BANNER_KB} KB gzipped, works with every theme.`,
   },
   alternates: {
     canonical: '/integrations/wordpress',

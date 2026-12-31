@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { SectionHead } from './section-head'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 type Cell =
   | { kind: 'check'; text: string }
@@ -81,7 +82,7 @@ const DIFFERENT_LEFT = [
 ] as const
 
 const DIFFERENT_RIGHT = [
-  ['About 28 KB gzipped.', 'One async script tag.'],
+  [`About ${BANNER_KB} KB gzipped.`, 'One async script tag.'],
   ['Email support.', byPricing('Free and Pro.', 'On paid plans.')],
   ['Consent logs.', byPricing('Pro Annual.', 'Pro and Business.')],
 ] as const

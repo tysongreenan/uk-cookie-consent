@@ -23,6 +23,7 @@ import {
 import { StructuredData } from '@/components/seo/structured-data'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing, FULL_PRO } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: byPricing('Quebec Law 25 Cookie Banner: Free Bilingual Compliance (2027)', 'Quebec Law 25 Cookie Banner: Free and Bilingual (2027)'),
@@ -786,7 +787,7 @@ export default function Law25CookieBannerPage() {
                       <CheckCircle className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                       <div>
                         <h3 className="font-semibold text-foreground mb-1">Small Script</h3>
-                        <p className="text-muted-foreground text-sm">About 28 KB gzipped. It loads async, so it does not block HTML parsing.</p>
+                        <p className="text-muted-foreground text-sm">About {BANNER_KB} KB gzipped. It loads async, so it does not block HTML parsing.</p>
                       </div>
                     </div>
                   </CardContent>

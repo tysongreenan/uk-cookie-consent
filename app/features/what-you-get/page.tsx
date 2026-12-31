@@ -5,6 +5,7 @@ import { FeaturePageLayout } from '@/components/features/feature-page-layout'
 import { ModernFeaturesSection, FeaturesListSkeleton } from '@/components/landing/modern-features-section'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: 'What Else Do I Get With This Cookie Banner? | Complete Feature List',
@@ -36,7 +37,7 @@ const faqData = [
   },
   {
     question: "What about performance and page speed impact?",
-    answer: "A standard banner is about 28 KB gzipped and loads from an async script tag, so it does not block HTML parsing. That is not a Core Web Vitals promise."
+    answer: `A standard banner is about ${BANNER_KB} KB gzipped and loads from an async script tag, so it does not block HTML parsing. That is not a Core Web Vitals promise.`
   },
   {
     question: "How often are features and compliance updates released?",
@@ -71,7 +72,7 @@ export default function WhatYouGetPage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "What Else Do I Get With This Cookie Banner?",
-    "description": `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year.', `Paid plans start at ${NOW.starter}.`)} The script is about 28 KB gzipped and loads async. A banner does not make a site compliant.`,
+    "description": `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year.', `Paid plans start at ${NOW.starter}.`)} The script is about ${BANNER_KB} KB gzipped and loads async. A banner does not make a site compliant.`,
     "author": {
       "@type": "Organization",
       "name": "Cookie Banner Team"
@@ -92,7 +93,7 @@ export default function WhatYouGetPage() {
     }
   }
 
-  const directAnswer = `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year, with', `Pro is ${NOW.pro}, with`)} unlimited banners, analytics, geo rules you set, and branding removal. Consent logs are on ${FULL_PRO}. The script is about 28 KB gzipped and loads async, which is not a Core Web Vitals promise. A banner does not make a site compliant.`
+  const directAnswer = `The free plan is one banner. ${byPricing('Pro is $99 once or $99 a year, with', `Pro is ${NOW.pro}, with`)} unlimited banners, analytics, geo rules you set, and branding removal. Consent logs are on ${FULL_PRO}. The script is about ${BANNER_KB} KB gzipped and loads async, which is not a Core Web Vitals promise. A banner does not make a site compliant.`
 
   const featuresList = [
     {
@@ -178,15 +179,15 @@ export default function WhatYouGetPage() {
           Installing usually means copying and pasting one line of code.
         </p>
 
-        <h2 id="zero-performance-impact">About 28 KB, loaded async</h2>
+        <h2 id="zero-performance-impact">About {BANNER_KB} KB, loaded async</h2>
 
         <p>
-          A standard banner is about 28 KB gzipped. The script uses async, so it does not block HTML parsing.
+          A standard banner is about {BANNER_KB} KB gzipped. The script uses async, so it does not block HTML parsing.
         </p>
 
         <h3>Lightweight and Asynchronous</h3>
         <ul>
-          <li><strong>Size:</strong> About 28 KB gzipped for a standard banner.</li>
+          <li><strong>Size:</strong> About {BANNER_KB} KB gzipped for a standard banner.</li>
           <li><strong>Async:</strong> The script tag uses async, so it does not block HTML parsing.</li>
           <li><strong>Not a score:</strong> This is not a Core Web Vitals or ranking promise.</li>
         </ul>
@@ -232,7 +233,7 @@ export default function WhatYouGetPage() {
         <ul>
           <li>{byPricing('Free plan: one banner and a powered-by badge', `Free plan: one banner, ${NOW.freeViews} and a powered-by badge`)}</li>
           <li>Pro: unlimited banners, analytics, geo rules you set, branding removal</li>
-          <li>About 28 KB gzipped, loaded async. That is not a Core Web Vitals promise</li>
+          <li>About {BANNER_KB} KB gzipped, loaded async. That is not a Core Web Vitals promise</li>
           <li>A banner does not make a site compliant</li>
         </ul>
 
@@ -242,7 +243,7 @@ export default function WhatYouGetPage() {
         <ul>
           <li><strong>Free is one banner.</strong> {byPricing('Pro is $99 once or $99 a year, with', `Pro is ${NOW.pro}, with`)} unlimited banners.</li>
           <li><strong>Consent logs</strong> are on {FULL_PRO}. {byPricing('One-time Pro does not include features shipped later.', 'Those plans also get the features we ship later.')}</li>
-          <li><strong>The script</strong> is about 28 KB gzipped and loads async. That is not a Core Web Vitals promise.</li>
+          <li><strong>The script</strong> is about {BANNER_KB} KB gzipped and loads async. That is not a Core Web Vitals promise.</li>
           <li><strong>A banner does not make a site compliant,</strong> and nothing here updates the law for you.</li>
         </ul>
 

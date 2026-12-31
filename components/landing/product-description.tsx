@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BANNER_KB } from '@/lib/banner-size'
 
 /**
  * Comprehensive Product Description Component
@@ -46,7 +47,7 @@ export function ProductDescription() {
                   <strong>Tag management integration:</strong> Integrates smoothly with <Link href="/integrations/google-tag-manager" className="underline hover:text-foreground">Google Tag Manager</Link>, custom scripts, and other tag management systems. Non-essential tags are automatically gated by consent.
                 </li>
                 <li itemProp="featureList">
-                  <strong>About 28 KB gzipped:</strong> One async script tag, so it does not block HTML parsing. That is not a Core Web Vitals promise.
+                  <strong>About {BANNER_KB} KB gzipped:</strong> One async script tag, so it does not block HTML parsing. That is not a Core Web Vitals promise.
                 </li>
               </ul>
             </section>
@@ -101,7 +102,7 @@ export function ProductDescription() {
                 <li>Pro is $99 once, or $99 per year</li>
                 <li>Unlimited cookie banners and websites on Pro</li>
                 <li>Canadian-first compliance with bilingual support</li>
-                <li>About 28 KB gzipped, loaded async. Not a Core Web Vitals promise</li>
+                <li>About {BANNER_KB} KB gzipped, loaded async. Not a Core Web Vitals promise</li>
                 <li>One-time Pro does not include features shipped later</li>
               </ul>
             </section>

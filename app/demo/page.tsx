@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { byPricing } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   title: 'Cookie Banner Generator - Demo',
@@ -178,7 +179,7 @@ export default function DemoPage() {
             </h3>
             <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-600">
               <div>
-                <strong>File Size:</strong> 5.2KB bundle
+                <strong>File Size:</strong> About {BANNER_KB} KB gzipped
               </div>
               <div>
                 <strong>Compatibility:</strong> All modern browsers

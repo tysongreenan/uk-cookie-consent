@@ -28,6 +28,7 @@ import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -66,7 +67,7 @@ const faqData = [
   },
   {
     question: "Why not use a cookie consent app from the Wix App Market?",
-    answer: `Most Wix App Market cookie consent apps charge $5-15 per month and add heavy scripts that slow down your site. Our solution ${byPricing('costs $99 one-time with no recurring fees.', `has a free plan, and paid plans start at ${NOW.starter}.`)} The script is about 28 KB gzipped and loads from a global CDN. You also get full customization control that marketplace apps restrict behind premium tiers.`
+    answer: `Most Wix App Market cookie consent apps charge $5-15 per month and add heavy scripts that slow down your site. Our solution ${byPricing('costs $99 one-time with no recurring fees.', `has a free plan, and paid plans start at ${NOW.starter}.`)} The script is about ${BANNER_KB} KB gzipped and loads from a global CDN. You also get full customization control that marketplace apps restrict behind premium tiers.`
   },
   {
     question: "Is this Wix cookie banner GDPR and PIPEDA compliant?",
@@ -103,8 +104,8 @@ const features = [
   },
   {
     icon: Zap,
-    title: 'About 28 KB gzipped, Async Loading',
-    description: 'Loads from a CDN as an async script, so it doesn\'t block your page. About 28 KB gzipped.',
+    title: `About ${BANNER_KB} KB gzipped, Async Loading`,
+    description: `Loads from a CDN as an async script, so it doesn't block your page. About ${BANNER_KB} KB gzipped.`,
   },
   {
     icon: Shield,
@@ -142,7 +143,7 @@ export default function WixIntegrationPage() {
           eyebrow="Wix Integration"
           logo={<BrandTile brand="wix" size="lg" />}
           title={<>Wix Cookie Banner<br />Skip the App Market.{byPricing(' Own It.', '')}</>}
-          sub={`${byPricing('Wix App Market cookie apps charge monthly. Add a GDPR-mode cookie banner with one script tag instead.', 'Add a GDPR-mode cookie banner to Wix with one script tag, no app needed.')} About 28 KB gzipped, ${byPricing('Pro is $99 one-time, and it works', `paid plans from ${NOW.starter}, and it works`)} with any Wix template.`}
+          sub={`${byPricing('Wix App Market cookie apps charge monthly. Add a GDPR-mode cookie banner with one script tag instead.', 'Add a GDPR-mode cookie banner to Wix with one script tag, no app needed.')} About ${BANNER_KB} KB gzipped, ${byPricing('Pro is $99 one-time, and it works', `paid plans from ${NOW.starter}, and it works`)} with any Wix template.`}
           primary={{ label: "Build Your Wix Banner", href: "/builder" }}
           secondary={{ label: "See the Installation Guide", href: "#how-to-add" }}
         />
@@ -180,7 +181,7 @@ export default function WixIntegrationPage() {
                   The Wix App Market offers cookie consent apps, but most charge $5-15 per month and inject large scripts that slow your site down. {byPricing('That monthly fee adds up: $60-180 per year, every year, for a problem you can solve once.', 'That monthly fee adds up to $60-180 per year.')}
                 </p>
                 <p>
-                  Our approach: <strong className="text-foreground">paste 1 script tag via Wix custom code or HTML embed, {byPricing('pay $99 once, and never think about it again.', `start on the free plan, and pay from ${NOW.starter} if your site is busier.`)}</strong> About 28 KB gzipped. No App Market dependency.
+                  Our approach: <strong className="text-foreground">paste 1 script tag via Wix custom code or HTML embed, {byPricing('pay $99 once, and never think about it again.', `start on the free plan, and pay from ${NOW.starter} if your site is busier.`)}</strong> About {BANNER_KB} KB gzipped. No App Market dependency.
                 </p>
               </motion.div>
             </div>

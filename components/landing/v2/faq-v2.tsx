@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { StructuredData } from '@/components/seo/structured-data'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const FAQ_DATA = [
   {
@@ -45,7 +46,7 @@ const FAQ_DATA = [
   {
     question: 'Will it slow down my site?',
     answer:
-      'The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. In opt-in modes, scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.',
+      `The install is one async script tag, so it does not block HTML parsing. A standard banner is about ${BANNER_KB} KB gzipped. In opt-in modes, scripts you add as analytics or marketing stay off until the visitor opts in. That is not a promise that Core Web Vitals stay the same.`,
   },
   {
     question: 'Can I manage my tracking scripts through the banner?',

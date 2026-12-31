@@ -30,6 +30,7 @@ import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AccessibilityWidgetLink } from '@/components/accessibility/accessibility-widget-link'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -60,7 +61,7 @@ const cardVariants = {
 const sellingPoints = [
   { text: 'No Shopify App Required' },
   { text: byPricing('$99 One-Time vs $300+/Year App Subscriptions', `From ${NOW.starter} vs $300+/Year App Subscriptions`) },
-  { text: 'About 28 KB gzipped -- Loaded async' },
+  { text: `About ${BANNER_KB} KB gzipped -- Loaded async` },
 ]
 
 const painPoints = [
@@ -123,7 +124,7 @@ const steps = [
 
 const comparisonData = [
   { feature: byPricing('Monthly cost', 'Cost'), us: byPricing('$0 (one-time $99)', `Free, or from ${NOW.starter}`), them: '$5-30/month' },
-  { feature: 'Script size', us: 'About 28 KB gzipped', them: '200-500KB' },
+  { feature: 'Script size', us: `About ${BANNER_KB} KB gzipped`, them: '200-500KB' },
   { feature: 'Requires Shopify app install', us: 'No', them: 'Yes' },
   { feature: 'GDPR + CCPA + PIPEDA', us: 'Yes', them: 'Varies' },
   { feature: 'Google Consent Mode V2', us: 'Yes', them: 'Some' },
@@ -189,7 +190,7 @@ export default function ShopifyIntegrationPage() {
     {
       question: 'How does this compare to Shopify cookie consent apps like Pandectes or Consentmo?',
       answer:
-        `This is not a Shopify app. Paste one async script into theme.liquid. A standard banner is about 28 KB gzipped. ${byPricing('Pro is $99 once or $99 per year.', `Paid plans start at ${NOW.starter}.`)} The banner can set consent choices for GDPR, CCPA, and PIPEDA. It does not make a store compliant.`,
+        `This is not a Shopify app. Paste one async script into theme.liquid. A standard banner is about ${BANNER_KB} KB gzipped. ${byPricing('Pro is $99 once or $99 per year.', `Paid plans start at ${NOW.starter}.`)} The banner can set consent choices for GDPR, CCPA, and PIPEDA. It does not make a store compliant.`,
     },
     {
       question: 'Does this work with Shopify Plus and Hydrogen?',
@@ -199,7 +200,7 @@ export default function ShopifyIntegrationPage() {
     {
       question: 'Will a cookie banner slow down my Shopify store?',
       answer:
-        'The script is about 28 KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals or conversion promise.',
+        `The script is about ${BANNER_KB} KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals or conversion promise.`,
     },
     {
       question: 'Can I add an accessibility widget to my Shopify site?',
@@ -492,7 +493,7 @@ export default function ShopifyIntegrationPage() {
                 },
                 {
                   icon: Zap,
-                  title: 'About 28 KB gzipped',
+                  title: `About ${BANNER_KB} KB gzipped`,
                   desc: 'Loads async. Not a Core Web Vitals promise.',
                 },
               ].map((item, i) => {
