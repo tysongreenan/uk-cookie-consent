@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
       const teamId = crypto.randomUUID()
       const memberId = crypto.randomUUID()
       const firstName = sanitizedName?.split(' ')[0] || sanitizedEmail.split('@')[0] || 'User'
-      console.log('🏗️ Registration: Generated teamId:', teamId, 'firstName:', firstName)
+      console.log('🏗️ Registration: Generated teamId:', teamId)
       
       // Create personal team/workspace
       const { data: newTeam, error: teamError } = await supabase
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
       if (teamError) {
         console.error('❌ Registration: Error creating personal workspace:', teamError)
       } else {
-        console.log('✅ Registration: Team created successfully:', newTeam)
+        console.log('✅ Registration: Team created successfully:', newTeam?.id)
         // Add user as owner of personal workspace
         const { error: memberError } = await supabase
           .from('TeamMember')

@@ -114,13 +114,13 @@ export const authOptions: NextAuthOptions = {
           if (tooManyTries) throw new Error(TOO_MANY_TRIES)
 
           if (error || !user) {
-            console.warn(`Failed login attempt for email: ${credentials.email} - user not found`)
+            console.warn('Failed login attempt: no account found')
             return null
           }
 
           if (!user.password) {
             // User exists but signed up via Google OAuth — no password set
-            console.warn(`Login attempt with password for OAuth-only account: ${credentials.email}`)
+            console.warn('Login attempt with password for OAuth-only account:', user.id)
             throw new Error('This account uses Google Sign-In. Please click "Sign in with Google" instead.')
           }
 
@@ -131,7 +131,7 @@ export const authOptions: NextAuthOptions = {
           )
 
           if (!isPasswordValid) {
-            console.warn(`Invalid password for email: ${credentials.email}`)
+            console.warn('Invalid password for user:', user.id)
             logActivity(user.id, AuditAction.LOGIN_FAILED, null, { email: credentials.email })
             return null
           }
@@ -321,7 +321,7 @@ export const authOptions: NextAuthOptions = {
             method: 'google',
             email,
           })
-          console.log('✅ Google OAuth: Linked to existing account:', email)
+          console.log('✅ Google OAuth: Linked to existing account:', existingUser.id)
           return true
         }
 
@@ -403,7 +403,7 @@ export const authOptions: NextAuthOptions = {
             completedProperties: { email },
           })
         )
-        console.log('✅ Google OAuth: Created user + workspace for:', email)
+        console.log('✅ Google OAuth: Created user + workspace for:', userId)
         return true
       } catch (error) {
         console.error('Google OAuth signIn error:', error)
