@@ -19,7 +19,7 @@ import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 import { claimForEmailOwner, passwordMark } from '@/lib/account-proof'
 import { logActivity, AuditAction } from '@/lib/audit-log'
-import { resolveEffectivePlan } from '@/lib/team-permissions'
+import { getPlanForUser, getSessionWorkspace, resolveEffectivePlan } from '@/lib/team-permissions'
 import { sanitizeEmail } from '@/lib/sanitize'
 import { knownBrowserCookie, signInAllowed, TOO_MANY_TRIES } from '@/lib/sign-in-limit'
 import { capturePlanned, identityForUser } from '@/lib/posthog-server'
@@ -443,6 +443,7 @@ export const authOptions: NextAuthOptions = {
         // so upgrades and team switches take effect without re-login.
         // A session without a mark is from before sessions carried one: that person signs in once more.
         let passwordChanged = !token.passwordMark
+        token.workspaceChecked = false
         try {
           const supabase = getSupabaseClient()
           const { data } = await supabase
@@ -451,32 +452,20 @@ export const authOptions: NextAuthOptions = {
             .eq('id', token.id)
             .single()
           if (data && passwordMark(data.password) !== token.passwordMark) passwordChanged = true
-          if (data?.planTier) token.planTier = data.planTier
+          if (data) token.planTier = data.planTier || 'free'
           if (data?.userType) token.userType = data.userType
           if (data?.consumerTier) token.consumerTier = data.consumerTier
-          if (data?.currentTeamId) token.currentTeamId = data.currentTeamId
-
-          // Resolve team owner's plan when user is in someone else's workspace
-          const effectiveTeamId = data?.currentTeamId || (token.currentTeamId as string)
-          if (effectiveTeamId) {
-            const effective = await resolveEffectivePlan(token.id as string, effectiveTeamId)
-            token.planTier = effective.planTier
-          }
+          // Accounts without a stored choice keep the workspace they signed in to.
+          const workspace = await getSessionWorkspace(token.id as string, data?.currentTeamId || (token.currentTeamId as string))
+          token.workspaceChecked = true
+          token.currentTeamId = workspace?.teamId || null
+          token.userRole = workspace?.role || 'owner'
+          // Members get the workspace owner's plan.
+          if (workspace && workspace.ownerId !== token.id) token.planTier = (await getPlanForUser(workspace.ownerId)).planTier
           if (data) {
             token.hasConsentBanner = data.hasConsentBanner ?? true
             token.hasPrivacyConsumer = data.hasPrivacyConsumer ?? false
             token.hasCommentTool = data.hasCommentTool ?? false
-          }
-
-          // Re-fetch user's role for their current team so it stays in sync after team switches
-          if (data?.currentTeamId) {
-            const { data: member } = await supabase
-              .from('TeamMember')
-              .select('role')
-              .eq('user_id', token.id)
-              .eq('team_id', data.currentTeamId)
-              .single()
-            if (member?.role) token.userRole = member.role
           }
         } catch (err) {
           console.error('[AUTH] Failed to refresh plan data from database:', err)
@@ -500,28 +489,16 @@ export const authOptions: NextAuthOptions = {
         };
       }
 
-      let planTier = (token.planTier || 'free') as string
-
-      if (token.id && token.currentTeamId) {
-        try {
-          const effective = await resolveEffectivePlan(
-            token.id as string,
-            token.currentTeamId as string
-          )
-          planTier = effective.planTier || planTier
-        } catch (err) {
-          console.error('[AUTH] Failed to resolve effective plan in session:', err)
-        }
-      }
-      
       return {
         ...session,
         user: {
           ...session.user,
           id: token.id,
-          currentTeamId: token.currentTeamId,
+          // Checked on every request. If that wasn't possible, no workspace until it is.
+          currentTeamId: token.workspaceChecked ? token.currentTeamId : null,
           userRole: token.userRole,
-          planTier,
+          // Fresh: the jwt callback runs first on every request.
+          planTier: token.planTier || 'free',
           userType: token.userType || 'business',
           consumerTier: token.consumerTier || 'free',
           hasConsentBanner: token.hasConsentBanner ?? true,

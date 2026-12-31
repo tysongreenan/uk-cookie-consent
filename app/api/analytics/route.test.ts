@@ -24,6 +24,7 @@ vi.mock('@supabase/supabase-js', () => ({
         const row = (table === 'User' ? users : teams)[id]
         return row ? { data: row, error: null } : { data: null, error: { message: 'none' } }
       }
+      q.maybeSingle = async () => ({ data: table === 'TeamMember' ? { role: 'editor' } : teams[id] ?? null, error: null })
       q.then = (ok: any) => {
         if (table !== 'banner_stats') return ok({ data: [], error: null })
         // Behave like PostgREST: filter, order, cap.
