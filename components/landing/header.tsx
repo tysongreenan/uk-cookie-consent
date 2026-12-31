@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { useSession } from 'next-auth/react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
-import { newPricingOn } from '@/lib/plan-settings'
 import { buildSignupHref, handleSignupCtaClick } from '@/lib/signup-navigation'
 
 const NAV = [
@@ -19,10 +18,8 @@ const NAV = [
   { href: '/status', label: 'Status' },
 ]
 
-/** Six links and two buttons don't fit a tablet, so there the menu button takes over. Waits for the new pricing, like everything else that changes with it. */
-const AT = newPricingOn()
-  ? { bar: 'hidden lg:flex lg:flex-1 lg:items-center lg:justify-between lg:gap-6', menu: 'lg:hidden' }
-  : { bar: 'hidden md:flex md:flex-1 md:items-center md:justify-between md:gap-6', menu: 'md:hidden' }
+/** Six links and two buttons don't fit a tablet, so there the menu button takes over. */
+const AT = { bar: 'hidden lg:flex lg:flex-1 lg:items-center lg:justify-between lg:gap-6', menu: 'lg:hidden' }
 
 /** `sticky={false}` where the page's own content needs the whole screen, like the plan cards. */
 export function Header({ sticky = true }: { sticky?: boolean } = {}) {
