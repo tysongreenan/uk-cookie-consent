@@ -4,7 +4,7 @@ type SpanJSON = ReturnType<typeof spanToJSON>
 
 // What an error report may hold: where the code broke, on which route, and what led up to it.
 // Not what people typed, who they are, or anything that opens an account.
-// Every Sentry setup (server, edge, browser) uses `reportOptions`; error-report-options.test.ts checks that.
+// Every Sentry setup (server and edge; there is none in the browser) uses `reportOptions`; error-report-options.test.ts checks that.
 
 const REMOVED = '[removed]'
 const LONGEST = 10_000

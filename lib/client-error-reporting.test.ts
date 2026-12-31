@@ -13,14 +13,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react-dom/test-utils'
 
 const captureException = vi.hoisted(() => vi.fn())
-const sentryCapture = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/analytics', () => ({
   captureException,
-}))
-
-vi.mock('@sentry/nextjs', () => ({
-  captureException: sentryCapture,
 }))
 
 vi.mock('next/error', () => ({
@@ -51,7 +46,6 @@ describe('client error boundaries report to PostHog', () => {
     root = undefined
     container = undefined
     captureException.mockClear()
-    sentryCapture.mockClear()
   })
 
   async function render(node: ReactElement) {
@@ -70,7 +64,6 @@ describe('client error boundaries report to PostHog', () => {
 
     await render(createElement(RouteError, { error, reset: () => {} }))
 
-    expect(sentryCapture).toHaveBeenCalledWith(error)
     expect(captureException).toHaveBeenCalledWith(error, {
       context: 'app_error_boundary',
       digest: 'digest-1',
@@ -82,7 +75,6 @@ describe('client error boundaries report to PostHog', () => {
 
     await render(createElement(GlobalError, { error }))
 
-    expect(sentryCapture).toHaveBeenCalledWith(error)
     expect(captureException).toHaveBeenCalledWith(error, {
       context: 'global_error_boundary',
     })
