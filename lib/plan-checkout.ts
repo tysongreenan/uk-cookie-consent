@@ -50,6 +50,8 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
   const common = {
     billing_address_collection: 'required',
     payment_method_types: ['card'],
+    // The price on our page is in US dollars. Without this, Stripe can show buyers elsewhere their own currency, with a fee on top.
+    adaptive_pricing: { enabled: false },
     success_url: `${baseUrl}/upgrade/success?session_id={CHECKOUT_SESSION_ID}`,
   } satisfies Stripe.Checkout.SessionCreateParams
   const customer = user.stripeCustomerId ? { customer: user.stripeCustomerId as string } : { customer_email: email || undefined }

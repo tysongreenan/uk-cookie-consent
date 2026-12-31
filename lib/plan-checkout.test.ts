@@ -168,6 +168,12 @@ describe('a top-up', () => {
   })
 })
 
+it('a plan and a top-up are both charged in the US dollars our page shows, wherever the buyer is', async () => {
+  await buy({ plan: 'starter', period: 'year' })
+  await buy({ topups: 1 })
+  expect(opened.checkout.map((session) => session.adaptive_pricing)).toEqual([{ enabled: false }, { enabled: false }])
+})
+
 it('only the owner of a workspace can buy for it', async () => {
   const team = { Team: [{ id: 't', owner_id: 'boss' }], TeamMember: [{ team_id: 't', user_id: 'u1', role: 'admin' }] }
   expect(await buy({ topups: 1 }, { currentTeamId: 't' }, team)).toMatchObject({ status: 403 })
