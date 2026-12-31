@@ -357,7 +357,7 @@ export function fakeStripe({ app, port, secret, tables, waiting = [] }) {
       return json({ object: 'list', has_more: false, data: invoices.filter((i) => wants.every((k) => i[k] === url.searchParams.get(k))).sort((a, b) => a.created - b.created).reverse() })
     }
     if (kind === 'checkout') return creating ? open(startCheckout(parseForm(body))) : found(sessions.get(two))
-    if (kind === 'billing_portal' && one === 'configurations') return json({ object: 'list', data: [{ features: {
+    if (kind === 'billing_portal' && one === 'configurations') return json({ object: 'list', data: [{ id: 'bpc_demo', is_default: true, metadata: {}, features: {
       payment_method_update: { enabled: true }, subscription_cancel: { enabled: true, mode: 'at_period_end' },
       subscription_update: { enabled: true, proration_behavior: 'always_invoice', schedule_at_period_end: { conditions: [{ type: 'decreasing_item_amount' }, { type: 'shortening_interval' }] } },
     } }] })

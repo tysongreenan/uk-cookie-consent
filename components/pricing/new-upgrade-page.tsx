@@ -279,7 +279,7 @@ function Lifetime({ wantsBusiness }: { wantsBusiness: boolean }) {
           {busy(yearly) ? 'Opening payment page' : `Add yearly Pro, ${formatUsd(LOYALTY_YEARLY_USD)} a year`}
         </Button>
         <p role="alert" className="mt-3 text-sm font-medium text-destructive empty:hidden">{error}</p>
-        <p className="mt-4 text-sm text-muted-foreground">US dollars, before tax. 30-day refund. If you cancel, you go back to the Pro you bought.</p>
+        <p className="mt-4 text-sm text-muted-foreground">US dollars, before tax. Full refund in your first 30 days. If you cancel, you go back to the Pro you bought.</p>
       </section>
       {wantsBusiness ? (
         <section className="mt-6 rounded-lg border border-border bg-card p-6" aria-labelledby="business-offer">

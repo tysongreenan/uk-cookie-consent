@@ -14,6 +14,7 @@ import { STEPS } from '@/lib/billing'
 import { GET as usage } from '../usage/route'
 import { POST as portalPost } from '../../stripe/portal/route'
 import { GET, POST } from './route'
+import { PORTAL_SITE } from '@/lib/stripe-portal'
 
 const soon = Math.floor(Date.now() / 1000) + 90 * 86_400
 const END = new Date(soon * 1000).toISOString().slice(0, 10)
@@ -61,7 +62,7 @@ beforeEach(() => {
     subscriptions: { retrieve: vi.fn(async () => subscription), update: vi.fn(async () => subscription) },
     subscriptionSchedules: { retrieve: vi.fn(async () => schedule), update: vi.fn(async () => schedule), release: vi.fn(async () => ({})) },
     invoices: { list: vi.fn(async ({ status }: any) => ({ data: invoices.filter((i) => !status || i.status === status), has_more: false })), createPreview: vi.fn(async () => bill) },
-    billingPortal: { configurations: { list: vi.fn(async () => ({ data: [{ features: portal }] })) }, sessions: { create: vi.fn(async () => ({ url: 'https://portal' })) } },
+    billingPortal: { configurations: { list: vi.fn(async () => ({ data: [{ id: 'bpc_default', is_default: true, metadata: {}, features: portal }] })) }, sessions: { create: vi.fn(async () => ({ url: 'https://portal' })) } },
   }
 })
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
@@ -153,7 +154,7 @@ describe('the steps', () => {
   const opened = () => world.stripe.billingPortal.sessions.create.mock.calls[0][0]
   it('card and cancel open exactly that step and come back to Billing', async () => {
     expect((await post('card')).body).toEqual({ url: 'https://portal' })
-    expect(opened()).toMatchObject({ customer: 'cus_1', return_url: 'https://site/dashboard/billing', flow_data: { type: 'payment_method_update', after_completion: { redirect: { return_url: 'https://site/dashboard/billing?done=card' } } } })
+    expect(opened()).toMatchObject({ configuration: 'bpc_default', customer: 'cus_1', return_url: 'https://site/dashboard/billing', flow_data: { type: 'payment_method_update', after_completion: { redirect: { return_url: 'https://site/dashboard/billing?done=card' } } } })
     world.stripe.billingPortal.sessions.create.mockClear()
     await post('cancel')
     expect(opened()).toMatchObject({ customer: 'cus_1', flow_data: { type: 'subscription_cancel', subscription_cancel: { subscription: 'sub_1' } } })
@@ -164,6 +165,16 @@ describe('the steps', () => {
     expect((await post('cancel')).status).toBe(502)
     expect((await post('card')).status).toBe(502)
     expect(world.stripe.billingPortal.sessions.create).not.toHaveBeenCalled()
+  })
+  it('open with our own settings when Stripe has them, whatever the default ones allow', async () => {
+    const ours = { id: 'bpc_ours', is_default: false, metadata: { site: PORTAL_SITE }, features: structuredClone(portal) }
+    const byDefault = { id: 'bpc_default', is_default: true, metadata: {}, features: { ...portal, payment_method_update: { enabled: false } } }
+    world.stripe.billingPortal.configurations.list.mockResolvedValue({ data: [byDefault, ours] })
+    expect((await post('card')).status).toBe(200)
+    expect(opened()).toMatchObject({ configuration: 'bpc_ours' })
+    // And refused by ours, also when the default ones would allow it.
+    ours.features.subscription_cancel.enabled = false
+    expect((await post('cancel')).status).toBe(502)
   })
   it('a new card is used for the plan, and for a move that waits', async () => {
     subscription.customer.invoice_settings.default_payment_method = method('pm_new', '5556')

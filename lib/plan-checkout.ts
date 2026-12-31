@@ -156,9 +156,10 @@ async function changePlan({ stripe, ownsLifetime, from, has, wants: { plan, peri
   if (monthly && subscription.discounts?.length) return refuse('Your yearly price has a discount that paying by the month would end. Email support@cookie-banner.ca and a person will change it for you.')
   if (!(await freeToChange(stripe, subscription))) return refuse('Another change to your plan is already waiting. Call that off in Billing and try again.')
   const later = smaller || monthly
-  await mustAllow(stripe, smaller ? 'smaller' : monthly ? 'monthly' : 'up')
+  const portal = await mustAllow(stripe, smaller ? 'smaller' : monthly ? 'monthly' : 'up')
   return {
     url: await openStep(stripe, {
+      portal,
       customer,
       flow: {
         type: 'subscription_update_confirm',

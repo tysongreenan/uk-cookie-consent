@@ -38,8 +38,8 @@ describe('the Terms', () => {
   it('say the same about refunds and stopping as the pricing page', () => {
     vi.useFakeTimers({ now: new Date('2027-02-03T12:00:00Z') })
     const { text } = show('2027-02-03')
-    const days = REFUND_LINE.year.match(/^(\d+)-day refund/)![1]
-    expect(text).toContain(`within ${days} days of a yearly plan charge`)
+    const days = REFUND_LINE.year.match(/first (\d+) days/)![1]
+    expect(text).toContain(`within ${days} days after the day you start your yearly plan`)
     expect(REFUND_LINE.month).not.toMatch(/refund/i)
     // "On a paid plan, your banner keeps running" and "On Free ... stops".
     expect(YEARLY_PLANS.filter((plan) => PLAN_SETTINGS[plan].whenOver === 'stop')).toEqual([])

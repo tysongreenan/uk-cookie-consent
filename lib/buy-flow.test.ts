@@ -23,7 +23,7 @@ describe('the choice', () => {
   })
 
   it('says how views and stopping work for each', () => {
-    expect(choicePoints('pro_annual', 'year')).toEqual(['One total of 3M views for the year', '30-day refund, cancel any time'])
+    expect(choicePoints('pro_annual', 'year')).toEqual(['One total of 3M views for the year', 'Full refund in your first 30 days'])
     expect(choicePoints('business_max', 'month')).toEqual(['6 million views each month', 'Cancel any time'])
     expect(choicePoints('business', 'year', { noLimit: true, today: 'About $5 today' }).slice(0, 2)).toEqual(['About $5 today', 'No view limit for you'])
     for (const period of ['month', 'year'] as const) expect(REFUND_LINE[period]).toContain(choicePoints('starter', period).at(-1))
