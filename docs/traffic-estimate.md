@@ -1,6 +1,6 @@
 # Where the traffic check's numbers come from
 
-The box on `/pricing` looks a domain up in our own copy of a public list and names a plan. The list only says how busy a site is compared with others, in seven groups. This is how each group got a typical number of banner views. Worked out in December 2026. The numbers live in `TYPICAL_VIEWS` in `lib/traffic-estimate.ts`.
+The box on `/pricing` looks a domain up in our own copy of a public list and names a plan. For a site that isn't in it, it [asks for the visitors a month](#not-in-the-list). The list only says how busy a site is compared with others, in seven groups. This is how each group got a typical number of banner views. Worked out in December 2026. The numbers live in `TYPICAL_VIEWS` in `lib/traffic-estimate.ts`.
 
 ## The list
 [Chrome UX Report](https://developer.chrome.com/docs/crux/methodology) by Google, CC BY 4.0: free to use, also commercially, with credit. The credit is at the bottom of `/pricing`. We take the [monthly copy](https://github.com/zakird/crux-top-lists) of the million busiest sites, ranked by page loads in Chrome. `scripts/update-busy-sites.mjs` turns it into hashes. Names that host other people's sites come from the [public suffix list](https://publicsuffix.org), a short list in the script, and every name with 20 or more listed addresses. So a shop on `name.myshopify.com` doesn't get Shopify's size.
@@ -43,7 +43,11 @@ A view counts when the banner is shown to someone who hasn't chosen yet. We use 
 The plan is the smallest one that includes the number.
 
 ## Not in the list
-Most sites aren't. More than half of local business sites have fewer than 500 visitors a month, 414 on average ([BrightLocal](https://www.searchenginejournal.com/over-50-of-local-business-websites-receive-less-than-500-visits-per-month), 11,000 sites). At 2 pages a visit and half of those showing the banner, that is under Free's 1,000 views. It's wrong for sites that just miss the list: they can have tens of thousands of views. So the answer names no number. Free counts the real views and emails before the banner stops.
+Most sites aren't, and then we know nothing about them, not even that they exist. So the box says we have no numbers for that site and asks for the visitors a month. It asks the same when the check itself fails, and "Pick visitors" goes there straight away.
+
+One choice per plan limit, made from `PLAN_SETTINGS` (`VISITOR_CHOICES` in `lib/traffic-estimate.ts`). "Not sure" is Free: it counts the real views and emails before the banner stops.
+
+**The assumption: one banner view per visitor** (`VIEWS_PER_VISITOR`). About 2 pages a visit, with the banner on about half of them, both from the section above, is 1 view a visit. People know their visitors, not their visits, so we count one visit per visitor. That is a judgement: someone who comes back without having chosen sees the banner again, so a site with many regulars can need the next plan up. Someone who chose the first time adds nothing later.
 
 ## How often it is right
 Checked against the same published numbers, so this flatters it a bit. "Right" means the smallest plan that includes half of the site's real page views.
@@ -55,4 +59,3 @@ Checked against the same published numbers, so this flatters it a bit. "Right" m
 | 100,000 | 67 | 78% | mostly the smaller Business size |
 | 500,000 | 271 | 47% | Pro and the larger Business size, about equally |
 | 1 million | 209 | 64% | mostly Business |
-| Not in the list | 9,159 | 52% | mostly Starter. These are the busiest government hosts, not local businesses |

@@ -6,9 +6,9 @@ import { Info } from 'lucide-react'
 
 /**
  * A small "i" button with a short explanation. Opens on hover, tap, Enter or Space;
- * Escape or a tap elsewhere closes it. It shifts to stay on screen.
+ * Escape or a tap elsewhere closes it. It shifts to stay on screen. `asText` shows the label instead of the "i".
  */
-export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+export function InfoTip({ label, asText = false, children }: { label: string; asText?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const byMouse = useRef(false)
   const timer = useRef(0)
@@ -29,13 +29,15 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
   return (
     <Popover.Root open={open} onOpenChange={(next) => { window.clearTimeout(timer.current); byMouse.current = false; setOpen(next) }}>
       <Popover.Trigger
-        aria-label={label}
+        aria-label={asText ? undefined : label}
         {...onHover}
         // Already open from hovering: a click keeps it open instead of closing it.
         onClick={(e) => { if (open && byMouse.current) { e.preventDefault(); byMouse.current = false } }}
-        className="relative -my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full align-middle text-muted-foreground after:absolute after:-inset-2.5 hover:text-foreground data-[state=open]:text-foreground"
+        className={asText
+          ? 'relative whitespace-nowrap text-primary underline underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-1.5'
+          : 'relative -my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full align-middle text-muted-foreground after:absolute after:-inset-2.5 hover:text-foreground data-[state=open]:text-foreground'}
       >
-        <Info className="h-4 w-4" aria-hidden="true" />
+        {asText ? label : <Info className="h-4 w-4" aria-hidden="true" />}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

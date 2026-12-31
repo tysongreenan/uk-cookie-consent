@@ -1,4 +1,4 @@
-import { PLAN_ORDER, PLAN_SETTINGS, formatViewsShort, type MeteredPlan } from '@/lib/plan-settings'
+import { PLAN_ORDER, PLAN_SETTINGS, formatViewsShort, formatViewsTiny, type MeteredPlan } from '@/lib/plan-settings'
 
 /** The size groups of the public list: "among the 1,000 busiest", "among the 5,000 busiest" and so on. */
 export const SIZE_GROUPS = [1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000] as const
@@ -28,15 +28,9 @@ export interface TrafficAnswer {
 
 const LARGEST = PLAN_ORDER[PLAN_ORDER.length - 1]
 
-/** Always names a plan. A site that isn't in the list is most likely a small one, but how small we can't say: no number. */
-export function answerFor(size: SizeGroup | null): TrafficAnswer {
-  if (size === null) {
-    return {
-      plan: 'free',
-      title: `Start on ${PLAN_SETTINGS.free.name}.`,
-      basis: "Yours looks like a smaller site; we'll tell you if you need more.",
-    }
-  }
+/** Null for a site that isn't in the list: we know nothing about it, so the box asks for its visitors instead. */
+export function answerFor(size: SizeGroup | null): TrafficAnswer | null {
+  if (size === null) return null
   const views = TYPICAL_VIEWS[size]
   const plan = PLAN_ORDER.find((plan) => PLAN_SETTINGS[plan].monthlyViews >= views)
   if (!plan) {
@@ -45,6 +39,28 @@ export function answerFor(size: SizeGroup | null): TrafficAnswer {
   }
   return { plan, title: `${PLAN_SETTINGS[plan].name} fits.`, basis: `About ${formatViewsShort(views)} views a month, our best guess.${CLOSE.includes(size) ? ' You can switch later.' : ''}` }
 }
+
+/** People know their visitors, not their banner views. Why it is one: docs/traffic-estimate.md. */
+export const VIEWS_PER_VISITOR = 1
+
+export interface VisitorChoice { value: MeteredPlan | 'unsure'; label: string; answer: TrafficAnswer }
+
+/** What a visitor can tap: one choice per plan limit, then "Not sure". */
+export const VISITOR_CHOICES: VisitorChoice[] = [
+  ...PLAN_ORDER.map((plan, i): VisitorChoice => {
+    const visitors = (of: MeteredPlan) => PLAN_SETTINGS[of].monthlyViews / VIEWS_PER_VISITOR
+    return {
+      value: plan,
+      label: plan === LARGEST ? `Over ${formatViewsTiny(visitors(PLAN_ORDER[i - 1]))}` : `Up to ${formatViewsTiny(visitors(plan))}`,
+      answer: { plan, title: `${PLAN_SETTINGS[plan].name} fits.`, basis: `It covers about ${formatViewsShort(visitors(plan))} visitors a month.` },
+    }
+  }),
+  {
+    value: 'unsure',
+    label: 'Not sure',
+    answer: { plan: 'free', title: `Start on ${PLAN_SETTINGS.free.name}.`, basis: 'We count your real views and email you if you need more.' },
+  },
+]
 
 /** Sites where each path is somebody else's page: "etsy.com/shop/name" says nothing about the shop's size. */
 const PAGES_OF_OTHERS = /^(?:([a-z]{2}|m|web|business)\.)?(facebook\.com|instagram\.com|tiktok\.com|x\.com|twitter\.com|youtube\.com|linkedin\.com|etsy\.com|linktr\.ee|medium\.com|google\.[a-z.]{2,6}|(?:sites|maps|business)\.google\.com|github\.com|pinterest\.[a-z.]{2,6}|patreon\.com|yelp\.[a-z.]{2,6}|tripadvisor\.[a-z.]{2,6}|ebay\.[a-z.]{2,6}|reddit\.com|t\.me|wa\.me|threads\.(?:com|net))$/

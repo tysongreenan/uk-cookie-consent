@@ -100,14 +100,6 @@ export const viewsInfo = (plan: MeteredPlan, period: BillingPeriod = 'year'): st
 /** Last in the same box. */
 export const VIEW_IN_SHORT = "A view: your banner shown to someone who hasn't chosen yet."
 
-/** "Up to 10,000" and so on: one per plan, for people who know their number. */
-export const VIEW_RANGES: { plan: MeteredPlan; label: string }[] = PLAN_ORDER.map((plan, i) => ({
-  plan,
-  label: i === PLAN_ORDER.length - 1
-    ? `Over ${formatViewsShort(PLAN_SETTINGS[PLAN_ORDER[i - 1]].monthlyViews)}`
-    : `Up to ${formatViewsShort(PLAN_SETTINGS[plan].monthlyViews)}`,
-}))
-
 // ── The full comparison ─────────────────────────────────────────────
 
 type Cell = string | boolean
