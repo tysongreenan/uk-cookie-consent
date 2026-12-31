@@ -40,7 +40,7 @@ const QUESTIONS: [string, ReactNode][] = [
       It&apos;s one payment, not a subscription. The views are only used after the views in your plan, they don&apos;t expire, and you keep them if you change plan.
     </>
   )],
-  ["I don't know my views. What should I pick?", "Type your domain in the box at the top of this page and we'll suggest a plan."],
+  ["I don't know my views. What should I pick?", "Pick your visitors a month at the top of this page and we'll suggest a plan."],
   ['Can I pay by the month?', `Yes, pick Monthly above the plans. Prices are in US dollars, before tax. We're a Canadian company, so if you pay with a Canadian card your bank converts it.`],
   ['Can I cancel?', <>Yes, any time from your account. You keep the plan until the month or year you paid for ends, then you go back to Free. Yearly plans have a full refund in the first 30 days after you start, but not when they renew. Free never needs a card.</>],
   ['I bought Pro once, for life. What changes?', `Nothing. You keep everything you bought, with no view limit. If you want the features we add later, your yearly price is ${formatUsd(LOYALTY_YEARLY_USD)} instead of ${formatUsd(PLAN_SETTINGS.pro_annual.yearlyUsd)}.`],
@@ -97,9 +97,6 @@ export function NewPricingPage() {
             ))}
           </dl>
           <SupportForm />
-          <p className="mt-6 text-sm text-muted-foreground">
-            The traffic check uses the <a href="https://developer.chrome.com/docs/crux" className={link}>Chrome UX Report</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/" className={link}>CC BY 4.0</a>.
-          </p>
         </section>
       </main>
       <Footer />
