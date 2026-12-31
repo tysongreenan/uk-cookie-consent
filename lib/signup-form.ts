@@ -14,6 +14,9 @@ export type SignupFieldErrors = {
   terms?: string
 }
 
+/** What the register route answers for an email that has an account. The steps for buying a plan ask for its password then. */
+export const EMAIL_TAKEN = 'User with this email already exists. Try signing in instead.'
+
 export const PASSWORD_RULES = [
   { id: 'length', label: '8+ characters', test: (password: string) => password.length >= 8 },
   { id: 'upper', label: 'One uppercase letter', test: (password: string) => /[A-Z]/.test(password) },

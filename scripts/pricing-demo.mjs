@@ -142,7 +142,7 @@ createServer(async (request, response) => {
   if (/^\/(v1|pay|bill|portal)(\/|$)/.test(url.pathname)) return stripe(request, response, url, await readBody(request))
   if (url.pathname.startsWith('/as/')) {
     const user = tables.User.find((row) => row.id === url.pathname.slice(4))
-    const passwordMark = createHash('sha256').update('').digest('hex')
+    const passwordMark = createHash('sha256').update(user?.password || '').digest('hex')
     const token = user && await encode({
       secret: SECRET,
       token: { id: user.id, sub: user.id, name: user.name, email: user.email, planTier: user.planTier, currentTeamId: user.currentTeamId, passwordMark, rememberMe: true, iat: Math.floor(Date.now() / 1000) },

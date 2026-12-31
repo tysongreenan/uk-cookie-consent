@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { AuthShell } from '@/components/auth/auth-shell'
+import { signInErrorText } from '@/lib/sign-in-errors'
 import { captureException, identifyUser, stashPostHogIdentity } from '@/lib/analytics'
 
 function SignInContent() {
@@ -75,17 +76,7 @@ function SignInContent() {
       })
 
       if (result?.error) {
-        if (result.error === 'CredentialsSignin') {
-          setError(
-            'Invalid email or password. If you have used "Sign in with Google" before, use it again, or choose "Forgot password?" to set a new password.'
-          )
-        } else if (result.error === 'TooManyAttempts') {
-          setError(
-            'Too many sign-in attempts. To get in now, sign in with Google or choose "Forgot password?". Or try again in an hour.'
-          )
-        } else {
-          setError('An error occurred during sign in. Please try again.')
-        }
+        setError(signInErrorText(result.error))
       } else if (result?.ok) {
         toast.success('Welcome back!')
         const session = await getSession()

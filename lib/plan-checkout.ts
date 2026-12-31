@@ -1,6 +1,7 @@
 /** Opens the Stripe page for one purchase of the new pricing: a plan by the year or the month, a bigger plan, or a view top-up. */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
+import { buyPath, pricingBackPath } from '@/lib/buy-flow'
 import { BILLING_CYCLE, LOYALTY_YEARLY_USD, PLAN_SETTINGS, YEARLY_PLANS, billedBy, isMeteredPlan, planLabelFor, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { usageViewer } from '@/lib/plan-usage'
 import { MAX_TOPUPS, limitFor } from '@/lib/usage-math'
@@ -8,8 +9,8 @@ import { openBill } from '@/lib/plan-payment'
 import { fallbackFor, planPrice, topupPrice, type Offer } from '@/lib/stripe-plans'
 import { TOPUP_KIND } from '@/lib/topups'
 
-/** Without a period, a plan is bought by the year. */
-export type Purchase = { plan: MeteredPlan; period?: BillingPeriod } | { topups: number }
+/** Without a period, a plan is bought by the year. `from`: opened from the pop-up on the pricing page, so going back opens that again. */
+export type Purchase = { plan: MeteredPlan; period?: BillingPeriod; from?: 'pricing' } | { topups: number }
 type Answer = { url: string } | { error: string; status: number }
 
 const BY_HAND = 'Your plan was set up by hand. Email support@cookie-banner.ca and a person will change it for you.'
@@ -17,11 +18,12 @@ const refuse = (error: string, status = 400): Answer => ({ error, status })
 
 /** What was asked for, or null. `billingCycle: 'annual'` is a page that was open since before the new pricing. */
 export function readPurchase(body: unknown): Purchase | null {
-  const { plan, topups, billingCycle, period = 'year' } = (body ?? {}) as Record<string, unknown>
+  const { plan, topups, billingCycle, period = 'year', from } = (body ?? {}) as Record<string, unknown>
   if (YEARLY_PLANS.includes(plan as MeteredPlan)) {
+    const back = from === 'pricing' ? { from: 'pricing' as const } : {}
     // 'annual' is what the pages before this one said. A word we don't know is no reason to pick a price for them.
-    if (period === 'year' || period === 'annual') return { plan: plan as MeteredPlan, period: 'year' }
-    return period === 'month' ? { plan: plan as MeteredPlan, period } : null
+    if (period === 'year' || period === 'annual') return { plan: plan as MeteredPlan, period: 'year', ...back }
+    return period === 'month' ? { plan: plan as MeteredPlan, period, ...back } : null
   }
   if (plan === undefined && Number.isInteger(topups) && (topups as number) >= 1 && (topups as number) <= MAX_TOPUPS) return { topups: topups as number }
   return plan === undefined && topups === undefined && billingCycle === 'annual' ? { plan: 'pro_annual', period: 'year' } : null
@@ -72,11 +74,12 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     return { url: session.url! }
   }
 
-  const { plan, period = 'year' } = purchase
+  const { plan, period = 'year', from } = purchase
+  const goBack = `${baseUrl}${from === 'pricing' ? pricingBackPath({ plan, period }) : buyPath(plan, period, 'back')}`
   const ownsPro = fallbackFor(current) === 'pro_lifetime'
   if (current !== 'free' && !ownsPro) {
     if (!isMeteredPlan(current) || !user.stripeSubscriptionId || !user.stripeCustomerId) return refuse(BY_HAND)
-    return changePlan({ stripe, has: { plan: current, period: billedBy(user) }, wants: { plan, period }, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl })
+    return changePlan({ stripe, has: { plan: current, period: billedBy(user) }, wants: { plan, period }, subscriptionId: user.stripeSubscriptionId, customer: user.stripeCustomerId, baseUrl, goBack })
   }
   if (user.stripeSubscriptionId) {
     // Refunded, but the yearly plan was left running: buying now would bill them for two.
@@ -97,7 +100,7 @@ export async function openCheckout({ supabase, stripe, userId, email, purchase, 
     ...common, ...customer,
     mode: 'subscription',
     line_items: [{ price: price.id, quantity: 1 }],
-    cancel_url: `${baseUrl}/upgrade?plan=${plan}${period === 'month' ? '&period=month' : ''}`,
+    cancel_url: goBack,
     // Stripe takes a discount or a promo code field, not both.
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
     metadata,
@@ -130,8 +133,8 @@ async function loyaltyCoupon(stripe: Stripe): Promise<string> {
  * webhook changes the plan once that is paid. From yearly to monthly is left to Stripe's
  * billing page, which does it when the paid year ends, like a move to a smaller plan.
  */
-async function changePlan({ stripe, has, wants: { plan, period }, subscriptionId, customer, baseUrl }: {
-  stripe: Stripe; has: Offer; wants: Offer; subscriptionId: string; customer: string; baseUrl: string
+async function changePlan({ stripe, has, wants: { plan, period }, subscriptionId, customer, baseUrl, goBack }: {
+  stripe: Stripe; has: Offer; wants: Offer; subscriptionId: string; customer: string; baseUrl: string; goBack: string
 }): Promise<Answer> {
   if (plan === has.plan && period === has.period) return refuse(`You are already on ${planLabelFor(plan)}.`)
   if (has.period === 'year' && period === 'month') return refuse('To pay by the month, go to Settings, then Billing. It starts when the year you paid for ends.')
@@ -150,7 +153,7 @@ async function changePlan({ stripe, has, wants: { plan, period }, subscriptionId
   const done = `${baseUrl}/upgrade/success?plan=${plan}${period === 'month' ? '&period=month' : ''}`
   const session = await stripe.billingPortal.sessions.create({
     customer,
-    return_url: `${baseUrl}/upgrade`,
+    return_url: goBack,
     flow_data: {
       type: 'subscription_update_confirm',
       subscription_update_confirm: { subscription: subscriptionId, items: [{ id: subscription.items.data[0].id, price: price.id, quantity: 1 }] },

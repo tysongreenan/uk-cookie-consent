@@ -127,6 +127,22 @@ describe('a plan', () => {
   })
 })
 
+describe('backing out of the payment page', () => {
+  it('shows the same plan and period again, where they came from', async () => {
+    prices[MONTHLY_PRICE_KEYS.pro_annual!] = { ...yearly('price_pro_month', PLAN_SETTINGS.pro_annual.monthlyUsd, 'pro_annual'), recurring: { interval: 'month', interval_count: 1 } }
+    await buy({ plan: 'pro_annual', period: 'month' })
+    await buy({ plan: 'business_max', period: 'year', from: 'pricing' })
+    expect(opened.checkout.map((s) => s.cancel_url)).toEqual(['https://site/upgrade?plan=pro_annual&period=month&back=1', 'https://site/pricing?buy=business_max&period=year&back=1'])
+    await buy({ plan: 'business', period: 'year' }, subscribed('starter'))
+    expect(opened.portal[0].return_url).toBe('https://site/upgrade?plan=business&period=year&back=1')
+  })
+
+  it('takes no address from the browser', () => {
+    expect(readPurchase({ plan: 'starter', from: 'pricing' })).toEqual({ plan: 'starter', period: 'year', from: 'pricing' })
+    expect(readPurchase({ plan: 'starter', period: 'month', from: 'https://evil.example' })).toEqual({ plan: 'starter', period: 'month' })
+  })
+})
+
 describe('a top-up', () => {
   it.each(['free', 'starter', 'pro_annual', 'business', 'business_max'] as const)('on %s buys the views of that plan', async (planTier) => {
     await buy({ topups: 3 }, { planTier })

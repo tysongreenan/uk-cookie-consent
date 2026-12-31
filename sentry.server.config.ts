@@ -11,6 +11,6 @@ Sentry.init({
 
   enableLogs: true,
 
-  // The SDK copies what people post. Questions to support stay out of it. The first option is the one Next.js apps get by default.
-  integrations: [Sentry.httpIntegration({ disableIncomingRequestSpans: true, ignoreIncomingRequestBody: (url) => url.includes('/api/support') })],
+  // The SDK copies what people post. Questions to support, names, emails and passwords stay out of it. The first option is the one Next.js apps get by default.
+  integrations: [Sentry.httpIntegration({ disableIncomingRequestSpans: true, ignoreIncomingRequestBody: (url) => /\/api\/(support|auth)\b/.test(url) })],
 })

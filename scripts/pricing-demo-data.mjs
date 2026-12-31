@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { renewal } from './pricing-demo-stripe.mjs'
 
 /** Made-up accounts for scripts/pricing-demo.mjs, one per state worth looking at. */
@@ -8,6 +9,8 @@ export const tables = { User: [], Team: [], TeamMember: [], SimpleBanners: [], b
 
 const DAY = 86_400_000
 const now = new Date()
+/** The password of the account that has one, for signing in while buying. */
+export const DEMO_PASSWORD = 'Demo1234'
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const day = (ago) => new Date(now.getTime() - ago * DAY).toISOString().slice(0, 10)
 const month = `${now.toISOString().slice(0, 7)}-01`
@@ -117,6 +120,8 @@ add(21, 'Free, a cancelled Pro plan ended this month', 'free', { used: 3900, sub
 add(22, 'Lifetime customer who moved up to Business', 'business', { used: 1_310_000, stripePaymentIntentId: 'pi_demo22' })
 add(37, 'Pro, paid by the month', 'pro_annual', { daily: 5200, joinedAgo: 75, monthly: true })
 add(38, 'Starter, paid by the month, used up this month', 'starter', { daily: 1900, joinedAgo: 75, monthly: true, row: { plan_views: 10_000, allowance: 10_000, ran_out_at: at(-2) } })
+add(39, `Free, can also sign in while buying: demo39@example.com, ${DEMO_PASSWORD}`, 'free', { banners: [], password: bcrypt.hashSync(DEMO_PASSWORD, 4) })
+add(40, `Pro, the same: demo40@example.com, ${DEMO_PASSWORD}`, 'pro_annual', { used: 9000, password: bcrypt.hashSync(DEMO_PASSWORD, 4) })
 // For the monthly report: seven banners, a banner that stopped being shown, and a first month.
 add(34, 'Business, seven banners, a year in', 'business', { daily: 21_000, joinedAgo: 300, busy: [0, 75, 1.15], banners: [['Main store', 0.45], ['Outlet', 0.2], ['A very long banner name that somebody typed for the holiday campaign landing page 2026', 0.12], ['Blog', 0.1], ['Help center', 0.08], ['Careers', 0.03], ['Press', 0.02]] })
 add(35, 'Business, banner not shown last month', 'business_max', { daily: 9000, joinedAgo: 200, busy: [0, dayOfMonth + 31, 0] })
