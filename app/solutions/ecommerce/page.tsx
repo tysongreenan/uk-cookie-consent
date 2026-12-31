@@ -47,7 +47,7 @@ export default function EcommerceSolutionPage() {
                 <ShoppingCart className="mr-2 h-5 w-5" />
                 Get My E-commerce Banner
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <BarChart3 className="mr-2 h-5 w-5" />
                 Calculate My ROI
               </Button>
@@ -841,7 +841,7 @@ export default function EcommerceSolutionPage() {
                 <ShoppingCart className="mr-2 h-5 w-5" />
                 Get My E-commerce Banner
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <Download className="mr-2 h-5 w-5" />
                 Download E-commerce Guide
               </Button>

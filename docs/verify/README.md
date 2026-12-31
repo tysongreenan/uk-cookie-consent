@@ -25,3 +25,4 @@ How to prove a change works in the running app. One feature file per area; the m
 - [team-roles.md](team-roles.md): what owners, admins, editors and viewers can do with a workspace's banners and policies.
 - [hosted-policies.md](hosted-policies.md): the privacy policy pages we host for customers, and which HTML they may contain.
 - [plans-and-usage.md](plans-and-usage.md): the new plans, view limits, top-ups, the usage page and the switch that turns them on.
+- [error-reports.md](error-reports.md): what an error report holds, and how to look at one locally.

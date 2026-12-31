@@ -51,7 +51,7 @@ export default function EUCompliancePage() {
                   Read the six GDPR rules
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <Link href="/builder">
                   Build a banner
                 </Link>
@@ -924,7 +924,7 @@ export default function EUCompliancePage() {
                   Read the six GDPR rules
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 <Link href="/builder">
                   Build a banner
                 </Link>
