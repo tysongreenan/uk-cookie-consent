@@ -86,6 +86,8 @@ function cleanEvent<T extends Event>(event: T): T {
 }
 
 export const reportOptions = {
+  // Metrics have no scrubber here either, and nothing of ours sends any.
+  enableMetrics: false,
   // A session record skips every beforeSend below and can carry the account's email and address.
   // It is only sent when a release is known, as it is on Vercel and GitHub.
   integrations: <T extends { name: string }>(defaults: T[]): T[] => defaults.filter((i) => i.name !== 'ProcessSession'),
