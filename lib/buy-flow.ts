@@ -75,7 +75,7 @@ export function offerFor({ access, ownerName, usage }: UsageAnswer, plan: Metere
   const { plan: has, billing } = usage
   if (!has) return no('You have a custom plan', 'Email support@cookie-banner.ca and a person will change it for you.')
   if (has === 'free') return { kind: 'choose', periods: both, moving: false, noLimit: false, today: {} }
-  if (usage.ends) return no(`Your plan ends on ${longDay(usage.ends.on)}`, 'Turn it back on first, then change it.', '/dashboard/settings#billing', 'Go to billing')
+  if (usage.ends) return no(`Your plan ends on ${longDay(usage.ends.on)}`, 'Turn it back on first, then change it.', '/dashboard/billing', 'Go to billing')
   const steps = PLAN_ORDER.indexOf(plan) - PLAN_ORDER.indexOf(has)
   if (steps < 0 || (steps === 0 && billing !== 'month')) return no(`You have ${planLabelFor(has)}`, steps < 0 ? `It's bigger than ${PLAN_SETTINGS[plan].name}.` : "That's the plan you picked.", '/upgrade', 'See all plans')
 

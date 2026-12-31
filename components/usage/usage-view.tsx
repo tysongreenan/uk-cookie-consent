@@ -197,8 +197,8 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
           {plan || lifetime ? (
             <Button variant="outline" asChild><Link href="/upgrade">{lifetime ? 'See the yearly offer' : 'Compare or change plan'}</Link></Button>
           ) : null}
-          <Link href="/dashboard/settings#billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
-            {plan === 'free' || lifetime ? 'Receipts' : usage.ends ? 'Receipts, or turn your plan back on' : 'Receipts, card and cancelling'}
+          <Link href="/dashboard/billing" className="inline-flex min-h-10 items-center self-start text-sm text-primary underline underline-offset-4">
+            {plan === 'free' || lifetime ? 'Receipts' : usage.ends ? 'Keep your plan, or see receipts' : 'Card, receipts and cancelling'}
           </Link>
         </div>
       ) : null}

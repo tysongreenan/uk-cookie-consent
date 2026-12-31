@@ -71,7 +71,7 @@ describe('who can buy what', () => {
     expect(offer({ planTier: 'pro_lifetime', plan: null, ownsLifetime: true }, 'pro_annual')).toMatchObject({ kind: 'no', link: { href: '/upgrade' } })
     expect(offer({ planTier: 'pro_lifetime', plan: null, ownsLifetime: true }, 'business')).toMatchObject({ kind: 'choose', noLimit: true, moving: false })
     expect(offer({ planTier: 'enterprise', plan: null }, 'business')).toMatchObject({ kind: 'no', title: 'You have a custom plan' })
-    expect(offer({ plan: 'starter', billing: 'year', ends: { on: '2026-09-01', then: 'free' } }, 'business')).toMatchObject({ kind: 'no', link: { href: '/dashboard/settings#billing' } })
+    expect(offer({ plan: 'starter', billing: 'year', ends: { on: '2026-09-01', then: 'free' } }, 'business')).toMatchObject({ kind: 'no', link: { href: '/dashboard/billing' } })
     expect(offerFor(account({}, 'member'), 'starter')).toMatchObject({ kind: 'no', title: 'Ask the workspace owner' })
   })
 })

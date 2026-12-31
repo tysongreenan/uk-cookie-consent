@@ -115,20 +115,21 @@ function smallerLimitNotice(usage: UsageSummary, plan: MeteredPlan, { step, topu
   }
 }
 
-/** What a cancelled plan still gives, and what comes after it. Null while the plan renews. */
-export function endLine(usage: UsageSummary): string | null {
-  const { ends } = usage
-  if (!ends) return null
+/** What someone has after their paid plan. */
+export function afterEndLine(usage: UsageSummary, then: 'free' | 'pro_lifetime'): string {
+  if (then !== 'free') return 'Then you keep Pro, with no view limit.'
   const free = PLAN_SETTINGS.free.monthlyViews
   const runsOut = (usage.monthlyPace ?? usage.usedThisMonth) > free
-  return `Your plan ends on ${longDay(ends.on)}, ${ends.on.slice(0, 4)}, and won't renew. ${ends.then === 'free'
-    ? `Then you're on Free, with ${formatViews(free)} views a month.${runsOut ? ' At your pace they would run out and the banner would stop.' : ''}`
-    : 'Then you keep Pro, with no view limit.'}`
+  return `Then you're on Free, with ${formatViews(free)} views a month.${runsOut ? ' At your pace they would run out and the banner would stop.' : ''}`
 }
 
-/** A payment that failed. Null when nothing is owed. `here`: on the billing card itself, above the button. */
-export const dueLine = (usage: UsageSummary, here = false): string | null =>
-  usage.paymentDue ? `Your last payment didn't go through. Pay it or change your card ${here ? 'below' : 'in Settings, under Billing'}.` : null
+/** What a cancelled plan still gives, and what comes after it. Null while the plan renews. */
+export const endLine = (usage: UsageSummary): string | null =>
+  usage.ends ? `Your plan ends on ${dayAndYear(usage.ends.on)}, and won't renew. ${afterEndLine(usage, usage.ends.then)}` : null
+
+/** A payment that failed. Null when nothing is owed. */
+export const dueLine = (usage: UsageSummary): string | null =>
+  usage.paymentDue ? "Your last payment didn't go through. Pay it or change your card in Billing." : null
 
 /** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
 export function noLimitLine(usage: UsageSummary): string | null {

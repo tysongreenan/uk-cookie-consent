@@ -23,7 +23,8 @@ import {
   SlidersHorizontal,
   History,
   Key,
-  Gauge
+  Gauge,
+  CreditCard
 } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
@@ -60,7 +61,10 @@ const navigationItems: NavItem[] = [
     href: '/dashboard/team',
     icon: Users
   },
-  ...(newPricingOn() ? [{ title: 'Usage', href: '/dashboard/usage', icon: Gauge }] : [])
+  ...(newPricingOn() ? [
+    { title: 'Usage', href: '/dashboard/usage', icon: Gauge },
+    { title: 'Billing', href: '/dashboard/billing', icon: CreditCard },
+  ] : [])
 ]
 
 const getSupportItems = (isPro: boolean): NavItem[] => [

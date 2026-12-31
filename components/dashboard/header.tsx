@@ -28,6 +28,7 @@ import {
 import { InviteMemberModal } from './invite-member-modal'
 import { resetPostHogIdentity } from '@/lib/analytics'
 import { canAccessFeature } from '@/lib/plan-restrictions'
+import { newPricingOn } from '@/lib/plan-settings'
 import { PlanTier } from '@/types'
 
 interface HeaderProps {
@@ -134,7 +135,7 @@ export function DashboardHeader({ onOpenMenu }: HeaderProps) {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/dashboard/settings#billing">
+                <Link href={newPricingOn() ? '/dashboard/billing' : '/dashboard/settings#billing'}>
                   <FileText className="mr-2 h-4 w-4" />
                   Billing & receipts
                 </Link>

@@ -60,7 +60,8 @@ function LoadedNotice() {
   const state = useUsage()
   if (pathname === '/dashboard/usage' || state.status !== 'ready' || !state.answer.usage) return null
   const notice = noticeFor(state.answer.usage)
-  if (!notice) return null
+  // Billing shows the views itself. Only a banner that is off, or about to be, is worth a second word there.
+  if (!notice || (pathname === '/dashboard/billing' && notice.tone !== 'urgent')) return null
   return (
     <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
       <NoticeBox notice={notice}>

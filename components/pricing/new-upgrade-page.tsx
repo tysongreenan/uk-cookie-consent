@@ -154,7 +154,8 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
   const views = `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)}`
   const lede = `Your banners used ${views}${usage.period.kind === 'year' && usage.limit ? ` of ${formatViews(usage.limit.included)}` : ''} views so far this ${usage.period.kind}${usage.monthlyPace && usage.period.kind === 'year' ? `, a pace of ${formatPace(usage.monthlyPace)} a month` : ''}.`
   const note = (plan: MeteredPlan) => {
-    if (!above(plan) || usage.ends) return null
+    if (usage.ends) return null
+    if (!above(plan)) return plan === current || plan === 'free' || usage.ownsLifetime ? null : `From the end of the ${usage.billing} you paid for`
     const move = moveUpFor(usage, plan)
     return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(roundedDown(move.views)).replace(' ', '\u00a0')} more views` : null
   }
@@ -164,12 +165,18 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
     if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
     if (usage.ends) {
       if (plan === 'free' && usage.ends.then === 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Yours from {longDay(usage.ends.on)}</Button>
-      return <Button size="lg" variant="outline" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">Turn yours back on first</Link></Button>
+      return <Button size="lg" variant="outline" asChild className="w-full px-3"><Link href="/dashboard/billing">Turn yours back on first</Link></Button>
     }
     if (!above(plan)) {
       // Cancelling takes a lifetime owner back to Pro, so a smaller plan is never a step they'd want.
       if (usage.ownsLifetime && plan !== 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Less than you own</Button>
-      return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">{plan === 'free' ? 'Cancel in billing' : 'Move down in billing'}</Link></Button>
+      if (plan === 'free') return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/billing">Cancel in Billing</Link></Button>
+      const smaller = { plan, period: usage.billing ?? 'year' }
+      return (
+        <Button size="lg" variant="ghost" aria-disabled={opening} onClick={() => buy(smaller)} className="w-full px-3">
+          {busy(smaller) ? 'Opening Stripe' : `Move down to ${PLAN_SETTINGS[plan].name}`}
+        </Button>
+      )
     }
     const verb = current === 'free' ? 'Get' : 'Move up to'
     const variant = plan === pick || (!pick && plan === 'pro_annual') ? 'default' : 'outline'

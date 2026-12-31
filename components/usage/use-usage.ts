@@ -28,7 +28,7 @@ function load(key: string, fresh: boolean): Promise<UsageAnswer> {
 }
 
 /** The current workspace's usage. Never asks while the new pricing is off or nobody is signed in. */
-export function useUsage(): State & { retry: () => void } {
+export function useUsage(): State & { retry: () => void; refresh: () => Promise<void> } {
   const { data: session } = useSession()
   const key = session?.user?.id ? `${session.user.id}/${session.user.currentTeamId || ''}/${session.user.planTier}` : null
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -48,5 +48,9 @@ export function useUsage(): State & { retry: () => void } {
     setState({ status: 'loading' })
     setTries((n) => n + 1)
   }, [])
-  return { ...state, retry }
+  /** Asks again and keeps showing what there is meanwhile. */
+  const refresh = useCallback(async () => {
+    if (key) await load(key, true).then((answer) => setState({ status: 'ready', answer }), () => {})
+  }, [key])
+  return { ...state, retry, refresh }
 }
