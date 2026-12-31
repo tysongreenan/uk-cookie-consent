@@ -14,11 +14,20 @@ const ADDRESSES = [
   /(?<![\w:])(?:(?:[a-f0-9]{1,4}:){7}[a-f0-9]{1,4}|(?:[a-f0-9]{1,4}:){1,6}:(?:[a-f0-9]{1,4}(?::[a-f0-9]{1,4}){0,5})?)(?![\w:])/gi,
 ]
 
+// The longest piece of text looked at. Cut before anything else, so a huge one can't hold up a request.
+const LONGEST = 10_000
+const NOT_JSON = ' is not valid JSON'
+
 // A body that would not parse is quoted back in part, which can be the start of an address or a password.
-const QUOTED_BODY = /(Unexpected (?:token|non-whitespace)[^"\n]*?|)(?:\.\.\.)?"[^\n]*"(?:\.\.\.)? is not valid JSON/g
+// Found by position: a pattern for this gets much slower as the text gets longer.
+function withoutQuotedBody(value: string): string {
+  const end = value.lastIndexOf(NOT_JSON)
+  const start = value.indexOf('"')
+  return end < 0 || start < 0 || start > end ? value : value.slice(0, start) + REMOVED + value.slice(end)
+}
 
 const text = (value: string) =>
-  ADDRESSES.reduce((out, address) => out.replace(address, REMOVED), cleanText(value.replace(QUOTED_BODY, `$1${REMOVED} is not valid JSON`)))
+  ADDRESSES.reduce((out, address) => out.replace(address, REMOVED), cleanText(withoutQuotedBody(value.slice(0, LONGEST))))
 
 export function cleanForLog(value: unknown, seen: unknown[] = []): unknown {
   if (typeof value === 'string') return text(value)

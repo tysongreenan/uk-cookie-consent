@@ -209,6 +209,12 @@ describe('the net under every server log line', () => {
     }
   })
 
+  it('stays quick on a very long line', () => {
+    const started = performance.now()
+    run('"a",'.repeat(250_000))
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+
   it('leaves times, ids and counts alone', () => {
     const line = run('at 12:34:56', { userId: 'u1', subscriptionId: 'sub_1', amount: 99 })
     for (const kept of ['12:34:56', 'sub_1', '99']) expect(line).toContain(kept)
