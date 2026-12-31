@@ -232,7 +232,7 @@ Add the purpose, who has access, and how long you keep each type of data, as des
 
 The act lists when you must or may refuse a request:
 
-- **Harm to another person (section 40)**: You must refuse if the information would likely reveal something about another person and could seriously harm them. The exceptions are that person's consent, or an emergency that threatens someone's life, health, or safety
+- **Harm to another person (section 40)**: You must refuse if the information would likely reveal something about another person and could seriously harm them. The exceptions are that person's consent, or an emergency that threatens the requester's life, health, or safety
 - **Investigations (section 39)**: You may refuse if it would likely hinder an investigation into crime or statutory offences, done by your own security service or by an outside one working for you
 - **Judicial proceedings (section 39)**: You may refuse if it would likely affect judicial proceedings in which you or the person has an interest
 - **Serious harm to health (section 37)**: You may refuse only if seeing the information would seriously harm the person's health. You must offer to send it to a health care professional they choose. Health care businesses have their own rule
