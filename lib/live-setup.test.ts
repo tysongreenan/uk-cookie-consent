@@ -33,6 +33,12 @@ describe('live setup', () => {
     }
   })
 
+  // Every build is paid for. A branch builds if any rule that matches it says true.
+  it('Vercel builds develop and no other branch', () => {
+    const { git } = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'))
+    expect(git.deploymentEnabled).toEqual({ develop: true, '**': false })
+  })
+
   // Without these settings the job fails, or says it worked when it didn't.
   it('the newest version of the monthly consent table function runs as its owner', () => {
     const define = /CREATE (?:OR REPLACE )?FUNCTION (?:public\.)?create_consent_records_partition\b([\s\S]*?)AS \$/i
