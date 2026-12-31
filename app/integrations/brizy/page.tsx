@@ -511,7 +511,7 @@ export default function BrizyIntegrationPage() {
         {/* ───────────── Final CTA ───────────── */}
         <IntegrationFinalCta
           note="Works with Brizy Free &amp; Pro"
-          title="Your Brizy Site Deserves Better Than a Bloated Plugin"
+          title="Your Brizy Site Deserves Better Than a Plugin"
           body={`Build your cookie banner in the visual editor. Paste 1 script tag into your Brizy site. Done. About ${BANNER_KB} KB gzipped, ${byPricing('$99 one-time, no subscription.', `free to start, paid plans from ${NOW.starter}.`)}`}
           primary={{ label: "Build Your Brizy Banner", href: "/builder" }}
           secondary={{ label: "View Pricing", href: "/pricing" }}

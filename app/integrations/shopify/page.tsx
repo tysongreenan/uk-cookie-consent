@@ -72,12 +72,6 @@ const painPoints = [
       byPricing('Shopify cookie consent apps charge $5-30/month. That is $60-360/year for a script that should cost you once.', 'Shopify cookie consent apps charge $5-30/month. That is $60-360/year for one script.'),
   },
   {
-    icon: Zap,
-    title: 'Apps slow your store down',
-    description:
-      'Most Shopify cookie apps load 200-500KB of JavaScript. Every extra 100ms of load time costs you 1% in conversions.',
-  },
-  {
     icon: AlertTriangle,
     title: 'Fines are real and growing',
     description:
@@ -129,7 +123,6 @@ const comparisonData = [
   { feature: 'GDPR + CCPA + PIPEDA', us: 'Yes', them: 'Varies' },
   { feature: 'Google Consent Mode V2', us: 'Yes', them: 'Some' },
   { feature: 'Setup time', us: '5 minutes', them: '15-30 minutes' },
-  { feature: 'Slows down store', us: 'No', them: 'Often' },
 ]
 
 const platformFeatures = [
@@ -251,7 +244,7 @@ export default function ShopifyIntegrationPage() {
               </p>
             </motion.div>
 
-            <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto md:[&>*:last-child:nth-child(odd)]:col-span-2">
               {painPoints.map((point, i) => {
                 const PointIcon = point.icon
                 return (
@@ -439,7 +432,7 @@ export default function ShopifyIntegrationPage() {
               </p>
             </motion.div>
 
-            <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto md:[&>*:last-child:nth-child(odd)]:col-span-2">
               {platformFeatures.map((feature, i) => {
                 const FeatureIcon = feature.icon
                 return (

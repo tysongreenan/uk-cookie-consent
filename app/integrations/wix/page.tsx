@@ -67,7 +67,7 @@ const faqData = [
   },
   {
     question: "Why not use a cookie consent app from the Wix App Market?",
-    answer: `Most Wix App Market cookie consent apps charge $5-15 per month and add heavy scripts that slow down your site. Our solution ${byPricing('costs $99 one-time with no recurring fees.', `has a free plan, and paid plans start at ${NOW.starter}.`)} The script is about ${BANNER_KB} KB gzipped and loads from a global CDN. You also get full customization control that marketplace apps restrict behind premium tiers.`
+    answer: `Most Wix App Market cookie consent apps charge $5-15 per month. Our solution ${byPricing('costs $99 one-time with no recurring fees.', `has a free plan, and paid plans start at ${NOW.starter}.`)} The script is about ${BANNER_KB} KB gzipped and loads from a global CDN. You also get full customization control that marketplace apps restrict behind premium tiers.`
   },
   {
     question: "Is this Wix cookie banner GDPR and PIPEDA compliant?",
@@ -178,7 +178,7 @@ export default function WixIntegrationPage() {
                   GDPR requires explicit opt-in consent before non-essential cookies are set. PIPEDA and CCPA have similar requirements. Without a cookie consent banner, a site that sets these cookies is likely out of line with those rules, and regulators have started looking at smaller sites too.
                 </p>
                 <p>
-                  The Wix App Market offers cookie consent apps, but most charge $5-15 per month and inject large scripts that slow your site down. {byPricing('That monthly fee adds up: $60-180 per year, every year, for a problem you can solve once.', 'That monthly fee adds up to $60-180 per year.')}
+                  The Wix App Market offers cookie consent apps, but most charge $5-15 per month. {byPricing('That monthly fee adds up: $60-180 per year, every year, for a problem you can solve once.', 'That monthly fee adds up to $60-180 per year.')}
                 </p>
                 <p>
                   Our approach: <strong className="text-foreground">paste 1 script tag via Wix custom code or HTML embed, {byPricing('pay $99 once, and never think about it again.', `start on the free plan, and pay from ${NOW.starter} if your site is busier.`)}</strong> About {BANNER_KB} KB gzipped. No App Market dependency.
@@ -360,7 +360,7 @@ $w.onReady(function () {
                 Why Wix Site Owners Switch to This Cookie Banner
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                No App Market fees. No bloated scripts. Full control over your cookie consent.
+                No App Market fees. Full control over your cookie consent.
               </p>
             </motion.div>
 

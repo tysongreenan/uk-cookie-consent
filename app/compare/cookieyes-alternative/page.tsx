@@ -70,7 +70,7 @@ const faqData = [
   },
   {
     question: "Does CookieYes work with Shopify?",
-    answer: `Yes, CookieYes offers Shopify integration through a script embed. However, the CookieYes script is heavier than lightweight alternatives, which can impact your store's loading speed and conversion rates. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
+    answer: `Yes, CookieYes offers Shopify integration through a script embed. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
   },
   {
     question: "CookieYes vs Cookiebot: which is cheaper?",
@@ -612,7 +612,6 @@ export default function CookieYesAlternativePage() {
                       {[
                         '$10-49/month recurring subscription',
                         'Free tier limited to 100 pages',
-                        '~40KB+ script bundle',
                         'No native PIPEDA or Law 25 support',
                         'Basic banner customization',
                         'Manual multi-language setup',
@@ -666,7 +665,7 @@ export default function CookieYesAlternativePage() {
                   <div>
                     <h3 className="font-heading font-semibold text-foreground text-lg mb-2">The Verdict: CookieYes vs Cookie-Banner.ca</h3>
                     <p className="text-muted-foreground">
-                      CookieYes is a solid platform with good GDPR features, {byPricing('but its subscription model means you are paying indefinitely.', 'but it costs at least $120 a year.')}{byPricing(' Cookie-Banner.ca delivers the same core compliance features with a lighter script, better Canadian compliance, and a pricing model that respects your budget -- ', ' Cookie-Banner.ca covers the same consent basics with a lighter script, Canadian modes, and a pricing model that respects your budget -- ')}{byPricing('free for basic needs, or $99 once for the full Pro experience.', `free for basic needs, ${NOW.starter} for a busier site, or ${NOW.pro} for everything in Pro.`)}
+                      CookieYes is a solid platform with good GDPR features, {byPricing('but its subscription model means you are paying indefinitely.', 'but it costs at least $120 a year.')}{byPricing(' Cookie-Banner.ca delivers the same core compliance features with better Canadian compliance, and a pricing model that respects your budget -- ', ' Cookie-Banner.ca covers the same consent basics with Canadian modes, and a pricing model that respects your budget -- ')}{byPricing('free for basic needs, or $99 once for the full Pro experience.', `free for basic needs, ${NOW.starter} for a busier site, or ${NOW.pro} for everything in Pro.`)}
                     </p>
                   </div>
                 </div>
