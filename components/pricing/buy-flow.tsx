@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCheckout } from '@/components/usage/use-checkout'
 import type { useUsage } from '@/components/usage/use-usage'
-import { DEFAULT_PERIOD, LEFT_NOTE, buyPath, choicePoints, offerFor, planNote, pricingBackPath, yearSaving } from '@/lib/buy-flow'
+import { DEFAULT_PERIOD, buyPath, choicePoints, leftNote, noteLeaving, offerFor, planNote, pricingBackPath, yearSaving } from '@/lib/buy-flow'
 import { formatUsd, planLabelFor, priceOf, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
 import { AccountStep } from './account-step'
@@ -31,10 +31,6 @@ interface BuyFlowProps {
   usage: ReturnType<typeof useUsage>
   titleId?: string
 }
-
-// Some browsers refuse storage in private windows: then the line just doesn't show.
-const note = (text: string) => { try { sessionStorage.setItem(LEFT_NOTE, text) } catch { /* no storage */ } }
-const noted = () => { try { return sessionStorage.getItem(LEFT_NOTE) } catch { return null } }
 
 /** Month or year, then an account if there is none yet, then Stripe. */
 export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = false, inPopup = false, usage, titleId }: BuyFlowProps) {
@@ -58,7 +54,7 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
     // Going back in the browser then shows the choice again, not the payment page.
     () => {
       left.current = true
-      if (usage.status === 'ready') note(planNote(usage.answer))
+      if (usage.status === 'ready') noteLeaving(usage.answer)
       window.history.replaceState(null, '', inPopup ? pricingBackPath({ plan, period }) : buyPath(plan, period, 'back'))
     },
   )
@@ -86,14 +82,14 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
       setPaying(false)
       setStep('choice')
       setCameBack(true)
-      setLeftWith(noted())
+      setLeftWith(leftNote())
       retry()
     }
     window.addEventListener('pageshow', shown)
     return () => window.removeEventListener('pageshow', shown)
   }, [retry])
 
-  useEffect(() => { if (cameBack) setLeftWith(noted()) }, [cameBack])
+  useEffect(() => { if (cameBack) setLeftWith(leftNote()) }, [cameBack])
   const nothingCharged = cameBack && usage.status === 'ready' && leftWith === planNote(usage.answer)
 
   const failed = signedIn && usage.status === 'error'

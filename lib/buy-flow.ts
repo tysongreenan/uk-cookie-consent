@@ -54,6 +54,9 @@ export function choicePoints(plan: MeteredPlan, period: BillingPeriod, { noLimit
  */
 export const LEFT_NOTE = 'buy-left-with'
 export const planNote = ({ usage }: UsageAnswer): string => `${usage?.planTier}/${usage?.billing}`
+// Some browsers refuse storage in private windows: then the line just doesn't show.
+export const noteLeaving = (answer: UsageAnswer): void => { try { sessionStorage.setItem(LEFT_NOTE, planNote(answer)) } catch { /* no storage */ } }
+export const leftNote = (): string | null => { try { return sessionStorage.getItem(LEFT_NOTE) } catch { return null } }
 
 export type Offer =
   | { kind: 'choose'; periods: BillingPeriod[]; /** Already pays for a plan, so today's price is not the plan's. */ moving: boolean; noLimit: boolean; today: Partial<Record<BillingPeriod, string>> }

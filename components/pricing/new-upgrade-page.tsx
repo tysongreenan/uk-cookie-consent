@@ -17,7 +17,7 @@ import {
 } from '@/lib/plan-settings'
 import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE, cardFor } from '@/lib/plan-copy'
 import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
-import { DEFAULT_PERIOD, askedPeriod, askedPlan, buyPath, offerFor } from '@/lib/buy-flow'
+import { DEFAULT_PERIOD, askedPeriod, askedPlan, buyPath, noteLeaving, offerFor } from '@/lib/buy-flow'
 import { BuyFlow } from './buy-flow'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
@@ -177,7 +177,7 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
     if (usage.billing !== 'year') return <Button size="lg" variant={variant} asChild className="w-full px-3"><Link href={buyPath(plan)}>{`${verb} ${PLAN_SETTINGS[plan].name}`}</Link></Button>
     const yearly = { plan, period: 'year' as const }
     return (
-      <Button size="lg" variant={variant} aria-disabled={opening} onClick={() => buy(yearly)} className="w-full px-3">
+      <Button size="lg" variant={variant} aria-disabled={opening} onClick={() => buy(yearly, () => noteLeaving(answer))} className="w-full px-3">
         {busy(yearly) ? 'Opening payment page' : `${verb} ${PLAN_SETTINGS[plan].name}`}
       </Button>
     )
