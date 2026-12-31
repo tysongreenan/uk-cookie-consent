@@ -15,7 +15,7 @@ import { useUsage, type UsageAnswer } from '@/components/usage/use-usage'
 import {
   BUSINESS_SIZES, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, isBusiness, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan,
 } from '@/lib/plan-settings'
-import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE } from '@/lib/plan-copy'
+import { LIFETIME_BUSINESS_LINE, RUN_OUT_LINE, cardFor } from '@/lib/plan-copy'
 import { dueLine, endLine, formatCount, formatPace, longDay, moveUpFor, moveUpPrice, noLimitLine, noticeFor, stepFor } from '@/lib/usage-copy'
 import { buyLink } from './plan-chooser'
 import { PlanCards, type BusinessSize } from './plan-cards'
@@ -162,6 +162,29 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
 
   const views = `${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)}`
   const lede = `Your banners used ${views}${usage.period.kind === 'year' && usage.limit ? ` of ${formatViews(usage.limit.included)}` : ''} views so far this ${usage.period.kind}${usage.monthlyPace && usage.period.kind === 'year' ? `, a pace of ${formatPace(usage.monthlyPace)} a month` : ''}.`
+  const note = (plan: MeteredPlan) => {
+    if (!above(plan) || usage.ends) return null
+    const move = moveUpFor(usage, plan)
+    return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(roundedDown(move.views)).replace(' ', '\u00a0')} more views` : null
+  }
+  const action = (plan: MeteredPlan) => {
+    if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
+    if (usage.ends) {
+      if (plan === 'free' && usage.ends.then === 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Yours from {longDay(usage.ends.on)}</Button>
+      return <Button size="lg" variant="outline" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">Turn yours back on first</Link></Button>
+    }
+    if (!above(plan)) {
+      // Cancelling takes a lifetime owner back to Pro, so a smaller plan is never a step they'd want.
+      if (usage.ownsLifetime && plan !== 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Less than you own</Button>
+      return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">{plan === 'free' ? 'Cancel in billing' : 'Move down in billing'}</Link></Button>
+    }
+    const verb = current === 'free' ? 'Get' : 'Move up to'
+    return (
+      <Button size="lg" variant={plan === pick || (!pick && plan === 'pro_annual') ? 'default' : 'outline'} aria-disabled={opening} onClick={() => buy({ plan })} className="w-full px-3">
+        {busy({ plan }) ? 'Opening payment page' : `${verb} ${PLAN_SETTINGS[plan].name}`}
+      </Button>
+    )
+  }
   return (
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
@@ -175,30 +198,9 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
         onSize={setSize}
         current={current}
         ownsLifetime={usage.ownsLifetime}
-        note={(plan) => {
-          if (!above(plan) || usage.ends) return null
-          const move = moveUpFor(usage, plan)
-          return move ? `${moveUpPrice(move).replace(/^./, (c) => c.toUpperCase())} now, ${formatViewsShort(roundedDown(move.views)).replace(' ', '\u00a0')} more views` : null
-        }}
+        note={note}
         highlight={pick ? { plan: pick, label: pick === suggested ? 'Fits your views' : 'Your pick' } : null}
-        action={(plan) => {
-          if (plan === current) return <Button size="lg" variant="outline" disabled className="w-full px-3">Your plan now</Button>
-          if (usage.ends) {
-            if (plan === 'free' && usage.ends.then === 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Yours from {longDay(usage.ends.on)}</Button>
-            return <Button size="lg" variant="outline" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">Turn yours back on first</Link></Button>
-          }
-          if (!above(plan)) {
-            // Cancelling takes a lifetime owner back to Pro, so a smaller plan is never a step they'd want.
-            if (usage.ownsLifetime && plan !== 'free') return <Button size="lg" variant="ghost" disabled className="w-full px-3">Less than you own</Button>
-            return <Button size="lg" variant="ghost" asChild className="w-full px-3"><Link href="/dashboard/settings#billing">{plan === 'free' ? 'Cancel in billing' : 'Move down in billing'}</Link></Button>
-          }
-          const verb = current === 'free' ? 'Get' : 'Move up to'
-          return (
-            <Button size="lg" variant={plan === pick || (!pick && plan === 'pro_annual') ? 'default' : 'outline'} aria-disabled={opening} onClick={() => buy({ plan })} className="w-full px-3">
-              {busy({ plan }) ? 'Opening payment page' : `${verb} ${PLAN_SETTINGS[plan].name}`}
-            </Button>
-          )
-        }}
+        action={action}
       />
       <div className="mt-6 max-w-3xl space-y-2 text-pretty text-sm text-muted-foreground">
         {usage.ownsLifetime ? null : <p>{RUN_OUT_LINE}</p>}
@@ -206,10 +208,15 @@ function ChangePlan({ answer, current, asked, straightToPay }: { answer: UsageAn
       </div>
       {/* The notice above may already offer the same button. */}
       {usage.limit && !(notice && step?.kind === 'topup') ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
-      <section className="mt-14" aria-labelledby="compare">
-        <h2 id="compare" className="mb-6 text-2xl font-medium">Everything side by side</h2>
-        <CompareTable />
-      </section>
+      <CompareTable
+        className="mt-16"
+        size={size}
+        current={current}
+        highlight={pick ? cardFor(pick) : above('pro_annual') && !usage.ends ? 'pro_annual' : null}
+        ownsLifetime={usage.ownsLifetime}
+        action={action}
+        note={note}
+      />
     </>
   )
 }

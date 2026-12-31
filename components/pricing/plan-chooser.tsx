@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { PLAN_SETTINGS, isBusiness, type MeteredPlan } from '@/lib/plan-settings'
 import { RUN_OUT_LINE, cardFor } from '@/lib/plan-copy'
+import { CompareTable } from './compare-table'
 import { PlanCards, type BusinessSize } from './plan-cards'
 import { TrafficBox } from './traffic-box'
 
@@ -15,8 +16,11 @@ export function buyLink(plan: MeteredPlan): { href: string; label: string } {
     : { href: `/upgrade?plan=${plan}&checkout=1`, label: `Get ${PLAN_SETTINGS[plan].name}` }
 }
 
-/** Plan finder and plan cards, used by the pricing page. The homepage shows the cards alone. */
-export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBox?: boolean; heading?: ReactNode }) {
+/**
+ * Plan finder, plan cards and the comparison table, used by the pricing page. The homepage shows the cards alone.
+ * They share one state, so the table's button always buys the Business size picked on the card.
+ */
+export function PlanChooser({ full = false, heading, underCards }: { full?: boolean; heading?: ReactNode; underCards?: ReactNode }) {
   const [size, setSize] = useState<BusinessSize | null>(null)
   const [fits, setFits] = useState<{ plan: MeteredPlan; label: string } | null>(null)
 
@@ -25,31 +29,35 @@ export function PlanChooser({ withTrafficBox = false, heading }: { withTrafficBo
     setSize(isBusiness(plan) ? (plan as BusinessSize) : null)
   }
 
+  const action = (plan: MeteredPlan) => {
+    const { href, label } = buyLink(plan)
+    return (
+      <Button asChild size="lg" variant={cardFor(plan) === (fits ? cardFor(fits.plan) : 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
+        <Link href={href} prefetch={false}>{label}</Link>
+      </Button>
+    )
+  }
+
   return (
     <>
       {heading}
-      {withTrafficBox ? <div className="mt-6"><TrafficBox onPlan={point} /></div> : null}
+      {full ? <div className="mt-6"><TrafficBox onPlan={point} /></div> : null}
       <div>
         <PlanCards
           size={size}
           onSize={setSize}
           highlight={fits}
-          action={(plan) => {
-            const { href, label } = buyLink(plan)
-            return (
-              <Button asChild size="lg" variant={(fits ? cardFor(fits.plan) === cardFor(plan) : plan === 'pro_annual') ? 'default' : 'outline'} className="w-full px-3">
-                <Link href={href} prefetch={false}>{label}</Link>
-              </Button>
-            )
-          }}
+          action={action}
         />
         {/* The pricing page has this in its questions. */}
-        {withTrafficBox ? null : (
+        {full ? null : (
           <p className="mx-auto mt-6 max-w-3xl text-pretty text-center text-sm text-muted-foreground">
             {RUN_OUT_LINE}
           </p>
         )}
       </div>
+      {underCards}
+      {full ? <CompareTable className="mt-20 md:mt-28" size={size} highlight={fits ? cardFor(fits.plan) : 'pro_annual'} action={action} /> : null}
     </>
   )
 }

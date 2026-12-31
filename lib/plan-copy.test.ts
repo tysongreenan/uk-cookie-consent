@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLAN_POINTS, RUN_OUT_LINE, pointsFor, viewsInfo, type PlanPoints } from './plan-copy'
+import { CARD_PLANS, PLAN_POINTS, RUN_OUT_LINE, compareGroups, comparePrice, pointsFor, viewsInfo, type PlanPoints } from './plan-copy'
 import { PLAN_FEATURES } from './plan-restrictions'
 import { PLAN_ORDER, PLAN_SETTINGS } from './plan-settings'
 import { translations } from './translations'
@@ -51,5 +51,46 @@ describe('plan cards', () => {
     expect(words(pointsFor('business_max'))).toEqual(['Download consent logs', 'Monthly report', 'Cheaper extra views', 'Support from a person'])
     expect(words(pointsFor('business', true))).toEqual(['Download consent logs', 'Monthly report'])
     expect(words(pointsFor('business_max', true))).toEqual(['Download consent logs', 'Monthly report', 'Support from a person'])
+  })
+})
+
+describe('comparison table', () => {
+  const rows = compareGroups().flatMap((group) => group.rows)
+  const cells = (label: string, from = rows) => {
+    const row = from.find((r) => r.label === label)!
+    return CARD_PLANS.map((card) => row.cells[card])
+  }
+
+  it('says what each plan really has', () => {
+    expect(new Set(rows.map((row) => row.label)).size).toBe(rows.length)
+    expect(rows.length).toBe(20)
+    expect(cells('Views a month')).toEqual(['1,000', '10,000', '250,000', '1M or 6M'])
+    expect(cells('One total for the year')).toEqual([false, '120,000', '3M', '12M or 72M'])
+    expect(cells('Banner stays on when views run out')).toEqual(['7 days', true, true, true])
+    expect(cells('Banners')).toEqual(['1', '1', 'Unlimited', 'Unlimited'])
+    expect(cells('No "Powered by" link')).toEqual([false, true, true, true])
+    expect(cells('Consent logs')).toEqual([false, false, true, true])
+    expect(cells('Download consent logs')).toEqual([false, false, false, true])
+  })
+
+  it('a yes for Business is true on both sizes', () => {
+    for (const [key, value] of Object.entries(PLAN_FEATURES.business)) {
+      if (typeof value === 'boolean') expect([key, PLAN_FEATURES.business_max[key as keyof typeof PLAN_FEATURES.business_max]]).toEqual([key, value])
+    }
+  })
+
+  it('shows both Business prices, and what a lifetime owner pays', () => {
+    expect(CARD_PLANS.map((card) => comparePrice(card))).toEqual(['$0', '$49', '$99', '$199 or $325'])
+    expect(CARD_PLANS.map((card) => comparePrice(card, true))).toEqual(['$0', '$49', '$49', '$199 or $325'])
+  })
+
+  it('never shows a lifetime owner a view limit they do not have', () => {
+    const own = compareGroups(true).flatMap((group) => group.rows)
+    expect(cells('Views a month', own)).toEqual(['1,000', '10,000', 'No limit for you', 'No limit for you'])
+    expect(own.some((row) => /Extra views|run out|One total/.test(row.label))).toBe(false)
+  })
+
+  it('explains a row in one sentence', () => {
+    for (const { label, info } of rows) if (info) expect([label, info.match(/\.(\s|$)/g)?.length]).toEqual([label, 1])
   })
 })

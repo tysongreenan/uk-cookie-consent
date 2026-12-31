@@ -8,7 +8,6 @@ import {
   BUSINESS_SIZES, GRACE_DAYS, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, WARN_AT,
   formatUsd, formatViews, includedViews, isBusiness, planLabelFor,
 } from '@/lib/plan-settings'
-import { CompareTable } from './compare-table'
 import { PlanChooser } from './plan-chooser'
 import { SupportForm } from './support-form'
 
@@ -67,28 +66,24 @@ export function NewPricingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Header sticky={false} />
       <main>
-        <section className="px-5 pb-16 pt-6 dark:bg-[linear-gradient(180deg,#0f2a31_0%,hsl(var(--background))_36rem)] md:px-8 md:pt-6">
+        <section className="px-5 pb-20 pt-6 dark:bg-[linear-gradient(180deg,#0f2a31_0%,hsl(var(--background))_36rem)] md:px-8 md:pb-28 md:pt-6">
           <div className="mx-auto max-w-6xl">
-            <PlanChooser withTrafficBox heading={(
+            <PlanChooser full heading={(
               <div className="text-center">
                 <h1 className="text-4xl font-medium sm:text-5xl">Pricing</h1>
               </div>
+            )} underCards={(
+              <aside aria-label="Help with setup" className="mt-8 flex items-start justify-center gap-3 rounded-lg border border-border px-5 py-4 text-sm md:items-center">
+                <LifeBuoy className="mt-0.5 h-4 w-4 shrink-0 text-primary md:mt-0" aria-hidden="true" />
+                <div className="flex min-w-0 flex-col gap-x-2 gap-y-1 md:flex-row">
+                  <p className="font-medium">Need help setting up your banner?</p>
+                  <p className="text-pretty text-muted-foreground">
+                    Our support team can help on any plan. Email <a href="mailto:support@cookie-banner.ca" className={`${link} whitespace-nowrap`}>support@cookie-banner.ca</a>.
+                  </p>
+                </div>
+              </aside>
             )} />
-            <aside aria-label="Help with setup" className="mt-8 flex items-start justify-center gap-3 rounded-lg border border-border px-5 py-4 text-sm md:items-center">
-              <LifeBuoy className="mt-0.5 h-4 w-4 shrink-0 text-primary md:mt-0" aria-hidden="true" />
-              <div className="flex min-w-0 flex-col gap-x-2 gap-y-1 md:flex-row">
-                <p className="font-medium">Need help setting up your banner?</p>
-                <p className="text-pretty text-muted-foreground">
-                  Our support team can help on any plan. Email <a href="mailto:support@cookie-banner.ca" className={`${link} whitespace-nowrap`}>support@cookie-banner.ca</a>.
-                </p>
-              </div>
-            </aside>
           </div>
-        </section>
-
-        <section className="mx-auto max-w-5xl px-5 pb-20 md:px-8" aria-labelledby="compare">
-          <h2 id="compare" className="mb-6 text-3xl font-medium">Everything side by side</h2>
-          <CompareTable />
         </section>
 
         <section className="mx-auto max-w-5xl px-5 pb-20 md:px-8 md:pb-28" aria-labelledby="questions">

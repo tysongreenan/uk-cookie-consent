@@ -2,7 +2,7 @@
 import { PLAN_FEATURES } from '@/lib/plan-restrictions'
 import {
   BUSINESS_SIZES, GRACE_DAYS, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD,
-  formatUsd, formatViews, formatViewsShort, formatViewsTiny, includedViews, isBusiness, type MeteredPlan,
+  formatUsd, formatViews, formatViewsShort, formatViewsTiny, includedViews, isBusiness, yearlyPriceFor, type MeteredPlan,
 } from '@/lib/plan-settings'
 import type { PlanFeatures } from '@/types'
 
@@ -109,34 +109,60 @@ export const VIEW_RANGES: { plan: MeteredPlan; label: string }[] = PLAN_ORDER.ma
 // ── The full comparison ─────────────────────────────────────────────
 
 type Cell = string | boolean
-export interface CompareRow { label: string; cells: Record<CardPlan, Cell> }
+/** `info` is one short sentence behind the "i", only where the label doesn't explain itself. */
+export interface CompareRow { label: string; info?: string; cells: Record<CardPlan, Cell> }
+export interface CompareGroup { title: string; rows: CompareRow[] }
 
 const both = (show: (plan: MeteredPlan) => string) => BUSINESS_SIZES.map(show).join(' or ')
 const perPlan = (show: (plan: MeteredPlan) => Cell, business?: Cell): Record<CardPlan, Cell> => ({
   free: show('free'), starter: show('starter'), pro_annual: show('pro_annual'), business: business ?? show('business'),
 })
-const feature = (label: string, key: keyof PlanFeatures): CompareRow => ({ label, cells: perPlan((plan) => Boolean(PLAN_FEATURES[plan][key])) })
+const feature = (label: string, key: keyof PlanFeatures, info?: string): CompareRow =>
+  ({ label, info, cells: perPlan((plan) => Boolean(PLAN_FEATURES[plan][key])) })
 
-export const COMPARE_ROWS: CompareRow[] = [
-  { label: 'Price a year (USD)', cells: perPlan((p) => formatUsd(PLAN_SETTINGS[p].yearlyUsd), both((p) => formatUsd(PLAN_SETTINGS[p].yearlyUsd))) },
-  { label: 'Views a month', cells: perPlan((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews), both((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews))) },
-  { label: 'One total for the year', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? formatViewsTiny(includedViews(p)) : false), both((p) => formatViewsTiny(includedViews(p)))) },
+/** Under the plan's name in the table. Both Business sizes share a column, so it has two prices. */
+export const comparePrice = (card: CardPlan, ownsLifetime = false): string =>
+  card === 'business' ? both((p) => formatUsd(yearlyPriceFor(p, ownsLifetime))) : formatUsd(yearlyPriceFor(card, ownsLifetime))
+export const COMPARE_PRICE_LINE: Record<CardPlan, string> = {
+  free: 'No card needed', starter: 'USD a year', pro_annual: 'USD a year', business: 'USD a year, by size',
+}
+
+const VIEWS_A_MONTH = perPlan((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews), both((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyViews)))
+
+const VIEW_ROWS: CompareRow[] = [
+  { label: 'Views a month', info: VIEW_IN_SHORT, cells: VIEWS_A_MONTH },
+  { label: 'One total for the year', info: 'Twelve months of views at once, to use in any month.', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? formatViewsTiny(includedViews(p)) : false), both((p) => formatViewsTiny(includedViews(p)))) },
   { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? 'When you renew' : 'Every month')) },
-  { label: `Extra views for ${formatUsd(TOPUP_USD)}`, cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
-  { label: 'Banner stays on when views run out', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
-  { label: 'Banners', cells: perPlan((p) => (PLAN_FEATURES[p].maxBanners === 'unlimited' ? 'Unlimited' : String(PLAN_FEATURES[p].maxBanners))) },
-  feature('No "Powered by" link', 'hasBrandingRemoval'),
-  { label: 'Google Consent Mode', cells: perPlan(() => true) },
-  feature('Accept and decline totals', 'hasChoiceTotals'),
-  feature('Full analytics', 'hasInternalAnalytics'),
-  feature('Google Analytics 4', 'hasGA4Integration'),
-  feature('Rules by location, Quebec included', 'hasGeoTargeting'),
-  feature('Consent logs', 'hasConsentLogs'),
-  feature('Download consent logs', 'hasConsentExport'),
-  feature('Monthly report by email', 'hasMonthlyReport'),
-  feature('Hosted privacy policies', 'hasPrivacyPolicyGenerator'),
-  feature('Your logo on the banner', 'hasImageUpload'),
-  feature('Pop-up and slide-in layouts', 'hasCustomLayouts'),
-  feature('Team members', 'hasTeamCollaboration'),
-  { label: 'Support', cells: { free: 'Setup help by email', starter: 'Email', pro_annual: 'Priority email', business: 'Priority email, or a person on the larger size' } },
+  { label: `Extra views for ${formatUsd(TOPUP_USD)}`, info: "One payment, and the views don't expire.", cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
+  { label: 'Banner stays on when views run out', info: 'If it shows a number of days, the banner then stops until you add views or your views start again.', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
+]
+
+/** Someone who owns Pro for life has no view limit on Pro or Business, so the other view rows don't apply to them. */
+const LIFETIME_VIEW_ROWS: CompareRow[] = [
+  { label: 'Views a month', info: VIEW_IN_SHORT, cells: { ...VIEWS_A_MONTH, pro_annual: 'No limit for you', business: 'No limit for you' } },
+]
+
+export const compareGroups = (ownsLifetime = false): CompareGroup[] => [
+  { title: 'Views', rows: ownsLifetime ? LIFETIME_VIEW_ROWS : VIEW_ROWS },
+  { title: 'Banners and policies', rows: [
+    { label: 'Banners', cells: perPlan((p) => (PLAN_FEATURES[p].maxBanners === 'unlimited' ? 'Unlimited' : String(PLAN_FEATURES[p].maxBanners))) },
+    feature('No "Powered by" link', 'hasBrandingRemoval'),
+    { label: 'Google Consent Mode', info: "Tells Google's tags what each visitor chose.", cells: perPlan(() => true) },
+    feature('Rules by location, Quebec included', 'hasGeoTargeting', 'Your banner can ask in a different way, or language, depending on where the visitor is.'),
+    feature('Your logo on the banner', 'hasImageUpload'),
+    feature('Pop-up and slide-in layouts', 'hasCustomLayouts'),
+    feature('Hosted privacy policies', 'hasPrivacyPolicyGenerator'),
+  ] },
+  { title: 'Consent records and reports', rows: [
+    feature('Accept and decline totals', 'hasChoiceTotals'),
+    feature('Consent logs', 'hasConsentLogs', 'A record of each choice.'),
+    feature('Download consent logs', 'hasConsentExport'),
+    feature('Full analytics', 'hasInternalAnalytics'),
+    feature('Google Analytics 4', 'hasGA4Integration'),
+    feature('Monthly report by email', 'hasMonthlyReport'),
+  ] },
+  { title: 'Team and support', rows: [
+    feature('Team members', 'hasTeamCollaboration'),
+    { label: 'Support', cells: { free: 'Setup help by email', starter: 'Email', pro_annual: 'Priority email', business: 'Priority email, or a person on the larger size' } },
+  ] },
 ]
