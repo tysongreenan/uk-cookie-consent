@@ -2,8 +2,8 @@
  * Daily cron: clears the counters behind the rate limits (table rate_limit_buckets).
  *
  * They hold IP addresses. The longest limit in the app looks back 24 hours, so an older counter is never read
- * again. A counter can be almost a day old when this runs, so it can stay for up to two days. The data request
- * report tells people that (lib/data-access-report.ts): keep the two in step.
+ * again. A counter can be almost a day old when this runs, so it can stay for up to two days. These are people
+ * signing in and the like: visitors of customer sites are only counted in memory (lib/memory-rate-limit.ts).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'

@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessFeature } from '@/lib/plan-restrictions'
+import { getWorkspace } from '@/lib/team-permissions'
 import type { PlanTier, TeamRole, DSARStatus } from '@/types'
 import { hasTeamPermission, DSAR_STATUS_TRANSITIONS } from '@/types'
 
@@ -22,7 +23,7 @@ export async function authorizeDSAR(
   request: Request,
   requiredPermission: 'view' | 'admin' = 'admin'
 ): Promise<
-  | { authorized: true; userId: string; teamId: string; userRole: TeamRole; planTier: PlanTier }
+  | { authorized: true; userId: string; teamId: string; ownerId: string; userRole: TeamRole; planTier: PlanTier }
   | { authorized: false; response: NextResponse }
 > {
   // CSRF check for state-mutating requests
@@ -48,19 +49,18 @@ export async function authorizeDSAR(
     }
   }
 
-  const teamId = session.user.currentTeamId
-  const userRole = (session.user.userRole || 'viewer') as TeamRole
-
-  if (!teamId) {
+  // Asked again here, because this decides whose visitors can be looked up. Throws when the database can't answer.
+  const workspace = await getWorkspace(session.user.id, session.user.currentTeamId, getSupabaseAdmin())
+  if (!workspace) {
     return { authorized: false, response: NextResponse.json({ error: 'No team selected' }, { status: 400 }) }
   }
 
-  const permissionNeeded = requiredPermission === 'admin' ? 'admin' : 'view'
-  if (!hasTeamPermission(userRole, permissionNeeded)) {
+  if (!hasTeamPermission(workspace.role, requiredPermission)) {
     return { authorized: false, response: NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 }) }
   }
 
-  return { authorized: true, userId: session.user.id, teamId, userRole, planTier }
+  const { teamId, ownerId, role: userRole } = workspace
+  return { authorized: true, userId: session.user.id, teamId, ownerId, userRole, planTier }
 }
 
 /** Validate DSAR status transition using the canonical map from types */

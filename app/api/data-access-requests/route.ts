@@ -10,7 +10,8 @@ import { authorizeDSAR, getSupabaseAdmin, computeDeadline, rowToDataAccessReques
 import { logActivity, AuditAction } from '@/lib/audit-log'
 import type { DSARIdentifierType, DSARReportFormat } from '@/types'
 
-const VALID_IDENTIFIER_TYPES: DSARIdentifierType[] = ['email', 'ip', 'name']
+// Who asked. Nothing is searched by it.
+const VALID_IDENTIFIER_TYPES: DSARIdentifierType[] = ['email', 'name']
 const VALID_FORMATS: DSARReportFormat[] = ['json', 'csv', 'pdf']
 
 // POST /api/data-access-requests
@@ -30,12 +31,12 @@ export async function POST(request: NextRequest) {
 
     // Validate inputs
     if (!subjectIdentifierType || !VALID_IDENTIFIER_TYPES.includes(subjectIdentifierType)) {
-      return NextResponse.json({ error: 'Invalid subject_identifier_type. Must be: email, ip, or name' }, { status: 400 })
+      return NextResponse.json({ error: 'Invalid subject_identifier_type. Must be: email or name' }, { status: 400 })
     }
     if (!subjectIdentifierValue || typeof subjectIdentifierValue !== 'string' || subjectIdentifierValue.trim().length === 0) {
       return NextResponse.json({ error: 'subject_identifier_value is required' }, { status: 400 })
     }
-    const maxLengths: Record<string, number> = { email: 254, ip: 45, name: 200 }
+    const maxLengths: Record<string, number> = { email: 254, name: 200 }
     if (subjectIdentifierValue.trim().length > (maxLengths[subjectIdentifierType] || 254)) {
       return NextResponse.json({ error: `subject_identifier_value too long (max ${maxLengths[subjectIdentifierType]} chars)` }, { status: 400 })
     }
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
       // Unique constraint violation = duplicate active request
       if (error.code === '23505') {
         return NextResponse.json(
-          { error: 'An active request for this subject already exists' },
+          { error: 'There is already an open request under this name or email' },
           { status: 409 }
         )
       }

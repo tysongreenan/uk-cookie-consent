@@ -57,14 +57,13 @@ describe('daily clean-up of the rate limit counters', () => {
     expect((await import('../cleanup-audit-log/route')).fetchCache).toBe('force-no-store')
   })
 
-  // The data request report tells people "up to 2 days". That only holds with a run every day.
+  // The counters hold IP addresses. A run every day keeps them for 2 days at most.
   it('runs every day', () => {
     const { crons } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { crons: { path: string; schedule: string }[] }
     expect(crons.find((c) => c.path === '/api/cron/cleanup-rate-limits')?.schedule).toMatch(/^\d+ \d+ \* \* \*$/)
   })
 
-  // A longer limit would lose counters it still needs. To add one, keep the counters longer in a new migration
-  // and change "up to 2 days" in the data request report.
+  // A longer limit would lose counters it still needs. To add one, keep the counters longer in a new migration.
   it('keeps the counters at least as long as the longest limit in the app', () => {
     const cleanup = readdirSync('supabase/migrations')
       .sort()

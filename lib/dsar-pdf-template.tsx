@@ -1,10 +1,8 @@
-/**
- * DSAR PDF Report Template — generates a formal PDF document
- * using @react-pdf/renderer for Law 25 / GDPR data access reports.
- */
+/** The data access report as a PDF. The words come from lib/data-access-report.ts. */
 
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer'
+import { REPORT_WORDS } from '@/lib/data-access-report'
 import type { DSARReport, DSARReportSection } from '@/types'
 
 const styles = StyleSheet.create({
@@ -26,10 +24,10 @@ const styles = StyleSheet.create({
     color: '#0E768C',
     marginBottom: 6,
   },
-  subtitle: {
-    fontSize: 11,
-    color: '#666',
-    marginBottom: 4,
+  result: {
+    fontSize: 12,
+    fontFamily: 'Helvetica-Bold',
+    color: '#1a1a1a',
   },
   metaRow: {
     flexDirection: 'row',
@@ -58,9 +56,8 @@ const styles = StyleSheet.create({
   },
   sectionDescription: {
     fontSize: 9,
-    color: '#666',
+    color: '#555',
     marginBottom: 10,
-    fontStyle: 'italic',
   },
   refusedBadge: {
     backgroundColor: '#fef2f2',
@@ -74,6 +71,12 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: '#dc2626',
     fontFamily: 'Helvetica-Bold',
+  },
+  record: {
+    marginBottom: 10,
+    paddingTop: 6,
+    borderTopWidth: 0.5,
+    borderTopColor: '#e5e7eb',
   },
   table: {
     marginBottom: 12,
@@ -109,7 +112,6 @@ const styles = StyleSheet.create({
   emptySection: {
     fontSize: 9,
     color: '#333',
-    fontStyle: 'italic',
     marginBottom: 10,
   },
   footer: {
@@ -124,160 +126,107 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   footerText: {
-    fontSize: 7,
-    color: '#999',
-  },
-  pageNumber: {
-    fontSize: 7,
-    color: '#999',
-  },
-  disclaimer: {
-    marginTop: 24,
-    padding: 12,
-    backgroundColor: '#f9fafb',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 4,
-  },
-  disclaimerText: {
     fontSize: 8,
     color: '#6b7280',
+  },
+  pageNumber: {
+    fontSize: 8,
+    color: '#6b7280',
+  },
+  scope: {
+    marginTop: 10,
+    fontSize: 9,
+    color: '#333',
     lineHeight: 1.4,
   },
 })
 
-const MAX_TABLE_ROWS = 100 // Limit rows per section in PDF to keep file size reasonable
+/** A visitor has one or two saved choices. This only keeps an odd case from making a huge file. */
+const MAX_ROWS = 100
+/** More columns than this don't fit side by side on a page, so each row becomes a list. */
+const MAX_COLUMNS = 4
 
-function ReportSection({ section }: { section: DSARReportSection }) {
-  if (section.refused) {
-    return (
-      <View>
-        <Text style={styles.sectionTitle}>{section.name}</Text>
-        <View style={styles.refusedBadge}>
-          <Text style={styles.refusedText}>
-            REFUSED: {section.refusalReason || 'No reason provided'}
-          </Text>
-        </View>
-      </View>
-    )
-  }
-
-  if (section.data.length === 0) {
-    return (
-      <View>
-        <Text style={styles.sectionTitle}>{section.name}</Text>
-        <Text style={styles.sectionDescription}>{section.description}</Text>
-        <Text style={styles.emptySection}>{section.emptyReason || 'No data found for this section.'}</Text>
-      </View>
-    )
-  }
-
-  const headers = Object.keys(section.data[0])
-  const rows = section.data.slice(0, MAX_TABLE_ROWS)
-  const truncated = section.data.length > MAX_TABLE_ROWS
-
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <View>
-      <Text style={styles.sectionTitle}>{section.name}</Text>
-      <Text style={styles.sectionDescription}>{section.description}</Text>
-      <View style={styles.table}>
-        <View style={styles.tableHeader}>
-          {headers.map((h) => (
-            <Text key={h} style={styles.tableHeaderCell}>
-              {h.replace(/_/g, ' ').toUpperCase()}
-            </Text>
-          ))}
-        </View>
+    <View style={styles.metaRow}>
+      <Text style={styles.metaLabel}>{label}:</Text>
+      <Text style={styles.metaValue}>{value}</Text>
+    </View>
+  )
+}
+
+function Rows({ rows }: { rows: Record<string, unknown>[] }) {
+  const headers = Object.keys(rows[0])
+  if (headers.length > MAX_COLUMNS) {
+    return (
+      <>
         {rows.map((row, i) => (
-          <View key={i} style={styles.tableRow}>
-            {headers.map((h) => (
-              <Text key={h} style={styles.tableCell}>
-                {String(row[h] ?? '')}
-              </Text>
-            ))}
+          <View key={i} style={styles.record} wrap={false}>
+            {headers.map((h) => <Fact key={h} label={h} value={String(row[h] ?? '')} />)}
           </View>
         ))}
+      </>
+    )
+  }
+  return (
+    <View style={styles.table}>
+      <View style={styles.tableHeader}>
+        {headers.map((h) => <Text key={h} style={styles.tableHeaderCell}>{h}</Text>)}
       </View>
-      {truncated && (
-        <Text style={styles.emptySection}>
-          Showing {MAX_TABLE_ROWS} of {section.data.length} records. Full data available in JSON/CSV format.
-        </Text>
+      {rows.map((row, i) => (
+        <View key={i} style={styles.tableRow} wrap={false}>
+          {headers.map((h) => <Text key={h} style={styles.tableCell}>{String(row[h] ?? '')}</Text>)}
+        </View>
+      ))}
+    </View>
+  )
+}
+
+function ReportSection({ section, refusedLabel }: { section: DSARReportSection; refusedLabel: string }) {
+  return (
+    <View>
+      <Text style={styles.sectionTitle} minPresenceAhead={60}>{section.name}</Text>
+      <Text style={styles.sectionDescription}>{section.description}</Text>
+      {section.refused ? (
+        <View style={styles.refusedBadge}>
+          <Text style={styles.refusedText}>{refusedLabel}: {section.refusalReason || '-'}</Text>
+        </View>
+      ) : section.data.length === 0 ? (
+        <Text style={styles.emptySection}>{section.emptyReason}</Text>
+      ) : (
+        <Rows rows={section.data.slice(0, MAX_ROWS)} />
       )}
+      {section.data.length > MAX_ROWS && <Text style={styles.emptySection}>{MAX_ROWS} / {section.data.length}</Text>}
     </View>
   )
 }
 
 function DSARPDFDocument({ report }: { report: DSARReport }) {
-  const lang = report.language
-  const reportTitle = lang === 'fr'
-    ? "Rapport d'acces aux donnees personnelles"
-    : 'Data Subject Access Report'
-  const generatedLabel = lang === 'fr' ? 'Genere le' : 'Generated'
-  const requestIdLabel = lang === 'fr' ? 'No de demande' : 'Request ID'
-  const subjectLabel = lang === 'fr' ? 'Sujet' : 'Subject'
-  const orgLabel = lang === 'fr' ? 'Organisation' : 'Organization'
-  const recordsLabel = lang === 'fr' ? 'Enregistrements trouves' : 'Records found'
-
+  const words = REPORT_WORDS[report.language]
   return (
-    <Document>
+    <Document title={words.title} language={report.language}>
       <Page size="A4" style={styles.page}>
-        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>{reportTitle}</Text>
-          <Text style={styles.subtitle}>
-            {lang === 'fr'
-              ? 'Conformement a la Loi 25 du Quebec — Droit d\'acces'
-              : 'Pursuant to Quebec Law 25 — Right of Access'}
-          </Text>
+          <Text style={styles.title}>{words.title}</Text>
+          <Text style={styles.result}>{words.result}: {report.result}</Text>
         </View>
 
-        {/* Metadata */}
-        <View style={{ marginBottom: 16 }}>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{requestIdLabel}:</Text>
-            <Text style={styles.metaValue}>{report.requestId}</Text>
-          </View>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{generatedLabel}:</Text>
-            <Text style={styles.metaValue}>{new Date(report.generatedAt).toLocaleString()}</Text>
-          </View>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{subjectLabel}:</Text>
-            <Text style={styles.metaValue}>
-              {report.subjectIdentifier.type}: {report.subjectIdentifier.value}
-            </Text>
-          </View>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{orgLabel}:</Text>
-            <Text style={styles.metaValue}>{report.organization.name}</Text>
-          </View>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{recordsLabel}:</Text>
-            <Text style={styles.metaValue}>{report.metadata.recordsFound}</Text>
-          </View>
+        <View style={{ marginBottom: 4 }}>
+          <Fact label={words.consentId} value={report.consentId ?? words.notGiven} />
+          <Fact label={words.askedBy} value={report.subjectIdentifier.value} />
+          <Fact label={words.organization} value={report.organization.name} />
+          <Fact label={words.requestId} value={report.requestId} />
+          <Fact label={words.made} value={report.generatedAt.slice(0, 10)} />
+          <Text style={styles.scope}>{report.scope}</Text>
         </View>
 
-        {/* Sections */}
-        {report.sections.map((section, i) => (
-          <ReportSection key={i} section={section} />
+        {report.sections.map((section) => (
+          <ReportSection key={section.name} section={section} refusedLabel={words.refused} />
         ))}
 
-        {/* Disclaimer */}
-        <View style={styles.disclaimer}>
-          <Text style={styles.disclaimerText}>
-            {lang === 'fr'
-              ? 'Ce rapport a ete genere automatiquement par cookie-banner.ca conformement a la Loi 25 du Quebec. Les donnees presentees refletent les informations personnelles detenues par l\'organisation au moment de la generation. Pour toute question, veuillez contacter l\'organisation directement.'
-              : 'This report was automatically generated by cookie-banner.ca pursuant to Quebec Law 25. The data presented reflects the personal information held by the organization at the time of generation. For any questions, please contact the organization directly.'}
-          </Text>
-        </View>
-
-        {/* Footer */}
         <View style={styles.footer} fixed>
-          <Text style={styles.footerText}>cookie-banner.ca — Law 25 Data Access Report</Text>
-          <Text
-            style={styles.pageNumber}
-            render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
-          />
+          <Text style={styles.footerText}>{words.madeWith}</Text>
+          <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
         </View>
       </Page>
     </Document>
