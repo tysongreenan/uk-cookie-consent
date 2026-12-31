@@ -279,7 +279,7 @@ export async function canPerformTeamAction(
   return result.hasPermission
 }
 
-async function getPlanForUser(userId: string): Promise<{ planTier: string; featureFreezeDate: string | null }> {
+export async function getPlanForUser(userId: string): Promise<{ planTier: string; featureFreezeDate: string | null }> {
   const { data: user, error } = await getSupabase()
     .from('User')
     .select('planTier')
@@ -313,33 +313,61 @@ async function getPlanForUser(userId: string): Promise<{ planTier: string; featu
   }
 }
 
+export interface Workspace {
+  teamId: string
+  ownerId: string
+  role: TeamRole
+}
+
+/**
+ * This workspace, if the person owns it or is a member right now. Otherwise null.
+ * Throws when the database can't answer.
+ */
+export async function getWorkspace(
+  userId: string,
+  teamId: string | null | undefined,
+  supabase: Pick<SupabaseClient, 'from'> = getSupabase()
+): Promise<Workspace | null> {
+  if (!teamId) return null
+  const [team, member] = await Promise.all([
+    supabase.from('Team').select('owner_id').eq('id', teamId).maybeSingle(),
+    supabase.from('TeamMember').select('role').eq('team_id', teamId).eq('user_id', userId).maybeSingle(),
+  ])
+  if (team.error || member.error) throw new Error((team.error || member.error)!.message)
+  if (!team.data) return null
+  const role = team.data.owner_id === userId ? 'owner' : member.data?.role
+  return role ? { teamId, ownerId: team.data.owner_id, role: role as TeamRole } : null
+}
+
+/** The workspace a session opens: the given one while they belong to it, otherwise their own. */
+export async function getSessionWorkspace(userId: string, teamId: string | null | undefined): Promise<Workspace | null> {
+  const workspace = await getWorkspace(userId, teamId)
+  if (workspace) return workspace
+  const { data, error } = await getSupabase()
+    .from('Team')
+    .select('id')
+    .eq('owner_id', userId)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? { teamId: data.id, ownerId: userId, role: 'owner' } : null
+}
+
 /**
  * Resolve the effective plan tier and freeze date for a user in a team workspace.
- * When the user is in someone else's workspace, returns the team owner's plan.
+ * A member of someone else's workspace gets the owner's plan; anyone else their own.
  */
 export async function resolveEffectivePlan(
   userId: string,
   currentTeamId: string | null | undefined
 ): Promise<{ planTier: string; featureFreezeDate: string | null }> {
-  if (!currentTeamId) {
-    return getPlanForUser(userId)
-  }
-
   try {
-    const { data: team } = await getSupabase()
-      .from('Team')
-      .select('owner_id')
-      .eq('id', currentTeamId)
-      .single()
-
-    const lookupUserId = team?.owner_id && team.owner_id !== userId
-      ? team.owner_id
-      : userId
-
-    return getPlanForUser(lookupUserId)
+    const workspace = await getWorkspace(userId, currentTeamId)
+    return await getPlanForUser(workspace?.ownerId || userId)
   } catch (error) {
     console.error('[PLAN] Failed to resolve team owner plan:', error)
-    return { planTier: 'free', featureFreezeDate: null }
+    return getPlanForUser(userId)
   }
 }
 
