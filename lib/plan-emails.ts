@@ -4,6 +4,7 @@
  */
 import { GRACE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, formatViewsShort, includedViews, type MeteredPlan } from '@/lib/plan-settings'
 import type { MonthReport } from '@/lib/monthly-report'
+import { footerHtml, footerLines } from '@/lib/email-footer'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
 import { reportOffLinks } from '@/lib/report-link'
 import type { UsageSummary } from '@/lib/plan-usage'
@@ -18,6 +19,11 @@ const usageUrl = `${SITE}/dashboard/usage`
 /** Opens the payment page for one top-up, after signing in where needed. */
 const addUrl = `${usageUrl}?add=1`
 
+/** A person reads these replies and stops the emails: there is no list that does it. */
+const UNSUBSCRIBE_LINE = 'Don\'t want emails like this? Reply with "unsubscribe".'
+const UNSUBSCRIBE_HEADERS = { 'List-Unsubscribe': '<mailto:support@cookie-banner.ca?subject=unsubscribe>' }
+
+/** `off`: the monthly report's own way to stop. The others are stopped by replying. */
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 function email(subject: string, name: string | null | undefined, paragraphs: (string | null | undefined)[], button: { label: string; url: string }, off?: { line: string; label: string; url: string }): PlanEmail {
@@ -25,8 +31,9 @@ function email(subject: string, name: string | null | undefined, paragraphs: (st
   const p = (text: string) => `<p style="color:#374151;font-size:15px;line-height:1.6;margin:0 0 16px">${escape(text)}</p>`
   return {
     subject,
-    text: [...lines, `${button.label}: ${button.url}`, 'Questions? Just reply to this email.', ...(off ? [`${off.line} ${off.label}: ${off.url}`] : []), 'cookie-banner.ca'].join('\n\n'),
-    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 16px">${lines.map(p).join('')}<p style="margin:24px 0"><a href="${button.url}" style="display:inline-block;background:#0E768C;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">${escape(button.label)}</a></p>${p('Questions? Just reply to this email.')}${off ? `<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:24px 0 0">${escape(off.line)} <a href="${escape(off.url)}" style="color:#6b7280">${escape(off.label)}</a></p>` : ''}<p style="color:#6b7280;font-size:13px;margin:24px 0 0">cookie-banner.ca</p></div>`,
+    text: [...lines, `${button.label}: ${button.url}`, 'Questions? Just reply to this email.', off ? `${off.line} ${off.label}: ${off.url}` : UNSUBSCRIBE_LINE, footerLines().join('\n')].join('\n\n'),
+    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 16px">${lines.map(p).join('')}<p style="margin:24px 0"><a href="${button.url}" style="display:inline-block;background:#0E768C;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">${escape(button.label)}</a></p>${p('Questions? Just reply to this email.')}${off ? `<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:24px 0 0">${escape(off.line)} <a href="${escape(off.url)}" style="color:#6b7280">${escape(off.label)}</a></p>` : `<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:24px 0 0">${escape(UNSUBSCRIBE_LINE)}</p>`}<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:24px 0 0">${footerHtml()}</p></div>`,
+    ...(off ? {} : { headers: UNSUBSCRIBE_HEADERS }),
   }
 }
 
@@ -127,6 +134,10 @@ export function limitsStartEmail(plan: MeteredPlan, from: string, views: number,
         ? `${had}, so you would go over. You can add views (${formatUsd(TOPUP_USD)} for ${formatViews(PLAN_SETTINGS[plan].topupViews)}) or move to a bigger plan.`
         : `${had}.`,
       `If your views run out, ${overLine(plan).replace(/^We/, 'we')}`,
+      // Cancelling ends a yearly plan at its renewal, with nothing more to pay (lib/stripe-portal.ts).
+      yearlyUsd
+        ? "If you don't want this change, you can cancel in Billing before that day, at no cost."
+        : "If you don't want this change, you can stop using us at no cost: just take our line of code off your site.",
     ],
     { label: 'See your usage', url: usageUrl },
   )

@@ -1,5 +1,6 @@
 import React from 'react'
 import { Document, Page, Path, Svg, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer'
+import { footerHtml, footerLines } from '@/lib/email-footer'
 
 export interface CookieScannerReportCookie {
   name: string
@@ -121,6 +122,8 @@ export function buildScannerReportText(result: CookieScannerReportResult): strin
     '',
     'Recommendations',
     ...result.recommendations.map((rec, index) => `${index + 1}. ${rec.text} (${rec.regulation})`),
+    '',
+    ...footerLines(),
   ]
   return lines.join('\n')
 }
@@ -165,7 +168,7 @@ export function buildScannerReportEmailHtml(result: CookieScannerReportResult): 
         <ol style="padding-left:20px;line-height:1.5;">${recommendations || '<li>No recommendations listed.</li>'}</ol>
         ${result.note ? `<p style="font-size:12px;color:#6b7280;margin-top:20px;">${escapeHtml(result.note)}</p>` : ''}
       </div>
-      <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:18px;">cookie-banner.ca</p>
+      <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:18px;">${footerHtml()}</p>
     </div>
   `
 }

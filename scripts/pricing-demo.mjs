@@ -204,6 +204,8 @@ const appEnv = {
   STRIPE_PRICE_ANNUAL: ids ? ids.prices.pro_annual.year : 'price_pro_annual', STRIPE_COUPON_LOYALTY: ids ? ids.coupon : 'loyalty', ADMIN_EMAILS: 'admin@example.com',
   // Stripe's test clocks run ahead. scripts/stripe-test/run.mjs moves the site along with them.
   ...(TEST && process.env.STRIPE_TEST_CLOCK_FILE ? { STRIPE_TEST_CLOCK_FILE: process.env.STRIPE_TEST_CLOCK_FILE, NODE_OPTIONS: `--import=${new URL('./stripe-test/clock.mjs', import.meta.url).href}` } : {}),
+  // Made up, so the emails show where the real address goes.
+  BUSINESS_ADDRESS: '1 Example Street, Sampletown',
   RESEND_API_KEY: 're_demo', RESEND_BASE_URL: `http://localhost:${DB}`,
 }
 const app = spawn('npx', ['next', 'dev', '-p', String(APP), '-H', 'localhost'], {

@@ -256,5 +256,5 @@ async function tellLimitStarts(supabase: Db, row: AccountRow, from: string, now:
   return sent
 }
 
-const mail = async (row: AccountRow, { subject, text, html }: PlanEmail): Promise<boolean> =>
-  row.email ? sendEmail({ to: row.email, subject, text, html }) : false
+const mail = async (row: AccountRow, { subject, text, html, headers }: PlanEmail): Promise<boolean> =>
+  row.email ? sendEmail({ to: row.email, subject, text, html, headers }) : false

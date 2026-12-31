@@ -6,6 +6,7 @@
  */
 
 import { Resend } from 'resend'
+import { footerHtml } from '@/lib/email-footer'
 
 function getResend() {
   const key = process.env.RESEND_API_KEY
@@ -92,7 +93,7 @@ export async function sendWelcomeEmail(to: string, name: string, product: 'banne
           ` : ''}
         </div>
         <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
-          cookie-banner.ca — Cookie consent made simple
+          ${footerHtml()}
         </p>
       </div>
     `,
@@ -137,7 +138,7 @@ export async function sendDSARDeadlineReminder(
           </a>
         </div>
         <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
-          cookie-banner.ca — Law 25 compliance tools
+          ${footerHtml()}
         </p>
       </div>
     `,
@@ -171,6 +172,9 @@ export async function sendTeamInvitationEmail(
             This invitation will expire in 7 days. If you didn't expect this email, you can ignore it.
           </p>
         </div>
+        <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
+          ${footerHtml()}
+        </p>
       </div>
     `,
   })
