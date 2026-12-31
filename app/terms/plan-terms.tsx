@@ -12,14 +12,14 @@ const support = <a href="mailto:support@cookie-banner.ca" className={link}>suppo
 const pack = formatUsd(TOPUP_USD)
 
 /** What happens to a bill that isn't paid. On its own, because this may change before launch. */
-const UNPAID = <>If a payment fails, pay the bill or change your card in Billing. While a bill is open, you can't change or cancel your plan there. To cancel without paying it, email {support}.</>
+const UNPAID = <>If a payment fails, pay the bill or change your card in Billing. While a bill is open, you can't change or cancel your plan there. To cancel without paying it, email {support}. If the bill stays unpaid, we may end your plan.</>
 
 const termsFor = (launch: string): [string, ReactNode[]][] => [
   ['Plans and prices', [
     <>Free costs nothing. Starter, Pro and Business are paid by the month or by the year, in US dollars, before tax. They renew, and we charge your card, every month or every year until you cancel. Current prices and views are on our <a href="/pricing" className={link}>pricing page</a>.</>,
   ]],
   ['Banner views', [
-    `${VIEW_EXPLAINED} All banners in your workspace share one total. On busy sites we count a sample, so the number is close but not exact.`,
+    `${VIEW_EXPLAINED} All banners in the workspaces you own share one total. On busy sites we count a sample, so the number is close but not exact.`,
     'Free gives you views for each calendar month (UTC). A plan paid by the month gives you views for each billing month. A plan paid by the year gives you one total for the billing year, to use in any month. Views in your plan that you don\'t use don\'t carry over.',
   ]],
   ['When your views run out', [
@@ -36,20 +36,20 @@ const termsFor = (launch: string): [string, ReactNode[]][] => [
     'From monthly to yearly: a new year, with its full total of views, starts that day once it is paid. The unused part of your month comes off the price. From yearly to monthly: this starts when your year ends. If your yearly price has a discount, email us for this.',
   ]],
   ['Cancelling and failed payments', [
-    'You can cancel any time in Billing, in your account. You keep your plan until the month or year you paid for ends, and then your account goes to Free.',
+    'You can cancel any time in Billing, in your account. You keep your plan until the month or year you paid for ends, and then your account goes to Free. If a change to your plan is waiting to start, call that off first.',
     UNPAID,
     'If you delete your account, your plan ends right away and the rest of it isn\'t refunded. If you want a refund you can get under the rules below, email us before you delete it.',
   ]],
   ['Refunds', [
-    <>Yearly plans: email {support} within 30 days of a yearly plan charge, renewals included, and we refund that charge. Your plan ends when we refund it. If the charge was for moving up, you go back to the plan you had before.</>,
+    <>Yearly plans: email {support} within 30 days of a yearly plan charge, renewals included, and we refund that charge. Your plan ends when we refund it, and your account goes to Free. If the charge was for moving up, you go back to the plan you had before.</>,
     `Monthly plans: ${REFUND_LINE.month.replace(/^C/, 'c')} We don't refund the month that is running.`,
     'Extra views: email us within 30 days of buying them and we refund the part you haven\'t used.',
     'If the law where you live gives you more refund rights, you keep those.',
   ]],
   ['Customers from before these plans', [
-    `If you bought Pro for life, you keep everything you bought, with no view limit. That stays true if you also pay for Pro or Business. Yearly Pro is ${formatUsd(LOYALTY_YEARLY_USD)} a year for you, by the year only. If you cancel a plan you added, or we refund it, you go back to the Pro you bought.`,
-    `If you had a yearly plan before ${launch} and you cancel it, you keep Pro with no view limit, but not the features we add later. This doesn't apply if you moved to Starter.`,
-    `If your account or yearly plan is from before ${launch}, a view limit starts only after we have emailed you at least ${NOTICE_DAYS} days ahead. If you buy a plan or move to Starter after that date, its limit applies right away.`,
+    `If you bought Pro for life, you keep everything you bought, with no view limit. That stays true if you also pay for Pro or Business. Yearly Pro is ${formatUsd(LOYALTY_YEARLY_USD)} a year for you, by the year only. If you cancel a plan you added, or we refund it, you go back to the Pro you bought. If you bought Pro for life less than 30 days ago, the 30-day refund you were promised then still applies.`,
+    `If you had a yearly plan before ${launch} and you cancel it, you keep Pro with no view limit, but not the features we add later. This doesn't apply if you moved to Starter, or if we refund the plan.`,
+    `If your account or yearly plan is from before ${launch}, a view limit starts only after we have emailed you at least ${NOTICE_DAYS} days ahead. If you go from Free to a paid plan, or move to Starter, after that date, its limit applies right away.`,
   ]],
 ]
 
