@@ -41,13 +41,15 @@ const termsFor = (launch: string): [string, ReactNode[]][] => [
     'If you delete your account, your plan ends right away and the rest of it isn\'t refunded. If you want a refund you can get under the rules below, email us before you delete it.',
   ]],
   ['Refunds', [
-    <>Yearly plans: email {support} within 30 days of a yearly plan charge, renewals included, and we refund that charge. Your plan ends when we refund it, and your account goes to Free. If the charge was for moving up, you go back to the plan you had before.</>,
+    <>Yearly plans: email {support} within 30 days after the day you start your yearly plan, and we refund everything you paid for it. Going from monthly to yearly starts a yearly plan. Your plan ends when we refund it, and your account goes to Free.</>,
+    'After those 30 days we don\'t refund yearly plans. That includes renewals and what you paid to move up. You can still cancel, so it doesn\'t renew again.',
     `Monthly plans: ${REFUND_LINE.month.replace(/^C/, 'c')} We don't refund the month that is running.`,
     'Extra views: email us within 30 days of buying them and we refund the part you haven\'t used.',
     'If the law where you live gives you more refund rights, you keep those.',
   ]],
   ['Customers from before these plans', [
-    `If you bought Pro for life, you keep everything you bought, with no view limit. That stays true if you also pay for Pro or Business. Yearly Pro is ${formatUsd(LOYALTY_YEARLY_USD)} a year for you, by the year only. If you cancel a plan you added, or we refund it, you go back to the Pro you bought. If you bought Pro for life less than 30 days ago, the 30-day refund you were promised then still applies.`,
+    `If you bought Pro for life, you keep everything you bought, with no view limit. That stays true if you also pay for Pro or Business. Yearly Pro is ${formatUsd(LOYALTY_YEARLY_USD)} a year for you, by the year only. If you cancel a plan you added, or we refund it, you go back to the Pro you bought.`,
+    `If you paid for Pro before ${launch}, the 30-day refund you were promised then still applies to that payment.`,
     `If you had a yearly plan before ${launch} and you cancel it, you keep Pro with no view limit, but not the features we add later. This doesn't apply if you moved to Starter, or if we refund the plan.`,
     `If your account or yearly plan is from before ${launch}, a view limit starts only after we have emailed you at least ${NOTICE_DAYS} days ahead. If you go from Free to a paid plan, or move to Starter, after that date, its limit applies right away.`,
   ]],

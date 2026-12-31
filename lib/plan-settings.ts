@@ -63,11 +63,11 @@ export const billedBy = (account: { billingCycle?: string | null }): BillingPeri
   account.billingCycle === BILLING_CYCLE.month ? 'month' : 'year'
 
 /**
- * What we promise on each way of paying. NOT APPROVED YET: a refund on yearly plans only.
+ * What we promise on each way of paying. NOT APPROVED YET: a refund on yearly plans only, in the 30 days after the plan starts. Not on renewals.
  * This is the one place that says so.
  */
 export const REFUND_LINE: Record<BillingPeriod, string> = {
-  year: '30-day refund, cancel any time.',
+  year: 'Full refund in your first 30 days. Cancel any time.',
   month: 'Cancel any time. You keep the plan until the month you paid for ends.',
 }
 
