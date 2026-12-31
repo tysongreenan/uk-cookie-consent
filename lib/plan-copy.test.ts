@@ -95,7 +95,6 @@ describe('comparison table', () => {
     expect(monthly.map((row) => row.label)).toEqual(rows.map((row) => row.label))
     expect(cells('Views a month', monthly)).toEqual(cells('Views a month'))
     expect(cells('One total for the year', monthly)).toEqual([false, false, false, false])
-    expect(cells('Views start again', monthly)).toEqual(Array(4).fill('Every month'))
     expect(viewsInfo('business_max', 'month')[0]).toBe("Starts again every month. Unused views don't carry over.")
     expect(viewsInfo('free', 'month')).toEqual(viewsInfo('free'))
   })

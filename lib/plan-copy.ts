@@ -135,7 +135,7 @@ const VIEWS_A_MONTH = perPlan((p) => formatViewsTiny(PLAN_SETTINGS[p].monthlyVie
 const viewRows = (period: BillingPeriod): CompareRow[] => [
   { label: 'Views a month', info: VIEW_IN_SHORT, cells: VIEWS_A_MONTH },
   { label: 'One total for the year', info: 'Twelve months of views at once, to use in any month.', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd && period === 'year' ? formatViewsTiny(includedViews(p)) : false), period === 'year' ? both((p) => formatViewsTiny(includedViews(p))) : false) },
-  { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd && period === 'year' ? 'When you renew' : 'Every month')) },
+  { label: 'Views start again', cells: perPlan((p) => (PLAN_SETTINGS[p].yearlyUsd ? 'When you renew' : 'Every month')) },
   { label: `Extra views for ${formatUsd(TOPUP_USD)}`, info: "One payment, and the views don't expire.", cells: perPlan((p) => formatViews(PLAN_SETTINGS[p].topupViews), both((p) => formatViews(PLAN_SETTINGS[p].topupViews))) },
   { label: 'Banner stays on when views run out', info: 'If it shows a number of days, the banner then stops until you add views or your views start again.', cells: perPlan((p) => PLAN_SETTINGS[p].whenOver !== 'stop' || `${GRACE_DAYS} days`) },
 ]
