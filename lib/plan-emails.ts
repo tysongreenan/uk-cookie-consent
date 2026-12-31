@@ -23,9 +23,9 @@ const addUrl = `${usageUrl}?add=1`
 const UNSUBSCRIBE_LINE = 'Don\'t want emails like this? Reply with "unsubscribe".'
 const UNSUBSCRIBE_HEADERS = { 'List-Unsubscribe': '<mailto:support@cookie-banner.ca?subject=unsubscribe>' }
 
-/** `off`: the monthly report's own way to stop. The others are stopped by replying. */
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** `off`: the monthly report's own way to stop. The others are stopped by replying. */
 function email(subject: string, name: string | null | undefined, paragraphs: (string | null | undefined)[], button: { label: string; url: string }, off?: { line: string; label: string; url: string }): PlanEmail {
   const lines = [`Hi ${name?.trim().split(/\s+/)[0] || 'there'},`, ...paragraphs.filter((p): p is string => Boolean(p))]
   const p = (text: string) => `<p style="color:#374151;font-size:15px;line-height:1.6;margin:0 0 16px">${escape(text)}</p>`
