@@ -86,6 +86,9 @@ function cleanEvent<T extends Event>(event: T): T {
 }
 
 export const reportOptions = {
+  // A session record skips every beforeSend below and can carry the account's email and address.
+  // It is only sent when a release is known, as it is on Vercel and GitHub.
+  integrations: <T extends { name: string }>(defaults: T[]): T[] => defaults.filter((i) => i.name !== 'ProcessSession'),
   dataCollection: {
     userInfo: false,
     cookies: false,

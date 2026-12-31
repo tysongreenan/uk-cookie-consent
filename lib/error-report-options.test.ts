@@ -11,6 +11,8 @@ beforeEach(() => {
   Sentry.init({
     ...reportOptions,
     dsn: 'https://abc@example.test/1',
+    // Vercel and GitHub set one, which switches on records that a Mac without one never sends.
+    release: 'a-release',
     tracesSampleRate: 1,
     enableLogs: true,
     transport: () => ({
