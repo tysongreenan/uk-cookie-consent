@@ -3,8 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   FileSearch,
   Plus,
@@ -20,6 +19,9 @@ import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { PageHeader } from '@/components/dashboard/page-header'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DataAccessRequest, DSARStatus } from '@/types'
 
@@ -84,7 +86,7 @@ export default function DataRequestsPage() {
 
         <PageHeader
           title="Data Access Requests"
-          description="Manage data subject access requests (Law 25 / GDPR compliance)"
+          description="When a visitor asks what you hold about them, log it here and answer within 30 days. A saved cookie choice can only be found by its consent ID, because we don't save a name, email or IP address with it."
           actions={
             <Button onClick={() => setShowCreateModal(true)}>
               <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -137,7 +139,7 @@ export default function DataRequestsPage() {
                 </div>
                 <h3 className="text-lg font-medium">No data requests yet</h3>
                 <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                  When someone requests access to their personal data, create a request here to track the 30-day deadline and generate their report.
+                  Add one when a visitor asks what you hold about them. You get a deadline and a report to send them.
                 </p>
                 <Button className="mt-5" onClick={() => setShowCreateModal(true)}>
                   <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -149,8 +151,7 @@ export default function DataRequestsPage() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-                      <th className="px-4 py-3">Subject</th>
-                      <th className="px-4 py-3">Type</th>
+                      <th className="px-4 py-3">Asked by</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Deadline</th>
                       <th className="px-4 py-3">Format</th>
@@ -162,7 +163,7 @@ export default function DataRequestsPage() {
                     {requests.map((req, i) => {
                       const statusCfg = STATUS_CONFIG[req.status as DSARStatus]
                       const deadline = getDeadlineInfo(req.deadlineAt)
-                      const isTerminal = ['completed', 'partially_refused', 'refused', 'failed'].includes(req.status)
+                      const isTerminal = ['completed', 'partially_refused', 'refused'].includes(req.status)
 
                       return (
                         <motion.tr
@@ -182,9 +183,6 @@ export default function DataRequestsPage() {
                             {req.subjectEmail && (
                               <span className="text-xs text-muted-foreground block">{req.subjectEmail}</span>
                             )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <Badge variant="outline" className="font-sans text-xs capitalize tracking-normal">{req.subjectIdentifierType}</Badge>
                           </td>
                           <td className="px-4 py-3">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusCfg?.color || ''}`}>
@@ -219,45 +217,44 @@ export default function DataRequestsPage() {
           </CardContent>
         </Card>
 
-        {/* Create Modal */}
-        {showCreateModal && (
-          <CreateRequestModal
-            onClose={() => setShowCreateModal(false)}
-            onCreated={() => {
-              setShowCreateModal(false)
-              fetchRequests()
-            }}
-          />
-        )}
+        <CreateRequestDialog
+          open={showCreateModal}
+          onOpenChange={setShowCreateModal}
+          onCreated={() => {
+            setShowCreateModal(false)
+            fetchRequests()
+          }}
+        />
       </div>
     </DashboardLayout>
   )
 }
 
-// ── Create Request Modal (DSAR response workflow) ─────────────────────
+// ── New request ───────────────────────────────────────────────────────
 
-function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
-  const [identifierType, setIdentifierType] = useState<'name' | 'email' | 'ip'>('name')
-  const [identifierValue, setIdentifierValue] = useState('')
-  const [subjectEmail, setSubjectEmail] = useState('')
+function CreateRequestDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (open: boolean) => void; onCreated: () => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-card sm:rounded-2xl">
+        <DialogHeader className="text-left">
+          <DialogTitle className="font-medium">New data access request</DialogTitle>
+          <DialogDescription>Who asked, and where to send the answer. You have 30 days.</DialogDescription>
+        </DialogHeader>
+        <CreateRequestForm onCancel={() => onOpenChange(false)} onCreated={onCreated} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function CreateRequestForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!identifierValue.trim()) return
-    if (!subjectEmail.trim()) {
-      setError('Email is required to send the response')
-      return
-    }
+    const form = new FormData(e.currentTarget)
+    const name = String(form.get('name')).trim()
+    const email = String(form.get('email')).trim()
     setSubmitting(true)
     setError('')
 
@@ -266,132 +263,40 @@ function CreateRequestModal({ onClose, onCreated }: { onClose: () => void; onCre
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-requested-with': 'dashboard' },
         body: JSON.stringify({
-          subjectIdentifierType: identifierType,
-          subjectIdentifierValue: identifierValue.trim(),
-          subjectEmail: subjectEmail.trim(),
+          subjectIdentifierType: name ? 'name' : 'email',
+          subjectIdentifierValue: name || email,
+          subjectEmail: email,
           reportFormat: 'pdf',
         }),
       })
-
-      if (!res.ok) {
-        const json = await res.json()
-        setError(json.error || 'Failed to create request')
-        return
-      }
-
-      onCreated()
+      if (res.ok) return onCreated()
+      setError((await res.json()).error || 'The request could not be added. Please try again.')
     } catch {
-      setError('Network error')
+      setError('Could not reach the server. Please try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-dsar-title"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl"
-      >
-        <h2 id="create-dsar-title" className="mb-1 text-lg font-medium">New Data Access Request</h2>
-        <p className="text-sm text-muted-foreground mb-5">
-          Log a data access request and generate a compliance response. Under Law 25, you have <strong>30 days</strong> to respond.
-        </p>
+    <form onSubmit={handleCreate} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="requester-email">Email</Label>
+        <Input id="requester-email" name="email" type="email" required maxLength={254} autoComplete="off" className="text-base sm:text-sm" />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="requester-name">
+          Name <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Input id="requester-name" name="name" maxLength={200} autoComplete="off" className="text-base sm:text-sm" />
+      </div>
 
-        {/* Info box */}
-        <div className="mb-5 rounded-lg border border-border bg-muted/50 p-3">
-          <p className="text-xs text-foreground">
-            <strong>Note:</strong> Consent choices are saved without a name, email or IP address, and banner views are only counted as daily totals. So the report won&apos;t list any records for this person. It explains why to the requester.
-          </p>
-        </div>
+      <p role="alert" className="text-sm text-destructive empty:hidden">{error}</p>
 
-        <form onSubmit={handleCreate} className="space-y-4">
-          {/* Requester identification */}
-          <div>
-            <label className="text-sm font-medium block mb-1">How did they identify themselves?</label>
-            <div className="flex gap-2">
-              {(['name', 'email', 'ip'] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setIdentifierType(type)}
-                  aria-pressed={identifierType === type}
-                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    identifierType === type
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-input bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                  }`}
-                >
-                  {type === 'name' ? 'Name' : type === 'email' ? 'Email' : 'IP Address'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium block mb-1">
-              {identifierType === 'name' ? "Requester's Name" : identifierType === 'email' ? "Requester's Email" : 'IP Address'}
-            </label>
-            <input
-              type={identifierType === 'email' ? 'email' : 'text'}
-              value={identifierValue}
-              onChange={(e) => setIdentifierValue(e.target.value)}
-              placeholder={
-                identifierType === 'name' ? 'Jean Tremblay'
-                : identifierType === 'email' ? 'jean@example.com'
-                : '192.168.1.1'
-              }
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium block mb-1">
-              Response Email <span className="text-muted-foreground font-normal">(where to send the response)</span>
-            </label>
-            <input
-              type="email"
-              value={subjectEmail}
-              onChange={(e) => setSubjectEmail(e.target.value)}
-              placeholder="jean@example.com"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              required
-            />
-            {identifierType === 'email' && identifierValue && !subjectEmail && (
-              <button
-                type="button"
-                onClick={() => setSubjectEmail(identifierValue)}
-                className="mt-1 rounded-sm text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Use same as above
-              </button>
-            )}
-          </div>
-
-          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-
-          <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={submitting || !identifierValue.trim() || !subjectEmail.trim()}
-              className="flex-1"
-            >
-              {submitting ? 'Creating...' : 'Create & Track Deadline'}
-            </Button>
-          </div>
-        </form>
-      </motion.div>
-    </div>
+      <div className="flex gap-3 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">Cancel</Button>
+        <Button type="submit" disabled={submitting} className="flex-1">{submitting ? 'Adding...' : 'Add request'}</Button>
+      </div>
+    </form>
   )
 }

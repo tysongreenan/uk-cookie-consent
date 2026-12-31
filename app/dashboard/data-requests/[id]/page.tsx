@@ -3,23 +3,21 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import {
   ArrowLeft,
   CheckCircle,
   Clock,
   Download,
   Loader2,
-  Play,
   Shield,
   XCircle,
   AlertTriangle,
 } from 'lucide-react'
-import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ReportForm } from './report-form'
 import type { DataAccessRequest, DSARStatus, DSARVerificationMethod } from '@/types'
 
 const STATUS_STEPS: DSARStatus[] = ['pending', 'identity_verified', 'processing', 'completed']
@@ -43,6 +41,8 @@ export default function DataRequestDetailPage() {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [error, setError] = useState('')
+  /** The first line of a report made just now. */
+  const [result, setResult] = useState('')
 
   // Verification form state
   const [verificationMethod, setVerificationMethod] = useState<DSARVerificationMethod>('government_id')
@@ -99,28 +99,6 @@ export default function DataRequestDetailPage() {
     }
   }
 
-  const handleGenerate = async () => {
-    setActionLoading('generate')
-    setError('')
-    try {
-      const res = await fetch(`/api/data-access-requests/${id}/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-requested-with': 'dashboard' },
-        body: JSON.stringify({ language: 'en' }),
-      })
-      if (res.ok) {
-        await fetchRequest()
-      } else {
-        const json = await res.json()
-        setError(json.error || 'Generation failed')
-      }
-    } catch {
-      setError('Network error')
-    } finally {
-      setActionLoading(null)
-    }
-  }
-
   const handleDownload = async () => {
     setActionLoading('download')
     setError('')
@@ -137,41 +115,6 @@ export default function DataRequestDetailPage() {
       }
     } catch {
       setError('Download failed')
-    } finally {
-      setActionLoading(null)
-    }
-  }
-
-  const handleRetry = async () => {
-    setActionLoading('retry')
-    setError('')
-    try {
-      // Transition failed → identity_verified, then generate
-      const res = await fetch(`/api/data-access-requests/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'x-requested-with': 'dashboard' },
-        body: JSON.stringify({ status: 'identity_verified' }),
-      })
-      if (res.ok) {
-        // Now trigger generation
-        const genRes = await fetch(`/api/data-access-requests/${id}/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-requested-with': 'dashboard' },
-          body: JSON.stringify({ language: 'en' }),
-        })
-        if (!genRes.ok) {
-          const json = await genRes.json()
-          setError(json.error || 'Retry generation failed')
-          await fetchRequest()
-          return
-        }
-        await fetchRequest()
-      } else {
-        const json = await res.json()
-        setError(json.error || 'Retry failed')
-      }
-    } catch {
-      setError('Network error')
     } finally {
       setActionLoading(null)
     }
@@ -227,7 +170,7 @@ export default function DataRequestDetailPage() {
     )
   }
 
-  const isTerminal = ['completed', 'partially_refused', 'refused', 'failed'].includes(request.status)
+  const isTerminal = ['completed', 'partially_refused', 'refused'].includes(request.status)
   const deadline = getDeadlineInfo(request.deadlineAt)
   const currentStepIndex = STATUS_STEPS.indexOf(request.status as DSARStatus)
 
@@ -254,7 +197,7 @@ export default function DataRequestDetailPage() {
           <div>
             <h1 className="text-2xl font-medium">Data Access Request</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {request.subjectIdentifierType}: {request.subjectIdentifierValue}
+              Asked by {request.subjectIdentifierValue}
             </p>
           </div>
           {!isTerminal && (
@@ -268,6 +211,9 @@ export default function DataRequestDetailPage() {
         {error && (
           <div role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>
         )}
+
+        {/* Here from the start, so a screen reader hears it when the report is made. */}
+        <p role="status" className="sr-only">{result && `Report made. ${result}`}</p>
 
         {/* Status Timeline */}
         <Card className="shadow-sm">
@@ -318,12 +264,12 @@ export default function DataRequestDetailPage() {
           <CardContent>
             <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-muted-foreground">Subject Identifier</dt>
-                <dd className="font-medium capitalize">{request.subjectIdentifierType}: {request.subjectIdentifierValue}</dd>
+                <dt className="text-muted-foreground">Asked by</dt>
+                <dd className="break-words font-medium">{request.subjectIdentifierValue}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Contact Email</dt>
-                <dd className="font-medium">{request.subjectEmail || 'Not provided'}</dd>
+                <dd className="break-words font-medium">{request.subjectEmail || 'Not provided'}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Report Format</dt>
@@ -371,12 +317,13 @@ export default function DataRequestDetailPage() {
             ) : request.status === 'pending' ? (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Law 25 requires identity verification before releasing personal information. Select a method and confirm.
+                  Check that it&apos;s really them before you share anything, then say how you checked.
                 </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="text-sm font-medium block mb-1">Verification Method</label>
+                    <label htmlFor="verification-method" className="text-sm font-medium block mb-1">Verification Method</label>
                     <select
+                      id="verification-method"
                       value={verificationMethod}
                       onChange={(e) => setVerificationMethod(e.target.value as DSARVerificationMethod)}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -388,8 +335,9 @@ export default function DataRequestDetailPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium block mb-1">Notes</label>
+                    <label htmlFor="verification-notes" className="text-sm font-medium block mb-1">Notes</label>
                     <input
+                      id="verification-notes"
                       type="text"
                       value={verificationNotes}
                       onChange={(e) => setVerificationNotes(e.target.value)}
@@ -417,8 +365,9 @@ export default function DataRequestDetailPage() {
                 </div>
                 {showRefusalForm && (
                   <div className="mt-4 space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-                    <label className="text-sm font-medium block">Reason for refusal</label>
+                    <label htmlFor="refusal-reason" className="text-sm font-medium block">Reason for refusal</label>
                     <textarea
+                      id="refusal-reason"
                       value={refusalReason}
                       onChange={(e) => setRefusalReason(e.target.value)}
                       placeholder="e.g. Unable to verify identity, insufficient information provided..."
@@ -452,56 +401,26 @@ export default function DataRequestDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Actions */}
-        {request.status === 'identity_verified' && (
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-base">Generate Report</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Identity has been verified. Generate the data access report to fulfill this request.
-              </p>
-              <Button
-                onClick={handleGenerate}
-                disabled={actionLoading === 'generate'}
-                className="gap-2">
-                {actionLoading === 'generate' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Play className="h-4 w-4" />}
-                Generate Report
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {request.status === 'failed' && (
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-base">Generation Failed</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Report generation failed. You can retry the generation — the request will be reset to verified status.
-              </p>
-              <Button
-                onClick={handleRetry}
-                disabled={actionLoading === 'retry'}
-                className="gap-2">
-                {actionLoading === 'retry' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Play className="h-4 w-4" />}
-                Retry Generation
-              </Button>
-            </CardContent>
-          </Card>
+        {(request.status === 'identity_verified' || request.status === 'failed') && (
+          <ReportForm
+            requestId={id}
+            failed={request.status === 'failed'}
+            onDone={(line) => {
+              setResult(line)
+              fetchRequest()
+            }}
+          />
         )}
 
         {['completed', 'partially_refused'].includes(request.status) && (
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="text-base">Download Report</CardTitle>
+              <CardTitle className="text-base">Report</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Report generated on {request.completedAt ? new Date(request.completedAt).toLocaleString() : 'unknown date'}.
-                Download link is valid for 15 minutes.
+              {result && <p className="mb-1 font-medium">{result}</p>}
+              <p className="mb-4 text-sm text-muted-foreground">
+                Made on {request.completedAt ? new Date(request.completedAt).toLocaleString() : 'an unknown date'}. Read it, then send it to {request.subjectEmail || 'the person who asked'} yourself. We don&apos;t email it.
               </p>
               {request.status === 'partially_refused' && request.refusedSections.length > 0 && (
                 <div className="mb-4 rounded-lg bg-amber-100 px-3 py-2 text-sm dark:bg-amber-950">
