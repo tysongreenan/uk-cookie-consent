@@ -163,7 +163,7 @@ export function FeaturesBentoV2() {
             title={`About ${BANNER_KB} KB, loaded async.`}
             visual={
               <p className="flex items-baseline gap-1 text-[64px] font-semibold leading-none tracking-[-0.015em] text-foreground">
-                28<span className="text-lg font-medium text-muted-foreground">KB</span>
+                {BANNER_KB}<span className="text-lg font-medium text-muted-foreground">KB</span>
               </p>
             }
           >

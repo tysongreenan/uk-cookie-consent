@@ -81,10 +81,6 @@ const faqData = [
     answer: `Complianz is a WordPress-specific plugin that costs $49/year for a single site, while Cookiebot works across platforms but starts at $108/year. Complianz is better value for WordPress-only sites. Cookie-Banner.ca works across all platforms (WordPress, Shopify, React, and more) with ${byPricing('a free plan or $99 one-time Pro.', `a free plan or paid plans from ${NOW.starter}.`)}`
   },
   {
-    question: "Does Cookiebot slow down my website?",
-    answer: `Cookiebot's script bundle is heavier than some alternatives and can add noticeable load time to your pages, which may affect Core Web Vitals and SEO. Cookie-Banner.ca's script is about ${BANNER_KB} KB gzipped and loads asynchronously, so it has minimal impact on page performance.`
-  },
-  {
     question: "Cookiebot vs OneTrust: which is better for small businesses?",
     answer: `OneTrust is a large enterprise privacy platform, with pricing that typically starts at several thousand dollars a year. Cookiebot is much cheaper ($9-199/month) but ${byPricing('still uses monthly subscriptions', 'still charges every month')}. For small businesses, both are overkill. Cookie-Banner.ca offers a free plan for basic needs or ${byPricing('Pro for $99 one-time or $99 a year, which', `Pro for ${NOW.pro}, which`)} adds analytics and unlimited banners. There are no sales calls.`
   },
@@ -305,19 +301,15 @@ export default function CookiebotAlternativePage() {
             <div className="max-w-4xl mx-auto">
               <div className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground">
                 <p>
-                  Cookiebot (now part of Usercentrics) has been a go-to cookie consent management platform since GDPR took effect in 2018. But as the market has matured, website owners are discovering that Cookiebot&apos;s pricing model, performance overhead, and limited customization do not always justify the cost -- {byPricing(<>especially when <strong className="text-foreground">affordable alternatives offer the same compliance features</strong> without monthly subscriptions.</>, <>especially when <strong className="text-foreground">you can start free</strong> and pay only if your site needs more.</>)}
+                  Cookiebot (now part of Usercentrics) has been a go-to cookie consent management platform since GDPR took effect in 2018. But as the market has matured, website owners are discovering that Cookiebot&apos;s pricing model and limited customization do not always justify the cost -- {byPricing(<>especially when <strong className="text-foreground">affordable alternatives offer the same compliance features</strong> without monthly subscriptions.</>, <>especially when <strong className="text-foreground">you can start free</strong> and pay only if your site needs more.</>)}
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4 mb-12">
+              <div className="grid md:grid-cols-2 gap-4 mb-12 md:[&>*:last-child:nth-child(odd)]:col-span-2">
                 {[
                   {
                     title: 'Expensive Per-Domain Pricing',
                     desc: 'Cookiebot charges per domain, so agencies and multi-site businesses can end up paying $200+/month just for cookie consent.',
-                  },
-                  {
-                    title: 'Heavy Script Bundle',
-                    desc: 'Cookiebot\'s JavaScript bundle is larger than lightweight alternatives, which can affect Core Web Vitals scores and SEO performance.',
                   },
                   {
                     title: 'Limited Free Tier',
@@ -967,7 +959,6 @@ export default function CookiebotAlternativePage() {
                     <ul className="space-y-3">
                       {[
                         '$9-199/month added to Shopify costs',
-                        'Heavier script bundle',
                         'Generic script, not Shopify-optimized',
                         'Manual cookie categorization',
                       ].map((item) => (

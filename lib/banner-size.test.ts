@@ -65,6 +65,7 @@ const paidOwner = { data: { currentTeamId: null, planTier: 'pro', featureFreezeD
 const freeOwner = { data: { currentTeamId: null, planTier: 'free', featureFreezeDate: null } }
 const seconds = (header: string | null, name: string) => Number(header?.match(new RegExp(`(?:^|[ ,])${name}=(\\d+)`))?.[1])
 
+import { execFileSync } from 'child_process'
 import { readFileSync } from 'fs'
 import { gzipSync } from 'zlib'
 import ts from 'typescript'
@@ -80,3 +81,18 @@ it('a new default banner is the size the pages say', async () => {
   const body = await (await get()).text()
   expect(Math.abs(gzipSync(body).length / 1000 - BANNER_KB)).toBeLessThan(2)
 }, 30_000)
+
+it('no page types the size by hand, in one piece or split across elements', () => {
+  const files = execFileSync('git', ['ls-files', 'app', 'components', 'lib', 'content'], { encoding: 'utf8' })
+    .split('\n').filter((file) => /\.(tsx?|md)$/.test(file) && !/\.test\./.test(file))
+  const wrong = files.flatMap((file) => {
+    // Without the tags, "28<span>KB</span>" reads as 28KB.
+    const text = readFileSync(file, 'utf8').replace(/<[^<>]*>|\{' '\}/g, '')
+    // Code takes the number from BANNER_KB. Markdown can't, so it has to say the same one.
+    const typed = file.endsWith('.md')
+      ? Array.from(text.matchAll(/\b(\d{2,})\s*KB gzipped/gi)).filter(([, kb]) => Number(kb) !== BANNER_KB)
+      : Array.from(text.matchAll(new RegExp(`\\b(28|${BANNER_KB})\\s*KB\\b`, 'gi')))
+    return typed.map(([found]) => `${file}: ${found}`)
+  })
+  expect(wrong).toEqual([])
+})

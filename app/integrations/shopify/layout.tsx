@@ -6,7 +6,7 @@ import { BANNER_KB } from '@/lib/banner-size'
 export const metadata: Metadata = {
   title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
   description:
-    `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about ${BANNER_KB} KB gzipped, ${byPricing('no monthly fees — just $99 one-time.', `free to start, paid plans from ${NOW.starter}.`)} Faster & cheaper than Cookiebot.`,
+    `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about ${BANNER_KB} KB gzipped, ${byPricing('no monthly fees — just $99 one-time.', `free to start, paid plans from ${NOW.starter}.`)} Cheaper than Cookiebot.`,
   keywords: [
     'shopify cookie banner',
     'shopify cookie consent',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
     description:
-      `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, ${byPricing(`about ${BANNER_KB} KB gzipped, $99 one-time.`, `about ${BANNER_KB} KB gzipped, paid plans from ${NOW.starter}.`)} Faster than Cookiebot.`,
+      `Add a cookie banner to Shopify without an app. One script tag in theme.liquid, ${byPricing(`about ${BANNER_KB} KB gzipped, $99 one-time.`, `about ${BANNER_KB} KB gzipped, paid plans from ${NOW.starter}.`)}`,
     type: 'article',
     url: '/integrations/shopify',
   },

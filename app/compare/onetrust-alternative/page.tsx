@@ -81,10 +81,6 @@ const faqData = [
     answer: `Cookiebot is significantly cheaper than OneTrust. Cookiebot starts at $9/month ($108/year) for a single domain, while OneTrust typically costs $10,000+/year. However, both use recurring subscriptions that add up over time. ${byPricing('Cookie-Banner.ca offers a free plan, Pro at $99 once, or Pro at $99 per year. The one-time plan does not include features shipped later.', `Cookie-Banner.ca offers a free plan, Starter at ${NOW.starter}, and Pro at ${NOW.pro}.`)}`
   },
   {
-    question: "Does OneTrust slow down website performance?",
-    answer: `OneTrust's cookie consent script is one of the heavier options on the market, typically weighing 80KB+ with additional configuration files. This can noticeably impact page load times and Core Web Vitals scores, which directly affect SEO rankings. Cookie-Banner.ca's script is about ${BANNER_KB} KB gzipped and loads asynchronously, minimizing performance impact.`
-  },
-  {
     question: "Is OneTrust required for GDPR compliance?",
     answer: "No, OneTrust is not required for GDPR compliance. GDPR requires that you obtain informed consent before setting non-essential cookies, but it does not mandate any specific consent management platform. Any properly configured cookie consent tool -- including Cookie-Banner.ca's free plan -- can achieve GDPR compliance. What matters is the implementation, not the brand."
   },
@@ -213,7 +209,7 @@ export default function OneTrustAlternativePage() {
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4 mb-12">
+              <div className="grid md:grid-cols-2 gap-4 mb-12 md:[&>*:last-child:nth-child(odd)]:col-span-2">
                 {[
                   {
                     title: 'Enterprise Pricing ($10K+/Year)',
@@ -226,10 +222,6 @@ export default function OneTrustAlternativePage() {
                   {
                     title: 'Complex Implementation',
                     desc: 'OneTrust implementations typically require dedicated project managers, professional services, and months of configuration. Many companies hire consultants just for setup.',
-                  },
-                  {
-                    title: 'Heavy Script Bundle',
-                    desc: 'OneTrust\'s cookie consent script weighs 80KB+ and often loads additional configuration files. This adds noticeable load time to your pages and can hurt Core Web Vitals.',
                   },
                 ].map((item, i) => (
                   <motion.div
@@ -254,7 +246,7 @@ export default function OneTrustAlternativePage() {
               </div>
 
               <p className="text-muted-foreground text-center">
-                Whether you run an ecommerce store, a SaaS product, or a content website, there are now <strong className="text-foreground">faster, more affordable OneTrust alternatives</strong>{byPricing(' that deliver the same cookie consent compliance. Below, we break down pricing, features, and migration steps.', ' that cover cookie consent. Below, we break down pricing, features, and migration steps.')}
+                Whether you run an ecommerce store, a SaaS product, or a content website, there are now <strong className="text-foreground">more affordable OneTrust alternatives</strong>{byPricing(' that deliver the same cookie consent compliance. Below, we break down pricing, features, and migration steps.', ' that cover cookie consent. Below, we break down pricing, features, and migration steps.')}
               </p>
             </div>
           </div>
@@ -483,7 +475,7 @@ export default function OneTrustAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
                 <p>
-                  OneTrust&apos;s consent script is one of the heaviest in the industry at <strong className="text-foreground">80KB+</strong>, often loading additional configuration and categorization files. For websites where Core Web Vitals matter, this overhead can push Largest Contentful Paint and First Input Delay outside Google&apos;s recommended thresholds. Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously.
+                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously.
                 </p>
 
                 <h3 className="font-heading text-foreground">When OneTrust Makes Sense</h3>
@@ -667,7 +659,6 @@ export default function OneTrustAlternativePage() {
                         '$10,000+/year for cookie consent alone',
                         'Sales demos and contract negotiations required',
                         'Weeks-to-months implementation timeline',
-                        '80KB+ script hurting page speed',
                         'Overpaying for features you don\'t use',
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">

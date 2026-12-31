@@ -78,11 +78,11 @@ const faqData = [
   },
   {
     question: "Is Termly good for cookie consent specifically?",
-    answer: "Termly is a jack-of-all-trades platform -- it handles privacy policies, terms of service, disclaimers, and cookie consent. The cookie consent component works, but it is not Termly's primary focus. Cookie-Banner.ca is built exclusively for cookie consent, which means more layout options, lighter scripts, better performance, and features like 16 languages that Termly does not offer."
+    answer: "Termly is a jack-of-all-trades platform -- it handles privacy policies, terms of service, disclaimers, and cookie consent. The cookie consent component works, but it is not Termly's primary focus. Cookie-Banner.ca is built exclusively for cookie consent, which means more layout options, and features like 16 languages that Termly does not offer."
   },
   {
     question: "Does Termly work with Shopify?",
-    answer: `Yes, Termly offers Shopify integration through a script embed. However, Termly's script is heavier than dedicated cookie consent tools, which can impact your store's loading speed. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
+    answer: `Yes, Termly offers Shopify integration through a script embed. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
   },
   {
     question: "Is Termly GDPR and PIPEDA compliant?",
@@ -160,7 +160,7 @@ export default function TermlyAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages, {byPricing('a lighter script, and a one-time $99 Pro plan.', `a lighter script, and plans from ${NOW.starter}.`)}
+                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages, {byPricing('and a one-time $99 Pro plan.', `and plans from ${NOW.starter}.`)}
                 </p>
               </motion.div>
 
@@ -213,7 +213,7 @@ export default function TermlyAlternativePage() {
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4 mb-12">
+              <div className="grid md:grid-cols-2 gap-4 mb-12 md:[&>*:last-child:nth-child(odd)]:col-span-2">
                 {[
                   {
                     title: 'Jack of All Trades, Master of None',
@@ -222,10 +222,6 @@ export default function TermlyAlternativePage() {
                   {
                     title: 'Subscription Pricing ($10-35/Month)',
                     desc: 'Termly charges $10-35/month depending on the plan. That is $120-420/year for a cookie banner and legal docs you might already have.',
-                  },
-                  {
-                    title: 'Heavier Script for Bundled Features',
-                    desc: 'Because Termly loads code for consent management alongside its broader compliance platform, the script is heavier than dedicated cookie consent tools.',
                   },
                   {
                     title: 'No Auto-Translation',
@@ -254,7 +250,7 @@ export default function TermlyAlternativePage() {
               </div>
 
               <p className="text-muted-foreground text-center">
-                If your primary need is <strong className="text-foreground">cookie consent, not legal document generation</strong>, a focused tool like Cookie-Banner.ca delivers better performance, more customization, {byPricing("and a one-time price that saves you hundreds over Termly's subscriptions.", `and a lower price: from ${NOW.starter}, next to at least $120 a year for Termly.`)}
+                If your primary need is <strong className="text-foreground">cookie consent, not legal document generation</strong>, a focused tool like Cookie-Banner.ca delivers more customization, {byPricing("and a one-time price that saves you hundreds over Termly's subscriptions.", `and a lower price: from ${NOW.starter}, next to at least $120 a year for Termly.`)}
               </p>
             </div>
           </div>
@@ -516,7 +512,6 @@ export default function TermlyAlternativePage() {
                         'Cookie consent is a secondary feature',
                         'Limited banner layout options',
                         'No auto-translation for banners',
-                        'Heavier script (~45KB+)',
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <XCircle className="h-4 w-4 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
@@ -605,7 +600,7 @@ export default function TermlyAlternativePage() {
                   {
                     icon: Zap,
                     title: `Lightweight Script (About ${BANNER_KB} KB gzipped)`,
-                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads asynchronously. Termly loads 45KB+ because it carries code for its broader compliance platform. Lighter scripts mean better performance.`,
+                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads asynchronously.`,
                   },
                   {
                     icon: Globe,

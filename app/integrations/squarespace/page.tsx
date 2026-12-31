@@ -416,7 +416,7 @@ export default function SquarespaceIntegrationPage() {
                 {
                   icon: Zap,
                   title: `About ${BANNER_KB} KB gzipped`,
-                  desc: 'Lighter than a single Squarespace image',
+                  desc: 'One script tag',
                 },
               ].map((item, i) => {
                 const ItemIcon = item.icon
