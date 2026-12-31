@@ -4,6 +4,7 @@ import { createElement as h, act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { BuyFlow } from '@/components/pricing/buy-flow'
+import { LEFT_NOTE } from './buy-flow'
 import { EMAIL_TAKEN } from './signup-form'
 
 const auth = vi.hoisted(() => ({ status: 'unauthenticated', signIn: vi.fn() }))
@@ -42,6 +43,7 @@ beforeEach(() => {
   auth.signIn.mockReset()
   usage = { ...free, status: 'loading' }
   sent = []
+  sessionStorage.clear()
   // The payment page can't open in a test: an address in this page is as far as it goes.
   answers = { [CHECKOUT]: { status: 200, body: { url: '#stripe' } }, '/api/auth/register': { status: 200, body: { user: { id: 'u1' } } } }
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: any) => {
@@ -166,9 +168,33 @@ it('someone who turns out to pay already sees what it costs today, and is not se
 it('back from the payment page: says nothing was charged, with the pick still there', async () => {
   auth.status = 'authenticated'
   usage = free
+  sessionStorage.setItem(LEFT_NOTE, 'free/null')
   await show({ period: 'month', back: true })
   expect(page.textContent).toContain('Nothing was charged')
   expect(page.querySelector<HTMLInputElement>('input[value=month]')!.checked).toBe(true)
+})
+
+it('never says nothing was charged to someone who paid and then went back', async () => {
+  auth.status = 'authenticated'
+  usage = { ...free, answer: { ...free.answer, usage: { planTier: 'starter', plan: 'starter', billing: 'month', limit: null, period: { kind: 'month', paid: true, start: '2026-01-01', end: '2999-01-01' }, ends: null } } }
+  sessionStorage.setItem(LEFT_NOTE, 'free/null')
+  await show({ period: 'month', back: true })
+  expect(page.textContent).not.toContain('Nothing was charged')
+  // The success page took the note away, and the account may not have the plan yet.
+  usage = free
+  sessionStorage.removeItem(LEFT_NOTE)
+  await act(async () => root.render(null))
+  await show({ period: 'month', back: true })
+  expect(page.querySelectorAll('input[type=radio]')).toHaveLength(2)
+  expect(page.textContent).not.toContain('Nothing was charged')
+})
+
+it('two quick presses open one payment page', async () => {
+  auth.status = 'authenticated'
+  usage = free
+  await show()
+  await act(async () => { button('Continue to payment').click(); button('Continue to payment').click() })
+  expect(to(CHECKOUT)).toHaveLength(1)
 })
 
 it('what was typed never reaches analytics or recordings', async () => {

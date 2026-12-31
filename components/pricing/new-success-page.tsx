@@ -10,6 +10,7 @@ import { Footer } from '@/components/landing/footer'
 import { Button } from '@/components/ui/button'
 import { captureEvent } from '@/lib/analytics'
 import { postPayBuilderHref } from '@/lib/builder-draft'
+import { LEFT_NOTE } from '@/lib/buy-flow'
 import { BILLING_CYCLE, formatViews, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { readLastSiteUrl } from '@/lib/scan-url'
@@ -56,6 +57,8 @@ export function NewSuccessPage() {
   const changedTo = params.get('plan')
   const period = params.get('period')
   const seen = useRef(false)
+  // Going back from here must not say "Nothing was charged".
+  useEffect(() => { try { sessionStorage.removeItem(LEFT_NOTE) } catch { /* no storage */ } }, [])
 
   useEffect(() => {
     if (status !== 'authenticated') return

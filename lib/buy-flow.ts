@@ -48,6 +48,13 @@ export function choicePoints(plan: MeteredPlan, period: BillingPeriod, { noLimit
   ]
 }
 
+/**
+ * What the account had when it left for the payment page, kept in this tab. "Nothing was charged"
+ * is only true while that is still what it has, and the success page takes the note away.
+ */
+export const LEFT_NOTE = 'buy-left-with'
+export const planNote = ({ usage }: UsageAnswer): string => `${usage?.planTier}/${usage?.billing}`
+
 export type Offer =
   | { kind: 'choose'; periods: BillingPeriod[]; /** Already pays for a plan, so today's price is not the plan's. */ moving: boolean; noLimit: boolean; today: Partial<Record<BillingPeriod, string>> }
   | { kind: 'no'; title: string; body: string; link: { href: string; label: string } | null }

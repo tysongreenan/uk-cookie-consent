@@ -16,10 +16,16 @@ export function useCheckout() {
   const [error, setError] = useState('')
   // Closed or left while Stripe was still answering: stay where they are now.
   const here = useRef(true)
+  // Two quick presses both see the old state, so the lock is a ref.
+  const locked = useRef(false)
   useEffect(() => {
     here.current = true
     // Back from Stripe, the browser can show this page exactly as it was: still "opening".
-    const shown = (event: PageTransitionEvent) => { if (event.persisted) setOpening(null) }
+    const shown = (event: PageTransitionEvent) => { 
+      if (!event.persisted) return
+      locked.current = false
+      setOpening(null)
+    }
     window.addEventListener('pageshow', shown)
     return () => {
       here.current = false
@@ -29,7 +35,8 @@ export function useCheckout() {
 
   /** `leaving` runs right before the browser goes to Stripe. */
   async function buy(purchase: Purchase, leaving?: () => void) {
-    if (opening) return
+    if (locked.current) return
+    locked.current = true
     setOpening(purchase)
     setError('')
     const what = 'plan' in purchase ? { plan: purchase.plan, period: purchase.period ?? 'year' } : { topups: purchase.topups }
@@ -59,6 +66,7 @@ export function useCheckout() {
     }
     setError(problem)
     captureEvent('checkout_failed', what)
+    locked.current = false
     setOpening(null)
   }
 

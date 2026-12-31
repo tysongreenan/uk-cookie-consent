@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCheckout } from '@/components/usage/use-checkout'
 import type { useUsage } from '@/components/usage/use-usage'
-import { DEFAULT_PERIOD, buyPath, choicePoints, offerFor, pricingBackPath, yearSaving } from '@/lib/buy-flow'
+import { DEFAULT_PERIOD, LEFT_NOTE, buyPath, choicePoints, offerFor, planNote, pricingBackPath, yearSaving } from '@/lib/buy-flow'
 import { formatUsd, planLabelFor, priceOf, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
 import { AccountStep } from './account-step'
@@ -32,6 +32,10 @@ interface BuyFlowProps {
   titleId?: string
 }
 
+// Some browsers refuse storage in private windows: then the line just doesn't show.
+const note = (text: string) => { try { sessionStorage.setItem(LEFT_NOTE, text) } catch { /* no storage */ } }
+const noted = () => { try { return sessionStorage.getItem(LEFT_NOTE) } catch { return null } }
+
 /** Month or year, then an account if there is none yet, then Stripe. */
 export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = false, inPopup = false, usage, titleId }: BuyFlowProps) {
   const { status } = useSession()
@@ -40,6 +44,7 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
   const [step, setStep] = useState<'choice' | 'account'>(pay && picked ? 'account' : 'choice')
   const [paying, setPaying] = useState(pay && Boolean(picked))
   const [cameBack, setCameBack] = useState(back)
+  const [leftWith, setLeftWith] = useState<string | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
 
   const signedIn = status === 'authenticated'
@@ -47,10 +52,15 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
   const periods = offer?.kind === 'choose' ? offer.periods : BOTH
   const period = periods.includes(chosen) ? chosen : periods[0]
 
+  const left = useRef(false)
   const open = () => buy(
     { plan, period, ...(inPopup ? { from: 'pricing' as const } : {}) },
     // Going back in the browser then shows the choice again, not the payment page.
-    () => window.history.replaceState(null, '', inPopup ? pricingBackPath({ plan, period }) : buyPath(plan, period, 'back')),
+    () => {
+      left.current = true
+      if (usage.status === 'ready') note(planNote(usage.answer))
+      window.history.replaceState(null, '', inPopup ? pricingBackPath({ plan, period }) : buyPath(plan, period, 'back'))
+    },
   )
 
   // Just signed in or signed up. Someone who already pays sees what it costs today first.
@@ -60,6 +70,8 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
     if (!offer) return
     setPaying(false)
     setStep('choice')
+    // So a reload doesn't open it again by itself.
+    if (pay) window.history.replaceState(null, '', buyPath(plan, period))
     if (offer.kind === 'choose' && !offer.moving) void open()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paying, status, offer?.kind])
@@ -68,15 +80,21 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
   const { retry } = usage
   useEffect(() => {
     const shown = (event: PageTransitionEvent) => {
-      if (!event.persisted) return
+      // Back from Google is not back from paying: leave the form as it was.
+      if (!event.persisted || !left.current) return
+      left.current = false
       setPaying(false)
       setStep('choice')
       setCameBack(true)
+      setLeftWith(noted())
       retry()
     }
     window.addEventListener('pageshow', shown)
     return () => window.removeEventListener('pageshow', shown)
   }, [retry])
+
+  useEffect(() => { if (cameBack) setLeftWith(noted()) }, [cameBack])
+  const nothingCharged = cameBack && usage.status === 'ready' && leftWith === planNote(usage.answer)
 
   const failed = signedIn && usage.status === 'error'
   const view = error || failed ? 'failed'
@@ -100,7 +118,7 @@ export function BuyFlow({ plan, period: picked, onPeriod, pay = false, back = fa
 
       {view === 'choice' || view === 'loading' ? (
         <>
-          {cameBack && view === 'choice' ? <p role="status" className="mt-2 text-muted-foreground">Nothing was charged. Your pick is still here.</p> : null}
+          {nothingCharged && view === 'choice' ? <p role="status" className="mt-2 text-muted-foreground">Nothing was charged. Your pick is still here.</p> : null}
           {view === 'loading' ? <div role="status" aria-label="Loading your plan" className="mt-5 grid gap-3"><Skeleton className="h-32" /><Skeleton className="h-32" /></div> : (
             <Choice
               plan={plan}
