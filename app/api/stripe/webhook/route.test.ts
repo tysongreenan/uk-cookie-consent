@@ -111,6 +111,9 @@ it('leaves the plan alone when the payment is late, the price is unknown or the 
   setUser({ planTier: 'starter', stripeSubscriptionId: 'sub_1' })
   await send('customer.subscription.updated', subscription('business', { status: 'past_due' }))
   expect(user()).toMatchObject({ planTier: 'starter', subscriptionStatus: 'past_due' })
+  // Where Stripe can leave it after the last try. The Terms say the plan then stays until we end it.
+  await send('customer.subscription.updated', subscription('business', { status: 'unpaid' }))
+  expect(user()).toMatchObject({ planTier: 'starter', subscriptionStatus: 'past_due' })
   await send('customer.subscription.updated', subscription('nothing we sell'))
   expect(user().planTier).toBe('starter')
   setUser({ planTier: 'free', stripeSubscriptionId: 'sub_1' })

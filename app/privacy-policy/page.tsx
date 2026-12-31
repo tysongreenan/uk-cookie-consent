@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="text-lg text-gray-600">
-              Last updated: September 21, 2026
+              Last updated: December 31, 2026
             </p>
           </div>
 
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
               <section className="mb-8">
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Who We Are</h2>
                 <p className="text-gray-600 mb-4">
-                  Cookie Banner (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is a Montreal-based software company operating
+                  Cookie Banner (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is a Toronto-based software company operating
                   cookie-banner.ca. We provide cookie consent banner tools that help website owners meet their
                   obligations under privacy laws such as PIPEDA, Quebec Law 25, GDPR, and CCPA.
                 </p>
@@ -138,9 +138,8 @@ export default function PrivacyPolicyPage() {
               <section className="mb-8">
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">7. Where Your Data Is Stored and Cross-Border Transfers</h2>
                 <p className="text-gray-600 mb-4">
-                  Our primary database is hosted by Supabase on Amazon Web Services infrastructure. We are in the
-                  process of moving primary data storage to AWS Canada (Montreal, Quebec) so that customer and
-                  consent data is stored at rest in Canada.
+                  Our primary database, which holds customer and consent data, runs on Supabase, on Amazon Web
+                  Services infrastructure in the United States (Ohio).
                 </p>
                 <p className="text-gray-600 mb-4">
                   Some processing necessarily occurs outside Canada: our application is served by Vercel from data

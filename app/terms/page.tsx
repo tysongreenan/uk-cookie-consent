@@ -1,11 +1,12 @@
 import { Metadata } from 'next'
+import { BUSINESS_NAME, BUSINESS_PLACE } from '@/lib/business'
 import { newPricingFrom } from '@/lib/plan-settings'
 import { dayAndYear } from '@/lib/usage-copy'
 import { isoDay } from '@/lib/usage-math'
 import { PlanTerms } from './plan-terms'
 
-/** The last day someone changed the words below. The part about plans came in on the day the new pricing started. */
-const EDITED = '2026-09-21'
+/** The last day someone changed the words on this page: set it to the day the change goes live. The part about plans came in on the day the new pricing started. */
+const EDITED = '2026-12-31'
 
 export const metadata: Metadata = {
   title: 'Terms of Service - Cookie Banner Generator',
@@ -38,8 +39,11 @@ export default function TermsPage() {
               <section className="mb-8">
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Introduction</h2>
                 <p className="text-gray-600 mb-4">
-                  Welcome to Cookie Banner Generator ("we," "our," or "us"). These Terms of Service ("Terms") govern your use of our website, 
+                  Welcome to Cookie Banner Generator. These Terms of Service ("Terms") govern your use of our website, 
                   services, and products, including but not limited to our cookie consent banner generation tools.
+                </p>
+                <p className="text-gray-600 mb-4">
+                  {`Cookie Banner (cookie-banner.ca) is run by ${BUSINESS_NAME}, in ${BUSINESS_PLACE}. In these Terms, ${BUSINESS_NAME} is who we mean by "Cookie Banner," "Cookie Banner Generator," "we," "our," and "us."`}
                 </p>
                 <p className="text-gray-600">
                   By accessing or using our services, you agree to be bound by these Terms. If you disagree with any part of these terms, 
@@ -212,6 +216,9 @@ export default function TermsPage() {
                 </p>
                 <p className="text-gray-600">
                   Your continued use of our services after any such changes constitutes your acceptance of the new Terms.
+                  {launch
+                    ? <>{' '}This doesn&apos;t apply to a price rise on a plan you pay for. For that, the rules in <a href="#plans" className="text-blue-600 hover:underline">section 14</a> apply.</>
+                    : null}
                 </p>
               </section>
 
@@ -219,11 +226,12 @@ export default function TermsPage() {
               <section className="mb-8">
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">13. Governing Law</h2>
                 <p className="text-gray-600 mb-4">
-                  These Terms shall be interpreted and governed by the laws of Canada, without regard to conflict of law principles.
+                  These Terms follow the laws of Ontario and the federal laws of Canada that apply there. Disputes about these
+                  Terms or our services go to the courts of Ontario.
                 </p>
                 <p className="text-gray-600">
-                  Any disputes arising from these Terms or our services shall be subject to the exclusive jurisdiction 
-                  of the courts of Canada.
+                  This doesn&apos;t take away any right you have under the consumer law where you live, including any right to go
+                  to court there. For example, if you are a consumer in Quebec, you keep your rights under Quebec law.
                 </p>
               </section>
 
@@ -237,6 +245,9 @@ export default function TermsPage() {
                 </p>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <p className="text-gray-600">
+                    <strong>Business:</strong> {BUSINESS_NAME}, {BUSINESS_PLACE}
+                  </p>
+                  <p className="text-gray-600 mt-2">
                     <strong>Email:</strong> <a href="mailto:support@cookie-banner.ca" className="text-blue-600 hover:underline">support@cookie-banner.ca</a>
                   </p>
                   <p className="text-gray-600 mt-2">
