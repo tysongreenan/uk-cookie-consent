@@ -11,5 +11,8 @@ Sentry.init({
   enableLogs: true,
 
   // Reading the body is a setting of its own. The first option is the one Next.js apps get by default.
-  integrations: [Sentry.httpIntegration({ disableIncomingRequestSpans: true, maxIncomingRequestBodySize: 'none' })],
+  integrations: (defaults) => [
+    ...reportOptions.integrations(defaults).filter((i) => i.name !== 'Http'),
+    Sentry.httpIntegration({ disableIncomingRequestSpans: true, maxIncomingRequestBodySize: 'none', trackIncomingRequestsAsSessions: false }),
+  ],
 })
