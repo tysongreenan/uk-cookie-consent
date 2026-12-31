@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { newPricingOn } from '@/lib/plan-settings'
 import type { UsageSummary, UsageViewer } from '@/lib/plan-usage'
+import type { TrafficProgress } from '@/lib/traffic-check'
 
 export interface UsageAnswer {
   access: UsageViewer['access']
   ownerName: string | null
   usage?: UsageSummary
+  /** Only while a free 7-day traffic check runs. */
+  trafficCheck?: TrafficProgress
 }
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; answer: UsageAnswer }
 

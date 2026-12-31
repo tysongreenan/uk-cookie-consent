@@ -198,6 +198,7 @@ createServer(async (request, response) => {
 const appEnv = {
   PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
   NEW_PRICING_FROM: process.env.NEW_PRICING_FROM ?? new Date(Date.now() - SWITCHED_ON_DAYS_AGO * 86400_000).toISOString().slice(0, 10),
+  TRAFFIC_CHECK_FROM: process.env.TRAFFIC_CHECK_FROM ?? new Date(Date.now() - 20 * 86400_000).toISOString().slice(0, 10),
   NEXTAUTH_URL: `http://localhost:${APP}`, NEXTAUTH_SECRET: SECRET, NEXT_PUBLIC_BASE_URL: `http://localhost:${APP}`,
   NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DB}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'demo', SUPABASE_SERVICE_ROLE_KEY: 'demo',
   STRIPE_SECRET_KEY: NOT_A_KEY, STRIPE_DEMO_PORT: String(TEST ? PROXY_PORT : DB), STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,

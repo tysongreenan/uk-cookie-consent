@@ -34,6 +34,7 @@ import { copyHostedSnippet, InstallHelpDialog } from '@/components/banner/instal
 import { PLAN_SETTINGS, formatUsd, newPricingOn } from '@/lib/plan-settings'
 import { isJustPaid, shouldShowUpgradeCta } from '@/lib/just-paid'
 import { CREATE_NEW_BANNER_HREF } from '@/lib/banner-persist-request'
+import { TrafficCheckLine } from '@/components/usage/traffic-check-line'
 
 interface Banner {
   id: string
@@ -480,7 +481,7 @@ export function DashboardClient() {
 
         <PageHeader
           title="Cookie Banners"
-          description={`${filteredBanners.length} ${filteredBanners.length === 1 ? 'banner' : 'banners'} in your team`}
+          description={<>{`${filteredBanners.length} ${filteredBanners.length === 1 ? 'banner' : 'banners'} in your team`}<TrafficCheckLine /></>}
           actions={
             <Button asChild>
               <Link href={CREATE_NEW_BANNER_HREF}>

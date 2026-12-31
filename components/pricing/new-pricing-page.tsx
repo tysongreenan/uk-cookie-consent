@@ -6,7 +6,7 @@ import { Footer } from '@/components/landing/footer'
 import { CARD_PLANS, VIEW_EXPLAINED } from '@/lib/plan-copy'
 import {
   BUSINESS_SIZES, GRACE_DAYS, LOYALTY_YEARLY_USD, PLAN_ORDER, PLAN_SETTINGS, TOPUP_USD, WARN_AT,
-  formatUsd, formatViews, includedViews, isBusiness, planLabelFor,
+  formatUsd, formatViews, includedViews, isBusiness, planLabelFor, trafficCheckFrom,
 } from '@/lib/plan-settings'
 import { PlanChooser } from './plan-chooser'
 import { SupportForm } from './support-form'
@@ -72,7 +72,11 @@ export function NewPricingPage() {
               <div className="text-center">
                 <h1 className="text-4xl font-medium sm:text-5xl">Pricing</h1>
               </div>
-            )} underCards={(
+            )} underBox={trafficCheckFrom() ? (
+              <p className="mb-6 mt-4 text-balance text-center text-sm text-muted-foreground">
+                Not sure? <Link href="/auth/signup" className={link}>Put the banner on your site for free</Link> and we&apos;ll email your real number after 7 days.
+              </p>
+            ) : null} underCards={(
               <aside aria-label="Help with setup" className="mt-8 flex items-start justify-center gap-3 rounded-lg border border-border px-5 py-4 text-sm md:items-center">
                 <LifeBuoy className="mt-0.5 h-4 w-4 shrink-0 text-primary md:mt-0" aria-hidden="true" />
                 <div className="flex min-w-0 flex-col gap-x-2 gap-y-1 md:flex-row">
