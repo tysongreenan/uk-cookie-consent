@@ -244,7 +244,7 @@ async function respondAfterInviteEmail(input: {
 
   if (!emailSent) {
     console.error('[INVITE] Failed to send invitation email', {
-      email: input.email,
+      invitationId: input.invitation.id,
       teamId: input.teamId,
       created: input.created,
     })

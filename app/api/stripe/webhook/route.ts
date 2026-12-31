@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
   try {
     event = getStripe().webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!)
   } catch (err) {
-    console.error('[WEBHOOK] Signature verification failed:', err)
+    console.error('[WEBHOOK] Signature verification failed:', err instanceof Error ? err.message : 'unknown error')
     return fail('Invalid signature')
   }
 
@@ -344,7 +344,7 @@ export async function POST(request: NextRequest) {
           if (newPricingOn()) await refreshBanners(supabase, userId)
           // This message can come after they already moved to another plan. If that one is paid, they get it now.
           if (bought) await followPlan(supabase, { id: userId, email: user.email, planTier: plan, billingCycle: BILLING_CYCLE[period], stripePaymentIntentId: null }, bought, dayOf(event))
-          console.log('[WEBHOOK] User upgraded to a paid plan:', { userId, plan, period, email: user.email })
+          console.log('[WEBHOOK] User upgraded to a paid plan:', { userId, plan, period })
 
         } else {
           // ── One-time payment ──
@@ -434,7 +434,7 @@ export async function POST(request: NextRequest) {
             stripeSessionId: session.id,
           })
 
-          console.log('[WEBHOOK] User upgraded to pro_lifetime:', { userId, email: user.email, amount: amount / 100 })
+          console.log('[WEBHOOK] User upgraded to pro_lifetime:', { userId, amount: amount / 100 })
         }
 
         break
@@ -527,7 +527,7 @@ export async function POST(request: NextRequest) {
           amount: (invoice.amount_paid || 0) / 100,
         })
 
-        console.log('[WEBHOOK] Subscription renewed:', { userId: renewalUser.id, email: renewalUser.email })
+        console.log('[WEBHOOK] Subscription renewed:', { userId: renewalUser.id })
         break
       }
 
@@ -631,7 +631,6 @@ export async function POST(request: NextRequest) {
         console.log('[WEBHOOK] Subscription canceled:', {
           newPlan,
           userId: deletedSubUser.id,
-          email: deletedSubUser.email,
         })
         break
       }
@@ -713,7 +712,7 @@ export async function POST(request: NextRequest) {
           amount: charge.amount_refunded / 100,
         })
 
-        console.log('[WEBHOOK] User downgraded due to refund:', { userId: refundUser.id, email: refundUser.email })
+        console.log('[WEBHOOK] User downgraded due to refund:', { userId: refundUser.id })
         break
       }
 
@@ -774,13 +773,13 @@ export async function POST(request: NextRequest) {
         try {
           const evidence = disputeCustomerId && await generateDisputeEvidence(disputeCustomerId)
           if (evidence) {
-            console.log('[WEBHOOK] Dispute evidence generated. Review at /api/admin/dispute-evidence?customerId=' + disputeCustomerId)
+            console.log('[WEBHOOK] Dispute evidence generated. Review it at /api/admin/dispute-evidence for customer', disputeCustomerId)
           }
         } catch (evidenceError) {
           console.error('[WEBHOOK] Failed to generate dispute evidence:', evidenceError)
         }
 
-        console.log('[WEBHOOK] Chargeback handled:', { userId: disputeUser.id, email: disputeUser.email })
+        console.log('[WEBHOOK] Chargeback handled:', { userId: disputeUser.id })
         break
       }
 

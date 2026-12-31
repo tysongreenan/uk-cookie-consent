@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     }
 
     const bannerData = await request.json()
-    console.log('🎯 Simple Save: Banner data received:', JSON.stringify(bannerData).slice(0, 200))
+    console.log('🎯 Simple Save: Banner data received from user:', session.user.id)
 
     // Validate required fields
     if (!bannerData.name && !bannerData.config?.name) {

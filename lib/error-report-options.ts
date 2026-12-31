@@ -33,7 +33,7 @@ const PRIVATE_TEXT: [RegExp, string][] = [
   [/\b[a-f0-9]{40,}\b/gi, REMOVED],
 ]
 
-function cleanText(text: string): string {
+export function cleanText(text: string): string {
   return PRIVATE_TEXT.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text.slice(0, LONGEST))
 }
 

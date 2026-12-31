@@ -48,7 +48,9 @@ class SecurityMonitor {
     }
 
     // Log to console in development, could be sent to external service in production
-    console.log(`[SECURITY] ${securityEvent.type.toUpperCase()}: ${securityEvent.email || 'unknown'} from ${securityEvent.ip}`, {
+    console.log(`[SECURITY] ${securityEvent.type.toUpperCase()}`, {
+      id: securityEvent.id,
+      userId: securityEvent.userId,
       severity: securityEvent.severity,
       details: securityEvent.details
     });
@@ -84,7 +86,8 @@ class SecurityMonitor {
     // - Send alerts to security team
     // - Block IP addresses
     // - Trigger additional monitoring
-    console.warn(`[CRITICAL SECURITY EVENT] ${event.type}`, event);
+    const { id, type, userId, details } = event;
+    console.warn(`[CRITICAL SECURITY EVENT] ${type}`, { id, userId, details });
   }
 
   // Get recent events for an IP
