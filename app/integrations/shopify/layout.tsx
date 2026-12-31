@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `Shopify Cookie Banner — ${byPricing('No App, $99 One-Time (2027)', `No App, From ${NOW.starterUsd} a Year (2027)`)}`,
     description:
-      'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. No monthly fees.',
+      byPricing('Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. No monthly fees.', 'Add a cookie banner to Shopify without an app. One script tag in theme.liquid, about 28 KB gzipped. Free to start, paid plans optional.'),
   },
 }
 

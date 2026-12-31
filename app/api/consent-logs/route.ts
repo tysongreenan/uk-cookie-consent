@@ -6,6 +6,7 @@
  *   Checks plan access (hasConsentLogs) with feature-freeze logic.
  */
 
+import { byPricing } from '@/lib/pricing-words'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
 
     const hasAccess = canAccessFeatureWithFreeze(tier, 'hasConsentLogs', featureFreezeDate)
     if (!hasAccess) {
-      return NextResponse.json({ error: 'Consent logs require an active Pro Annual subscription' }, { status: 403 })
+      return NextResponse.json({ error: byPricing('Consent logs require an active Pro Annual subscription', 'Your plan does not include consent logs') }, { status: 403 })
     }
 
     // ── Team scope ───────────────────────────────────────────────────

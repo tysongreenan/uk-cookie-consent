@@ -304,7 +304,7 @@ export default function CookiebotAlternativePage() {
             <div className="max-w-4xl mx-auto">
               <div className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground">
                 <p>
-                  Cookiebot (now part of Usercentrics) has been a go-to cookie consent management platform since GDPR took effect in 2018. But as the market has matured, website owners are discovering that Cookiebot&apos;s pricing model, performance overhead, and limited customization do not always justify the cost -- especially when <strong className="text-foreground">affordable alternatives offer the same compliance features</strong> without monthly subscriptions.
+                  Cookiebot (now part of Usercentrics) has been a go-to cookie consent management platform since GDPR took effect in 2018. But as the market has matured, website owners are discovering that Cookiebot&apos;s pricing model, performance overhead, and limited customization do not always justify the cost -- {byPricing(<>especially when <strong className="text-foreground">affordable alternatives offer the same compliance features</strong> without monthly subscriptions.</>, <>especially when <strong className="text-foreground">you can start free</strong> and pay only if your site needs more.</>)}
                 </p>
               </div>
 
@@ -429,7 +429,7 @@ export default function CookiebotAlternativePage() {
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', NOW.proMo)}</td>
                       <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold">Unlimited</td>
                       <td className="py-4 px-4 text-foreground font-semibold">{byPricing('Unlimited', `No page limit, ${NOW.proViews}`)}</td>

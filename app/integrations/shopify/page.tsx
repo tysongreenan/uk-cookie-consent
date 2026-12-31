@@ -68,7 +68,7 @@ const painPoints = [
     icon: DollarSign,
     title: 'Apps drain your margins',
     description:
-      'Shopify cookie consent apps charge $5-30/month. That is $60-360/year for a script that should cost you once.',
+      byPricing('Shopify cookie consent apps charge $5-30/month. That is $60-360/year for a script that should cost you once.', 'Shopify cookie consent apps charge $5-30/month. That is $60-360/year for one script.'),
   },
   {
     icon: Zap,
@@ -184,7 +184,7 @@ export default function ShopifyIntegrationPage() {
     {
       question: 'Can I add cookie consent to Shopify without an app?',
       answer:
-        'Yes. You do not need a Shopify app to add cookie consent. Our solution is a single script tag that you paste into your theme.liquid file. Go to Online Store > Themes > Edit Code, open theme.liquid, and paste the script before the closing </head> tag. No app install, no app permissions, no monthly fees.',
+        byPricing('Yes. You do not need a Shopify app to add cookie consent. Our solution is a single script tag that you paste into your theme.liquid file. Go to Online Store > Themes > Edit Code, open theme.liquid, and paste the script before the closing </head> tag. No app install, no app permissions, no monthly fees.', 'Yes. You do not need a Shopify app to add cookie consent. Our solution is a single script tag that you paste into your theme.liquid file. Go to Online Store > Themes > Edit Code, open theme.liquid, and paste the script before the closing </head> tag. No app install, no app permissions, and it is free to start. Paid plans are optional.'),
     },
     {
       question: 'How does this compare to Shopify cookie consent apps like Pandectes or Consentmo?',

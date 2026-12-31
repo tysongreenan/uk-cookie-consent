@@ -327,7 +327,7 @@ export default function TermlyAlternativePage() {
                     </tr>
                     <tr className="border-2 border-primary bg-primary/5">
                       <td className="py-4 px-4 font-semibold text-primary">Cookie-Banner.ca Pro</td>
-                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', 'Billed yearly')}</td>
+                      <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 once', NOW.proMo)}</td>
                       <td className="py-4 px-4 text-primary font-bold text-lg">{byPricing('$99 total', NOW.proUsd)}</td>
                       <td className="py-4 px-4 text-foreground font-semibold text-sm">{byPricing('Unlimited banners, 14 layouts, 16 languages, analytics', `Unlimited banners, ${NOW.proViews}, 14 layouts, analytics`)}</td>
                     </tr>

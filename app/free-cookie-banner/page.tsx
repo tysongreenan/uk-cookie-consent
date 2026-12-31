@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     images: DEFAULT_OG_IMAGES,
     title: 'Free Cookiebot & OneTrust Alternative (2027)',
     description:
-      byPricing('Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.', 'Free cookie banner without monthly CMP fees. One free banner; Pro for unlimited.'),
+      byPricing('Free compliant cookie banner without monthly CMP fees. One free banner; Pro for unlimited.', 'One banner free to start. Paid plans are optional.'),
     type: 'website',
   },
   alternates: {
@@ -271,7 +271,7 @@ export default function FreeCookieBannerPage() {
                   Why Choose Free Over Paid?
                 </h2>
                 <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                  Get a similar banner without monthly fees or contracts.
+                  {byPricing('Get a similar banner without monthly fees or contracts.', 'Get a similar banner free. Paid plans are optional.')}
                 </p>
               </div>
 
@@ -318,7 +318,7 @@ export default function FreeCookieBannerPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600">
-                      One script tag, {byPricing('no monthly subscription and no contract.', 'no monthly bill and no contract.')}
+                      One script tag, {byPricing('no monthly subscription and no contract.', 'free to start. Paid plans are optional.')}
                     </p>
                   </CardContent>
                 </Card>

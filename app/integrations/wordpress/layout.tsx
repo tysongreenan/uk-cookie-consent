@@ -5,7 +5,7 @@ import { byPricing } from '@/lib/pricing-words'
 export const metadata: Metadata = {
   title: 'Free WordPress Cookie Banner — No Plugin, 2-Min Setup (2027)',
   description:
-    byPricing('Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.', 'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA modes. No monthly fees.'),
+    byPricing('Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA compliant. No monthly fees.', 'Add a free cookie banner to WordPress without a plugin. One script tag in your header, about 28 KB gzipped, works with every theme. GDPR & CCPA modes. Free to start, paid plans optional.'),
   keywords: [
     'wordpress cookie banner',
     'cookie banner wordpress',

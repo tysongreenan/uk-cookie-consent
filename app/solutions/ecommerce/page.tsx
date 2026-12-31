@@ -796,7 +796,7 @@ export default function EcommerceSolutionPage() {
                       </div>
                       <div className="flex justify-between">
                         <span>Monthly Fees</span>
-                        <span className="font-bold text-green-600">$0</span>
+                        <span className="font-bold text-green-600">{byPricing('$0', '$0 on Free')}</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Setup Time</span>
