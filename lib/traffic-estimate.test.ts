@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { siteSize } from './busy-sites'
-import { SIZE_GROUPS, answerFor, cleanDomain, type SizeGroup } from './traffic-estimate'
+import { PLAN_ORDER, PLAN_SETTINGS } from './plan-settings'
+import { SIZE_GROUPS, VIEWS_PER_VISITOR, VISITOR_CHOICES, answerFor, cleanDomain, type SizeGroup } from './traffic-estimate'
 
 describe('answerFor', () => {
   const expected: Record<SizeGroup, [string, string]> = {
@@ -13,7 +14,7 @@ describe('answerFor', () => {
     1_000_000: ['pro_annual', 'Pro fits. About 150,000 views a month, our best guess.'],
   }
   it.each(SIZE_GROUPS)('names one plan for the group of %d', (size) => {
-    const { plan, title, basis } = answerFor(size)
+    const { plan, title, basis } = answerFor(size)!
     expect([plan, `${title} ${basis}`]).toEqual(expected[size])
   })
 
@@ -21,12 +22,28 @@ describe('answerFor', () => {
     for (const typed of ['https://www.nytimes.com/section/world', 'https://www.bbc.co.uk', 'ikea.com', 'gymshark.com', 'monzo.com', 'icebreaker.com']) {
       const size = siteSize(cleanDomain(typed)!)
       expect(size, typed).toBeLessThanOrEqual(100_000)
-      expect(['free', 'starter'], typed).not.toContain(answerFor(size).plan)
+      expect(['free', 'starter'], typed).not.toContain(answerFor(size)!.plan)
     }
   })
 
-  it('points a site outside the list at Free, without a number', () => {
-    expect(answerFor(null)).toMatchObject({ plan: 'free', title: 'Start on Free.', basis: "Yours looks like a smaller site; we'll tell you if you need more." })
+  it('says nothing about a site outside the list', () => {
+    expect(answerFor(null)).toBeNull()
+  })
+})
+
+describe('VISITOR_CHOICES', () => {
+  it('has one choice per plan limit, then "Not sure"', () => {
+    expect(VISITOR_CHOICES.map(({ label, answer }) => [label, answer.plan])).toEqual([
+      ['Up to 1,000', 'free'], ['Up to 10,000', 'starter'], ['Up to 250,000', 'pro_annual'], ['Up to 1M', 'business'], ['Over 1M', 'business_max'], ['Not sure', 'free'],
+    ])
+  })
+
+  it('never promises more visitors than the plan has views for', () => {
+    for (const plan of PLAN_ORDER) {
+      const { basis } = VISITOR_CHOICES.find(({ value }) => value === plan)!.answer
+      const [, number, million] = basis.match(/about ([\d.,]+)( million)? visitors/)!
+      expect(Number(number.replace(/,/g, '')) * (million ? 1_000_000 : 1) * VIEWS_PER_VISITOR, plan).toBeLessThanOrEqual(PLAN_SETTINGS[plan].monthlyViews)
+    }
   })
 })
 

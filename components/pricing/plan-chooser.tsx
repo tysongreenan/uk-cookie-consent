@@ -93,7 +93,8 @@ export function PlanChooser({ full = false, heading, underCards }: { full?: bool
           period={period}
           size={size}
           onSize={setSize}
-          highlight={fits}
+          // The other Business size, picked by hand, is not the one we named.
+          highlight={fits && isBusiness(fits.plan) && size !== fits.plan ? null : fits}
           action={action}
         />
         {/* The pricing page has this in its questions. */}
