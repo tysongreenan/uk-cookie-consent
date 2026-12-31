@@ -675,12 +675,14 @@ export async function POST(request: NextRequest) {
           break
         }
 
-        const { data: refundUser } = await supabase
+        const { data: refundUser, error: refundFindErr } = await supabase
           .from('User')
           .select('id, email, "planTier", "billingCycle", "stripeSubscriptionId", "stripePaymentIntentId"')
           .eq('stripeCustomerId', refundCustomerId)
           .maybeSingle()
 
+        // Not being able to look is not the same as nobody: failing makes Stripe send it again.
+        if (refundFindErr) throw new Error(refundFindErr.message)
         if (!refundUser) {
           console.error('[WEBHOOK] No user found for refund customer:', refundCustomerId)
           break
@@ -717,35 +719,32 @@ export async function POST(request: NextRequest) {
 
       case 'charge.dispute.created': {
         const dispute = event.data.object as Stripe.Dispute
-        // A dispute doesn't carry the payment's metadata, so look it up.
+        // A dispute says which payment it is about, not whose it is or what it was for. When
+        // Stripe can't be asked, this fails and Stripe sends the message again.
         const disputedPayment = dispute.payment_intent as string | null
-        const disputed = disputedPayment
-          ? await getStripe().paymentIntents.retrieve(disputedPayment).catch((error) => {
-              // Top-ups exist only with the new pricing. Without it, this question can't hold a dispute up.
-              if (newPricingOn()) throw error
-              return null
-            })
-          : null
+        const disputed = disputedPayment ? await getStripe().paymentIntents.retrieve(disputedPayment) : null
         if (disputedPayment && disputed?.metadata?.kind === TOPUP_KIND) {
           await takeBackTopup(supabase, disputedPayment, 1, 1)
           console.log('[WEBHOOK] Top-up disputed:', { disputeId: dispute.id })
           break
         }
-        const disputeCustomerId = (dispute as unknown as { customer: string | null }).customer
+        const disputeCustomerId = typeof disputed?.customer === 'string' ? disputed.customer : disputed?.customer?.id
 
-        if (!disputeCustomerId) {
-          console.error('[WEBHOOK] No customer ID on dispute:', dispute.id)
+        if (!disputeCustomerId && !disputedPayment) {
+          console.error('[WEBHOOK] No customer or payment on dispute:', dispute.id)
           break
         }
 
-        const { data: disputeUser } = await supabase
+        // A purchase paid once can be without a customer at Stripe. Then the account has the payment.
+        const { data: disputeUser, error: disputeFindErr } = await supabase
           .from('User')
           .select('id, email, "planTier", "billingCycle", "stripeSubscriptionId", "stripePaymentIntentId"')
-          .eq('stripeCustomerId', disputeCustomerId)
+          .eq(disputeCustomerId ? 'stripeCustomerId' : 'stripePaymentIntentId', disputeCustomerId || disputedPayment!)
           .maybeSingle()
 
+        if (disputeFindErr) throw new Error(disputeFindErr.message)
         if (!disputeUser) {
-          console.error('[WEBHOOK] No user found for dispute customer:', disputeCustomerId)
+          console.error('[WEBHOOK] No user found for dispute:', dispute.id)
           break
         }
 
@@ -759,12 +758,12 @@ export async function POST(request: NextRequest) {
           if (disputeErr) throw new Error(disputeErr.message)
         }
 
-        await supabase
+        const disputedPayments = supabase
           .from('Payment')
           .update({ status: 'disputed' })
           .eq('userId', disputeUser.id)
-          .eq('stripeCustomerId', disputeCustomerId)
           .eq('status', 'succeeded')
+        await (disputeCustomerId ? disputedPayments.eq('stripeCustomerId', disputeCustomerId) : disputedPayments)
 
         if (afterDispute) logActivity(disputeUser.id, AuditAction.PLAN_DOWNGRADE, null, {
           reason: 'dispute',
@@ -773,7 +772,7 @@ export async function POST(request: NextRequest) {
         })
 
         try {
-          const evidence = await generateDisputeEvidence(disputeCustomerId)
+          const evidence = disputeCustomerId && await generateDisputeEvidence(disputeCustomerId)
           if (evidence) {
             console.log('[WEBHOOK] Dispute evidence generated. Review at /api/admin/dispute-evidence?customerId=' + disputeCustomerId)
           }

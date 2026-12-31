@@ -69,7 +69,8 @@ export function fakeSupabase(
           : { data: null, error: { code: 'PGRST116', message: 'not exactly one row' } }
       },
       maybeSingle: async () => {
-        const [found] = run()
+        const [found, another] = run()
+        if (another) return { data: null, error: { code: 'PGRST116', message: 'more than one row' } }
         return { data: found ? { ...found } : null, error: null }
       },
       then: (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) =>

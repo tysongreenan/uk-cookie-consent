@@ -86,6 +86,20 @@ export function planFunctions(getTables, now = () => new Date()) {
       if (m) waive(m)
       return true
     },
+    take_back_view_topup(a) {
+      const t = (getTables().view_topups ??= []).find((r) => r.stripe_payment_intent_id === a.p_payment_intent_id)
+      if (!t) return null
+      const target = Math.min(t.views, Math.floor((t.views * a.p_refunded_cents) / Math.max(a.p_charged_cents, 1)))
+      if (target <= t.views_taken_back) return t.account_id
+      const acct = account(t.account_id)
+      const [m] = (getTables().view_periods ??= []).filter((r) => r.account_id === t.account_id).sort((x, y) => (x.starts_on < y.starts_on ? 1 : x.starts_on > y.starts_on ? -1 : x.updated_at < y.updated_at ? 1 : -1))
+      const back = target - t.views_taken_back
+      const short = m ? Math.min(Math.max(back - acct.topup_balance, 0), m.topup_used) : 0
+      if (m) Object.assign(m, { waived: m.waived + short, topup_used: m.topup_used - short })
+      acct.topup_balance = Math.max(acct.topup_balance - back, 0)
+      t.views_taken_back = target
+      return t.account_id
+    },
     claim_plan_notice(a) {
       const notices = (getTables().plan_notices ??= [])
       const old = notices.find((n) => n.account_id === a.p_account_id && n.kind === a.p_kind && n.period === a.p_period)

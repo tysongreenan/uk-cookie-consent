@@ -82,6 +82,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - The last count of a year or month that is over never takes from the balance.
 - The demo's page server sometimes dies with "require is not defined" when several pages load for the first time at once. Start it again.
 - The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
+- A chargeback message from Stripe names the payment, not the customer. The webhook looks the payment up.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.
 - The CDN keeps a stopped script for up to 5 minutes and browsers for up to 10. A top-up clears the CDN copy only.
 - `subscriptionStatus` is `ending` from the moment a plan is cancelled until it ends. It is written when Stripe sends an event, so a plan cancelled before this shipped shows it only after its next event.
