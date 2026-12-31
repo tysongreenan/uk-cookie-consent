@@ -88,7 +88,7 @@ const painPoints = [
     icon: Zap,
     title: 'Third-party tools make it worse',
     description:
-      'Consent management platforms like Cookiebot or OneTrust charge $10-50/month and add 300-800KB of JavaScript to your site. On Squarespace, where you cannot optimize the build, that performance hit is especially painful.',
+      'Consent management platforms like Cookiebot or OneTrust charge $10-50/month.',
   },
 ]
 

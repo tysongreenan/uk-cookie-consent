@@ -936,7 +936,6 @@ export default function CookiebotAlternativePage() {
                 </p>
 
                 <ul>
-                  <li><strong className="text-foreground">Performance impact:</strong> Cookiebot&apos;s script adds load time to your Shopify store. For ecommerce sites, additional load time can reduce conversion rates.</li>
                   <li><strong className="text-foreground">Cost adds up:</strong> Shopify merchants already pay monthly platform fees. Adding $9-49/month for cookie consent is an added expense when more affordable options exist.</li>
                   <li><strong className="text-foreground">Generic integration:</strong> Cookiebot&apos;s Shopify integration is a generic script embed, not a purpose-built Shopify solution.</li>
                 </ul>

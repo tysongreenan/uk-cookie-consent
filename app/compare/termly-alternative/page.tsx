@@ -160,7 +160,7 @@ export default function TermlyAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages, {byPricing('and a one-time $99 Pro plan.', `and plans from ${NOW.starter}.`)}
+                  Termly bundles cookie consent with privacy policy generators for $10-35/month. If you just need a cookie banner, Cookie-Banner.ca does it better -- with 16 languages {byPricing('and a one-time $99 Pro plan.', `and plans from ${NOW.starter}.`)}
                 </p>
               </motion.div>
 
@@ -209,7 +209,7 @@ export default function TermlyAlternativePage() {
             <div className="max-w-4xl mx-auto">
               <div className="prose prose-lg dark:prose-invert max-w-none mb-12 text-muted-foreground">
                 <p>
-                  Termly started as a legal document generator and later added cookie consent as an additional feature. While having everything in one place sounds convenient, the reality is that <strong className="text-foreground">Termly&apos;s cookie consent tool is secondary to its document generation business</strong>. This means fewer layout options, less performance optimization, and a pricing model that forces you to pay for features you may not need.
+                  Termly started as a legal document generator and later added cookie consent as an additional feature. While having everything in one place sounds convenient, the reality is that <strong className="text-foreground">Termly&apos;s cookie consent tool is secondary to its document generation business</strong>. This means fewer layout options and a pricing model that forces you to pay for features you may not need.
                 </p>
               </div>
 

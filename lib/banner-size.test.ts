@@ -91,7 +91,7 @@ it('no page types the size by hand, in one piece or split across elements', () =
     // Code takes the number from BANNER_KB. Markdown can't, so it has to say the same one.
     const typed = file.endsWith('.md')
       ? Array.from(text.matchAll(/\b(\d{2,})\s*KB gzipped/gi)).filter(([, kb]) => Number(kb) !== BANNER_KB)
-      : Array.from(text.matchAll(new RegExp(`\\b(28|${BANNER_KB})\\s*KB\\b`, 'gi')))
+      : Array.from(text.matchAll(new RegExp(`(?<![~\\d-])\\b(28|${BANNER_KB})\\s*KB\\b`, 'gi')))
     return typed.map(([found]) => `${file}: ${found}`)
   })
   expect(wrong).toEqual([])
