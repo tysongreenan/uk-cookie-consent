@@ -67,8 +67,8 @@ export function PlanChooser({ full = false, heading, underCards }: { full?: bool
     noteInAddress({ period: next })
   }
 
-  function point(plan: MeteredPlan | null, label = '') {
-    setFits(plan && { plan, label })
+  function point(plan: MeteredPlan, label: string) {
+    setFits({ plan, label })
     setSize(isBusiness(plan) ? (plan as BusinessSize) : null)
   }
 
