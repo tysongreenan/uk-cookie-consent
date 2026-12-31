@@ -435,7 +435,7 @@ export default function GDPRCompliancePage() {
                 {
                   title: 'Consent logging',
                   description:
-                    `Each consent choice is logged with a timestamp, the categories accepted and the banner version shown. Available on ${FULL_PRO}.`,
+                    `Each consent choice is logged with a timestamp, the categories accepted and which banner it was. Available on ${FULL_PRO}.`,
                 },
                 {
                   title: 'Script control',

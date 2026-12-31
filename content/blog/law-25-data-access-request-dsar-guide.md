@@ -1,6 +1,6 @@
 ---
 title: "Law 25 Data Access Requests: How to Respond in 30 Days"
-description: "Law 25 data access requests (DSARs) have a 30-day CAI deadline. Log the request, verify identity, search every system you use, and answer on time."
+description: "Law 25 data access requests (DSARs) have a 30-day deadline. Log the request, verify identity, search every system you use, and answer on time."
 date: "2026-03-23"
 updatedDate: "2026-12-31"
 heroCta:
@@ -33,7 +33,7 @@ schema:
       name: "How long do I have to respond to a Law 25 data access request?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "You have 30 calendar days from the date you receive the request. This deadline runs from the date of receipt in your organization's local timezone. You can apply to the CAI for an extension before the 30 days expire (section 46), but must justify the delay. Failing to respond can result in penalties of up to $25 million CAD or 4% of worldwide turnover."
+        text: "You must reply in writing, promptly and no later than 30 days after the date you receive the request (section 32). If you miss it, the act treats that as a refusal, and the person can take it to the CAI. You can ask the CAI for more time (section 46), but you must send that request within the same 30 days."
     - "@type": "Question"
       name: "Can I refuse a data access request under Law 25?"
       acceptedAnswer:
@@ -58,11 +58,11 @@ schema:
       name: "What is the penalty for not responding to a data access request?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "The Commission d'acces a l'information (CAI) can impose administrative monetary penalties of up to $10 million CAD or 2% of worldwide turnover for non-compliance. For more serious violations, penal penalties can reach $25 million CAD or 4% of worldwide turnover."
+        text: "No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the Commission d'acces a l'information (CAI). The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies."
 ---
 
 <div class="direct-answer">
-A Law 25 data access request (DSAR) is a formal request from a Quebec resident to see all personal information your organization holds about them. You have exactly **30 calendar days** to respond. Failure to comply can trigger penalties of up to **$25 million CAD** or 4% of worldwide turnover. This guide walks you through the complete process: receiving the request, verifying identity, gathering the data, and sending your answer on time.
+A Law 25 data access request (DSAR) is a formal request from a Quebec resident to see all personal information your organization holds about them. You must reply in writing within **30 days** of receiving it. No reply in that time counts as a refusal, and the person can take it to the CAI. This guide walks you through the complete process: receiving the request, verifying identity, gathering the data, and sending your answer on time.
 
 [Track requests and deadlines with cookie-banner.ca Pro &rarr;](/upgrade)
 </div>
@@ -103,7 +103,7 @@ This right of access (droit d'acces) covers:
 
 For most businesses, that means customer accounts, orders, emails, and support messages. It can also include data collected by the tools on your website, such as analytics and advertising scripts.
 
-> **Key difference from GDPR:** While the GDPR's right of access (Article 15) is well-known, Law 25's version carries significantly higher penalties relative to the Canadian market. The $25 million CAD maximum is comparable to the GDPR's fines but applies specifically to Quebec operations that many Canadian businesses overlook.
+> **Key difference from GDPR:** While the GDPR's right of access (Article 15) is well-known, Law 25's version works differently when you need more time. You have to ask the CAI for it, within the same 30 days. And if you don't reply in time, the act treats that as a refusal.
 
 ---
 
@@ -128,22 +128,22 @@ The [Commission d'acces a l'information du Quebec (CAI)](https://www.cai.gouv.qc
 
 ## The 30-Day Deadline: What You Need to Know
 
-The single most important rule for DSARs under Law 25: **you have 30 calendar days from receipt to respond**.
+The single most important rule for DSARs under Law 25: **you must reply in writing, promptly and no later than 30 days after the date you receive the request**. That is section 32 of [the act](https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1).
 
 Here is how the deadline works:
 
-- **Day 1** starts when you receive the request (in your organization's local timezone)
-- **Calendar days** count, including weekends and holidays
-- You can apply to the **CAI for an extension** before the 30 days expire (section 46), but you must justify the delay — extensions are not automatic
+- The 30 days run from **the date you receive the request**, not the date you start working on it
+- You can ask the **CAI to extend the time limit** (section 46). You must send that request within the same 30 days
 - You must respond within 30 days **even if you are refusing** the request
 
 ### What happens if you miss the deadline?
 
-The CAI can impose:
+No reply within 30 days **counts as a refusal** (section 32). The person then has 30 days to take it to the CAI (section 43).
 
-- **Administrative monetary penalties**: up to **$10 million CAD** or 2% of worldwide turnover (whichever is greater)
-- **Penal penalties**: up to **$25 million CAD** or 4% of worldwide turnover for more serious violations
-- **Reputational damage**: CAI decisions are public and searchable
+The act also ties large fines to named breaches, and an ignored request can overlap with them:
+
+- **Monetary administrative penalties**: up to **$10 million CAD** or 2% of worldwide turnover, whichever is greater. One example is not giving people the information section 8 requires (sections 90.1 and 90.12)
+- **Penal fines**: up to **$25 million CAD** or 4% of worldwide turnover, whichever is greater. One example is not complying with a CAI order (section 91)
 
 These penalties came into force in **September 2023** when the majority of Law 25's provisions took effect. The final phase (data portability) followed in September 2024. The CAI published its [first enforcement decision](https://www.cai.gouv.qc.ca/) under the amended law in late 2024. Organizations that previously had informal DSAR processes now face real enforcement risk.
 
@@ -158,7 +158,7 @@ When you receive a data access request (by email, letter, or web form), immediat
 1. **Record the date of receipt** — this starts the 30-day clock
 2. **Note the requester's identifier** — their name and an email or postal address for your answer
 3. **Assign an internal tracking ID** — you'll need this for your audit trail
-4. **Calculate the deadline** — exactly 30 calendar days from receipt
+4. **Calculate the deadline** — 30 days after the date you receive the request
 
 > **Pro tip:** Use a system that automatically tracks deadlines and sends you reminders. Missing a deadline by even one day can trigger a formal complaint to the CAI.
 
@@ -292,7 +292,7 @@ Look up the person in your CRM, email, online shop, and every other tool you use
 Use this checklist for every Law 25 data access request:
 
 - [ ] Request received and date recorded
-- [ ] 30-day deadline calculated (accounting for timezone)
+- [ ] 30-day deadline calculated from the date received
 - [ ] Internal tracking ID assigned
 - [ ] Requester's identity verified (method documented)
 - [ ] All data systems searched for the individual's data
@@ -303,7 +303,7 @@ Use this checklist for every Law 25 data access request:
 - [ ] Partial refusal documented with reasons (if applicable)
 - [ ] Response delivered within 30-day deadline
 - [ ] Proof of delivery saved
-- [ ] Full audit trail preserved for a minimum of 36 months
+- [ ] If you refused, the information kept until the person has used up their recourses (section 36)
 
 ---
 
@@ -311,7 +311,7 @@ Use this checklist for every Law 25 data access request:
 
 ### How long do I have to respond to a Law 25 data access request?
 
-You have **30 calendar days** from the date you receive the request. This deadline runs from the date of receipt in your organization's local timezone, not the date you begin processing. Failing to respond within 30 days can result in penalties of up to $25 million CAD or 4% of worldwide turnover.
+You must reply in writing, promptly and no later than **30 days** after the date you receive the request (section 32). If you miss it, the act treats that as a refusal, and the person can take it to the CAI. You can ask the CAI for more time (section 46), but you must send that request within the same 30 days.
 
 ### Can I refuse a data access request under Law 25?
 
@@ -331,11 +331,11 @@ Law 25 applies if you collect, use, or disclose personal information of Quebec r
 
 ### What is the penalty for not responding to a data access request?
 
-The CAI can impose administrative penalties of up to **$10 million CAD** or 2% of worldwide turnover. For more serious violations, penal penalties can reach **$25 million CAD** or 4% of worldwide turnover. Decisions are public.
+No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the CAI. The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies.
 
 ### How is a Law 25 DSAR different from a GDPR subject access request?
 
-The core concept is the same. Both have a 30-day baseline deadline, though Law 25 requires applying to the CAI for an extension (GDPR allows a simpler 2-month extension for complex requests). Law 25 also carries penalties scaled to the Canadian market — up to $25 million CAD — making it the most stringent privacy law in Canada.
+The core concept is the same. Both have a 30-day baseline deadline, though Law 25 requires applying to the CAI for an extension (GDPR allows a simpler 2-month extension for complex requests). Under Law 25, no reply within 30 days counts as a refusal, and the person can take it to the CAI.
 
 ### Do I need to provide the report in French?
 
