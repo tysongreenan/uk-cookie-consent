@@ -91,8 +91,8 @@ export function ComparisonSection() {
     <section id="compare" className="bg-background py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <SectionHead
-          title={byPricing(<>$99 once.<br />They bill every month.</>, <>From {NOW.starter}.<br />They bill every month.</>)}
-          lede={byPricing('They charge every month, per website. We charge $99 once.', 'They charge per website. We charge by how often your banner is shown.')}
+          title={byPricing(<>$99 once.<br />They bill every month.</>, <>From {NOW.starter}.<br />They charge per website.</>)}
+          lede={byPricing('They charge every month, per website. We charge $99 once.', 'We charge by how often your banner is shown, not by how many sites you have.')}
         />
 
         <div className="overflow-x-auto rounded-2xl border border-border bg-background">
