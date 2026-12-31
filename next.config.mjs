@@ -217,8 +217,5 @@ export default withSentryConfig(nextConfig, {
   project: 'javascript-nextjs',
   authToken: process.env.SENTRY_AUTH_TOKEN,
   widenClientFileUpload: true,
-  // No tunnelRoute: browser events go directly to sentry.io (allowed via CSP
-  // connect-src). A tunnel would proxy every Sentry event through our own
-  // Vercel functions, adding billed invocations and data transfer.
   silent: !process.env.CI,
 })

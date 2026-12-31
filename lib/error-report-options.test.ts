@@ -142,6 +142,12 @@ it('every Sentry setup uses these options, and there is one per runtime', () => 
   expect(existsSync('instrumentation-client.ts')).toBe(false)
   const browserCode = execSync('git ls-files app components hooks lib', { encoding: 'utf8' })
     .split('\n')
-    .filter((file) => file.endsWith('.tsx') && existsSync(file) && /from '@sentry\//.test(readFileSync(file, 'utf8')))
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.') && existsSync(file))
+    .filter((file) => {
+      const code = readFileSync(file, 'utf8')
+      // lib/error-report-options.ts takes types only, which are gone once built. Server routes may use it.
+      const inBrowser = /^['"]use client['"]/.test(code) || /^(components|hooks)\/|\.tsx$/.test(file)
+      return inBrowser && /^import (?!type ).*from ['"]@sentry\/|import\(['"]@sentry\//m.test(code)
+    })
   expect(browserCode).toEqual([])
 })
