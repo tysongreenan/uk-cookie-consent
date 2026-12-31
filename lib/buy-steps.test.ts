@@ -9,7 +9,7 @@ import { EMAIL_TAKEN } from './signup-form'
 
 const auth = vi.hoisted(() => ({ status: 'unauthenticated', signIn: vi.fn() }))
 vi.mock('next-auth/react', () => ({ useSession: () => ({ status: auth.status }), signIn: auth.signIn }))
-vi.mock('posthog-js', () => ({ default: { has_opted_in_capturing: () => true, capture: vi.fn(), identify: vi.fn(), reset: vi.fn(), get_distinct_id: () => '01900000-0000-7000-8000-000000000000', get_session_id: () => 's' } }))
+vi.mock('posthog-js', () => ({ default: { init: vi.fn(), opt_in_capturing: vi.fn(), set_config: vi.fn(), has_opted_in_capturing: () => true, capture: vi.fn(), identify: vi.fn(), reset: vi.fn(), get_distinct_id: () => '01900000-0000-7000-8000-000000000000', get_session_id: () => 's' } }))
 
 let root: Root
 let page: HTMLElement
@@ -199,7 +199,10 @@ it('two quick presses open one payment page', async () => {
 
 it('what was typed never reaches analytics or recordings', async () => {
   signsIn()
+  document.cookie = `cookie_consent=${encodeURIComponent('{"analytics":true}')}; path=/`
   const { default: posthog } = await import('posthog-js')
+  const { startPostHog } = await import('@/lib/analytics')
+  await act(async () => startPostHog())
   vi.mocked(posthog.capture).mockClear()
   await show()
   await press('Continue')
@@ -209,4 +212,5 @@ it('what was typed never reaches analytics or recordings', async () => {
   const told = JSON.stringify([vi.mocked(posthog.capture).mock.calls, vi.mocked(posthog.identify).mock.calls])
   expect(told).toContain('signup_started')
   for (const typed of ['Ann', 'ann@example.com', 'Abcdefg1']) expect(told).not.toContain(typed)
+  document.cookie = 'cookie_consent=; Max-Age=0; path=/'
 })

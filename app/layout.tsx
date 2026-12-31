@@ -104,16 +104,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* DNS prefetch for external resources */}
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-
-        {/* Preconnect to Google Fonts for faster loading */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
         {/* First of all: takes the code and email out of a password reset link before any tracker reads the address */}
         <script dangerouslySetInnerHTML={{ __html: HIDE_RESET_LINK }} />
 
@@ -147,63 +137,10 @@ export default function RootLayout({
         {/* 🍁 End HOSTED SCRIPT - Powered by cookie-banner.ca           🍁 */}
         {/* 🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁🍁 */}
 
-        {/* Google Analytics (gtag.js) — loads after consent defaults are set */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1L8P6TT5" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              gtag('js', new Date());
-              gtag('config', 'G-QM1L8P6TT5');
-            `,
-          }}
-        />
-
-        {/* Deferred Google Tag Manager - loads after page is interactive */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              // Suppress GTM/reCAPTCHA errors to prevent "Invalid domain for site key" messages
-              window.addEventListener('error', function(e) {
-                if (e.message && (e.message.includes('site key') || e.message.includes('recaptcha') || e.message.includes('Invalid domain'))) {
-                  e.preventDefault();
-                  return true;
-                }
-              }, true);
-              
-              // Defer GTM until page is fully loaded
-              window.addEventListener('load', function() {
-                setTimeout(function() {
-                  try {
-                    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-                    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-                    'https://www.googletagmanager.com/gtm.js?id='+i+dl;
-                    j.onerror = function() { console.warn('GTM failed to load (suppressed)'); };
-                    f.parentNode.insertBefore(j,f);
-                    })(window,document,'script','dataLayer','GTM-5LGTBVXZ');
-                  } catch(e) {
-                    console.warn('GTM initialization error (suppressed):', e.message);
-                  }
-                }, 1000); // 1 second delay after load
-              });
-            `,
-          }}
-        />
-        
-        {/* Google Analytics removed - should be configured per-banner via banner builder */}
-        {/* This prevents "Invalid domain for site key" errors when testing banners */}
+        {/* Google Analytics and PostHog are not here on purpose: components/providers/consented-analytics.tsx
+            loads them after the visitor accepts. Tag Manager is added by the banner, after the same yes. */}
       </head>
       <body className={`${sans.variable} ${display.variable} ${mono.variable} ${hand.variable} font-sans antialiased`} suppressHydrationWarning>
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe 
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5LGTBVXZ"
-            height="0" 
-            width="0" 
-            style={{display: 'none', visibility: 'hidden'}}
-          />
-        </noscript>
-        
         <Providers>
             <TooltipProvider>
             {children}
