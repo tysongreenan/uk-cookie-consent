@@ -4,9 +4,9 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { InfoTip } from '@/components/pricing/info-tip'
 import { Button } from '@/components/ui/button'
-import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor, yearlyPriceFor } from '@/lib/plan-settings'
+import { LOYALTY_YEARLY_USD, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, planLabelFor } from '@/lib/plan-settings'
 import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
-import { dayAndYear, dueLine, endLine, formatCount, formatPace, limitWords, longDay, monthName, noticeFor, percentUsed, resetDay, yearExplained, yearGone } from '@/lib/usage-copy'
+import { dayAndYear, dueLine, endLine, formatCount, formatPace, limitWords, longDay, monthName, noticeFor, paysWords, percentUsed, renewLine, resetDay, yearExplained, yearGone } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { cn } from '@/lib/utils'
 import { NoticeBox, StepButton } from './usage-notice'
@@ -47,7 +47,8 @@ export function UsageView({ answer }: { answer: UsageAnswer }) {
           about={usage.about}
         />
         <BarTable
-          title="Banners this month"
+          // Their own month starts on another day; this list goes by the calendar.
+          title={usage.billing === 'month' ? `Banners in ${monthName(usage.months[usage.months.length - 1].month)}` : 'Banners this month'}
           head={['Banner', 'Views']}
           empty={<>No banner yet. <Link href="/dashboard/builder" className="text-primary underline underline-offset-4">Make your first one</Link>.</>}
           rows={[
@@ -62,7 +63,7 @@ export function UsageView({ answer }: { answer: UsageAnswer }) {
   )
 }
 
-/** The month on Free and on plans without a limit, the billing year on a yearly total. */
+/** The month on Free and on plans without a limit, the billing year or month on a paid plan. */
 function ThisPeriod({ usage }: { usage: UsageSummary }) {
   const { used, limit, plan, about, period } = usage
   const isYear = period.kind === 'year'
@@ -88,7 +89,7 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
               {formatCount(limit.left, about)}
               {limit.topupLeft ? <Small>{limit.topupLeft >= limit.left ? 'All of them are extra views.' : `${formatViews(limit.topupLeft)} of them are extra views.`}</Small> : null}
             </Fact>
-            <Fact term="Starts again">{resetDay(usage)}<Small>Then you have {limitWords(plan!)}.</Small></Fact>
+            <Fact term="Starts again">{resetDay(usage)}<Small>Then you have {limitWords(plan!, usage.billing)}.</Small></Fact>
           </>
         ) : null}
         <Fact term="At your pace">
@@ -106,7 +107,7 @@ function ThisPeriod({ usage }: { usage: UsageSummary }) {
         {/* Once they are used up, the notice above says what happens. */}
         {limit && plan && !['over', 'stopped'].includes(limit.status) ? <Fact term="If views run out"><span className="font-normal">{overLine(plan)}</span></Fact> : null}
       </dl>
-      {isYear ? <p className="mt-4 max-w-[65ch] text-pretty text-sm text-muted-foreground">{yearExplained(usage)}</p> : null}
+      {limit && period.paid ? <p className="mt-4 max-w-[65ch] text-pretty text-sm text-muted-foreground">{yearExplained(usage)}</p> : null}
     </section>
   )
 }
@@ -184,7 +185,7 @@ function YourPlan({ usage, owner }: { usage: UsageSummary; owner: boolean }) {
           ? `You keep everything you bought, and there is no view limit. Features we add later are ${formatUsd(LOYALTY_YEARLY_USD)} a year for you.`
           : !plan
             ? 'There is no view limit on your plan.'
-            : `${PLAN_SETTINGS[plan].yearlyUsd ? `${formatUsd(yearlyPriceFor(plan, usage.ownsLifetime))} USD a year` : 'Costs nothing'}${limit ? `, ${limitWords(plan)}` : ''}.${usage.ownsLifetime ? ` There is no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel, you go back to that.'}` : ''}`}
+            : `${paysWords(usage)}${limit ? `, ${limitWords(plan, usage.billing)}` : ''}.${renewLine(usage) ? ` ${renewLine(usage)}` : ''}${usage.ownsLifetime ? ` There is no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel, you go back to that.'}` : ''}`}
       </p>
       {ending ? <p className="mt-3 text-pretty text-sm font-medium">{ending}</p> : null}
       {/* The notice says it too, for someone who would go over. */}

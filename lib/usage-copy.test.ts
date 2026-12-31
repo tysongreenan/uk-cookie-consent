@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UsageSummary } from './plan-usage'
-import { endLine, formatCount, formatPace, longDay, noLimitLine, noticeFor, percentUsed, stepCopy, stepFor } from './usage-copy'
+import { boughtLine, endLine, formatCount, formatPace, limitWords, longDay, noLimitLine, noticeFor, paysWords, percentUsed, renewLine, resetDay, stepCopy, stepFor, yearExplained } from './usage-copy'
 
 const MONTH = { kind: 'month', paid: false, start: '2027-03-01', end: '2027-04-01', countFrom: '2027-03-01' } as const
 /** Half of this billing year is left on the day the tests look. */
@@ -120,4 +120,40 @@ it('gives a real number as the reason to move up, even before there is a pace', 
   const step = { kind: 'plan', plan: 'pro_annual' } as const
   expect(stepCopy(step, usage({}, { monthlyPace: 90_000 }))!.why).toContain('At about 90,000 views a month')
   expect(stepCopy(step, usage({}, { used: 60_000, monthlyPace: null }))!.why).toMatch(/^With 60,000 views this month, /)
+})
+
+describe('a plan paid by the month', () => {
+  const period = { kind: 'month', paid: true, start: '2027-03-10', end: '2027-04-10', countFrom: '2027-03-10' } as const
+  const monthly = (limit: Partial<NonNullable<UsageSummary['limit']>> = {}, rest: Partial<UsageSummary> = {}) =>
+    usage({ included: 250_000, left: 0, ...limit }, { plan: 'pro_annual', planTier: 'pro_annual', billing: 'month', period, resetsOn: period.end, renewsOn: period.end, used: 250_000, ...rest })
+
+  it('says the month, the monthly price and the day it renews', () => {
+    expect(paysWords(monthly())).toBe('$12 USD a month')
+    expect(renewLine(monthly())).toBe('Renews on April 10.')
+    expect(limitWords('pro_annual', 'month')).toBe('250,000 views a month')
+    expect(resetDay(monthly())).toBe('April 10')
+    expect(yearExplained(monthly())).toBe("Your month runs from March 10 to April 9. Views in your plan that you don't use don't carry over.")
+    expect(boughtLine(monthly(), 'pro_annual')).toBe('You have 250,000 banner views a month. They start again on April 10. ')
+  })
+
+  it('used up: the banner stays on, and the views start again next month', () => {
+    const notice = noticeFor(monthly({ status: 'over' }), NOW)!
+    expect(notice.title).toBe("This month's views are used up")
+    expect(notice.body).toBe('Your banner stays on. Please add views or move up a plan. Your views start again on April 10.')
+  })
+
+  it('moving up: what it costs now and by the month, never a yearly price', () => {
+    const copy = stepCopy({ kind: 'plan', plan: 'business' }, monthly({ status: 'over' }), NOW)!
+    expect(copy.label).toBe('Move up to Business for about $10 now')
+    expect(copy.why).toContain('to this month. Then it\'s $24 a month.')
+    expect(`${copy.label} ${copy.why}`).not.toMatch(/year|199/)
+  })
+
+  it('by the year is as it was', () => {
+    const yearly = usage({ included: 3_000_000, left: 1 }, { plan: 'pro_annual', planTier: 'pro_annual', billing: 'year', period: YEAR, resetsOn: YEAR.end })
+    expect(paysWords(yearly)).toBe('$99 USD a year')
+    expect(paysWords({ ...yearly, ownsLifetime: true })).toBe('$49 USD a year')
+    expect(renewLine(yearly)).toBeNull()
+    expect(paysWords(usage(null))).toBe('Costs nothing')
+  })
 })

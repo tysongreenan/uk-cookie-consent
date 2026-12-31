@@ -10,12 +10,12 @@ import { Footer } from '@/components/landing/footer'
 import { Button } from '@/components/ui/button'
 import { captureEvent } from '@/lib/analytics'
 import { postPayBuilderHref } from '@/lib/builder-draft'
-import { formatViews, includedViews, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { BILLING_CYCLE, formatViews, isMeteredPlan, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { readLastSiteUrl } from '@/lib/scan-url'
-import { dayAndYear } from '@/lib/usage-copy'
+import { boughtLine } from '@/lib/usage-copy'
 
-type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; /** What their account has now. */ usage?: UsageSummary | null; /** A move to a bigger plan: the address names the plan, and says nothing about a payment. */ move?: { from: string; /** The difference is still to be paid. */ bill: { url: string; failed: boolean; same: boolean } | null } }
+type Purchase = { kind: 'plan' | 'topup'; plan: string | null; views: number | null; receipt: string | null; /** Paid by the month. */ monthly?: boolean; /** What their account has now. */ usage?: UsageSummary | null; /** A move to a bigger plan: the address names the plan, and says nothing about a payment. */ move?: { from: string; /** The difference is still to be paid. */ bill: { url: string; failed: boolean; same: boolean } | null } }
 type Paid = { step: 'waiting' | 'slow' | 'done'; bought: Purchase }
 type State = Paid | { step: 'loading' } | { step: 'unpaid'; bought?: Purchase } | { step: 'unknown' }
 
@@ -23,25 +23,25 @@ const TRY_EVERY_MS = 2000
 const TRIES = 15
 
 /** One look at whether the payment has reached the account. */
-async function look(sessionId: string | null, changedTo: string | null): Promise<State> {
+async function look(sessionId: string | null, changedTo: string | null, period: string | null): Promise<State> {
   if (sessionId) {
     const response = await fetch(`/api/upgrade/session?session_id=${encodeURIComponent(sessionId)}`)
     if (response.status === 404 || response.status === 400) return { step: 'unknown' }
     if (!response.ok) throw new Error(String(response.status))
     const s = await response.json()
     if (!s.paid) return { step: 'unpaid' }
-    const bought: Purchase = { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl }
+    const bought: Purchase = { kind: s.kind, plan: s.planTier, views: s.views, receipt: s.receiptUrl, monthly: s.billingCycle === BILLING_CYCLE.month }
     if (!s.activated) return { step: 'waiting', bought }
     // Someone who also owns lifetime Pro has no view limit, whatever the plan says.
     if (s.kind === 'plan') bought.usage = await fetch('/api/account/usage').then((r) => r.json()).then((d) => d.usage ?? null).catch(() => null)
     return { step: 'done', bought }
   }
   if (!isMeteredPlan(changedTo)) return { step: 'unknown' }
-  const response = await fetch(`/api/upgrade/change?plan=${changedTo}`)
+  const response = await fetch(`/api/upgrade/change?plan=${changedTo}${period === 'month' ? '&period=month' : ''}`)
   if (!response.ok) throw new Error(String(response.status))
-  const { now, bill } = await response.json()
+  const { now, done, bill } = await response.json()
   const bought: Purchase = { kind: 'plan', plan: changedTo, views: null, receipt: null, move: { from: now, bill } }
-  if (now !== changedTo) return { step: bill && (bill.failed || !bill.same) ? 'unpaid' : 'waiting', bought }
+  if (!done) return { step: bill && (bill.failed || !bill.same) ? 'unpaid' : 'waiting', bought }
   bought.usage = await fetch('/api/account/usage').then((r) => r.json()).then((d) => d.usage ?? null).catch(() => null)
   return { step: 'done', bought }
 }
@@ -54,6 +54,7 @@ export function NewSuccessPage() {
   const [bannerId, setBannerId] = useState<string | null>(null)
   const sessionId = params.get('session_id')
   const changedTo = params.get('plan')
+  const period = params.get('period')
   const seen = useRef(false)
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export function NewSuccessPage() {
     let timer: ReturnType<typeof setTimeout>
     const check = async (tries: number, mine: number) => {
       // A failed look counts as a try; the payment itself is safe either way.
-      const next = await look(sessionId, changedTo).catch(() => null)
+      const next = await look(sessionId, changedTo, period).catch(() => null)
       if (stopped || mine !== round) return
       if (next?.step === 'waiting' && tries >= TRIES) return setState({ ...next, step: 'slow' })
       if (next) setState(next)
@@ -76,7 +77,7 @@ export function NewSuccessPage() {
     const again = () => { clearTimeout(timer); void check(1, ++round) }
     window.addEventListener('focus', again)
     return () => { stopped = true; clearTimeout(timer); window.removeEventListener('focus', again) }
-  }, [status, sessionId, changedTo])
+  }, [status, sessionId, changedTo, period])
 
   const done = state.step === 'done' ? state.bought : null
   useEffect(() => {
@@ -117,7 +118,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
       )
     }
     return (
-      <Message title="Your card didn't go through" body={`Pay the difference and ${planLabelFor(plan as MeteredPlan)} starts within a minute. ${stillOn(move!.from)}`}>
+      <Message title="Your card didn't go through" body={`Pay the difference and ${changeLabel(plan as MeteredPlan, move!.from)} starts within a minute. ${stillOn(move!.from)}`}>
         <Button asChild size="lg"><a href={move!.bill!.url} target="_blank" rel="noreferrer">Pay the difference</a></Button>
         <p className="mt-4 text-sm"><Link href="/dashboard/usage" className="text-primary underline underline-offset-4">Go to usage</Link></p>
       </Message>
@@ -134,7 +135,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
     )
   }
   const { bought } = state as Paid
-  const what = bought.kind === 'topup' ? `${formatViews(bought.views ?? 0)} views` : isMeteredPlan(bought.plan) ? planLabelFor(bought.plan) : 'your plan'
+  const what = bought.kind === 'topup' ? `${formatViews(bought.views ?? 0)} views` : isMeteredPlan(bought.plan) ? (state.step === 'done' ? planLabelFor(bought.plan) : changeLabel(bought.plan, bought.move?.from)) : 'your plan'
   if (bought.move && state.step === 'waiting') {
     return bought.move.bill
       ? <Message busy title="Waiting for your payment" body={`${what} starts as soon as it's confirmed. ${stillOn(bought.move.from)}`} />
@@ -166,7 +167,7 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
   }
   const plan = isMeteredPlan(bought.plan) ? bought.plan : null
   return (
-    <Message good title={`You're on ${what}`} body={`${plan && bought.usage ? yearBought(bought.usage, plan) : ''}${bought.move ? (bought.usage?.limit ? '' : 'Your account has it now.') : 'It renews once a year, and you can cancel any time in Settings.'}`}>
+    <Message good title={`You're on ${what}`} body={`${plan && bought.usage ? boughtLine(bought.usage, plan) : ''}${bought.move ? (bought.usage?.limit ? '' : 'Your account has it now.') : `It renews ${bought.monthly ? 'every month' : 'once a year'}, and you can cancel any time in Settings.`}`}>
       {bannerId
         ? <Button asChild size="lg"><Link href="/dashboard">Go to your dashboard</Link></Button>
         : <Button asChild size="lg"><Link href={postPayBuilderHref({ siteUrl: readLastSiteUrl() })}>Make your first banner</Link></Button>}
@@ -178,13 +179,8 @@ function Content({ state, signedOut, bannerId }: { state: State; signedOut: bool
 /** Until the difference is paid nothing changes, so say what they have. */
 const stillOn = (plan: string) => (isMeteredPlan(plan) ? `Until then you're on ${planLabelFor(plan)}, with the views you had.` : 'Until then nothing changes.')
 
-/** How many views they have now. Nothing for someone without a view limit. */
-function yearBought({ limit, period, partYear }: UsageSummary, plan: MeteredPlan): string {
-  if (!limit || period.kind !== 'year') return ''
-  return partYear
-    ? `This year now has ${formatViews(limit.included)} banner views in total. From ${dayAndYear(period.end)} it's ${formatViews(includedViews(plan))} a year. `
-    : `You have ${formatViews(includedViews(plan))} banner views for your year. It's one total, so a busy month is fine. `
-}
+/** Going from monthly to yearly on the same plan: its name alone doesn't say what is new. */
+const changeLabel = (plan: MeteredPlan, from?: string): string => `${planLabelFor(plan)}${from === plan ? ' by the year' : ''}`
 
 function Message({ title, body, busy, good, children }: { title: string; body: string; busy?: boolean; good?: boolean; children?: ReactNode }) {
   return (

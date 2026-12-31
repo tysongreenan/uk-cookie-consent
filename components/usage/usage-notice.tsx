@@ -38,7 +38,7 @@ export function StepButton({ usage, showWhy = false }: { usage: UsageSummary; sh
   const step = stepFor(usage)
   const copy = step ? stepCopy(step, usage) : null
   if (!step || !copy || step.kind === 'none') return null
-  const purchase: Purchase = step.kind === 'plan' ? { plan: step.plan } : { topups: step.count }
+  const purchase: Purchase = step.kind === 'plan' ? { plan: step.plan, period: usage.billing ?? 'year' } : { topups: step.count }
   return (
     <div>
       <Button onClick={() => buy(purchase)} aria-disabled={busy(purchase)} className="h-auto min-h-10 whitespace-normal">

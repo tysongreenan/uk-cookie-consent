@@ -35,8 +35,9 @@ const DELETED_WITH_ACCOUNT = [
   'Your banner stats and secret keys',
   'Your own workspace, if you have one, and your login',
 ]
-const PLAN_ENDS_WITH_ACCOUNT =
-  "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
+const PLAN_ENDS_WITH_ACCOUNT = newPricingOn()
+  ? "If you pay for a plan, it's cancelled right away and the rest of the year or month isn't refunded. If you paid for a year in the last 30 days, email support@cookie-banner.ca for a refund first."
+  : "If you pay for a yearly plan, it's cancelled right away and the rest of the year isn't refunded. If you paid in the last 30 days, email support@cookie-banner.ca for a refund first."
 
 type DeveloperKey = {
   id: string

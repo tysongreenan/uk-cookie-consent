@@ -1,5 +1,5 @@
 /** What the dashboard says about views, limits and what to do next. Numbers come from the settings. */
-import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, includedViews, planLabelFor, type MeteredPlan } from '@/lib/plan-settings'
+import { GRACE_DAYS, NOTICE_DAYS, PLAN_SETTINGS, TOPUP_USD, formatUsd, formatViews, includedViews, planLabelFor, priceOf, priceWords, yearlyPriceFor, type BillingPeriod, type MeteredPlan } from '@/lib/plan-settings'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { addDays } from '@/lib/traffic-spike'
 import { overLine, topupLine } from '@/lib/plan-copy'
@@ -18,14 +18,25 @@ export const dayAndYear = (date: string): string => `${longDay(date)}, ${date.sl
 export const resetDay = (usage: UsageSummary): string => (usage.period.kind === 'year' ? dayAndYear(usage.resetsOn) : longDay(usage.resetsOn))
 
 /** "1,000 views a month", "3,000,000 views a year": what a plan's limit is. */
-export const limitWords = (plan: MeteredPlan): string => `${formatViews(includedViews(plan))} views a ${PLAN_SETTINGS[plan].yearlyUsd ? 'year' : 'month'}`
+export const limitWords = (plan: MeteredPlan, billing: BillingPeriod | null = 'year'): string =>
+  `${formatViews(includedViews(plan, billing ?? 'year'))} views a ${PLAN_SETTINGS[plan].yearlyUsd ? billing ?? 'year' : 'month'}`
+
+/** "$99 USD a year", "$12 USD a month": what this account pays. */
+export const paysWords = ({ plan, billing, ownsLifetime }: Pick<UsageSummary, 'plan' | 'billing' | 'ownsLifetime'>): string =>
+  plan && billing ? `${formatUsd(billing === 'month' ? priceOf(plan, billing) : yearlyPriceFor(plan, ownsLifetime))} USD a ${billing}` : 'Costs nothing'
+
+/** For a plan paid by the month: when it is billed again. Null on every other plan, and when it won't be. */
+export const renewLine = (usage: UsageSummary): string | null => (usage.renewsOn ? `Renews on ${longDay(usage.renewsOn)}.` : null)
 
 /** How much of the billing year is over, in percent. */
 export const yearGone = (period: UsageSummary['period'], now: Date = new Date()): number =>
   Math.round(Math.min(1, Math.max(0, (now.getTime() - Date.parse(period.start)) / (Date.parse(period.end) - Date.parse(period.start)))) * 100)
 
-/** Under a yearly total: what it covers, and why it can differ from the plan's own number. */
+/** Under the views of a paid plan: what the total covers, and why it can differ from the plan's own number. */
 export function yearExplained({ period, partYear, limit }: UsageSummary): string {
+  if (period.kind === 'month') {
+    return `Your month runs from ${longDay(period.start)} to ${longDay(addDays(period.end, -1))}. Views in your plan that you don't use don't carry over.${partYear ? ' The total differs from your plan\'s usual number because you bought views or changed plan partway.' : ''}`
+  }
   const late = period.countFrom > period.start
   return [
     late ? `One total for your year. We count from ${dayAndYear(period.countFrom)}.` : `One total for your year, from ${dayAndYear(period.start)}.${limit?.status === 'over' ? '' : ' There is no monthly limit, so a busy month is fine.'}`,
@@ -122,7 +133,7 @@ export const dueLine = (usage: UsageSummary, here = false): string | null =>
 /** For a plan without a limit today: why, and what comes next. Null when a limit applies. */
 export function noLimitLine(usage: UsageSummary): string | null {
   if (usage.limit || !usage.plan) return null
-  if (usage.ownsLifetime) return `You have no view limit, because you own Pro for life.${usage.ends ? '' : ' If you cancel the yearly plan, you go back to that.'}`
+  if (usage.ownsLifetime) return `You have no view limit, because you own Pro for life.${usage.ends ? '' : ` If you cancel the ${usage.billing === 'month' ? 'monthly' : 'yearly'} plan, you go back to that.`}`
   if (usage.limitFrom) {
     return `From ${longDay(usage.limitFrom)}, your plan includes ${limitWords(usage.plan)}. Nothing changes before then.`
   }
@@ -133,13 +144,24 @@ export function noLimitLine(usage: UsageSummary): string | null {
 export const stepFor = (usage: UsageSummary): NextStep | null =>
   usage.limit?.next ?? (usage.fix?.step.kind === 'plan' ? usage.fix.step : null)
 
-/** What moving up adds to this year and about what it costs today, or null for someone without a yearly total. */
+/** What moving up adds to this year or month and about what it costs today, or null for someone without a paid plan's total. */
 export const moveUpFor = (usage: UsageSummary, to: MeteredPlan, now: Date = new Date()): MoveUp | null =>
-  usage.plan && usage.limit && usage.period.kind === 'year' ? moveUp(usage.plan, to, usage.period, isoDay(now)) : null
+  usage.plan && usage.limit && usage.period.paid ? moveUp(usage.plan, to, usage.period, isoDay(now), usage.period.kind) : null
 
 /** "adds 1,443,945 views", "about $25": what someone sees before they pay the difference. */
-export const moveUpViews = (move: MoveUp): string => `adds ${formatViews(move.views)} views to this year`
+export const moveUpViews = (move: MoveUp, period: BillingPeriod = 'year'): string => `adds ${formatViews(move.views)} views to this ${period}`
 export const moveUpPrice = (move: MoveUp): string => (move.usd < 1 ? 'less than $1' : `about ${formatUsd(Math.round(move.usd))}`)
+
+/** After buying or changing a plan: how many views they have now. Nothing for someone without a view limit. */
+export function boughtLine(usage: UsageSummary, plan: MeteredPlan): string {
+  const { limit, period, partYear } = usage
+  if (!limit || !period.paid) return ''
+  const whole = formatViews(includedViews(plan, period.kind))
+  if (partYear) return `This ${period.kind} now has ${formatViews(limit.included)} banner views in total. From ${resetDay(usage)} it's ${whole} a ${period.kind}. `
+  return period.kind === 'year'
+    ? `You have ${whole} banner views for your year. It's one total, so a busy month is fine. `
+    : `You have ${whole} banner views a month. They start again on ${resetDay(usage)}. `
+}
 
 /** The one thing to do next, in words. */
 export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Date()): { label: string; why: string } | null {
@@ -150,7 +172,7 @@ export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Da
     if (move) {
       return {
         label: `Move up to ${PLAN_SETTINGS[step.plan].name} for ${moveUpPrice(move)} now`,
-        why: `That ${moveUpViews(move)}. Then it's ${formatUsd(yearlyUsd)} a year. At your pace that costs no more than buying extra views.`,
+        why: `That ${moveUpViews(move, usage.period.kind)}. Then it's ${priceWords(step.plan, usage.period.kind)}. At your pace that costs no more than buying extra views.`,
       }
     }
     return {

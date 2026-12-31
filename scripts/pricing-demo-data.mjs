@@ -1,3 +1,5 @@
+import { renewal } from './pricing-demo-stripe.mjs'
+
 /** Made-up accounts for scripts/pricing-demo.mjs, one per state worth looking at. */
 export const accounts = []
 /** Accounts that joined longer ago than this are from before the new pricing. */
@@ -12,10 +14,16 @@ const month = `${now.toISOString().slice(0, 7)}-01`
 const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10)
 const yearAfter = (iso) => `${Number(iso.slice(0, 4)) + 1}${iso.slice(4, 10)}`
 const dayOfMonth = now.getUTCDate()
+/** The billing month they are in now, for someone who pays by the month since `joined`. */
+function billingMonth(joined) {
+  let n = 0
+  while (renewal(joined, 'month', n + 1) <= now) n++
+  return [n, n + 1].map((i) => new Date(renewal(joined, 'month', i)).toISOString())
+}
 /** Real sites are quieter on some days. Same shape every run. */
 const wobble = [1.1, 1.05, 0.95, 1.15, 1, 0.8, 0.95]
 
-/** Yearly plans have a subscription in the pretend Stripe. */
+/** Paid plans have a subscription in the pretend Stripe. */
 const paying = (n, planTier) => ({
   stripeCustomerId: planTier === 'free' ? null : `cus_demo${n}`,
   stripeSubscriptionId: ['free', 'pro_lifetime'].includes(planTier) ? null : `sub_demo${n}`,
@@ -37,12 +45,14 @@ const bannerConfig = {
 /**
  * `used` is this month's total; earlier months follow from it. Or `daily` views a day all along, with
  * `busy` as [from days ago, to days ago, times]. `banners` are [name, share of the views].
- * `row` is what the database noted for the period they are in now.
+ * `row` is what the database noted for the period they are in now. `monthly`: paid by the month.
  */
-function add(n, label, planTier, { used = 0, banners = [['Main website', 1]], joinedAgo = 40, daily, busy = [0, 0, 1], since = daily ? joinedAgo + 1 : 150, topup, row, limitsFrom, freeFrom, topups = [], ...user } = {}) {
+function add(n, label, planTier, { used = 0, banners = [['Main website', 1]], joinedAgo = 40, daily, busy = [0, 0, 1], since = daily ? joinedAgo + 1 : 150, topup, row, limitsFrom, freeFrom, monthly = false, topups = [], ...user } = {}) {
   const id = uuid(n)
   accounts.push({ id, label })
   const joined = new Date(now.getTime() - joinedAgo * DAY).toISOString()
+  const [monthStart, monthEnds] = monthly ? billingMonth(joined) : []
+  if (monthly) user = { billingCycle: 'monthly', subscriptionStatus: 'active', subscriptionEndsAt: monthEnds, ...user }
   tables.User.push({ id, name: `Demo ${n}`, email: `demo${n}@example.com`, password: null, planTier, currentTeamId: null, hasConsentBanner: true, createdAt: joined, upgradedAt: planTier === 'free' ? null : joined, ...paying(n, planTier), ...user })
   banners.forEach(([name, share], i) => {
     const bannerId = uuid(n * 100 + i + 1)
@@ -64,7 +74,7 @@ function add(n, label, planTier, { used = 0, banners = [['Main website', 1]], jo
   const paid = !['free', 'pro_lifetime'].includes(planTier)
   tables.view_accounts.push({ account_id: id, topup_balance: topup || 0, limits_apply_from: limitsFrom || null, year_anchor: paid ? joined.slice(0, 10) : null, free_from: freeFrom || null })
   if (row) {
-    const period = paid ? { kind: 'year', starts_on: joined.slice(0, 10), ends_on: yearAfter(joined) } : { kind: 'month', starts_on: month, ends_on: nextMonth }
+    const period = monthly ? { kind: 'year', starts_on: monthStart.slice(0, 10), ends_on: monthEnds.slice(0, 10) } : paid ? { kind: 'year', starts_on: joined.slice(0, 10), ends_on: yearAfter(joined) } : { kind: 'month', starts_on: month, ends_on: nextMonth }
     tables.view_periods.push({ account_id: id, ...period, plan_views: 1000, allowance: 1000, topup_used: 0, waived: 0, ran_out_at: null, stops_at: null, ...row })
   }
   topups.forEach(([ago, views, back = 0], i) => tables.view_topups.push({ id: uuid(n * 1000 + i), account_id: id, stripe_session_id: `cs_demo_${n}_${i}`, views, amount_cents: 500, currency: 'usd', views_taken_back: back, created_at: new Date(now.getTime() - ago * DAY).toISOString() }))
@@ -105,6 +115,8 @@ add(19, 'Lifetime customer who added yearly Pro', 'pro_annual', { used: 310_000,
 add(20, 'Pro, cancelled, runs until the end of its year', 'pro_annual', { used: 6100, subscriptionStatus: 'ending', subscriptionEndsAt: at(325) })
 add(21, 'Free, a cancelled Pro plan ended this month', 'free', { used: 3900, subscriptionStatus: 'canceled', freeFrom: day(Math.min(6, dayOfMonth - 1)) })
 add(22, 'Lifetime customer who moved up to Business', 'business', { used: 1_310_000, stripePaymentIntentId: 'pi_demo22' })
+add(37, 'Pro, paid by the month', 'pro_annual', { daily: 5200, joinedAgo: 75, monthly: true })
+add(38, 'Starter, paid by the month, used up this month', 'starter', { daily: 1900, joinedAgo: 75, monthly: true, row: { plan_views: 10_000, allowance: 10_000, ran_out_at: at(-2) } })
 // For the monthly report: seven banners, a banner that stopped being shown, and a first month.
 add(34, 'Business, seven banners, a year in', 'business', { daily: 21_000, joinedAgo: 300, busy: [0, 75, 1.15], banners: [['Main store', 0.45], ['Outlet', 0.2], ['A very long banner name that somebody typed for the holiday campaign landing page 2026', 0.12], ['Blog', 0.1], ['Help center', 0.08], ['Careers', 0.03], ['Press', 0.02]] })
 add(35, 'Business, banner not shown last month', 'business_max', { daily: 9000, joinedAgo: 200, busy: [0, dayOfMonth + 31, 0] })

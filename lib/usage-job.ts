@@ -1,8 +1,8 @@
 /**
  * The hourly look at everyone's views (app/api/cron/plan-usage): writes down what a
  * month or a billing year used, sends the emails, and sets the day a free banner stops.
- * Free is looked at every hour, because it can stop. Paid plans have a whole year's views
- * and don't stop, so once a day is enough, and it keeps the database quiet. At the start
+ * Free is looked at every hour, because it can stop. Paid plans don't stop, so once a day is
+ * enough, and it keeps the database quiet. At the start
  * of a month it also sends Business its report (lib/monthly-report.ts), after everything else.
  *
  * It errs on the side of keeping banners on. A stop day is written only after the email
@@ -32,6 +32,12 @@ export const MAX_LIMIT_NOTICES = 40
 const RENEWAL_NOTICE_DAYS = 45
 /** While a paid plan stays over, it hears about it again after this many days. */
 const REMIND_AGAIN_DAYS = 30
+/**
+ * Paid by the month, the views start again every month, and a busy site would get the same
+ * two emails every time. So each goes out at most once in this many days, unless they bought
+ * views or changed plan in between. The dashboard shows both warnings every month.
+ */
+const MONTHLY_QUIET_DAYS = 90
 
 const DAY_MS = 86_400_000
 
@@ -144,7 +150,7 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   const id = row.account_id
   const settled = await settleAccount(supabase, id, now)
   if (!settled) return 0
-  // First look since a billing year started: the one before gets its final count.
+  // First look since a billing year or month started: the one before gets its final count.
   const lookedAt = parseTime(row.last_settled)
   if (settled.kind === 'year' && lookedAt && isoDay(lookedAt) < settled.starts_on) {
     await settleAccount(supabase, id, now, new Date(Date.parse(settled.starts_on) - 1))
@@ -155,6 +161,19 @@ async function checkAccount(supabase: Db, row: AccountRow, now: Date): Promise<n
   // After a top-up or a move to another plan, running low again is news again.
   const period = `${settled.starts_on}/${settled.allowance}/${usage.topups[0]?.date ?? 'none'}`
   const { status } = usage.limit
+
+  if (usage.billing === 'month') {
+    const sameNews = `${settled.plan_views}/${usage.topups[0]?.date ?? 'none'}`
+    const key = `${settled.starts_on}/${sameNews}`
+    if (status === 'near') {
+      // Hearing "used up" last month says more than "nearly" does now.
+      if (await heardLately(supabase, id, ['near', 'used-up'], sameNews, now)) return 0
+      return once(supabase, id, 'near', key, () => mail(row, nearEmail(usage, row.name)))
+    }
+    if (!settled.ran_out_at || (await heardLately(supabase, id, ['used-up'], sameNews, now))) return 0
+    const { plan } = usage
+    return once(supabase, id, 'used-up', key, () => mail(row, yearUsedUpEmail(usage, row.name)), () => tellUs(row, plan, usage))
+  }
 
   // Buying a pack early is no reason to hear the same thing twice.
   const onBalance = usage.used >= usage.limit.included
@@ -194,6 +213,15 @@ async function lastReminder(supabase: Db, account_id: string, period: string): P
   return parseTime(sent[sent.length - 1])
 }
 
+/** Did an account that pays by the month get one of these emails lately, with the plan and extra views it has now? */
+async function heardLately(supabase: Db, account_id: string, kinds: string[], sameNews: string, now: Date): Promise<boolean> {
+  const { data, error } = await supabase.from('plan_notices').select('period, sent_at').eq('account_id', account_id).in('kind', kinds)
+    .gte('sent_at', new Date(now.getTime() - MONTHLY_QUIET_DAYS * DAY_MS).toISOString())
+  if (error) throw new Error(error.message)
+  // The period of a notice is the day the month started, a slash, and this.
+  return (data || []).some((n) => n.sent_at && String(n.period).slice(11) === sameNews)
+}
+
 /** Only while it is still used up, and never moves a day that was already set. */
 async function setStop(supabase: Db, settled: SettledPeriod, stopsAt: Date): Promise<void> {
   const { error } = await supabase
@@ -208,7 +236,7 @@ async function setStop(supabase: Db, settled: SettledPeriod, stopsAt: Date): Pro
 async function tellUs(row: AccountRow, plan: MeteredPlan, usage: UsageSummary): Promise<void> {
   await notifyAdmins(
     `cookie-banner.ca: ${row.email} used up their ${PLAN_SETTINGS[plan].name} views`,
-    `${row.email} is on ${planLabelFor(plan)} and has had ${formatViews(usage.used)} views this billing year, more than the ${formatViews(usage.limit!.included)} included. The year starts again on ${usage.resetsOn}.\n\nTheir banner stays on. They got an email asking them to add views or move up.`,
+    `${row.email} is on ${planLabelFor(plan)} and has had ${formatViews(usage.used)} views this billing ${usage.period.kind}, more than the ${formatViews(usage.limit!.included)} included. The ${usage.period.kind} starts again on ${usage.resetsOn}.\n\nTheir banner stays on. They got an email asking them to add views or move up.`,
   )
 }
 

@@ -6,18 +6,28 @@
 import { createHmac, randomUUID } from 'node:crypto'
 
 const newId = (prefix) => `${prefix}_${randomUUID().replace(/-/g, '')}`
-const price = (plan, lookup_key, usd, yearly = true) => ({
-  id: `price_${plan}`, object: 'price', active: true, currency: 'usd', unit_amount: usd * 100, lookup_key, metadata: yearly ? { plan } : { kind: 'topup' },
-  recurring: yearly ? { interval: 'year', interval_count: 1 } : null,
+/** `interval` is 'year' or 'month', or null for a single payment. */
+const price = (plan, lookup_key, usd, interval = 'year') => ({
+  id: `price_${plan}${interval === 'month' ? '_monthly' : ''}`, object: 'price', active: true, currency: 'usd', unit_amount: usd * 100, lookup_key, metadata: interval ? { plan } : { kind: 'topup' },
+  recurring: interval ? { interval, interval_count: 1 } : null,
 })
 const prices = [
   price('starter', 'starter_yearly_usd', 49), price('pro_annual', null, 99), price('business', 'business_yearly_usd', 199),
-  price('business_max', 'business_max_yearly_usd', 325), price('topup', 'views_topup_usd', 5, false),
+  price('business_max', 'business_max_yearly_usd', 325), price('topup', 'views_topup_usd', 5, null),
+  price('starter', 'starter_monthly_usd', 6, 'month'), price('pro_annual', 'pro_monthly_usd', 12, 'month'),
+  price('business', 'business_monthly_usd', 24, 'month'), price('business_max', 'business_max_monthly_usd', 39, 'month'),
 ]
 const LOYALTY_OFF = 5000
 const names = { price_starter: 'Starter', price_pro_annual: 'Pro', price_business: 'Business, 1 million views', price_business_max: 'Business, 6 million views', price_topup: 'More banner views' }
+const nameOf = (id) => names[id.replace('_monthly', '')]
 const priceById = (id) => prices.find((p) => p.id === id)
-const yearAfter = (time) => new Date(time).setUTCFullYear(new Date(time).getUTCFullYear() + 1)
+/** The `n`th renewal after `start`. Someone from the 31st renews on the last day of a shorter month. */
+export function renewal(start, interval, n = 1) {
+  const from = new Date(start)
+  const months = from.getUTCMonth() + n * (interval === 'month' ? 1 : 12)
+  const lastDay = new Date(Date.UTC(from.getUTCFullYear(), months + 1, 0)).getUTCDate()
+  return new Date(from).setUTCFullYear(from.getUTCFullYear(), months, Math.min(from.getUTCDate(), lastDay))
+}
 const dollars = (cents) => `$${(cents / 100).toFixed(2)}`
 
 /** "a[b][0][c]=1" becomes { a: { b: { 0: { c: '1' } } } }. */
@@ -45,16 +55,16 @@ export function fakeStripe({ app, port, secret, tables }) {
   const invoice = (subscription, billing_reason, lines, status = 'paid') => {
     const id = newId('in')
     const made = {
-      id, object: 'invoice', subscription: subscription.id, customer: subscription.customer, status, billing_reason, attempted: status === 'paid', currency: 'usd',
+      id, object: 'invoice', created: Math.floor(Date.now() / 1000), subscription: subscription.id, customer: subscription.customer, status, billing_reason, attempted: status === 'paid', currency: 'usd',
       amount_paid: status === 'paid' ? lines.reduce((sum, [, cents]) => sum + cents, 0) : 0, amount_due: lines.reduce((sum, [, cents]) => sum + cents, 0),
       hosted_invoice_url: `http://localhost:${port}/bill/${id}`, parent: { subscription_details: { subscription: subscription.id } },
-      lines: { object: 'list', data: lines.map(([priceId, amount]) => ({ amount, period: { start: Math.floor(Date.now() / 1000) }, pricing: { price_details: { price: priceId } } })) },
+      lines: { object: 'list', data: lines.map(([priceId, amount, proration = false]) => ({ amount, parent: { subscription_item_details: { proration } }, period: { start: Math.floor(Date.now() / 1000) }, pricing: { price_details: { price: priceId } } })) },
     }
     invoices.push(made)
     return made
   }
   const subscriptions = new Map()
-  const subscribe = (priceId, metadata, id = newId('sub'), ends = yearAfter(Date.now()), starts = Date.now()) => {
+  const subscribe = (priceId, metadata, id = newId('sub'), ends = renewal(Date.now(), priceById(priceId).recurring.interval), starts = Date.now()) => {
     const subscription = {
       id, object: 'subscription', status: 'active', cancel_at_period_end: false, cancel_at: null, metadata, billing_cycle_anchor: Math.floor(starts / 1000),
       items: { data: [{ id: newId('si'), price: priceById(priceId), current_period_end: Math.floor(ends / 1000) }] },
@@ -68,9 +78,10 @@ export function fakeStripe({ app, port, secret, tables }) {
     if (!user.stripeSubscriptionId) continue
     const cancelTo = user.stripePaymentIntentId ? 'pro_lifetime' : 'free'
     const starts = Date.parse(user.upgradedAt)
-    let ends = user.subscriptionEndsAt ? Date.parse(user.subscriptionEndsAt) : yearAfter(starts)
-    while (ends < Date.now()) ends = yearAfter(ends)
-    const subscription = subscribe(`price_${user.planTier}`, { cancelTo }, user.stripeSubscriptionId, ends, starts)
+    const interval = user.billingCycle === 'monthly' ? 'month' : 'year'
+    let ends = user.subscriptionEndsAt ? Date.parse(user.subscriptionEndsAt) : renewal(starts, interval)
+    for (let n = 2; ends < Date.now(); n++) ends = renewal(starts, interval, n)
+    const subscription = subscribe(`price_${user.planTier}${interval === 'month' ? '_monthly' : ''}`, { cancelTo }, user.stripeSubscriptionId, ends, starts)
     if (user.subscriptionStatus === 'ending') cancel(subscription, true)
   }
 
@@ -79,11 +90,11 @@ export function fakeStripe({ app, port, secret, tables }) {
     subscription.cancel_at = yes ? subscription.items.data[0].current_period_end : null
   }
 
-  /** Stripe's billing page, cut down to cancelling. "End it today" stands in for the year running out. */
+  /** Stripe's billing page, cut down to cancelling. "End it today" stands in for the year or month running out. */
   async function portal(request, url, html) {
     const user = tables.User.find((u) => u.stripeCustomerId === url.searchParams.get('customer'))
     const subscription = subscriptions.get(user?.stripeSubscriptionId)
-    if (!subscription || subscription.status === 'canceled') return html(portalPage('No yearly plan here.', ''))
+    if (!subscription || subscription.status === 'canceled') return html(portalPage('No paid plan here.', ''))
     if (request.method === 'POST') {
       const what = url.searchParams.get('do')
       if (what === 'end') {
@@ -97,7 +108,7 @@ export function fakeStripe({ app, port, secret, tables }) {
     const ends = new Date(subscription.items.data[0].current_period_end * 1000).toDateString()
     const button = (what, label) => `<form method="post" action="?customer=${user.stripeCustomerId}&do=${what}"><button>${label}</button></form>`
     const cancelled = subscription.cancel_at !== null
-    return html(portalPage(cancelled ? `Cancelled. Runs until ${ends}.` : `Renews on ${ends}.`, `${cancelled ? button('resume', 'Turn it back on') : button('cancel', 'Cancel the plan')}${button('end', 'End it today (as if the year ran out)')}`))
+    return html(portalPage(cancelled ? `Cancelled. Runs until ${ends}.` : `Renews on ${ends}.`, `${cancelled ? button('resume', 'Turn it back on') : button('cancel', 'Cancel the plan')}${button('end', `End it today (as if the ${subscription.items.data[0].price.recurring.interval} ran out)`)}`))
   }
   const portalPage = (line, buttons) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo billing page</title>${style}
 <p>Demo billing page. The real one is Stripe's, with receipts and the card too.</p><h1>Your plan</h1><p>${line}</p>${buttons}<p><a href="http://localhost:${app}/dashboard/usage">Back to usage</a></p></html>`
@@ -127,9 +138,14 @@ export function fakeStripe({ app, port, secret, tables }) {
   function change(session, how) {
     const subscription = subscriptions.get(session.change.subscription)
     const item = subscription.items.data[0]
-    const back = Math.round(item.price.unit_amount * session.change.left)
-    const bill = invoice(subscription, 'subscription_update', [[item.price.id, -back], [session.change.price.id, session.amount_total + back]], 'open')
-    item.price = session.change.price
+    const { price: next, back, restarts } = session.change
+    const bill = invoice(subscription, 'subscription_update', [[item.price.id, -back, true], [next.id, session.amount_total + back, !restarts]], 'open')
+    item.price = next
+    if (restarts) {
+      // From monthly to yearly: a whole new year from today.
+      subscription.billing_cycle_anchor = Math.floor(Date.now() / 1000)
+      item.current_period_end = Math.floor(renewal(Date.now(), next.recurring.interval) / 1000)
+    }
     if (how === 'fail') {
       Object.assign(bill, { attempted: true })
       subscription.status = 'past_due'
@@ -158,12 +174,11 @@ export function fakeStripe({ app, port, secret, tables }) {
   function startCheckout(form) {
     const item = Object.values(form.line_items)[0]
     const chosen = priceById(item.price)
-    const yearly = form.mode === 'subscription'
     return {
       id: newId('cs_test'), object: 'checkout.session', mode: form.mode, metadata: form.metadata, priceId: chosen.id, currency: 'usd', payment_status: 'unpaid',
       customer: form.customer || newId('cus'), amount_total: chosen.unit_amount * Number(item.quantity) - (form.discounts ? LOYALTY_OFF : 0),
-      success_url: form.success_url, cancel_url: form.cancel_url, name: names[chosen.id],
-      line: yearly ? 'Billed once a year.' : `${Number(form.metadata.views).toLocaleString('en-US')} views, one payment.`,
+      success_url: form.success_url, cancel_url: form.cancel_url, name: nameOf(chosen.id),
+      line: chosen.recurring ? `Billed once a ${chosen.recurring.interval}.` : `${Number(form.metadata.views).toLocaleString('en-US')} views, one payment.`,
     }
   }
 
@@ -171,10 +186,16 @@ export function fakeStripe({ app, port, secret, tables }) {
     const { subscription, items } = form.flow_data.subscription_update_confirm
     const next = priceById(Object.values(items)[0].price)
     const { price: now, current_period_end: ends } = subscriptions.get(subscription).items.data[0]
-    const left = Math.min(1, Math.max(0, (ends * 1000 - Date.now()) / (365 * 86_400_000)))
+    const had = now.recurring.interval
+    const restarts = had !== next.recurring.interval
+    const left = Math.min(1, Math.max(0, (ends * 1000 - Date.now()) / ((had === 'month' ? 30 : 365) * 86_400_000)))
+    const back = Math.round(now.unit_amount * left)
     return {
-      id: newId('bps'), change: { subscription, price: next, left }, name: names[next.id], amount_total: Math.round((next.unit_amount - now.unit_amount) * left),
-      line: `You have ${names[now.id]}. This is the difference for the rest of your year, ${Math.round(left * 100)}% of it.`,
+      id: newId('bps'), change: { subscription, price: next, back, restarts }, name: nameOf(next.id),
+      amount_total: (restarts ? next.unit_amount : Math.round(next.unit_amount * left)) - back,
+      line: restarts
+        ? `You have ${nameOf(now.id)}, paid by the month. This is a whole year from today, less ${dollars(back)} for the rest of your month.`
+        : `You have ${nameOf(now.id)}. This is the difference for the rest of your ${had}, ${Math.round(left * 100)}% of it.`,
       success_url: form.flow_data.after_completion.redirect.return_url, cancel_url: form.return_url,
     }
   }

@@ -335,3 +335,68 @@ it('a cancelled plan is not told a limit is coming, and does not hold up those w
   await run()
   expect(mail.sent.map((m) => m.to)).toEqual(['stays@example.com'])
 })
+
+describe('paid by the month', () => {
+  const day = 86_400_000
+  /** Runs once a day for `days` days with the same views every day, and says on which days an email left. */
+  async function live(perDay: number, days: number, each: (n: number) => void = () => {}) {
+    account('a', 'starter', 0)
+    Object.assign(tables.User[0], { billingCycle: 'monthly' })
+    tables.banner_stats = []
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const heard: string[] = []
+    for (let n = 0; n < days; n++) {
+      now = new Date(Date.parse('2027-03-01T12:00:00Z') + n * day)
+      vi.setSystemTime(now)
+      tables.banner_stats.push({ user_id: 'a', banner_id: 'b-a', date: now.toISOString().slice(0, 10), impressions: perDay, accepts: perDay / 2, rejects: 0 })
+      each(n)
+      const before = mail.sent.length
+      tables.list[0].last_settled = tables.view_periods.map((p) => p.updated_at).sort().at(-1) ?? null
+      await run()
+      for (const m of mail.sent.slice(before)) heard.push(`${now.toISOString().slice(0, 10)} ${/used up/.test(m.subject) ? 'used up' : 'near'}`)
+    }
+    return heard
+  }
+
+  it('hears at 80% and at 100%, then not again for 90 days while every month is the same', async () => {
+    const heard = await live(400, 130)
+    // 10,000 a month at 400 a day: 80% on the 20th, all of it on the 25th. The 90 days end on June 24.
+    expect(heard).toEqual(['2027-03-20 near', '2027-03-26 used up', '2027-06-26 used up'])
+    expect(mail.admin).toHaveLength(2)
+    expect(tables.view_periods.filter((p) => p.kind === 'year').map((p) => [p.starts_on, p.stops_at])).toEqual(['2027-03-01', '2027-04-01', '2027-05-01', '2027-06-01', '2027-07-01'].map((d) => [d, null]))
+  })
+
+  it('hears again after adding views, once those run low', async () => {
+    const heard = await live(400, 75, (n) => {
+      if (n !== 27) return
+      tables.view_topups.unshift({ account_id: 'a', created_at: now.toISOString(), amount_cents: 500, currency: 'usd', views: 5_000, views_taken_back: 0 })
+      world().topup_balance += 5_000
+    })
+    expect(heard.slice(0, 2)).toEqual(['2027-03-20 near', '2027-03-26 used up'])
+    expect(heard.length).toBeGreaterThan(2)
+    expect(heard.length).toBeLessThanOrEqual(4)
+  })
+  const world = () => tables.view_accounts[0]
+
+  it('says month, not year, in the email', async () => {
+    await live(400, 27)
+    const [near, over] = mail.sent
+    expect(near.text).toContain('of your 10,000 monthly views')
+    expect(over.subject).toBe("This month's banner views are used up")
+    expect(over.text).toContain('Your views start again on April 1, when your plan renews.')
+    for (const m of mail.sent) expect(m.text).not.toMatch(/for the year|year of views|a year/)
+  })
+
+  it('says when a cancelled plan ends, and not that it renews', async () => {
+    await live(400, 27, () => Object.assign(tables.User[0], { subscriptionStatus: 'ending', subscriptionEndsAt: '2027-04-01T12:00:00Z' }))
+    const over = mail.sent.at(-1)!
+    expect(over.text).toContain("Your plan ends on April 1, 2027, and won't renew.")
+    expect(over.text).not.toContain('when your plan renews')
+  })
+
+  it('a month that is over gets its last count, and takes nothing more from the balance', async () => {
+    await live(200, 33)
+    expect(tables.view_periods.find((p) => p.starts_on === '2027-03-01')).toMatchObject({ views: 6_200, ends_on: '2027-04-01', allowance: 10_000 })
+    expect(mail.sent).toEqual([])
+  })
+})

@@ -13,6 +13,8 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - `/upgrade`, `/upgrade/success`, `/dashboard/usage`, the billing card in Settings, and a notice on the dashboard when views run low.
 - `/api/upgrade/checkout` opens Stripe for a plan or for top-ups. It refuses to sell when Stripe's price and the settings differ. `/api/stripe/webhook` hands out what was bought.
 - Free counts by the calendar month. Paid plans have one total for their own billing year, 12 times the monthly number (`includedViews`), and no monthly limit. `periodFor` in `lib/usage-math.ts` says which month or year a day is in, from one date (`view_accounts.year_anchor`), so a renewal needs no message from Stripe.
+- Paid plans are also sold by the month (`BillingPeriod` in `lib/plan-settings.ts`): the same features and views a month, but per Stripe billing month, and nothing carries over. `User.billingCycle` is `monthly`, anything else is yearly. `view_periods.kind` says `year` for a paid month too; `ends_on` gives the length. Its 80% and 100% emails go out at most once in 90 days each, the dashboard shows both every month.
+- Monthly to yearly starts a new year that day, once the bill is paid. Yearly to monthly goes through Stripe's billing page and waits for the end of the year. The $49 lifetime price is yearly only.
 - Moving to another plan partway adds or takes the difference for the days left, today included. The page shows it with `moveUp` in `lib/usage-math.ts`, the database does it in `move_view_plan`. They have to stay the same sum; `lib/plan-usage.db.test.ts` compares them.
 - `lib/plan-moves.ts`: what buying, moving and ending do to someone's views. The webhook calls it before it changes the plan.
 - `view_days` keeps one row per account per finished day, so a year is a few hundred rows to add up. Nothing deletes them, or `banner_stats`.
@@ -40,7 +42,8 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 6. Totals: as "Starter, a very good year" and "Starter, brand new", open Analytics. Free sees the offer, Pro sees the card under its statistics.
 7. Download: as "Business, 1 million views" open Consent Logs and press Download CSV (about half a minute, stops at 250,000 and says so). Then with two days picked, as "brand new" (no records, no file), as the workspace admin (works), the editor (no button) and as Pro (a link to Business).
 8. Monthly report: on http://localhost:4048 press "monthly report email" next to a Business account. It runs the real job as on the 1st of this month and shows the email. Press "Turn it off" in it, then the button, and look at Settings: the switch is off, and the email no longer comes. Try the seven-banner, not-shown, first-month and lifetime ones, and an address with a changed `s=`.
-9. Tests: `npx vitest run lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
+9. By the month: the two "paid by the month" accounts show the month, its price and when it renews. The upgrade page has no monthly button yet, so buy from the browser console while signed in: `fetch('/api/upgrade/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: 'pro_annual', period: 'month' }) }).then((r) => r.json()).then((j) => (location.href = j.url))`. Then the same with `period: 'year'` to go yearly, also with the card that fails: the monthly plan stays until the bill is paid.
+10. Tests: `npx vitest run lib/plan lib/usage- lib/monthly-report.test.ts lib/consent-export lib/csv app/api/account lib/pricing-words.test.ts lib/visitor-payloads.test.ts app/api/stripe app/api/v1`. `lib/plan-usage.db.test.ts` starts a throwaway Postgres and is skipped when `initdb` is missing: check that it ran.
 
 ## What usually lies
 - After a payment in the demo, "Checking your payment" can stay for 20 seconds the first time. That is the demo building the page; the second time takes under a second.
@@ -57,6 +60,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 - To see it in the demo: move up from `/upgrade` and pick a card that fails, or a bank that takes 20 seconds, on the pretend payment page. The page after it says what is going on, and "Pay the difference" opens the bill.
 - The Stripe portal has to charge the difference right away and move people down at the end of the period.
 - The last count of a year or month that is over never takes from the balance.
+- The demo's page server sometimes dies with "require is not defined" when several pages load for the first time at once. Start it again.
 - The demo's Stripe is pretend. Only a run against Stripe's test mode proves prices, portal settings and webhook events.
 - A plan change can take 5 minutes to reach the counting endpoint, because plans are remembered that long. Views still land in the same daily totals, so nothing is counted twice.
 - The CDN keeps a stopped script for up to 5 minutes and browsers for up to 10. A top-up clears the CDN copy only.

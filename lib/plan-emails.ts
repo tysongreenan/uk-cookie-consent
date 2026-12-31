@@ -8,7 +8,7 @@ import { VIEW_EXPLAINED, overLine } from '@/lib/plan-copy'
 import { reportOffLinks } from '@/lib/report-link'
 import type { UsageSummary } from '@/lib/plan-usage'
 import { nextMonthStart } from '@/lib/usage-math'
-import { OFF_MEANS, dayAndYear, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
+import { OFF_MEANS, dayAndYear, endLine, formatCount, limitWords, longDay, noticeFor, resetDay, stepCopy } from '@/lib/usage-copy'
 
 export interface PlanEmail { subject: string; text: string; html: string; headers?: Record<string, string> }
 
@@ -39,7 +39,7 @@ function options(usage: UsageSummary, plan: MeteredPlan): string {
   const step = usage.limit!.next
   if (step.kind !== 'plan') return topup
   const copy = stepCopy(step, usage)!
-  const move = usage.period.kind === 'year'
+  const move = usage.period.paid
     ? `You can ${copy.label.charAt(0).toLowerCase()}${copy.label.slice(1)}. ${copy.why}`
     : `${copy.why} It's ${formatUsd(PLAN_SETTINGS[step.plan].yearlyUsd)} a year.`
   return `${move} Or stay on ${PLAN_SETTINGS[plan].name}: ${topup}`
@@ -80,19 +80,20 @@ export function usedUpEmail(usage: UsageSummary, stopsAt: string | null, name?: 
   )
 }
 
-/** A paid plan used up its year. The banner stays on; `again` is the short reminder while nothing changes. */
+/** A paid plan used up its year or month. The banner stays on; `again` is the short reminder while nothing changes. */
 export function yearUsedUpEmail(usage: UsageSummary, name?: string | null, again = false): PlanEmail {
   const plan = usage.plan!
   const views = formatViews(PLAN_SETTINGS[plan].topupViews)
+  const period = usage.period.kind
   const step = usage.limit!.next
   const cheaper = !again && step.kind === 'plan' ? stepCopy(step, usage)! : null
   return email(
-    again ? 'Reminder: your banner views are used up' : "This year's banner views are used up", name,
+    again ? 'Reminder: your banner views are used up' : `This ${period}'s banner views are used up`, name,
     [
-      `Your banner is still on, and it stays on. ${again ? 'Your views for the year are used up' : `It has used ${usedSoFar(usage)}`}, and you have no extra views left.`,
+      `Your banner is still on, and it stays on. ${again ? `Your views for the ${period} are used up` : `It has used ${usedSoFar(usage)}`}, and you have no extra views left.`,
       `Please add views: ${formatUsd(TOPUP_USD)} for ${views}. It's one payment, and they don't expire.`,
       cheaper && `Or ${cheaper.label.charAt(0).toLowerCase()}${cheaper.label.slice(1)}, on your usage page. ${cheaper.why}`,
-      `Your year of views starts again on ${resetDay(usage)}.`,
+      period === 'year' ? `Your year of views starts again on ${resetDay(usage)}.` : endLine(usage) ?? `Your views start again on ${resetDay(usage)}, when your plan renews.`,
     ],
     { label: `Add ${views} views for ${formatUsd(TOPUP_USD)}`, url: addUrl },
   )
@@ -142,7 +143,7 @@ function changeWords(views: number, before: { month: string; views: number }): s
   return percent > 0 ? `${formatViews(percent)}% more than ${than}` : `${Math.min(99, -percent)}% fewer than ${than}`
 }
 
-/** How the year is going: the yearly total where there is one, this calendar year where there is no limit. */
+/** How the year or billing month is going where there is a total, and this calendar year where there is no limit. */
 function yearWords(usage: UsageSummary, report: MonthReport): string | null {
   const { limit, plan } = usage
   if (!limit || !plan) {
@@ -150,8 +151,11 @@ function yearWords(usage: UsageSummary, report: MonthReport): string | null {
     return `That makes ${report.soFar.about ? 'about ' : ''}${formatCount(report.soFar.views, report.soFar.about)} views ${report.month.slice(5, 7) === '12' ? '' : 'so far '}in ${report.month.slice(0, 4)}.`
   }
   const included = formatViews(limit.included)
-  if (limit.left <= 0) return `Your ${included} views for the year are used up.${PLAN_SETTINGS[plan].whenOver === 'stop' ? '' : ' Your banner stays on.'}`
-  if (usage.used >= limit.included) return `Your ${included} views for the year are used up. You're on your extra views now, with ${formatCount(limit.topupLeft, usage.about)} left.`
+  const monthly = usage.period.kind === 'month'
+  const whole = monthly ? 'this billing month' : 'the year'
+  if (limit.left <= 0) return `Your ${included} views for ${whole} are used up.${PLAN_SETTINGS[plan].whenOver === 'stop' ? '' : ' Your banner stays on.'}`
+  if (usage.used >= limit.included) return `Your ${included} views for ${whole} are used up. You're on your extra views now, with ${formatCount(limit.topupLeft, usage.about)} left.`
+  if (monthly) return `Your billing month started on ${longDay(usage.period.start)}: ${usage.about ? 'about ' : ''}${formatCount(usage.used, usage.about)} of ${included} views so far. They start again on ${resetDay(usage)}.`
   if (usage.period.start >= nextMonthStart(report.month)) return `A new year of views started on ${longDay(usage.period.start)}: ${included} for the year.`
   const pace = limit.runsOutOn
     ? ` At this pace they run out around ${dayAndYear(limit.runsOutOn)}.`
