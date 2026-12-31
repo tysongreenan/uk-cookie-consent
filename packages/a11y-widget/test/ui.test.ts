@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import axe from 'axe-core'
 import { A11Y_TRANSLATIONS } from '../../../lib/accessibility/translations'
 import { applyAll } from '../src/apply'
@@ -8,6 +8,22 @@ import { defaultPrefs } from '../src/state'
 import type { A11yRuntimeConfig, Ctx } from '../src/types'
 import { avoidObstacles } from '../src/placement'
 import { mountUi, setLanguage } from '../src/ui'
+
+// Each widget keeps re-checking its position on timers. Stop them after each test: one that fires once
+// the fake browser is gone calls requestAnimationFrame, which no longer exists, and fails the whole run.
+const stopWatching = vi.hoisted(() => [] as Array<() => void>)
+vi.mock('../src/placement', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/placement')>()
+  return {
+    ...real,
+    watchPlacement: (...args: Parameters<typeof real.watchPlacement>) => {
+      const stop = real.watchPlacement(...args)
+      stopWatching.push(stop)
+      return stop
+    },
+  }
+})
+afterEach(() => stopWatching.splice(0).forEach((stop) => stop()))
 
 function runtime(overrides: Partial<A11yRuntimeConfig> = {}): A11yRuntimeConfig {
   return {
