@@ -24,19 +24,29 @@ const RULES: Record<Step, [(f: Features) => boolean | undefined, string]> = {
   monthly: [(f) => waits(f, 'shortening_interval'), 'does not wait with paying by the month until the end of the year'],
 }
 
-/** Throws when Stripe's portal would do something else than we say. */
-export async function mustAllow(stripe: Portal, step: Step): Promise<void> {
-  const { data: [portal] } = await stripe.billingPortal.configurations.list({ is_default: true, limit: 1 })
-  const [allows, problem] = RULES[step]
-  if (!portal || !allows(portal.features)) throw new Error(`Stripe's portal ${problem}. Not opening it.`)
+/** Marks the portal settings that are only for our own steps: metadata `site` = this. */
+export const PORTAL_SITE = 'cookie-banner'
+
+/** Our own settings when they exist, else the account's default ones, which are shared with everything else that opens the portal. */
+async function portalSettings(stripe: Portal): Promise<Stripe.BillingPortal.Configuration | undefined> {
+  const { data } = await stripe.billingPortal.configurations.list({ active: true, limit: 100 })
+  return data.find((c) => c.metadata?.site === PORTAL_SITE) ?? data.find((c) => c.is_default)
 }
 
-/** `backTo`: where someone lands who didn't finish. */
-export async function openStep(stripe: Portal, { customer, flow, backTo, done }: {
-  customer: string; flow: Omit<Stripe.BillingPortal.SessionCreateParams.FlowData, 'after_completion'>; backTo: string; done: string
+/** The settings to open this step with. Throws when Stripe's portal would do something else than we say. */
+export async function mustAllow(stripe: Portal, step: Step): Promise<string> {
+  const portal = await portalSettings(stripe)
+  const [allows, problem] = RULES[step]
+  if (!portal || !allows(portal.features)) throw new Error(`Stripe's portal ${problem}. Not opening it.`)
+  return portal.id
+}
+
+/** `portal`: what mustAllow gave. `backTo`: where someone lands who didn't finish. */
+export async function openStep(stripe: Portal, { portal, customer, flow, backTo, done }: {
+  portal: string; customer: string; flow: Omit<Stripe.BillingPortal.SessionCreateParams.FlowData, 'after_completion'>; backTo: string; done: string
 }): Promise<string> {
   const session = await stripe.billingPortal.sessions.create({
-    customer, return_url: backTo, flow_data: { ...flow, after_completion: { type: 'redirect', redirect: { return_url: done } } },
+    configuration: portal, customer, return_url: backTo, flow_data: { ...flow, after_completion: { type: 'redirect', redirect: { return_url: done } } },
   })
   return session.url
 }

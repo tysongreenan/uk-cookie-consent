@@ -24,7 +24,7 @@ const stripe: any = {
   subscriptions: { retrieve: async () => subscription },
   subscriptionSchedules: { retrieve: async () => schedule, release: async (id: string) => released.push(id) },
   checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
-  billingPortal: { configurations: { list: async () => ({ data: [{ features: { subscription_update: portalUpdates } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
+  billingPortal: { configurations: { list: async () => ({ data: [{ id: 'bpc_1', is_default: true, features: { subscription_update: portalUpdates } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
 }
 beforeEach(() => {
   vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_pro')
@@ -91,7 +91,7 @@ describe('a plan', () => {
   it('moving up goes through the portal, on the plan they already pay for', async () => {
     expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
     expect(opened.checkout).toEqual([])
-    expect(opened.portal[0]).toMatchObject({ customer: 'cus_1', flow_data: { subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_1', price: 'price_business' }] } } })
+    expect(opened.portal[0]).toMatchObject({ configuration: 'bpc_1', customer: 'cus_1', flow_data: { subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_1', price: 'price_business' }] } } })
   })
 
   it('a plan they picked before and have not paid for opens that bill, not a second one', async () => {

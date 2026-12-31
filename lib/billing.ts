@@ -165,8 +165,7 @@ export async function takeStep({ supabase, stripe, userId, step, baseUrl }: {
 
   switch (step) {
     case 'card':
-      await mustAllow(stripe, 'card')
-      return { url: await openStep(stripe, { customer, flow: { type: 'payment_method_update' }, backTo, done: doneUrl(baseUrl, 'card') }) }
+      return { url: await openStep(stripe, { portal: await mustAllow(stripe, 'card'), customer, flow: { type: 'payment_method_update' }, backTo, done: doneUrl(baseUrl, 'card') }) }
 
     // Stripe's step changes the customer's card, but a plan bought through checkout has its own, which goes first.
     case 'card-used': {
@@ -189,8 +188,7 @@ export async function takeStep({ supabase, stripe, userId, step, baseUrl }: {
       // Stripe would go on trying the card for it after the plan was cancelled.
       if (await owedBill(stripe, subscription.id)) return refuse('There is a bill to pay first. To cancel without paying it, email support@cookie-banner.ca.', 409)
       if (!(await freeToChange(stripe, subscription))) return refuse('A change to your plan is waiting. Call that off first, or email support@cookie-banner.ca.', 409)
-      await mustAllow(stripe, 'cancel')
-      return { url: await openStep(stripe, { customer, flow: { type: 'subscription_cancel', subscription_cancel: { subscription: subscription.id } }, backTo, done: doneUrl(baseUrl, 'cancel') }) }
+      return { url: await openStep(stripe, { portal: await mustAllow(stripe, 'cancel'), customer, flow: { type: 'subscription_cancel', subscription_cancel: { subscription: subscription.id } }, backTo, done: doneUrl(baseUrl, 'cancel') }) }
 
     case 'keep':
       if (subscription.cancel_at_period_end) await stripe.subscriptions.update(subscription.id, { cancel_at_period_end: false })
