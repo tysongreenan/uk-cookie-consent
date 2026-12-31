@@ -136,6 +136,7 @@ waiting.push({ id: add(44, 'Pro, pays by the month when its year ends', 'pro_ann
 add(45, 'Custom plan, set up by hand', 'enterprise', { daily: 4000, joinedAgo: 300, stripeCustomerId: null, stripeSubscriptionId: null })
 add(46, 'Pro, set up by hand', 'pro_annual', { daily: 1500, joinedAgo: 180, stripeSubscriptionId: null })
 add(47, 'Business 6 million, paid by the month', 'business_max', { daily: 120_000, joinedAgo: 130, monthly: true })
+add(48, 'Free, new, third day of the traffic check', 'free', { daily: 41, joinedAgo: 3 })
 const boss = add(16, 'Workspace owner on Pro', 'pro_annual', { used: 141_000, name: 'Alex Demo' })
 const admin = add(17, 'Workspace admin (not the owner)', 'free', { banners: [] })
 const editor = add(18, 'Workspace editor (not the owner)', 'free', { banners: [] })

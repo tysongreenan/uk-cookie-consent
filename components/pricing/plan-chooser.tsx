@@ -27,7 +27,7 @@ const isPlainClick = (event: MouseEvent) => event.button === 0 && !(event.metaKe
  * Plan finder, plan cards and the comparison table, used by the pricing page. The homepage shows the cards alone.
  * They share one state, so the table's button always buys the Business size and the period picked above.
  */
-export function PlanChooser({ full = false, heading, underCards }: { full?: boolean; heading?: ReactNode; underCards?: ReactNode }) {
+export function PlanChooser({ full = false, heading, underBox, underCards }: { full?: boolean; heading?: ReactNode; underBox?: ReactNode; underCards?: ReactNode }) {
   const [period, setPeriod] = useState<BillingPeriod>(DEFAULT_PERIOD)
   const [size, setSize] = useState<BusinessSize | null>(null)
   const [fits, setFits] = useState<{ plan: MeteredPlan; label: string } | null>(null)
@@ -86,7 +86,7 @@ export function PlanChooser({ full = false, heading, underCards }: { full?: bool
   return (
     <>
       {heading}
-      {full ? <div className="mt-6"><TrafficBox onPlan={point} /></div> : null}
+      {full ? <div className="mt-6"><TrafficBox onPlan={point} />{underBox}</div> : null}
       <div>
         <PeriodSwitch period={period} onPeriod={pickPeriod} className="mb-6" />
         <PlanCards
