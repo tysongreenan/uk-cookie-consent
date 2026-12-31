@@ -52,7 +52,7 @@ export const VISITOR_CHOICES: VisitorChoice[] = [
     return {
       value: plan,
       label: plan === LARGEST ? `Over ${formatViewsTiny(visitors(PLAN_ORDER[i - 1]))}` : `Up to ${formatViewsTiny(visitors(plan))}`,
-      answer: { plan, title: `${PLAN_SETTINGS[plan].name} fits.`, basis: `It covers about ${formatViewsShort(visitors(plan))} visitors a month.` },
+      answer: { plan, title: `${PLAN_SETTINGS[plan].name} fits`, basis: `up to about ${formatViewsShort(visitors(plan))} visitors a month.` },
     }
   }),
   {

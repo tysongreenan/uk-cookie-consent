@@ -57,6 +57,7 @@ const QUESTION = 'How many visitors a month?'
 export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?: string) => void }) {
   const id = useId()
   const field = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLElement>(null)
   const choices = useRef<HTMLFieldSetElement>(null)
   const latest = useRef(0)
   const [mode, setMode] = useState<Mode>('domain')
@@ -88,8 +89,9 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
     clear()
     setReason(why)
     setMode('visitors')
-    // The button that was pressed may be gone, so the keyboard moves on to the question.
-    requestAnimationFrame(() => choices.current?.focus({ preventScroll: true }))
+    // What had focus here is gone, so the keyboard moves on to the question. Someone who already went elsewhere stays there.
+    const here = document.activeElement
+    if (here === document.body || box.current?.contains(here)) requestAnimationFrame(() => choices.current?.focus({ preventScroll: true }))
   }
 
   function askDomain() {
@@ -143,7 +145,7 @@ export function TrafficBox({ onPlan }: { onPlan: (plan: MeteredPlan | null, why?
   ) : null
   return (
     // Always as tall as its tallest state, so nothing below moves when an answer or the question appears.
-    <section aria-labelledby={`${id}-title`} className="min-h-[15.75rem] text-left min-[375px]:min-h-[13rem] md:min-h-44 lg:min-h-32">
+    <section ref={box} aria-labelledby={`${id}-title`} className="min-h-[15.75rem] text-left min-[375px]:min-h-[13rem] md:min-h-44 lg:min-h-32">
       <form
         onSubmit={analyze}
         noValidate

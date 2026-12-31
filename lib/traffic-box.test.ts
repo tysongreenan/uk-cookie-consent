@@ -59,7 +59,7 @@ describe('the traffic box', () => {
     expect(document.body.textContent).not.toContain('Google Analytics')
 
     await tap('Up to 10,000')
-    expect(says()).toBe('Starter fits. It covers about 10,000 visitors a month.')
+    expect(says()).toBe('Starter fits up to about 10,000 visitors a month.')
     expect(onPlan).toHaveBeenLastCalledWith('starter', 'Fits your visitors')
   })
 
@@ -78,6 +78,21 @@ describe('the traffic box', () => {
     vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
     await analyze('wikipedia.org')
     expect(says()).toBe("We couldn't check that just now. How many visitors a month?")
+  })
+
+  it('moves the keyboard to the question, unless it already went elsewhere', async () => {
+    const frame = () => act(() => new Promise<void>((done) => requestAnimationFrame(() => done())))
+    const elsewhere = page.parentElement!.appendChild(document.createElement('button'))
+    vi.stubGlobal('fetch', async () => { elsewhere.focus(); return Response.json({ plan: null }) })
+    await analyze('no-such-bakery-42.example')
+    await frame()
+    expect(document.activeElement).toBe(elsewhere)
+    elsewhere.remove()
+
+    await press('Use a domain')
+    await press('Pick visitors')
+    await frame()
+    expect(document.activeElement?.tagName).toBe('FIELDSET')
   })
 
   it('keeps asking for a domain when what was typed is not one', async () => {

@@ -40,7 +40,7 @@ A view counts when the banner is shown to someone who hasn't chosen yet. We use 
 | 500,000 | 415,000 | 400,000 | Business, 1 million |
 | 1 million | 147,000 | 150,000 | Pro |
 
-The plan is the smallest one that includes the number.
+The plan is the smallest one that includes the number. The three busiest groups are over every plan, so they get the largest, and the box says "is the closest".
 
 ## Not in the list
 Most sites aren't, and then we know nothing about them, not even that they exist. So the box says we have no numbers for that site and asks for the visitors a month. It asks the same when the check itself fails, and "Pick visitors" goes there straight away.
