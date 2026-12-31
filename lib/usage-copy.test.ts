@@ -70,6 +70,7 @@ it('stepCopy asks for the right money', () => {
   expect(stepCopy({ kind: 'none' }, usage({}))).toBeNull()
   expect(stepCopy({ kind: 'topup', count: 2 }, usage({}))!.label).toBe('Add 20,000 views for $10')
   expect(stepCopy({ kind: 'plan', plan: 'pro_annual' }, usage({}))!.label).toBe('Move up to Pro, $99 a year')
+  expect(stepCopy({ kind: 'plan', plan: 'pro_annual' }, usage({}), NOW, 'month')!.label).toBe('Move up to Pro, $12 a month')
 })
 
 it('numbers', () => {

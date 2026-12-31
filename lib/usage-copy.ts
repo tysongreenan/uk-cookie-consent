@@ -164,11 +164,10 @@ export function boughtLine(usage: UsageSummary, plan: MeteredPlan): string {
     : `You have ${whole} banner views a month. They start again on ${resetDay(usage)}. `
 }
 
-/** The one thing to do next, in words. */
-export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Date()): { label: string; why: string } | null {
+/** The one thing to do next, in words. `period`: how someone who doesn't pay yet would. */
+export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Date(), period: BillingPeriod = 'year'): { label: string; why: string } | null {
   if (!usage.plan || step.kind === 'none') return null
   if (step.kind === 'plan') {
-    const { yearlyUsd } = PLAN_SETTINGS[step.plan]
     const move = moveUpFor(usage, step.plan, now)
     if (move) {
       return {
@@ -177,7 +176,7 @@ export function stepCopy(step: NextStep, usage: UsageSummary, now: Date = new Da
       }
     }
     return {
-      label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${formatUsd(yearlyUsd)} a year`,
+      label: `Move up to ${PLAN_SETTINGS[step.plan].name}, ${priceWords(step.plan, period)}`,
       why: `${usage.monthlyPace === null ? `With ${formatCount(usage.usedThisMonth, usage.about)} views this month` : `At ${formatPace(usage.monthlyPace)} a month`}, ${planLabelFor(step.plan)} costs no more than buying extra views.`,
     }
   }

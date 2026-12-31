@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { noticeFor, stepCopy, stepFor } from '@/lib/usage-copy'
 import type { Notice } from '@/lib/usage-copy'
 import type { UsageSummary } from '@/lib/plan-usage'
-import { newPricingOn } from '@/lib/plan-settings'
+import { newPricingOn, type BillingPeriod } from '@/lib/plan-settings'
 import { cn } from '@/lib/utils'
 import { useCheckout, type Purchase } from './use-checkout'
 import { useUsage } from './use-usage'
@@ -32,13 +32,13 @@ export function NoticeBox({ notice, children }: { notice: Notice; children?: Rea
   )
 }
 
-/** The suggested next step as a button, with the reason under it. Only for the person who holds the plan. */
-export function StepButton({ usage, showWhy = false }: { usage: UsageSummary; showWhy?: boolean }) {
+/** The suggested next step as a button, with the reason under it. Only for the person who holds the plan. `period`: what someone who doesn't pay yet picked. */
+export function StepButton({ usage, showWhy = false, period = 'year' }: { usage: UsageSummary; showWhy?: boolean; period?: BillingPeriod }) {
   const { buy, busy, error } = useCheckout()
   const step = stepFor(usage)
-  const copy = step ? stepCopy(step, usage) : null
+  const copy = step ? stepCopy(step, usage, undefined, usage.billing ?? period) : null
   if (!step || !copy || step.kind === 'none') return null
-  const purchase: Purchase = step.kind === 'plan' ? { plan: step.plan, period: usage.billing ?? 'year' } : { topups: step.count }
+  const purchase: Purchase = step.kind === 'plan' ? { plan: step.plan, period: usage.billing ?? period } : { topups: step.count }
   return (
     <div>
       <Button onClick={() => buy(purchase)} aria-disabled={busy(purchase)} className="h-auto min-h-10 whitespace-normal">

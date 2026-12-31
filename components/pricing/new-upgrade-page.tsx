@@ -210,7 +210,7 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
   return (
     <>
       <Title lede={lede}>{current === 'free' ? 'Move up from Free' : 'Change your plan'}</Title>
-      {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} /></NoticeBox></div> : null}
+      {notice ? <div className="mb-8"><NoticeBox notice={notice}><StepButton usage={usage} period={period} /></NoticeBox></div> : null}
       {noLimit ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{noLimit}</p> : null}
       {ending ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{ending} To change plan, turn yours back on first.</p> : null}
       {due ? <p className="-mt-4 mb-8 max-w-2xl text-pretty font-medium">{due}</p> : null}
@@ -228,7 +228,7 @@ function ChangePlan({ answer, current }: { answer: UsageAnswer; current: Metered
       />
       <div className="mt-6 max-w-3xl space-y-2 text-pretty text-sm text-muted-foreground">
         {usage.ownsLifetime ? null : <p>{RUN_OUT_LINE}</p>}
-        <p>{current !== 'free' ? 'Moving up costs only the difference for the rest of your ' + (usage.billing ?? 'year') + '. ' : ''}Prices are before tax. {REFUND_LINE[usage.billing ?? 'year']}</p>
+        <p>{current !== 'free' ? 'Moving up costs only the difference for the rest of your ' + (usage.billing ?? 'year') + '. ' : ''}Prices are before tax. {REFUND_LINE[period]}</p>
       </div>
       {/* The notice above may already offer the same button. */}
       {usage.limit && !(notice && step?.kind === 'topup') ? <JustViews plan={current} buying={busy({ topups: 1 })} buy={() => buy({ topups: 1 })} /> : null}
