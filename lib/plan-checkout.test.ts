@@ -11,6 +11,7 @@ let subscription: any
 let coupon: any
 let invoices: any[]
 let portalUpdates: any
+let ownPortal: any[]
 let schedule: any
 let released: string[]
 let opened: { checkout: any[]; portal: any[] }
@@ -24,7 +25,7 @@ const stripe: any = {
   subscriptions: { retrieve: async () => subscription },
   subscriptionSchedules: { retrieve: async () => schedule, release: async (id: string) => released.push(id) },
   checkout: { sessions: { create: async (p: any) => (opened.checkout.push(p), { url: 'https://pay' }) } },
-  billingPortal: { configurations: { list: async () => ({ data: [{ id: 'bpc_1', is_default: true, features: { subscription_update: portalUpdates } }] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
+  billingPortal: { configurations: { list: async () => ({ data: [{ id: 'bpc_1', is_default: true, features: { subscription_update: portalUpdates } }, ...ownPortal] }) }, sessions: { create: async (p: any) => (opened.portal.push(p), { url: 'https://portal' }) } },
 }
 beforeEach(() => {
   vi.stubEnv('STRIPE_PRICE_ANNUAL', 'price_pro')
@@ -40,6 +41,7 @@ beforeEach(() => {
   coupon = { valid: true, amount_off: (PLAN_SETTINGS.pro_annual.yearlyUsd - LOYALTY_YEARLY_USD) * 100, percent_off: null, currency: 'usd', duration: 'forever' }
   subscription = { status: 'active', cancel_at_period_end: false, cancel_at: null, items: { data: [{ id: 'si_1' }] } }
   opened = { checkout: [], portal: [] }
+  ownPortal = []
   invoices = []
   released = []
   portalUpdates = { enabled: true, proration_behavior: 'always_invoice', schedule_at_period_end: { conditions: [{ type: 'decreasing_item_amount' }, { type: 'shortening_interval' }] } }
@@ -86,6 +88,13 @@ describe('a plan', () => {
     expect(await buy({ plan: 'starter' }, { planTier: 'pro_lifetime' })).toHaveProperty('error')
     vi.stubEnv('STRIPE_COUPON_LOYALTY', '')
     await expect(buy({ plan: 'pro_annual' }, { planTier: 'pro_lifetime' })).rejects.toThrow('Not selling')
+  })
+
+  it('moves open with our own portal settings when Stripe has them, also when the shared default ones allow no moves', async () => {
+    ownPortal = [{ id: 'bpc_ours', is_default: false, metadata: { site: 'cookie-banner' }, features: { subscription_update: portalUpdates } }]
+    portalUpdates = { enabled: false }
+    expect(await buy({ plan: 'business' }, subscribed('starter'))).toEqual({ url: 'https://portal' })
+    expect(opened.portal[0]).toMatchObject({ configuration: 'bpc_ours' })
   })
 
   it('moving up goes through the portal, on the plan they already pay for', async () => {
