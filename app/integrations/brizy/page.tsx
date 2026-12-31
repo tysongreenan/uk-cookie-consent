@@ -30,6 +30,7 @@ import { motion } from 'framer-motion'
 import { StructuredData } from '@/components/seo/structured-data'
 import { useState } from 'react'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -71,7 +72,7 @@ const faqData = [
   {
     question: 'Will the cookie banner slow down my Brizy pages?',
     answer:
-      'The script is about 28 KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals promise.',
+      `The script is about ${BANNER_KB} KB gzipped and uses the async attribute, so it does not block HTML parsing. That is not a Core Web Vitals promise.`,
   },
   {
     question: 'Can I style the cookie banner to match my Brizy design?',
@@ -245,7 +246,7 @@ export default function BrizyIntegrationPage() {
         >
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <li className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />Works with Brizy Free &amp; Pro</li>
-            <li className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />About 28 KB gzipped</li>
+            <li className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />About {BANNER_KB} KB gzipped</li>
             <li className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />{byPricing('$99 one-time', `Free, or from ${NOW.starter}`)}</li>
           </ul>
         </InnerHero>
@@ -511,7 +512,7 @@ export default function BrizyIntegrationPage() {
         <IntegrationFinalCta
           note="Works with Brizy Free &amp; Pro"
           title="Your Brizy Site Deserves Better Than a Bloated Plugin"
-          body={`Build your cookie banner in the visual editor. Paste 1 script tag into your Brizy site. Done. About 28 KB gzipped, ${byPricing('$99 one-time, no subscription.', `free to start, paid plans from ${NOW.starter}.`)}`}
+          body={`Build your cookie banner in the visual editor. Paste 1 script tag into your Brizy site. Done. About ${BANNER_KB} KB gzipped, ${byPricing('$99 one-time, no subscription.', `free to start, paid plans from ${NOW.starter}.`)}`}
           primary={{ label: "Build Your Brizy Banner", href: "/builder" }}
           secondary={{ label: "View Pricing", href: "/pricing" }}
         />

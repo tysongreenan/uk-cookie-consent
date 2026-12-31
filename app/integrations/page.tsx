@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { Header } from '@/components/landing/header'
 import { Footer } from '@/components/landing/footer'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const BRAND_BY_SLUG: Record<string, BrandKey> = {
   wordpress: 'wordpress',
@@ -228,7 +229,7 @@ export default function IntegrationsPage() {
             {[
               { icon: Clock, title: 'Quick Setup', desc: 'Copy and paste a single script tag' },
               { icon: Shield, title: 'GDPR, CCPA & PIPEDA', desc: 'Consent choices for major privacy laws' },
-              { icon: Zap, title: 'About 28 KB gzipped', desc: 'No impact on page load speed' },
+              { icon: Zap, title: `About ${BANNER_KB} KB gzipped`, desc: 'No impact on page load speed' },
             ].map((item) => {
               const ItemIcon = item.icon
               return (

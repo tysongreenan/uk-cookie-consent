@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { SectionHead } from './section-head'
 import { FULL_PRO } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const MODES = [
   { law: 'PIPEDA', where: 'Canada' },
@@ -159,7 +160,7 @@ export function FeaturesBentoV2() {
 
           <Card
             className="md:col-span-3"
-            title="About 28 KB, loaded async."
+            title={`About ${BANNER_KB} KB, loaded async.`}
             visual={
               <p className="flex items-baseline gap-1 text-[64px] font-semibold leading-none tracking-[-0.015em] text-foreground">
                 28<span className="text-lg font-medium text-muted-foreground">KB</span>

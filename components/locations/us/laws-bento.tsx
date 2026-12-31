@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { SectionHead } from '@/components/landing/v2/section-head'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const baseCard =
   'group relative flex flex-col overflow-hidden rounded-[20px] border border-border bg-background p-7 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md'
@@ -289,7 +290,7 @@ function PerformanceCard() {
       <div>
         <CardEyebrow>Performance</CardEyebrow>
         <h3 className="mt-2 font-heading text-[22px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground">
-          About 28 KB gzipped,
+          About {BANNER_KB} KB gzipped,
           <br />
           loads async.
         </h3>

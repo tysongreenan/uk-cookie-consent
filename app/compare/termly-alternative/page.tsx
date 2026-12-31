@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -65,7 +66,7 @@ const faqData = [
   },
   {
     question: "How do I migrate from Termly to Cookie-Banner.ca?",
-    answer: "Migrating from Termly takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the Termly cookie consent script with our lightweight embed code (about 28 KB gzipped), 4) Remove the old Termly script. Note: if you use Termly for privacy policy or terms generation, you will need a separate solution for those documents."
+    answer: `Migrating from Termly takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the Termly cookie consent script with our lightweight embed code (about ${BANNER_KB} KB gzipped), 4) Remove the old Termly script. Note: if you use Termly for privacy policy or terms generation, you will need a separate solution for those documents.`
   },
   {
     question: "Termly vs Cookiebot: which is better for cookie consent?",
@@ -81,7 +82,7 @@ const faqData = [
   },
   {
     question: "Does Termly work with Shopify?",
-    answer: "Yes, Termly offers Shopify integration through a script embed. However, Termly's script is heavier than dedicated cookie consent tools, which can impact your store's loading speed. Cookie-Banner.ca also works with Shopify with a script about 28 KB gzipped that loads asynchronously, and setup takes under 5 minutes."
+    answer: `Yes, Termly offers Shopify integration through a script embed. However, Termly's script is heavier than dedicated cookie consent tools, which can impact your store's loading speed. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
   },
   {
     question: "Is Termly GDPR and PIPEDA compliant?",
@@ -410,7 +411,7 @@ export default function TermlyAlternativePage() {
                     { feature: byPricing('No Monthly Subscription', 'Paid plans from'), termly: false, ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Banner Layouts", termly: "2-3 options", ours: "4 free / 11 Pro" },
                     { feature: "Visual Banner Builder", termly: "Basic", ours: "Full builder + live preview" },
-                    { feature: "Script Size", termly: "~45KB+", ours: "About 28 KB gzipped" },
+                    { feature: "Script Size", termly: "~45KB+", ours: `About ${BANNER_KB} KB gzipped` },
                     { feature: "Async Loading", termly: false, ours: true },
                     { feature: "Auto-Translation (10 langs)", termly: false, ours: "Pro" },
                     { feature: "Consent Analytics", termly: "Standard+", ours: "Pro" },
@@ -494,7 +495,7 @@ export default function TermlyAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Performance Impact</h3>
                 <p>
-                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about 28 KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals promise. We have not published a measurement of Termly&apos;s script.
+                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals promise. We have not published a measurement of Termly&apos;s script.
                 </p>
               </motion.div>
 
@@ -542,7 +543,7 @@ export default function TermlyAlternativePage() {
                         'Cookie consent is the only product',
                         '14 layouts with visual builder (Pro)',
                         byPricing('16 languages (Pro)', '16 languages'),
-                        'About 28 KB gzipped, async loading',
+                        `About ${BANNER_KB} KB gzipped, async loading`,
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
@@ -603,8 +604,8 @@ export default function TermlyAlternativePage() {
                   },
                   {
                     icon: Zap,
-                    title: 'Lightweight Script (About 28 KB gzipped)',
-                    desc: 'Our script is about 28 KB gzipped and loads asynchronously. Termly loads 45KB+ because it carries code for its broader compliance platform. Lighter scripts mean better performance.',
+                    title: `Lightweight Script (About ${BANNER_KB} KB gzipped)`,
+                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads asynchronously. Termly loads 45KB+ because it carries code for its broader compliance platform. Lighter scripts mean better performance.`,
                   },
                   {
                     icon: Globe,
@@ -691,7 +692,7 @@ export default function TermlyAlternativePage() {
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">03</span>
-                    <span><strong className="text-foreground">Replace the cookie consent script</strong> -- remove Termly&apos;s consent banner script and paste our lightweight embed code (about 28 KB gzipped)</span>
+                    <span><strong className="text-foreground">Replace the cookie consent script</strong> -- remove Termly&apos;s consent banner script and paste our lightweight embed code (about {BANNER_KB} KB gzipped)</span>
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">04</span>

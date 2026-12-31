@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -65,11 +66,11 @@ const faqData = [
   },
   {
     question: "How do I migrate from CookieYes to Cookie-Banner.ca?",
-    answer: "Migrating from CookieYes takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the CookieYes script tag with our lightweight embed code (about 28 KB gzipped), 4) Remove the old CookieYes script. No data migration is needed -- visitors will simply see your new banner."
+    answer: `Migrating from CookieYes takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the CookieYes script tag with our lightweight embed code (about ${BANNER_KB} KB gzipped), 4) Remove the old CookieYes script. No data migration is needed -- visitors will simply see your new banner.`
   },
   {
     question: "Does CookieYes work with Shopify?",
-    answer: "Yes, CookieYes offers Shopify integration through a script embed. However, the CookieYes script is heavier than lightweight alternatives, which can impact your store's loading speed and conversion rates. Cookie-Banner.ca also works with Shopify with a script about 28 KB gzipped that loads asynchronously, and setup takes under 5 minutes."
+    answer: `Yes, CookieYes offers Shopify integration through a script embed. However, the CookieYes script is heavier than lightweight alternatives, which can impact your store's loading speed and conversion rates. Cookie-Banner.ca also works with Shopify with a script about ${BANNER_KB} KB gzipped that loads asynchronously, and setup takes under 5 minutes.`
   },
   {
     question: "CookieYes vs Cookiebot: which is cheaper?",
@@ -159,7 +160,7 @@ export default function CookieYesAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Stop paying $10/month for CookieYes. Cookie-Banner.ca offers {byPricing('a free plan with unlimited pages and GDPR compliance, or go Pro for a one-time $99 payment.', `a free plan with a GDPR mode and ${NOW.freeViews}, or yearly plans from ${NOW.starter}.`)} Lightweight script about 28 KB gzipped. {byPricing('Pro is $99 once, or $99 per year.', `Pro is ${NOW.pro}.`)}
+                  Stop paying $10/month for CookieYes. Cookie-Banner.ca offers {byPricing('a free plan with unlimited pages and GDPR compliance, or go Pro for a one-time $99 payment.', `a free plan with a GDPR mode and ${NOW.freeViews}, or yearly plans from ${NOW.starter}.`)} Lightweight script about {BANNER_KB} KB gzipped. {byPricing('Pro is $99 once, or $99 per year.', `Pro is ${NOW.pro}.`)}
                 </p>
               </motion.div>
 
@@ -418,7 +419,7 @@ export default function CookieYesAlternativePage() {
                     { feature: byPricing('No Monthly Subscription', 'Paid plans from'), cookieyes: false, ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Banner Layouts", cookieyes: "3-4 options", ours: "4 free / 11 Pro" },
                     { feature: "Visual Banner Builder", cookieyes: "Basic", ours: "Full builder + live preview" },
-                    { feature: "Script Size", cookieyes: "~40KB+", ours: "About 28 KB gzipped" },
+                    { feature: "Script Size", cookieyes: "~40KB+", ours: `About ${BANNER_KB} KB gzipped` },
                     { feature: "Async Loading", cookieyes: false, ours: true },
                     { feature: "Consent Analytics", cookieyes: "Paid only", ours: "Pro" },
                     { feature: "Multi-Language Support", cookieyes: "30+", ours: "20+ (10 auto-translate)" },
@@ -583,7 +584,7 @@ export default function CookieYesAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
                 <p>
-                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about 28 KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of CookieYes&apos;s script.
+                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of CookieYes&apos;s script.
                 </p>
 
                 <h3 className="font-heading text-foreground">Canada-Specific Compliance</h3>
@@ -638,7 +639,7 @@ export default function CookieYesAlternativePage() {
                       {[
                         byPricing('Free forever, or $99 one-time Pro', `Free plan, or from ${NOW.starter}`),
                         byPricing('Unlimited pages on every plan', 'No page limit, plans go by banner views'),
-                        'About 28 KB gzipped, async loading',
+                        `About ${BANNER_KB} KB gzipped, async loading`,
                         byPricing('Native PIPEDA + Law 25 compliance', 'PIPEDA and Law 25 modes'),
                         '14 layouts with visual builder (Pro)',
                         byPricing('16 languages (Pro)', '16 languages'),
@@ -702,8 +703,8 @@ export default function CookieYesAlternativePage() {
                   },
                   {
                     icon: Zap,
-                    title: 'Lightweight Script (About 28 KB gzipped)',
-                    desc: 'Our script is about 28 KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of CookieYes.',
+                    title: `Lightweight Script (About ${BANNER_KB} KB gzipped)`,
+                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of CookieYes.`,
                   },
                   {
                     icon: Shield,
@@ -790,7 +791,7 @@ export default function CookieYesAlternativePage() {
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">03</span>
-                    <span><strong className="text-foreground">Replace the script</strong> -- remove CookieYes&apos;s script tag and paste our lightweight embed code (about 28 KB gzipped)</span>
+                    <span><strong className="text-foreground">Replace the script</strong> -- remove CookieYes&apos;s script tag and paste our lightweight embed code (about {BANNER_KB} KB gzipped)</span>
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">04</span>

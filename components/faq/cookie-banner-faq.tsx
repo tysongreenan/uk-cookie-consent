@@ -5,6 +5,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { StructuredData } from '@/components/seo/structured-data'
+import { BANNER_KB } from '@/lib/banner-size'
 
 // FAQ data for structured data schema
 const faqData = [
@@ -58,7 +59,7 @@ const faqData = [
   },
   {
     question: "What is the performance impact of the banner script?",
-    answer: "The install is one async script tag, so it does not block HTML parsing. A standard banner is about 28 KB gzipped. That is not a promise that Core Web Vitals stay the same."
+    answer: `The install is one async script tag, so it does not block HTML parsing. A standard banner is about ${BANNER_KB} KB gzipped. That is not a promise that Core Web Vitals stay the same.`
   },
   {
     question: "Does it support bilingual (English/French) for Quebec Law 25?",

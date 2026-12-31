@@ -1,5 +1,6 @@
 import { PLAN_ORDER, PLAN_SETTINGS, formatViews, includedViews, planLabelFor } from '@/lib/plan-settings'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const newOffers = PLAN_ORDER.map((plan) => ({
   "@type": "Offer",
@@ -63,7 +64,7 @@ export function AEOStructuredData({ baseUrl = 'https://www.cookie-banner.ca' }: 
       byPricing('Pro annual: consent logs and policy version history ($99/year)', `Pro: unlimited banners, analytics, geo-targeting, consent logs, ${NOW.proViews} (${NOW.pro})`),
       "Google Consent Mode v2 defaults",
       "Google Tag Manager template",
-      "Standard banner about 28 KB gzipped"
+      `Standard banner about ${BANNER_KB} KB gzipped`
     ],
     // Use real assets (public/logos/logo.svg; OG via app/opengraph-image.tsx)
     "screenshot": `${baseUrl}/opengraph-image`,

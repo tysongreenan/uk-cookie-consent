@@ -1,6 +1,6 @@
 ---
 title: "How to Add a Cookie Banner to WordPress (Free, No Plugin)"
-description: "Paste one async script tag. You do not need a WordPress cookie plugin. The script is about 28 KB gzipped. That is not a Core Web Vitals promise."
+description: "Paste one async script tag. You do not need a WordPress cookie plugin. The script is about 35 KB gzipped. That is not a Core Web Vitals promise."
 date: "2025-01-16"
 updatedDate: "2026-10-11"
 heroCta:
@@ -27,7 +27,7 @@ keywords:
 ---
 
 <div class="direct-answer">
-<strong>Direct Answer:</strong> Paste one async script tag: <code>https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID</code>. You do not need a cookie plugin. The script is about 28 KB gzipped. That is not a Core Web Vitals promise.
+<strong>Direct Answer:</strong> Paste one async script tag: <code>https://www.cookie-banner.ca/api/v1/banner.js?id=YOUR_BANNER_ID</code>. You do not need a cookie plugin. The script is about 35 KB gzipped. That is not a Core Web Vitals promise.
 
 [Get started with Cookie Banner Generator →](/free-cookie-banner)
 </div>
@@ -81,7 +81,7 @@ There are three main methods to add a cookie banner to WordPress:
 - Free plan: one banner and 1,000 banner views a month. Pro: unlimited banners, 250,000 banner views a month and branding removal
 - Works with any WordPress theme
 - Scripts you add can stay off until a choice. The banner cannot block cookies other code sets
-- About 28 KB gzipped. That is not a Core Web Vitals promise
+- About 35 KB gzipped. That is not a Core Web Vitals promise
 
 **Cons:**
 - Requires copying and pasting code (takes 2 minutes)
@@ -396,7 +396,7 @@ The free plan is one banner and 1,000 banner views a month. Paid plans start at 
 - **Paste one async script.** You do not need a WordPress cookie plugin.
 - **Free plan is one banner** and 1,000 banner views a month. Paid plans start at $49 USD a year.
 - **Scripts you add can stay off until a choice.** The banner cannot block cookies other code sets.
-- **About 28 KB gzipped** is not a Core Web Vitals promise.
+- **About 35 KB gzipped** is not a Core Web Vitals promise.
 - **A banner does not make the site compliant.**
 
 **Next Steps:**
@@ -433,7 +433,7 @@ For a customizable banner that is free to start, with optional paid plans, use [
 ### Will a cookie banner slow down my WordPress site?
 
 It depends:
-- **Well-coded banners:** Add < 30KB, minimal impact
+- **Well-coded banners:** Add < 50KB, minimal impact
 - **Bloated plugins:** Can add 100KB+ and slow down your site
 
 Always test your page speed before and after.

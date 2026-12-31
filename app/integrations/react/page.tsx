@@ -29,6 +29,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -64,7 +65,7 @@ export default function ReactIntegrationPage() {
     },
     {
       question: "Will this cookie consent solution affect my Core Web Vitals?",
-      answer: "The banner is a hosted script, so it is not inside your app bundle. It is about 28 KB gzipped and uses async, so it does not block HTML parsing. That is not a promise about LCP, INP, or CLS."
+      answer: `The banner is a hosted script, so it is not inside your app bundle. It is about ${BANNER_KB} KB gzipped and uses async, so it does not block HTML parsing. That is not a promise about LCP, INP, or CLS.`
     },
     {
       question: "Do I need to redeploy my React app to update the cookie banner?",
@@ -87,7 +88,7 @@ export default function ReactIntegrationPage() {
   const articleData = {
     title: "React Cookie Banner: Free Copy-Paste Example (2027)",
     description:
-      "Copy-paste a free React or Next.js cookie banner: one script tag, no npm install, about 28 KB gzipped. App Router, Vite, and CRA examples. GDPR and PIPEDA.",
+      `Copy-paste a free React or Next.js cookie banner: one script tag, no npm install, about ${BANNER_KB} KB gzipped. App Router, Vite, and CRA examples. GDPR and PIPEDA.`,
     datePublished: "2025-01-15",
     dateModified: "2026-03-16"
   }
@@ -112,7 +113,7 @@ export default function ReactIntegrationPage() {
         <InnerHero
           eyebrow="React &amp; Next.js Integration"
           logo={<BrandTile brand="react" size="lg" />}
-          title={<>React Cookie Banner<br />No npm Install. About 28 KB gzipped.</>}
+          title={<>React Cookie Banner<br />No npm Install. About {BANNER_KB} KB gzipped.</>}
           sub="Add a cookie consent banner to your React or Next.js app in 5 minutes. You don't install any npm packages or add to your bundle. One async script tag gives you GDPR and PIPEDA modes."
           primary={{ label: "Build Your Banner Free", href: "/builder" }}
           secondary={{ label: "View Installation Guide", href: "#installation" }}
@@ -151,7 +152,7 @@ export default function ReactIntegrationPage() {
                     Traditional npm cookie consent packages like <code className="bg-muted text-foreground font-mono px-2 py-1 rounded text-sm">react-cookie-consent</code> add 15-50KB to your bundle, require manual updates when privacy laws change, need custom CSS to match your brand, and often lack proper consent management for third-party scripts like Google Analytics or Facebook Pixel.
                   </p>
                   <p className="text-lg leading-relaxed">
-                    The install is a hosted script, not an npm package. It is not inside your app bundle. The browser still downloads about 28 KB gzipped. A design change publishes from the dashboard. That is not a performance score.
+                    The install is a hosted script, not an npm package. It is not inside your app bundle. The browser still downloads about {BANNER_KB} KB gzipped. A design change publishes from the dashboard. That is not a performance score.
                   </p>
                 </div>
               </motion.div>
@@ -261,7 +262,7 @@ export default function ReactIntegrationPage() {
 
               <div className="space-y-6 text-muted-foreground mb-12">
                 <p className="text-lg leading-relaxed">
-                  Unlike traditional <strong className="text-foreground">cookie consent npm</strong> packages that require <code className="bg-muted text-foreground font-mono px-2 py-1 rounded text-sm">npm install react-cookie-consent</code> followed by component imports and configuration objects, our approach is shorter. You add one async script tag. The hosted script is about 28 KB gzipped, loads asynchronously so it does not block HTML parsing, and is served from a CDN.
+                  Unlike traditional <strong className="text-foreground">cookie consent npm</strong> packages that require <code className="bg-muted text-foreground font-mono px-2 py-1 rounded text-sm">npm install react-cookie-consent</code> followed by component imports and configuration objects, our approach is shorter. You add one async script tag. The hosted script is about {BANNER_KB} KB gzipped, loads asynchronously so it does not block HTML parsing, and is served from a CDN.
                 </p>
               </div>
 
@@ -344,7 +345,7 @@ export default function ReactIntegrationPage() {
                         <Pill>No redeployment needed</Pill>
                         <Pill>Instant updates</Pill>
                         <Pill>Nothing to maintain</Pill>
-                        <Pill>About 28 KB gzipped</Pill>
+                        <Pill>About {BANNER_KB} KB gzipped</Pill>
                       </div>
                     </CardContent>
                   </Card>
@@ -789,7 +790,7 @@ export default function DashboardLayout({
                         </div>
                       </div>
                       <p className="text-xs text-muted-foreground mt-4">
-                        * Our solution adds 0 KB to your bundle because the script loads externally. The external script itself is about 28 KB gzipped and cached on a global CDN.
+                        * Our solution adds 0 KB to your bundle because the script loads externally. The external script itself is about {BANNER_KB} KB gzipped and cached on a global CDN.
                       </p>
                     </CardContent>
                   </Card>
@@ -1015,7 +1016,7 @@ export default function DashboardLayout({
         <IntegrationFinalCta
           note={`2-minute setup · ${byPricing('$99 one-time', `Free, or from ${NOW.starter}`)} · No npm install`}
           title="Ready to Add React Cookie Consent?"
-          body="Build your cookie banner in the visual builder, copy one script tag, and your React app has a cookie banner. About 28 KB gzipped, async loading, nothing added to your bundle."
+          body={`Build your cookie banner in the visual builder, copy one script tag, and your React app has a cookie banner. About ${BANNER_KB} KB gzipped, async loading, nothing added to your bundle.`}
           primary={{ label: "Build Your Cookie Banner", href: "/builder" }}
           secondary={{ label: "Browse All Integrations", href: "/integrations" }}
         />

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { byPricing, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -69,7 +70,7 @@ const faqData = [
   },
   {
     question: "How do I migrate from OneTrust to Cookie-Banner.ca?",
-    answer: "Migrating from OneTrust takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design, colors, and consent categories, 3) Replace the OneTrust script tags with our lightweight embed code (about 28 KB gzipped), 4) Remove the old OneTrust scripts. Existing visitors will see your new banner and provide fresh consent. No data migration is needed."
+    answer: `Migrating from OneTrust takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design, colors, and consent categories, 3) Replace the OneTrust script tags with our lightweight embed code (about ${BANNER_KB} KB gzipped), 4) Remove the old OneTrust scripts. Existing visitors will see your new banner and provide fresh consent. No data migration is needed.`
   },
   {
     question: "Can Cookie-Banner.ca handle enterprise compliance requirements?",
@@ -81,7 +82,7 @@ const faqData = [
   },
   {
     question: "Does OneTrust slow down website performance?",
-    answer: "OneTrust's cookie consent script is one of the heavier options on the market, typically weighing 80KB+ with additional configuration files. This can noticeably impact page load times and Core Web Vitals scores, which directly affect SEO rankings. Cookie-Banner.ca's script is about 28 KB gzipped and loads asynchronously, minimizing performance impact."
+    answer: `OneTrust's cookie consent script is one of the heavier options on the market, typically weighing 80KB+ with additional configuration files. This can noticeably impact page load times and Core Web Vitals scores, which directly affect SEO rankings. Cookie-Banner.ca's script is about ${BANNER_KB} KB gzipped and loads asynchronously, minimizing performance impact.`
   },
   {
     question: "Is OneTrust required for GDPR compliance?",
@@ -159,7 +160,7 @@ export default function OneTrustAlternativePage() {
                 </h1>
 
                 <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca gives you a cookie banner for GDPR, CCPA and PIPEDA {byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Lightweight script about 28 KB gzipped. No sales calls, no enterprise contracts.
+                  Stop paying $10,000+/year for cookie consent. Cookie-Banner.ca gives you a cookie banner for GDPR, CCPA and PIPEDA {byPricing('with a free plan or a one-time $99 Pro upgrade.', `with a free plan or paid plans from ${NOW.starter}.`)} Lightweight script about {BANNER_KB} KB gzipped. No sales calls, no enterprise contracts.
                 </p>
               </motion.div>
 
@@ -404,7 +405,7 @@ export default function OneTrustAlternativePage() {
                     { feature: "Self-Serve Signup", onetrust: false, ours: true },
                     { feature: "Setup Time", onetrust: "Weeks to months", ours: "5 minutes" },
                     { feature: "Custom Banner Design", onetrust: "Template-based", ours: "14 layouts (Pro)" },
-                    { feature: "Script Size", onetrust: "~80KB+", ours: "About 28 KB gzipped" },
+                    { feature: "Script Size", onetrust: "~80KB+", ours: `About ${BANNER_KB} KB gzipped` },
                     { feature: "Consent Analytics", onetrust: true, ours: "Pro" },
                     { feature: "Data Mapping", onetrust: true, ours: false },
                     { feature: "Vendor Management", onetrust: true, ours: false },
@@ -482,7 +483,7 @@ export default function OneTrustAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
                 <p>
-                  OneTrust&apos;s consent script is one of the heaviest in the industry at <strong className="text-foreground">80KB+</strong>, often loading additional configuration and categorization files. For websites where Core Web Vitals matter, this overhead can push Largest Contentful Paint and First Input Delay outside Google&apos;s recommended thresholds. Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about 28 KB gzipped</strong> and loads asynchronously.
+                  OneTrust&apos;s consent script is one of the heaviest in the industry at <strong className="text-foreground">80KB+</strong>, often loading additional configuration and categorization files. For websites where Core Web Vitals matter, this overhead can push Largest Contentful Paint and First Input Delay outside Google&apos;s recommended thresholds. Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously.
                 </p>
 
                 <h3 className="font-heading text-foreground">When OneTrust Makes Sense</h3>
@@ -513,7 +514,7 @@ export default function OneTrustAlternativePage() {
                       { category: "3-Year Total Cost", onetrust: "$30,000-$300,000+", ours: byPricing('$99', `${NOW.starterFor(3)} (Starter) or ${NOW.proFor(3)} (Pro)`) },
                       { category: "Setup Time", onetrust: "Weeks to months", ours: "5 minutes" },
                       { category: "Sales Demo Required", onetrust: "Yes", ours: "No" },
-                      { category: "Script Size", onetrust: "~80KB+", ours: "About 28 KB gzipped" },
+                      { category: "Script Size", onetrust: "~80KB+", ours: `About ${BANNER_KB} KB gzipped` },
                       { category: "Loading", onetrust: "Synchronous", ours: "Async (non-blocking)" },
                       { category: "Free Tier", onetrust: "Discontinued", ours: byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`) },
                       { category: "PIPEDA / Law 25", onetrust: "Supported", ours: "Native support" },
@@ -581,8 +582,8 @@ export default function OneTrustAlternativePage() {
                   },
                   {
                     icon: Zap,
-                    title: '8x Lighter Script',
-                    desc: 'Our script is about 28 KB gzipped and loads async. That is not a Core Web Vitals or ranking promise. We have not published a measurement of OneTrust\'s script.',
+                    title: 'Less Than Half the Size',
+                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads async. That is not a Core Web Vitals or ranking promise. We have not published a measurement of OneTrust's script.`,
                   },
                   {
                     icon: Rocket,
@@ -692,7 +693,7 @@ export default function OneTrustAlternativePage() {
                         byPricing('Free plan or $99 one-time Pro payment', `Free plan, or paid plans from ${NOW.starter}`),
                         'Instant self-serve signup, no demos',
                         '5-minute setup with visual builder',
-                        'About 28 KB gzipped async script for fast pages',
+                        `About ${BANNER_KB} KB gzipped async script for fast pages`,
                         'Pay only for what you need',
                       ].map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -714,7 +715,7 @@ export default function OneTrustAlternativePage() {
               >
                 {[
                   { value: byPricing('$99', NOW.proUsd), label: byPricing('Pro, once or per year', 'Pro, per year') },
-                  { value: '< 10KB', label: 'Script size, async loading' },
+                  { value: `${BANNER_KB} KB`, label: 'Script size, async loading' },
                   { value: '5 min', label: 'Average setup time' },
                 ].map((stat, i) => (
                   <div key={stat.label} className="rounded-xl border border-border bg-background p-6 text-center">
@@ -764,7 +765,7 @@ export default function OneTrustAlternativePage() {
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">03</span>
-                    <span><strong className="text-foreground">Replace the OneTrust scripts</strong> -- remove the OneTrust &lt;script&gt; tags and optconsent attributes from your pages. Paste our single lightweight embed code (about 28 KB gzipped).</span>
+                    <span><strong className="text-foreground">Replace the OneTrust scripts</strong> -- remove the OneTrust &lt;script&gt; tags and optconsent attributes from your pages. Paste our single lightweight embed code (about {BANNER_KB} KB gzipped).</span>
                   </li>
                   <li className="flex gap-3">
                     <span className="font-mono text-xs text-muted-foreground mt-1">04</span>

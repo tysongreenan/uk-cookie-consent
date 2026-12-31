@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -61,7 +62,7 @@ const faqData = [
   },
   {
     question: "Does Cookiebot work with Shopify?",
-    answer: `Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about 28 KB gzipped, ${byPricing('with no monthly fees. Our Shopify', 'and you can pay by the month or the year. Our Shopify')} integration guide walks you through setup in under 5 minutes.`
+    answer: `Yes, Cookiebot offers a Shopify integration, but it requires their paid plan and can add noticeable load time to your Shopify store. Cookie-Banner.ca also works with Shopify and loads asynchronously at about ${BANNER_KB} KB gzipped, ${byPricing('with no monthly fees. Our Shopify', 'and you can pay by the month or the year. Our Shopify')} integration guide walks you through setup in under 5 minutes.`
   },
   {
     question: "Is Cookiebot really free?",
@@ -69,7 +70,7 @@ const faqData = [
   },
   {
     question: "How do I migrate from Cookiebot to Cookie-Banner.ca?",
-    answer: "Migrating from Cookiebot takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the Cookiebot script tag with our lightweight embed code (about 28 KB gzipped), 4) Remove the old Cookiebot script. No data migration is needed."
+    answer: `Migrating from Cookiebot takes about 5 minutes: 1) Sign up for a free Cookie-Banner.ca account, 2) Use the visual builder to customize your banner design and consent categories, 3) Replace the Cookiebot script tag with our lightweight embed code (about ${BANNER_KB} KB gzipped), 4) Remove the old Cookiebot script. No data migration is needed.`
   },
   {
     question: "What is the difference between Cookiebot and CookieYes?",
@@ -81,7 +82,7 @@ const faqData = [
   },
   {
     question: "Does Cookiebot slow down my website?",
-    answer: "Cookiebot's script bundle is heavier than some alternatives and can add noticeable load time to your pages, which may affect Core Web Vitals and SEO. Cookie-Banner.ca's script is about 28 KB gzipped and loads asynchronously, so it has minimal impact on page performance."
+    answer: `Cookiebot's script bundle is heavier than some alternatives and can add noticeable load time to your pages, which may affect Core Web Vitals and SEO. Cookie-Banner.ca's script is about ${BANNER_KB} KB gzipped and loads asynchronously, so it has minimal impact on page performance.`
   },
   {
     question: "Cookiebot vs OneTrust: which is better for small businesses?",
@@ -113,7 +114,7 @@ export default function CookiebotAlternativePage() {
         data={{
           title: byPricing('Cookiebot Alternative: Free Plan or $99 Once (2026)', `Cookiebot Alternative: Free Plan or ${NOW.starterUsd} a Year (2026)`),
           description:
-            `Drop Cookiebot's $9–$199/mo plans. ${byPricing('Free PIPEDA banner for Canada, or $99 once.', `Free PIPEDA banner for Canada, or from ${NOW.starter}.`)} Law 25 geo-targeting on Pro. One script about 28 KB gzipped, about 5 minutes.`,
+            `Drop Cookiebot's $9–$199/mo plans. ${byPricing('Free PIPEDA banner for Canada, or $99 once.', `Free PIPEDA banner for Canada, or from ${NOW.starter}.`)} Law 25 geo-targeting on Pro. One script about ${BANNER_KB} KB gzipped, about 5 minutes.`,
           datePublished: "2025-01-01",
           dateModified: "2026-09-14",
         }}
@@ -247,7 +248,7 @@ export default function CookiebotAlternativePage() {
                     { feature: "CCPA mode", ours: true, cookiebot: true, cookieyes: true, complianz: true },
                     { feature: "PIPEDA / Law 25", ours: true, cookiebot: "Limited", cookieyes: false, complianz: false },
                     { feature: "Google Consent Mode v2", ours: true, cookiebot: true, cookieyes: true, complianz: "Partial" },
-                    { feature: "Script size", ours: "About 28 KB gzipped", cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "Plugin-based" },
+                    { feature: "Script size", ours: `About ${BANNER_KB} KB gzipped`, cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "Plugin-based" },
                     { feature: "Platform", ours: "Any website", cookiebot: "Any website", cookieyes: "Any website", complianz: "WordPress only" },
                   ].map((row, i) => (
                     <tr key={i} className={`border-b border-border ${i % 2 === 1 ? 'bg-muted/30' : ''}`}>
@@ -624,7 +625,7 @@ export default function CookiebotAlternativePage() {
                     { feature: "Free Plan Available", cookiebot: "100 pages", cookieyes: "100 pages", complianz: false, ours: byPricing('1 banner, unlimited pages', `1 banner, ${NOW.freeViews}`) },
                     { feature: byPricing('No Monthly Subscription', 'Paid plans from'), cookiebot: false, cookieyes: false, complianz: byPricing('Annual', '$49/yr'), ours: byPricing('$99 one-time Pro', NOW.starter) },
                     { feature: "Custom Banner Design", cookiebot: "Limited", cookieyes: "Basic", complianz: "Good", ours: "14 layouts (Pro)" },
-                    { feature: "Script Size", cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "WP plugin", ours: "About 28 KB gzipped" },
+                    { feature: "Script Size", cookiebot: "~50KB+", cookieyes: "~40KB+", complianz: "WP plugin", ours: `About ${BANNER_KB} KB gzipped` },
                     { feature: "Consent Analytics", cookiebot: true, cookieyes: true, complianz: "Basic", ours: "Pro" },
                     { feature: "Shopify Integration", cookiebot: true, cookieyes: true, complianz: false, ours: true },
                     { feature: "WordPress Support", cookiebot: true, cookieyes: true, complianz: true, ours: true },
@@ -698,7 +699,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Performance</h3>
                 <p>
-                  Cookie-Banner.ca&apos;s script is about 28 KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals promise. We have not published a measurement of Cookiebot or CookieYes.
+                  Cookie-Banner.ca&apos;s script is about {BANNER_KB} KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals promise. We have not published a measurement of Cookiebot or CookieYes.
                 </p>
 
                 <h3 className="font-heading text-foreground">Platform Support</h3>
@@ -775,7 +776,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Performance</h3>
                 <p>
-                  Because Complianz runs as a WordPress plugin (server-side), it generally loads faster than Cookiebot&apos;s external JavaScript. However, Cookie-Banner.ca&apos;s script is about 28 KB gzipped and loads asynchronously, keeping page impact minimal on any platform.
+                  Because Complianz runs as a WordPress plugin (server-side), it generally loads faster than Cookiebot&apos;s external JavaScript. However, Cookie-Banner.ca&apos;s script is about {BANNER_KB} KB gzipped and loads asynchronously, keeping page impact minimal on any platform.
                 </p>
               </motion.div>
 
@@ -837,7 +838,7 @@ export default function CookiebotAlternativePage() {
 
                 <h3 className="font-heading text-foreground">Script Performance</h3>
                 <p>
-                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about 28 KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of Cookiebot&apos;s script.
+                  Cookie-Banner.ca&apos;s script is <strong className="text-foreground">about {BANNER_KB} KB gzipped</strong> and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise. We have not published a measurement of Cookiebot&apos;s script.
                 </p>
 
                 <h3 className="font-heading text-foreground">Canada-Specific Compliance</h3>
@@ -871,7 +872,7 @@ export default function CookiebotAlternativePage() {
                       { category: "Starting Price", cookiebot: "$9/month", ours: byPricing('Free (forever)', 'Free') },
                       { category: "Paid Plan", cookiebot: "$9-$199/month", ours: byPricing('$99 one-time', `${NOW.starterUsd} or ${NOW.pro}`) },
                       { category: "3-Year Total Cost", cookiebot: "$324-$7,164", ours: byPricing('$99', `${NOW.starterFor(3)} (Starter) or ${NOW.proFor(3)} (Pro)`) },
-                      { category: "Script Size", cookiebot: "~50KB+", ours: "About 28 KB gzipped" },
+                      { category: "Script Size", cookiebot: "~50KB+", ours: `About ${BANNER_KB} KB gzipped` },
                       { category: "Loading", cookiebot: "Synchronous", ours: "Async (non-blocking)" },
                       { category: "Free Tier Pages", cookiebot: "100 subpages", ours: byPricing('Unlimited', `No page limit, ${NOW.freeViews}`) },
                       { category: "PIPEDA / Law 25", cookiebot: "Manual config", ours: "Native support" },
@@ -949,7 +950,7 @@ export default function CookiebotAlternativePage() {
                 </ul>
 
                 <p>
-                  Cookie-Banner.ca offers a <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify integration</Link> that installs in under 3 minutes. The script is about 28 KB gzipped and loads asynchronously. The free plan works for a single banner, {byPricing('or upgrade to Pro for $99 one-time to get', `or upgrade to Pro for ${NOW.pro} to get`)} unlimited banners and analytics.
+                  Cookie-Banner.ca offers a <Link href="/integrations/shopify" className="text-primary underline hover:no-underline">Shopify integration</Link> that installs in under 3 minutes. The script is about {BANNER_KB} KB gzipped and loads asynchronously. The free plan works for a single banner, {byPricing('or upgrade to Pro for $99 one-time to get', `or upgrade to Pro for ${NOW.pro} to get`)} unlimited banners and analytics.
                 </p>
               </motion.div>
 
@@ -991,7 +992,7 @@ export default function CookiebotAlternativePage() {
                     <ul className="space-y-3">
                       {[
                         byPricing('Free plan available, or $99 one-time Pro', `Free plan available, paid plans from ${NOW.starter}`),
-                        'About 28 KB gzipped, loads asynchronously',
+                        `About ${BANNER_KB} KB gzipped, loads asynchronously`,
                         'Shopify integration guide included',
                         'Handles Shopify default cookies',
                       ].map((item) => (
@@ -1036,8 +1037,8 @@ export default function CookiebotAlternativePage() {
                   },
                   {
                     icon: Zap,
-                    title: 'Lightweight Script (About 28 KB gzipped)',
-                    desc: 'Our script is about 28 KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise.',
+                    title: `Lightweight Script (About ${BANNER_KB} KB gzipped)`,
+                    desc: `Our script is about ${BANNER_KB} KB gzipped and loads asynchronously, so it does not block HTML parsing. That is not a Core Web Vitals or ranking promise.`,
                   },
                   {
                     icon: Shield,

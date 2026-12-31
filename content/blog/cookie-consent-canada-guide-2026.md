@@ -339,7 +339,7 @@ If your website targets Canadian users (or you're located in Canada), cookie com
 
 - Free plan: one banner, 1,000 banner views a month and a powered-by badge
 - Pro, $99 USD a year: unlimited banners, 250,000 banner views a month and no badge
-- One async script, about 28 KB gzipped
+- One async script, about 35 KB gzipped
 - Works on WordPress, Shopify, and custom sites
 - A banner does not make the site legally compliant
 

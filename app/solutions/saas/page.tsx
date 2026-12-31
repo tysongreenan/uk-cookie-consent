@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Code, Database, Shield, Zap, Users, Globe, BarChart3, CheckCircle, AlertTriangle, ExternalLink, Download, Settings } from 'lucide-react'
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/default-og-image'
 import { byPricing, FULL_PRO, NOW } from '@/lib/pricing-words'
+import { BANNER_KB } from '@/lib/banner-size'
 
 export const metadata: Metadata = {
   alternates: {
@@ -169,7 +170,7 @@ export default function SaaSSolutionPage() {
               <li>Modes for Canada, the EU, and California. Pro geo rules apply only to countries you pick.</li>
               <li>Team roles on Pro: owner, admin, editor, viewer. No SSO.</li>
               <li>Consent logs are on {FULL_PRO}. {byPricing('One-time Pro does not include features shipped later.', 'Those plans also get the features we ship later.')}</li>
-              <li>A standard banner is about 28 KB gzipped. That is not a Core Web Vitals promise.</li>
+              <li>A standard banner is about {BANNER_KB} KB gzipped. That is not a Core Web Vitals promise.</li>
               <li>A banner does not make a SaaS product legally compliant.</li>
             </ul>
           </div>

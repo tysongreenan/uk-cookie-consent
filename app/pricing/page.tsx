@@ -7,6 +7,7 @@ import { Pill } from '@/components/integrations/pill'
 import Link from 'next/link'
 import { NewPricingPage } from '@/components/pricing/new-pricing-page'
 import { newPricingOn } from '@/lib/plan-settings'
+import { BANNER_KB } from '@/lib/banner-size'
 
 const FREE_FEATURES = [
   'GDPR, PIPEDA & CCPA modes',
@@ -262,7 +263,7 @@ export default function PricingPage() {
             {[
               ['No Monthly Fees', 'Many competitors charge $9-19 a month. Pro one-time is $99, so over two years you could save $200 or more.'],
               ['Modes for Each Law', 'Modes for GDPR, PIPEDA and CCPA. Quebec Law 25 is a Pro geo rule you set up yourself.'],
-              ['About 28 KB gzipped', 'A standard banner is about 28 KB gzipped and loads from an async script tag. It does not block HTML parsing.'],
+              [`About ${BANNER_KB} KB gzipped`, `A standard banner is about ${BANNER_KB} KB gzipped and loads from an async script tag. It does not block HTML parsing.`],
             ].map(([h, d]) => (
               <div key={h} className="wash-pastel rounded-lg border border-border p-6">
                 <h3 className="mb-2 font-medium text-foreground">{h}</h3>
