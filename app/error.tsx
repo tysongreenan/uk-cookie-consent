@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import * as Sentry from '@sentry/nextjs'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle } from 'lucide-react'
 import { captureException } from '@/lib/analytics'
@@ -14,7 +13,6 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
-    Sentry.captureException(error)
     // React error boundaries swallow render crashes, so PostHog exception
     // autocapture never sees them. Report explicitly (consent-gated).
     captureException(error, {

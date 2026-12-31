@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'fs'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import * as Sentry from '@sentry/node'
@@ -130,11 +131,17 @@ it('leaves ids, routes and versions alone', () => {
 })
 
 it('every Sentry setup uses these options, and there is one per runtime', () => {
-  for (const file of ['sentry.server.config.ts', 'sentry.edge.config.ts', 'instrumentation-client.ts']) {
+  for (const file of ['sentry.server.config.ts', 'sentry.edge.config.ts']) {
     const setup = readFileSync(file, 'utf8')
     expect(setup).toContain('...reportOptions')
     expect(setup).not.toMatch(/replayIntegration|includeLocalVariables|sendDefaultPii/)
   }
   expect(readFileSync('sentry.server.config.ts', 'utf8')).toContain("maxIncomingRequestBodySize: 'none'")
+  // Nothing in the browser: it would be downloaded on every page.
   expect(existsSync('sentry.client.config.ts')).toBe(false)
+  expect(existsSync('instrumentation-client.ts')).toBe(false)
+  const browserCode = execSync('git ls-files app components hooks lib', { encoding: 'utf8' })
+    .split('\n')
+    .filter((file) => file.endsWith('.tsx') && existsSync(file) && /from '@sentry\//.test(readFileSync(file, 'utf8')))
+  expect(browserCode).toEqual([])
 })
