@@ -19,6 +19,9 @@ export function SupportForm() {
   const done = useRef<HTMLHeadingElement>(null)
   const [step, setStep] = useState<'ready' | 'sending' | 'sent' | 'failed' | 'unsure'>('ready')
   const [errors, setErrors] = useState<SupportErrors>({})
+  // Pressed before the page has loaded, Send would open the bare answer and lose the text.
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => setLoaded(true), [])
 
   // The form is gone then, so put people where the answer is.
   useEffect(() => { if (step === 'sent') done.current?.focus() }, [step])
@@ -38,12 +41,15 @@ export function SupportForm() {
     if (found) return complain(found)
     setErrors({})
     setStep('sending')
+    // Older Safari has no AbortSignal.timeout.
+    const stop = new AbortController()
+    const timer = setTimeout(() => stop.abort(), GIVE_UP_MS)
     try {
       const response = await fetch('/api/support', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...value, [TRAP_FIELD]: typed[TRAP_FIELD] }),
-        signal: AbortSignal.timeout(GIVE_UP_MS),
+        signal: stop.signal,
       })
       if (response.ok) return setStep('sent')
       const answer = await response.json().catch(() => null)
@@ -52,6 +58,8 @@ export function SupportForm() {
     } catch {
       // No answer: it may have gone, or not.
       setStep('unsure')
+    } finally {
+      clearTimeout(timer)
     }
   }
 
@@ -103,7 +111,7 @@ export function SupportForm() {
               <input id={`${id}-trap`} name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" />
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <Button type="submit" size="lg" aria-disabled={step === 'sending'} className="w-full shrink-0 sm:w-auto">
+              <Button type="submit" size="lg" disabled={!loaded} aria-disabled={step === 'sending'} className="w-full shrink-0 sm:w-auto">
                 {/* Both labels take part in the width, so the button never changes size. */}
                 <span className="grid">
                   <span className={cn('col-start-1 row-start-1', step === 'sending' && 'invisible')}>Send</span>

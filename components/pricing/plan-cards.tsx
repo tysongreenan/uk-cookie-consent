@@ -33,7 +33,8 @@ export function PlanCards({ size, onSize, highlight, current, ownsLifetime, acti
   const [spoken, setSpoken] = useState('')
   function pickSize(next: BusinessSize) {
     onSize(next)
-    setSpoken(`${planLabelFor(next)} a month, ${formatUsd(yearlyPriceFor(next, ownsLifetime))} a year.${ownsLifetime ? '' : ` ${topupLine(next)}.`}`)
+    const price = `${formatUsd(yearlyPriceFor(next, ownsLifetime))} a year.`
+    setSpoken(ownsLifetime ? `${price} No view limit for you.` : `${planLabelFor(next)} a month, ${price} ${topupLine(next)}.`)
   }
   return (
     <>

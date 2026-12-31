@@ -39,6 +39,7 @@ describe('POST /api/support', () => {
     expect(mail.html).toContain('Hello &lt;b&gt;there&lt;/b&gt;\nSecond line')
     expect(mail.html).not.toContain('<b>')
     expect(mail.text).toContain('Website: example.com')
+    expect(JSON.stringify(logs)).not.toMatch(/ann@example|Hello|example\.com/)
   })
 
   it.each([
@@ -80,6 +81,13 @@ describe('POST /api/support', () => {
     rpc.mockResolvedValue({ data: [{ allowed: false, remaining: 0, reset_at: new Date().toISOString() }], error: null })
     expect((await post(good)).status).toBe(429)
     expect(rpc.mock.calls[0][1]).toMatchObject({ p_key: 'support-form:3600000:5:203.0.113.9', p_max_requests: 5 })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('stops for everyone at the daily total', async () => {
+    rpc.mockImplementation(async (_, a) => ({ data: [{ allowed: !a.p_key.startsWith('support-form-all:'), remaining: 0, reset_at: new Date().toISOString() }], error: null }))
+    expect((await post(good)).status).toBe(429)
+    expect(rpc.mock.calls.map(([, a]) => a.p_key)).toEqual(['support-form:3600000:5:203.0.113.9', 'support-form-all:86400000:100:all'])
     expect(send).not.toHaveBeenCalled()
   })
 

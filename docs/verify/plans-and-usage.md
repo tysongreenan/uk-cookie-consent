@@ -29,7 +29,7 @@ All of it is off until `NEW_PRICING_FROM` holds a date that has arrived (`lib/pl
 
 - One word everywhere for what $5 buys: "extra views". The code still says top-up. The features are called consent logs and analytics.
 
-- "Still have a question?" under the questions on `/pricing` (`components/pricing/support-form.tsx`) posts to `/api/support`, which mails our support address and nobody else, with the visitor as reply-to. Five an hour per visitor. Nothing is stored or logged, and it never says "sent" unless the mail went. Off with the switch. The rules are in `lib/support-message.ts`.
+- "Still have a question?" under the questions on `/pricing` (`components/pricing/support-form.tsx`) posts to `/api/support`, which mails our support address and nobody else, with the visitor as reply-to. Five an hour per visitor, 100 a day in all. Nothing is stored or logged, and the error tracker is told to skip it (`sentry.server.config.ts`), and it never says "sent" unless the mail went. Off with the switch. The rules are in `lib/support-message.ts`.
 
 ## How a user gets there
 - Signed out: Pricing in the header, the homepage pricing section, links from compare and integration pages.
