@@ -58,7 +58,7 @@ schema:
       name: "What is the penalty for not responding to a data access request?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the Commission d'acces a l'information (CAI). Fines are set for other breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies."
+        text: "No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the Commission d'acces a l'information (CAI). The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies."
 ---
 
 <div class="direct-answer">
@@ -103,7 +103,7 @@ This right of access (droit d'acces) covers:
 
 For most businesses, that means customer accounts, orders, emails, and support messages. It can also include data collected by the tools on your website, such as analytics and advertising scripts.
 
-> **Key difference from GDPR:** While the GDPR's right of access (Article 15) is well-known, Law 25's version carries significantly higher penalties relative to the Canadian market. The $25 million CAD maximum is comparable to the GDPR's fines but applies specifically to Quebec operations that many Canadian businesses overlook.
+> **Key difference from GDPR:** While the GDPR's right of access (Article 15) is well-known, Law 25's version works differently when you need more time. You have to ask the CAI for it, within the same 30 days. And if you don't reply in time, the act treats that as a refusal.
 
 ---
 
@@ -140,7 +140,7 @@ Here is how the deadline works:
 
 No reply within 30 days **counts as a refusal** (section 32). The person then has 30 days to take it to the CAI (section 43).
 
-The act also sets large fines for other breaches:
+The act also ties large fines to named breaches, and an ignored request can overlap with them:
 
 - **Monetary administrative penalties**: up to **$10 million CAD** or 2% of worldwide turnover, whichever is greater. One example is not giving people the information section 8 requires (sections 90.1 and 90.12)
 - **Penal fines**: up to **$25 million CAD** or 4% of worldwide turnover, whichever is greater. One example is not complying with a CAI order (section 91)
@@ -331,11 +331,11 @@ Law 25 applies if you collect, use, or disclose personal information of Quebec r
 
 ### What is the penalty for not responding to a data access request?
 
-No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the CAI. Fines are set for other breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies.
+No reply within 30 days counts as a refusal (section 32). The person then has 30 days to take it to the CAI. The act ties its large fines to named breaches. Not giving people the information section 8 requires can bring a penalty of up to $10 million CAD or 2% of worldwide turnover. Not complying with a CAI order is an offence, with a fine of up to $25 million CAD or 4% of worldwide turnover. In both cases the higher amount applies.
 
 ### How is a Law 25 DSAR different from a GDPR subject access request?
 
-The core concept is the same. Both have a 30-day baseline deadline, though Law 25 requires applying to the CAI for an extension (GDPR allows a simpler 2-month extension for complex requests). Law 25 also carries penalties scaled to the Canadian market — up to $25 million CAD — making it the most stringent privacy law in Canada.
+The core concept is the same. Both have a 30-day baseline deadline, though Law 25 requires applying to the CAI for an extension (GDPR allows a simpler 2-month extension for complex requests). Under Law 25, no reply within 30 days counts as a refusal, and the person can take it to the CAI.
 
 ### Do I need to provide the report in French?
 
